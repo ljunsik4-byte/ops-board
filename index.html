@@ -711,12 +711,20 @@ const COUNTRY_ORDER=["항로","한국","일본","중국","홍콩","마카오","�
 const MENUS=[{id:"irreg",label:"비정상"},{id:"plan",label:"비행계획"},{id:"todo",label:"마감 업무"}];
 const TYPES={notam:"NOTAM",notice:"공지사항",altn:"교체공항",irreg:"비정상 운항 기록",guide:"비정상 대응 절차",prep:"사전 대응 계획",todo:"마감 업무"};
 /* 노선 예시(부산 기점). 화면의 '노선 편집'에서 바꿀 수 있습니다. */
+/* 공항 코드 IATA(3) ↔ ICAO(4) 대응: 검색할 때 둘 중 무엇을 쳐도 같은 결과 */
+const ICAO2IATA={RKSI:"ICN",RKSS:"GMP",RKPK:"PUS",RKPC:"CJU",RKTU:"CJJ",RKPU:"USN",RKTN:"TAE",RKJB:"MWX",RKJJ:"KWJ",RKNY:"YNY",RKPS:"HIN",RKTH:"KPO",RKJY:"RSU",RKNW:"WJU",RKSM:"SSN",RJBB:"KIX",RJOO:"ITM",RJFF:"FUK",RJAA:"NRT",RJTT:"HND",RJCC:"CTS",RJGG:"NGO",RJFK:"KOJ",RJFM:"KMI",RJFO:"OIT",RJFT:"KMJ",RJFU:"NGS",RJOM:"MYJ",RJOA:"HIJ",RJOT:"TAK",RJOK:"KCZ",RJSS:"SDJ",RJSN:"KIJ",RJEC:"AKJ",RJCH:"HKD",RJSA:"AOJ",ROAH:"OKA",RJNK:"KMQ",RJNS:"FSZ",RJBE:"UKB",RJKA:"ASJ",ROIG:"ISG",RJCK:"KUH",RJBD:"SHM",RJDC:"UBJ",RJOB:"OKJ",RJOS:"TKS",ZBAA:"PEK",ZBAD:"PKX",ZSPD:"PVG",ZSSS:"SHA",ZGGG:"CAN",ZGSZ:"SZX",ZLXY:"XIY",ZSQD:"TAO",ZYTL:"DLC",ZYTX:"SHE",ZYHB:"HRB",ZYYJ:"YNJ",ZSNJ:"NKG",ZSHC:"HGH",ZSAM:"XMN",ZSFZ:"FOC",ZUUU:"CTU",ZUTF:"TFU",ZPPP:"KMG",ZJHK:"HAK",ZJSY:"SYX",ZHHH:"WUH",ZGHA:"CSX",ZUCK:"CKG",ZSJN:"TNA",ZBTJ:"TSN",ZSWX:"WUX",ZSYT:"YNT",ZBYN:"TYN",ZGNN:"NNG",ZGKL:"KWL",ZWWW:"URC",ZLLL:"LHW",ZHCC:"CGO",ZSOF:"HFE",ZSNB:"NGB",ZYCC:"CGQ",ZBSJ:"SJW",ZSWH:"WEH",ZSYA:"YTY",ZGZH:"ZUH",ZJQH:"BAR",VHHH:"HKG",VMMC:"MFM",RCTP:"TPE",RCSS:"TSA",RCKH:"KHH",RCMQ:"RMQ",RCNN:"TNN",RCYU:"HUN",VVDN:"DAD",VVTS:"SGN",VVNB:"HAN",VVCR:"CXR",VVPQ:"PQC",VVDL:"DLI",VVCI:"HPH",VVPB:"HUI",VVVH:"VII",VVCT:"VCA",VVDB:"DIN",VTBS:"BKK",VTBD:"DMK",VTCC:"CNX",VTSP:"HKT",VTSM:"USM",VTCT:"CEI",VTBU:"UTP",VTSB:"URT",VTSG:"KBV",RPLL:"MNL",RPVM:"CEB",RPLC:"CRK",RPVK:"KLO",RPSP:"TAG",RPMD:"DVO",RPVP:"PPS",RPLI:"LAO",RPVD:"DGT",RPLB:"SFS",WADD:"DPS",WARR:"SUB",WIII:"CGK",WSSS:"SIN",WMKK:"KUL",WMKP:"PEN",WBKK:"BKI",WBGG:"KCH",WMKL:"LGK",WICA:"KJT",WIDD:"BTH",WAMM:"MDC",WAAA:"UPG",VDPP:"PNH",VDSA:"SAI",VDTI:"TCH",VLVT:"VTE",VLLB:"LPQ",VYYY:"RGN",VYMD:"MDL",VRMM:"MLE",VNKT:"KTM",VCBI:"CMB",VGHS:"DAC",PGUM:"GUM",PGSN:"SPN",PTRO:"ROR",PKMJ:"MAJ",ZMCK:"UBN",ZMUB:"ULN",UHWW:"VVO",UHHH:"KHV",UHSS:"UUS",UIII:"IKT",UNNT:"OVB",UAAA:"ALA",UACC:"NQZ",UTTT:"TAS",UAFM:"FRU",OMDB:"DXB",OMAA:"AUH",OTHH:"DOH",YSSY:"SYD",YBBN:"BNE",YMML:"MEL",PHNL:"HNL",KLAX:"LAX",KSFO:"SFO",KJFK:"JFK",EGLL:"LHR",LFPG:"CDG",EDDF:"FRA"};
+const IATA2ICAO={};
+function codeMapInit(){Object.keys(ICAO2IATA).forEach(k=>{IATA2ICAO[ICAO2IATA[k]]=IATA2ICAO[ICAO2IATA[k]]||k});if(typeof APT!=="undefined")Object.keys(APT).forEach(k=>{const i=APT[k]&&APT[k].iata;if(i&&/^[A-Z]{3}$/.test(i)){ICAO2IATA[k]=ICAO2IATA[k]||i;IATA2ICAO[i]=IATA2ICAO[i]||k}})}
+function toICAO(c){c=String(c||"").toUpperCase().trim();if(!codeMapInit.done){codeMapInit();codeMapInit.done=1}return /^[A-Z]{3}$/.test(c)&&IATA2ICAO[c]||c}
+function aliasOf(t){if(!codeMapInit.done){codeMapInit();codeMapInit.done=1}const u=t.toUpperCase();const a=/^[A-Z]{3}$/.test(u)?IATA2ICAO[u]:/^[A-Z]{4}$/.test(u)?ICAO2IATA[u]:null;return a?a.toLowerCase():null}
+function tokHit(h,t){if(h.includes(t))return true;const a=aliasOf(t);return !!a&&h.includes(a)}
 /* 노선 = 왕복 개념: 출발·도착 공항 + 통과 FIR. codes는 검색용으로 자동 생성 (중국 FIR이 있으면 AIRAC 중국 항로 묶음 ENR-CN 포함) */
-function normRoute(r){r=r||{};let dep=String(r.dep||"").toUpperCase().trim(),arr=String(r.arr||"").toUpperCase().trim(),firs=Array.isArray(r.firs)?r.firs.map(x=>String(x).toUpperCase().trim()).filter(Boolean):null;
+function normRoute(r){r=r||{};let dep=toICAO(r.dep),arr=toICAO(r.arr),firs=Array.isArray(r.firs)?r.firs.map(x=>String(x).toUpperCase().trim()).filter(Boolean):null;
   if(!dep&&Array.isArray(r.codes)){const c=r.codes.map(String).filter(x=>x!=="ALL"&&x!=="ENR-CN");dep=c[0]||"";arr=c[1]||"";firs=c.slice(2)}
+  const nm=String(r.name||"").toUpperCase().split(/[-\/\s]+/);if(!dep&&nm[0])dep=toICAO(nm[0]);if(!arr&&nm[1])arr=toICAO(nm[1]);dep=toICAO(dep);arr=toICAO(arr);
   firs=(firs||[]).filter(x=>x!==dep&&x!==arr);if(!firs.includes("RKRR"))firs.unshift("RKRR");
   const codes=[dep,arr].concat(firs).filter(Boolean);if(firs.some(x=>/^Z[A-Z]{3}$/.test(x)))codes.push("ENR-CN");codes.push("ALL");
-  return {name:String(r.name||"").toUpperCase().trim().slice(0,20),dep,arr,firs,codes,off:!!r.off}}
+  return {name:String(r.name||"").toUpperCase().trim().slice(0,20)||((ICAO2IATA[dep]||dep)+"-"+(ICAO2IATA[arr]||arr)),dep,arr,firs,codes,off:!!r.off}}
 function normRoutes(l){return (Array.isArray(l)?l:[]).map(normRoute).filter(r=>r.name&&r.dep)}
 const DEFAULT_ROUTES=normRoutes([
  ["PUS-KIX","RKPK","RJBB","RJJJ"],["PUS-FUK","RKPK","RJFF","RJJJ"],["PUS-NRT","RKPK","RJAA","RJJJ"],["PUS-CTS","RKPK","RJCC","RJJJ"],
@@ -757,7 +765,7 @@ function tokens(q){return (q||"").toLowerCase().replace(/airac/g," ").replace(/\
 function curQ(){return state.q[state.menu]||""}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function hl(s){
-  const out=esc(s),ts=tokens(curQ()).filter(t=>t.length>1);
+  const out=esc(s),ts=tokens(curQ()).filter(t=>t.length>1).flatMap(t=>{const a=aliasOf(t);return a?[t,a]:[t]});
   if(!ts.length) return out;
   const re=new RegExp("("+ts.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
   return out.split(/(<[^>]+>)/).map(p=>p.startsWith("<")?p:p.replace(re,"<mark>$1</mark>")).join("");
@@ -807,7 +815,7 @@ function airacMatch(r,ignoreCycle){
   if(state.st==="soon"&&st!=="soon") return false;
   if(state.st==="ended"&&!(st==="ended"||st==="replaced")) return false;
   const h=r._h+" "+cmts(r).map(c=>c.text.toLowerCase()).join(" ");
-  return tokens(airacQ()).every(t=>h.includes(t));
+  return tokens(airacQ()).every(t=>tokHit(h,t));
 }
 const ST={active:["on","유효 중"],soon:["soon","발효 예정"],ended:["off","종료"],perm:["perm","반영됨"],replaced:["off","대체됨"]};
 function contentPane(r){
@@ -857,8 +865,8 @@ function cycleStats(c){const rs=RECORDS.filter(r=>c==="all"||r.cycle===c);
 
 
 /* ===== 등록 항목 (표) ===== */
-function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
-function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>h.includes(t))}
+function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),(e.apts||[]).map(a=>ICAO2IATA[a]||"").join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
+function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>tokHit(h,t))}
 function entries(type){return ENTRIES.filter(e=>e.type===type)}
 function validStatus(e){const t=dayMs(state.ref);
   if(e.from&&t<dayMs(e.from))return["soon","발효 예정"];if(e.to&&t>dayMs(e.to))return["off","종료"];return["on","유효 중"]}
@@ -993,7 +1001,7 @@ function aipFilters(){
 function routeFilters(){
   const imp=routeImpact(),ni=Object.keys(imp).length;
   let h='<div class="frow"><span class="k">노선</span><button class="chip" data-route="" aria-pressed="'+(!state.route)+'">전체</button>'+
-    ROUTES.map(r=>'<button class="chip'+(imp[r.name]?" hit":"")+'" data-route="'+esc(r.name)+'" aria-pressed="'+(state.route===r.name)+'" title="'+esc("출발 "+r.dep+" · 도착 "+r.arr+" · 경유 FIR "+r.firs.join(" "))+(imp[r.name]?" · 기준일 영향 "+imp[r.name].length+"건":"")+'">'+esc(r.name)+(imp[r.name]?" "+imp[r.name].length:"")+'</button>').join("")+
+    ROUTES.map(r=>'<button class="chip'+(imp[r.name]?" hit":"")+'" data-route="'+esc(r.name)+'" aria-pressed="'+(state.route===r.name)+'" title="'+esc("출발 "+r.dep+"("+(ICAO2IATA[r.dep]||"")+") · 도착 "+r.arr+"("+(ICAO2IATA[r.arr]||"")+")"+" · 경유 FIR "+r.firs.join(" "))+(imp[r.name]?" · 기준일 영향 "+imp[r.name].length+"건":"")+'">'+esc(r.name)+(imp[r.name]?" "+imp[r.name].length:"")+'</button>').join("")+
     '<button class="linkbtn" data-menu="settings" type="button">노선 편집</button>'+(ni?'<span class="legend"><i></i>기준일 유효 NOTAM·공지 영향 노선 '+ni+'개</span>':'')+'</div>';
   return h;
 }
@@ -1069,11 +1077,11 @@ function renderTodoBody(){
   $("#body").innerHTML=table("todo",a,q?"검색 결과가 없습니다.":v==="done"?"완료한 업무가 없습니다.":"남은 업무가 없습니다. '업무 추가'로 마감 업무를 등록하세요.");
 }
 function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS-KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(r.dep)+'" placeholder="RKPK" maxlength="4"></td><td><input class="r-arr" value="'+esc(r.arr)+'" placeholder="RJBB" maxlength="4"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
-function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()&&r.dep.trim()).slice(0,40)}
+function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
 function renderSettings(){
   if($("#rtbl"))return;
   $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 개념으로 출발·도착 공항(ICAO)과 지나가는 FIR을 적습니다. 노선을 고르면 이 공항·FIR의 NOTAM·공지·AIRAC만 보입니다. "사용"을 끄면 Dashboard의 영향 노선·주의할 것에서 빠집니다(필터에서는 계속 고를 수 있음). 예시 노선의 FIR은 대략적인 경로 기준이니 실제 비행계획에 맞게 고쳐 주세요.</p>'+
-    '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:48px">사용</th><th>노선명</th><th style="width:90px">출발</th><th style="width:90px">도착</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+ROUTES.map(rrowHTML).join("")+'</tbody></table></div>'+
+    '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:48px">사용</th><th>노선명</th><th style="width:90px">출발 (PUS/RKPK)</th><th style="width:90px">도착</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+ROUTES.map(rrowHTML).join("")+'</tbody></table></div>'+
     '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="radd">노선 추가</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
     '<div class="form" style="box-shadow:var(--shadow)"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p>'+
     '<div class="row"><input type="file" id="impfile" accept=".json,application/json"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><span class="hint" id="impmsg"></span></div></div>';
