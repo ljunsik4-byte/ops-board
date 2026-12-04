@@ -150,6 +150,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
 .tbl tr.late td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .tbl tr.done td{color:var(--faint)}
 .tbl tr.ackd td{background:var(--sub)}
+details.ended{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;background:var(--panel)}
+details.ended summary{cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:500}
+details.ended[open] summary{margin-bottom:10px}
 .rtbl input:not([type=checkbox]){width:100%;min-width:60px;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);text-transform:uppercase}
 .rtbl td{padding:6px 8px}
 .tbl tr.ackd .b{opacity:.7}
@@ -744,7 +747,10 @@ RECORDS.forEach(r=>(r.refs||[]).forEach(x=>{if(!/대체|정정|수정/.test(x.re
   const o=RECORDS.find(o=>o!==r&&o.apt===r.apt&&(o.kind+" "+o.no)===k);if(o)o.supBy={label:r.label,no:r.kind+" "+r.no,cycle:r.cycle,rel:x.rel}}));
 
 function todayISO(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
-function dayMs(iso){return new Date(iso+"T00:00:00Z").getTime()}
+function dayMs(iso){return new Date(String(iso).slice(0,10)+"T00:00:00Z").getTime()}
+/* NOTAM 시각은 UTC. "YYYY-MM-DD" 또는 "YYYY-MM-DDTHH:MM" */
+function tMs(v,end){v=String(v||"");if(v.length>10&&v.includes("T"))return Date.parse(v.slice(0,16)+":00Z");return dayMs(v)+(end?864e5-1:0)}
+function nowMs(){return state.ref===todayISO()?Date.now():refTime()}
 function refTime(){return new Date(state.ref+"T12:00:00Z").getTime()}
 function effOf(r){return new Date(CYCLES[r.cycle].eff+"T00:00:00Z").getTime()}
 function statusOf(r){
@@ -778,7 +784,10 @@ function list(items){
 }
 function kst(ms){try{return new Date(ms).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})}catch(e){return ""}}
 function who(uid){return uid===myId?(MODE==="local"?"이 PC":"나"):(names[uid]||"동료")}
-function fmtD(iso){return iso?iso.slice(2).replace(/-/g,"."):""}
+function fmtD(iso){if(!iso)return "";iso=String(iso);if(iso.length>10&&iso.includes("T")){const ms=tMs(iso),u=new Date(ms),k=new Date(ms+9*3600e3),p=n=>String(n).padStart(2,"0");
+    const ud=p(u.getUTCMonth()+1)+"/"+p(u.getUTCDate()),kd=p(k.getUTCMonth()+1)+"/"+p(k.getUTCDate());
+    return String(u.getUTCFullYear()).slice(2)+"."+ud.replace("/",".")+" "+p(u.getUTCHours())+p(u.getUTCMinutes())+"Z ("+(kd!==ud?kd+" ":"")+p(k.getUTCHours())+":"+p(k.getUTCMinutes())+" KST)"}
+  return iso.slice(2).replace(/-/g,".")}
 function codesOf(s){return String(s||"").toUpperCase().split(/[\s,\/·]+/).filter(Boolean).slice(0,20)}
 function cmts(r){return COMMENTS[r.id]||[]}
 
@@ -796,7 +805,7 @@ function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set([ro.cod
   const pair=ro.name.replace("-","/").toLowerCase(),rev=ro.name.split("-").reverse().join("/").toLowerCase();
   return !!text&&(text.includes(pair)||text.includes(rev));
 }
-function activeItems(){return entries("notam").filter(e=>!e.ack&&validStatus(e)[0]==="on").concat(entries("notice").filter(e=>!e.ack&&!(e.to&&dayMs(state.ref)>dayMs(e.to))&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
+function activeItems(){return entries("notam").filter(e=>!e.ack&&validStatus(e)[0]==="on").concat(entries("notice").filter(e=>!e.ack&&!noticeEnded(e)&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
 function routeImpact(){const act=activeItems(),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,eText(e),true));if(hit.length)m[r.name]=hit});return m}
 function baseImpact(){const bases=new Set(ROUTES.filter(r=>!r.off).map(r=>r.codes[0]).concat(["RKRR"]));return activeItems().filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
 
@@ -868,8 +877,9 @@ function cycleStats(c){const rs=RECORDS.filter(r=>c==="all"||r.cycle===c);
 function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),(e.apts||[]).map(a=>ICAO2IATA[a]||"").join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
 function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>tokHit(h,t))}
 function entries(type){return ENTRIES.filter(e=>e.type===type)}
-function validStatus(e){const t=dayMs(state.ref);
-  if(e.from&&t<dayMs(e.from))return["soon","발효 예정"];if(e.to&&t>dayMs(e.to))return["off","종료"];return["on","유효 중"]}
+function validStatus(e){const t=nowMs();
+  if(e.from&&t<tMs(e.from))return["soon","발효 예정"];if(e.to&&t>tMs(e.to,true))return["off","종료"];return["on","유효 중"]}
+function noticeEnded(e){return !!(e.to&&nowMs()>tMs(e.to,true))}
 function dday(due){return Math.round((dayMs(due)-dayMs(todayISO()))/864e5)}
 function prepPast(e){return e.to?dday(e.to)<0:!!(e.from&&dday(e.from)<0)}
 function aptChips(e){return (e.apts||[]).map(a=>'<span class="aptc">'+hl(a)+"</span>").join("")||'<span class="hint">-</span>'}
@@ -894,7 +904,7 @@ function rowHTML(e){
       return '<tr class="'+(late?"late":"")+(e.done?" done":"")+'"><td><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" '+(e.done?"checked":"")+' aria-label="완료"></td><td>'+tb(e)+'</td><td class="nw">'+esc(fmtD(e.due)||"-")+'</td><td>'+ddPill(d,e.done)+'</td><td class="nw">'+hl(e.owner||"-")+'</td><td>'+aptChips(e)+'</td><td>'+acts(e)+'</td></tr>'}
     case "notam":{const st=validStatus(e);
       return '<tr class="'+(e.ack?"ackd":"")+'"><td><span class="idp">'+hl(e.no||"-")+'</span></td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.from)||"-")+' ~ '+esc(fmtD(e.to)||"미정")+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
-    case "notice":{const end=e.to&&dayMs(state.ref)>dayMs(e.to);
+    case "notice":{const end=noticeEnded(e);
       return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+tb(e)+by+'</td><td>'+aptChips(e)+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td><span class="pill '+(end?"off":"on")+'">'+(end?"게시 종료":"게시 중")+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "altn":return '<tr><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>';
     case "irreg":return '<tr><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td>'+acts(e)+'</td></tr>';
@@ -1023,6 +1033,7 @@ function renderHome(){
     '<div class="bar"><h2>기준일 '+esc(fmtD(state.ref))+' 주의할 것</h2><button class="linkbtn" data-go="plan">Flight planning에서 보기</button></div>'+
     (watch?'<div class="watch">'+watch+'</div>':'<div class="empty">기준일에 유효한 NOTAM·공지가 없습니다.</div>');
 }
+function endedBlock(type,arr){return arr.length?'<details class="ended"><summary>종료된 '+(type==="notam"?"NOTAM":"공지")+' '+arr.length+'건 (기준일 지남, 검색하면 함께 나옵니다)</summary>'+table(type,arr,"")+'</details>':""}
 function renderPlanBody(){
   state.route=null;const q=state.q.plan,combined=!!q;
   const fl=$("#filters");fl.innerHTML="";fl.hidden=true;
@@ -1036,13 +1047,15 @@ function renderPlanBody(){
       '<div class="sec-h">교체공항 <small>'+altns.length+'</small></div>'+table("altn",altns,"조건에 맞는 교체공항 정보가 없습니다.");
   }else if(state.planView==="notam"){
     $("#stats").innerHTML="<span>등록 <b>"+notams.length+"</b>건</span><span>기준일 유효 <b>"+notams.filter(e=>validStatus(e)[0]==="on").length+"</b></span>";
-    $("#body").innerHTML=table("notam",notams,"등록된 NOTAM이 없습니다. 'NOTAM 등록'으로 첫 NOTAM을 추가하세요.");
+    const live=notams.filter(e=>validStatus(e)[0]!=="off"),gone=notams.filter(e=>validStatus(e)[0]==="off");
+    $("#body").innerHTML=table("notam",live,gone.length?"유효하거나 발효 예정인 NOTAM이 없습니다.":"등록된 NOTAM이 없습니다. 'NOTAM 등록'으로 첫 NOTAM을 추가하세요.")+endedBlock("notam",gone);
   }else if(state.planView==="altn"){
     $("#stats").innerHTML="<span>등록 <b>"+altns.length+"</b>건</span>";
     $("#body").innerHTML=table("altn",altns,"등록된 교체공항 정보가 없습니다. '교체공항 등록'으로 운영시간·사용 조건을 추가하세요.");
   }else{
     $("#stats").innerHTML="<span>등록 <b>"+notices.length+"</b>건</span>";
-    $("#body").innerHTML=table("notice",notices,"등록된 공지사항이 없습니다. '공지 등록'으로 크루월드 게시글이나 사내 공지를 추가하세요.");
+    const live=notices.filter(e=>!noticeEnded(e)),gone=notices.filter(noticeEnded);
+    $("#body").innerHTML=table("notice",live,gone.length?"게시 중인 공지가 없습니다.":"등록된 공지사항이 없습니다. '공지 등록'으로 크루월드 게시글이나 사내 공지를 추가하세요.")+endedBlock("notice",gone);
   }
 }
 function renderAipBody(){
@@ -1200,7 +1213,7 @@ function init(){
 
 /* ===== 등록 폼 ===== */
 const FORMS={
-  notam:[["no","NOTAM 번호","text","예: F1263/26"],["apts","공항·FIR (ICAO, 여러 개는 띄어쓰기)","text","예: RJFF"],["from","유효 시작","date"],["to","유효 종료","date"],["title","요약","text","예: West Apron 폐쇄 기간 연장"],["body","내용","area","NOTAM 원문이나 메모"]],
+  notam:[["no","NOTAM 번호","text","예: F1263/26"],["apts","공항·FIR (ICAO, 여러 개는 띄어쓰기)","text","예: RJFF"],["from","유효 시작 (UTC)","datetime-local"],["to","유효 종료 (UTC)","datetime-local"],["title","요약","text","예: West Apron 폐쇄 기간 연장"],["body","내용","area","NOTAM 원문이나 메모"]],
   notice:[["title","제목","text","예: 후쿠오카 주기장 운영 변경 안내"],["apts","관련 공항 (선택)","text","예: RJFF"],["date","게시일","date"],["to","게시 종료 (선택)","date"],["body","내용","area",""]],
   altn:[["apts","공항 (ICAO, 여러 개는 띄어쓰기)","text","예: RPSP RPVM"],["date","확인일","date"],["title","요약","text","예: 운영시간 외에도 교체공항 사용 가능"],["body","내용","area","운영시간, 사용 조건, 연락처 등"]],
   irreg:[["date","발생일","date"],["apts","공항·FIR","text","예: VHHH"],["title","제목","text","예: 태풍으로 HKG 회항 2편"],["body","내용·조치","area",""]],
@@ -1211,7 +1224,8 @@ const FORMS={
 function formHTML(){
   const f=state.form;if(!f)return "";
   const e=f.id?ENTRIES.find(x=>x.id===f.id)||{}:{};
-  const val=k=>k==="apts"?(e.apts||[]).join(" "):(e[k]||((k==="date")?todayISO():""));
+  const dtl=(f.type==="notam");
+  const val=k=>{let v=k==="apts"?(e.apts||[]).join(" "):(e[k]||((k==="date")?todayISO():""));if(dtl&&(k==="from"||k==="to")&&v&&!String(v).includes("T"))v+=k==="to"?"T23:59":"T00:00";return v};
   return '<form class="form" id="eform"><h3>'+TYPES[f.type]+(f.id?" 수정":" 등록")+'</h3><div class="fgrid">'+
     FORMS[f.type].map(([k,l,t,ph])=>'<label class="fld'+(t==="area"||k==="title"?" wide":"")+'" for="f-'+k+'">'+l+
       (t==="area"?'<textarea id="f-'+k+'" placeholder="'+esc(ph||"")+'">'+esc(val(k))+'</textarea>'
@@ -1287,11 +1301,17 @@ async function afterLogin(){
 /* 저장소(data/entries.json)에 새로 정리된 항목을 로그인 계정 저장소로 자동 병합. 지운 항목(hidden)과 같은 제목은 건너뜀 */
 async function repoSync(){
   const r=await fetch("data/entries.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:j.entries;if(!Array.isArray(list))return;
-  const {data,error}=await sb.from("entries").select("type,data");if(error)return;
+  const {data,error}=await sb.from("entries").select("id,type,data,created_at,updated_at");if(error)return;
+  /* 저장소에서 고친 항목(같은 sid)은, 사용자가 사이트에서 손대지 않은 경우에만 내용 갱신 */
+  const bySid={};list.forEach(o=>{if(o&&o.sid)bySid[o.sid]=o});let nUpd=0;
+  for(const x of (data||[])){const d=x.data||{},o=d.sid&&bySid[d.sid];if(!o||d.hidden||d.ack||x.created_at!==x.updated_at)continue;
+    const keys=["title","body","no","from","to","date"],diff=keys.some(k=>String(o[k]||"")!==String(d[k]||""))||JSON.stringify(o.apts||[])!==JSON.stringify(d.apts||[]);
+    if(!diff)continue;const nd=Object.assign({},d);keys.forEach(k=>{if(o[k]!=null)nd[k]=String(o[k])});nd.apts=Array.isArray(o.apts)?o.apts.map(String):[];
+    const u=await sb.from("entries").update({data:nd}).eq("id",x.id);if(!u.error)nUpd++}
   const sids=new Set(),titles=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""))});
   const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&!titles.has(o.type+"|"+o.title)).slice(0,200).map(o=>{const c={sid:String(o.sid)};
     ["title","body","no","from","to","date","due","owner"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
-  if(!add.length)return 0;
+  if(!add.length){if(nUpd)await supaLoad();return nUpd}
   const ins=await sb.from("entries").insert(add);if(ins.error)return;
   await supaLoad();const st=$("#stats");if(st)st.insertAdjacentHTML("afterbegin",'<span class="hint" style="color:var(--accent)">새로 정리된 '+add.length+'건을 불러왔습니다</span>');return add.length;
 }
