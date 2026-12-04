@@ -799,18 +799,22 @@ function routeHit(codes,text){const ro=routeObj();if(!ro)return true;
   return !!text&&(text.includes(pair)||text.includes(rev));
 }
 
-function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set([ro.codes[0],"RKRR","ALL"]):null;
+function mainBase(){const n={};ROUTES.filter(r=>!r.off).forEach(r=>{n[r.dep]=(n[r.dep]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||"RKPK"}
+function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set([mainBase(),"RKRR","ALL"]):null;
   const cs=base?ro.codes.filter(c=>!base.has(c)):ro.codes;
   if((codes||[]).some(c=>cs.includes(c)))return true;
-  const pair=ro.name.replace("-","/").toLowerCase(),rev=ro.name.split("-").reverse().join("/").toLowerCase();
+  const nm=ro.name.split(/[-\/\s]+/),pair=nm.join("/").toLowerCase(),rev=nm.slice().reverse().join("/").toLowerCase();
   return !!text&&(text.includes(pair)||text.includes(rev));
 }
-function activeItems(){return entries("notam").filter(e=>!e.ack&&validStatus(e)[0]==="on").concat(entries("notice").filter(e=>!e.ack&&!noticeEnded(e)&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
+function activeItems(){return entries("notam").filter(e=>!e.ack&&(validStatus(e)[0]==="on"||(validStatus(e)[0]==="soon"&&tMs(e.from)-nowMs()<=3*864e5))).concat(entries("notice").filter(e=>!e.ack&&!noticeEnded(e)&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
 /* AIP·AIRAC: 기준일에 유효한 SUP 중 숙지하지 않은 것. 숙지 표시는 comments에 rec "ack:<레코드 id>"로 저장 */
 function aipAcked(r){return !!(COMMENTS["ack:"+r.id]||[]).length}
-function aipItems(){return RECORDS.filter(r=>statusOf(r)==="active"&&!aipAcked(r)).map(r=>({type:"aip",id:"aip:"+r.id,rid:r.id,title:r.title,no:r.label,apts:[r.apt],_h:r._h,to:r.period&&r.period.end?String(r.period.end).slice(0,10):""}))}
+function curCycle(){const t=refTime();return Object.keys(CYCLES).filter(c=>new Date(CYCLES[c].eff+"T00:00:00Z").getTime()<=t).sort().pop()}
+function aipWatch(r){const st=statusOf(r);if(r.kind==="SUP")return st==="active"||(st==="soon"&&r.period&&new Date(r.period.start).getTime()-refTime()<=7*864e5);
+  if(r.kind==="AMDT")return (st==="perm"&&r.cycle===curCycle())||st==="soon";return false}
+function aipItems(){return RECORDS.filter(r=>aipWatch(r)&&!aipAcked(r)).map(r=>({type:"aip",id:"aip:"+r.id,rid:r.id,title:r.title,no:r.label+(statusOf(r)==="soon"?" (발효 예정)":r.kind==="AMDT"?" (이번 차수 반영)":""),apts:[r.apt],_h:r._h,to:r.period&&r.period.end?String(r.period.end).slice(0,10):""}))}
 function routeImpact(){const act=activeItems().concat(aipItems()),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,e.type==="aip"?e._h:eText(e),true));if(hit.length)m[r.name]=hit});return m}
-function baseImpact(){const bases=new Set(ROUTES.filter(r=>!r.off).map(r=>r.codes[0]).concat(["RKRR"]));return activeItems().concat(aipItems()).filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
+function baseImpact(){const bases=new Set([mainBase(),"RKRR"]);return activeItems().concat(aipItems()).filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
 
 /* ===== AIRAC ===== */
 const airacQ=()=>state.menu==="aip"?state.q.aip:state.q.plan;
@@ -860,7 +864,7 @@ function recHTML(r){
     (cs.length?'<span class="pill cmt">코멘트 '+cs.length+"</span>":"")+
     (aipAcked(r)?'<span class="pill off">숙지함</span>':'')+
     ((airacAll()||state.menu==="plan")?'<span class="meta-r">AIRAC '+r.cycle+'</span>':'')+
-    (statusOf(r)==="active"&&canWrite&&MODE!=="wait"?'<button class="linkbtn" data-aack="'+esc(r.id)+'" style="margin-left:'+((airacAll()||state.menu==="plan")?"8px":"auto")+';font-size:12.5px" title="숙지한 SUP는 Dashboard에서 빠집니다">'+(aipAcked(r)?"숙지 해제":"숙지함")+'</button>':'')+
+    (aipWatch(r)&&canWrite&&MODE!=="wait"?'<button class="linkbtn" data-aack="'+esc(r.id)+'" style="margin-left:'+((airacAll()||state.menu==="plan")?"8px":"auto")+';font-size:12.5px" title="숙지한 SUP는 Dashboard에서 빠집니다">'+(aipAcked(r)?"숙지 해제":"숙지함")+'</button>':'')+
     '</div><p class="title">'+hl(r.title)+"</p>";
   if(cs.length&&tab==="c"){const c=cs[cs.length-1];h+='<button class="latest" data-tab="m" data-rec="'+r.id+'"><b>최근 코멘트</b><span>'+esc(c.text)+"</span></button>"}
   h+='<div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="c" data-rec="'+r.id+'" aria-selected="'+(tab==="c")+'">내용</button>'+
@@ -1026,7 +1030,7 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":"공지")+'</span>'+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<span class="wt">'+esc(e.title||e.no||"")+'</span>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
-  const watch=(base.length?'<div class="wrow"><button class="rn" data-go="plan">기점 공통<small>PUS · RKRR</small></button><div class="witems">'+base.map(item).join("")+'</div></div>':'')+
+  const watch=(base.length?'<div class="wrow"><button class="rn" data-go="plan">기점 공통<small>'+esc((ICAO2IATA[mainBase()]||mainBase())+" · RKRR")+'</small></button><div class="witems">'+base.map(item).join("")+'</div></div>':'')+
     Object.keys(imp).map(n=>'<div class="wrow"><button class="rn" data-goroute="'+esc(n)+'">'+esc(n)+'<small>'+imp[n].length+'건</small></button><div class="witems">'+imp[n].map(item).join("")+'</div></div>').join("")+(()=>{const hitIds=new Set(base.map(e=>e.id));Object.values(imp).forEach(a=>a.forEach(e=>hitIds.add(e.id)));const offR=ROUTES.filter(r=>r.off);const rest=activeItems().filter(e=>!hitIds.has(e.id)&&e.type==="notam"&&!offR.some(r=>routeHitFor(r,e.apts,eText(e),true)));
       return rest.length?'<div class="wrow"><button class="rn" data-go="plan" style="color:var(--fg)">노선 외 공항<small>노선 목록에 없음</small></button><div class="witems">'+rest.map(item).join("")+'</div></div>':''})();
   const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
