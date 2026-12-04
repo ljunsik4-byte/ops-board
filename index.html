@@ -3,7 +3,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 </head><body style="margin:0">
-<title>운항통제실 보드</title>
+<title>My Ops Desk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
@@ -933,7 +933,7 @@ function counts(){
 function renderSide(){
   const c=counts();
   const nav=(id,label,cnt,red)=>'<button class="nav" data-menu="'+id+'" aria-current="'+(state.menu===id)+'">'+ic(id)+'<span>'+label+'</span>'+(cnt?'<span class="cnt'+(red?" red":"")+'">'+cnt+'</span>':'')+'</button>';
-  $("#side").innerHTML='<div class="logo"><i>OC</i>운항통제실 보드</div>'+
+  $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
     '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("irreg","Abnormal",c.irrOpen,false)+
@@ -1254,7 +1254,7 @@ function setupScreen(msg){
     LS.set("board-supa-cfg",{url,key});overlay("");connectSupa()});
 }
 function loginScreen(msg){
-  overlay('<div class="ov"><form class="form ovcard" id="loginform"><div class="logo" style="padding:0"><i>OC</i>운항통제실 보드</div><h3>로그인</h3>'+
+  overlay('<div class="ov"><form class="form ovcard" id="loginform"><div class="logo" style="padding:0"><i>MO</i>My Ops Desk</div><h3>로그인</h3>'+
     '<label class="fld" for="lg-email">이메일<input id="lg-email" type="email" autocomplete="username" required></label>'+
     '<label class="fld" for="lg-pw">비밀번호<input id="lg-pw" type="password" autocomplete="current-password" required></label>'+
     '<div class="row"><button class="btn" type="submit">로그인</button><span class="hint" id="lg-msg" role="alert">'+esc(msg||"")+'</span></div>'+
