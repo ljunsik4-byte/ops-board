@@ -149,6 +149,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
 .tbl tr:last-child td{border-bottom:0}
 .tbl tr.late td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .tbl tr.done td{color:var(--faint)}
+.tbl tr.ackd td{background:var(--sub)}
+.tbl tr.ackd .b{opacity:.7}
 .tbl tr.done .t{text-decoration:line-through}
 .tbl .t{font-weight:500;color:var(--fg)}
 .tbl .b{color:var(--muted);font-size:13px;white-space:pre-wrap;word-break:break-word;margin-top:2px}
@@ -776,9 +778,9 @@ function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set([ro.cod
   const pair=ro.name.replace("-","/").toLowerCase(),rev=ro.name.split("-").reverse().join("/").toLowerCase();
   return !!text&&(text.includes(pair)||text.includes(rev));
 }
-function activeItems(){return entries("notam").filter(e=>validStatus(e)[0]==="on").concat(entries("notice").filter(e=>!(e.to&&dayMs(state.ref)>dayMs(e.to))&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
-function routeImpact(){const act=activeItems(),m={};ROUTES.forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,eText(e),true));if(hit.length)m[r.name]=hit});return m}
-function baseImpact(){const bases=new Set(ROUTES.map(r=>r.codes[0]).concat(["RKRR"]));return activeItems().filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
+function activeItems(){return entries("notam").filter(e=>!e.ack&&validStatus(e)[0]==="on").concat(entries("notice").filter(e=>!e.ack&&!(e.to&&dayMs(state.ref)>dayMs(e.to))&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
+function routeImpact(){const act=activeItems(),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,eText(e),true));if(hit.length)m[r.name]=hit});return m}
+function baseImpact(){const bases=new Set(ROUTES.filter(r=>!r.off).map(r=>r.codes[0]).concat(["RKRR"]));return activeItems().filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
 
 /* ===== AIRAC ===== */
 const airacQ=()=>state.menu==="aip"?state.q.aip:state.q.plan;
@@ -853,8 +855,8 @@ function validStatus(e){const t=dayMs(state.ref);
 function dday(due){return Math.round((dayMs(due)-dayMs(todayISO()))/864e5)}
 function prepPast(e){return e.to?dday(e.to)<0:!!(e.from&&dday(e.from)<0)}
 function aptChips(e){return (e.apts||[]).map(a=>'<span class="aptc">'+hl(a)+"</span>").join("")||'<span class="hint">-</span>'}
-function tb(e){return '<div class="t">'+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>':'')}
-function acts(e){return '<div class="rowacts">'+""+
+function tb(e){return '<div class="t">'+(e.ack?'<span class="pill off" style="margin-right:6px">숙지함</span>':'')+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>':'')}
+function acts(e){return '<div class="rowacts">'+(e.type==="notam"||e.type==="notice"?'<button data-ack="'+esc(e.id)+'" title="숙지한 항목은 Dashboard 주의할 것과 노선 음영에서 빠집니다">'+(e.ack?"숙지 해제":"숙지함")+'</button>':"")+
   '<button data-edit="'+esc(e.id)+'">수정</button><button class="danger" data-del="'+esc(e.id)+'">삭제</button></div>'}
 function ddPill(d,done){if(done)return '<span class="pill off">완료</span>';if(d===null)return '<span class="hint">-</span>';
   return d<0?'<span class="pill late">'+(-d)+'일 지남</span>':d===0?'<span class="pill late">오늘</span>':'<span class="pill '+(d<=3?"chk":"soon")+'">D-'+d+'</span>'}
@@ -873,9 +875,9 @@ function rowHTML(e){
     case "todo":{const d=e.due?dday(e.due):null,late=!e.done&&d!==null&&d<0;
       return '<tr class="'+(late?"late":"")+(e.done?" done":"")+'"><td><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" '+(e.done?"checked":"")+' aria-label="완료"></td><td>'+tb(e)+'</td><td class="nw">'+esc(fmtD(e.due)||"-")+'</td><td>'+ddPill(d,e.done)+'</td><td class="nw">'+hl(e.owner||"-")+'</td><td>'+aptChips(e)+'</td><td>'+acts(e)+'</td></tr>'}
     case "notam":{const st=validStatus(e);
-      return '<tr><td><span class="idp">'+hl(e.no||"-")+'</span></td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.from)||"-")+' ~ '+esc(fmtD(e.to)||"미정")+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
+      return '<tr class="'+(e.ack?"ackd":"")+'"><td><span class="idp">'+hl(e.no||"-")+'</span></td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.from)||"-")+' ~ '+esc(fmtD(e.to)||"미정")+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "notice":{const end=e.to&&dayMs(state.ref)>dayMs(e.to);
-      return '<tr><td>'+tb(e)+by+'</td><td>'+aptChips(e)+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td><span class="pill '+(end?"off":"on")+'">'+(end?"게시 종료":"게시 중")+'</span></td><td>'+acts(e)+'</td></tr>'}
+      return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+tb(e)+by+'</td><td>'+aptChips(e)+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td><span class="pill '+(end?"off":"on")+'">'+(end?"게시 종료":"게시 중")+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "altn":return '<tr><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>';
     case "irreg":return '<tr><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td>'+acts(e)+'</td></tr>';
     case "prep":{const d=e.from?dday(e.from):null,past=prepPast(e);
@@ -993,7 +995,7 @@ function renderHome(){
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":"chk")+'">'+(e.type==="notam"?"NOTAM":"공지")+'</span><span class="wt">'+esc(e.title||e.no||"")+'</span><span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
   const watch=(base.length?'<div class="wrow"><button class="rn" data-go="plan">기점 공통<small>PUS · RKRR</small></button><div class="witems">'+base.map(item).join("")+'</div></div>':'')+
-    Object.keys(imp).map(n=>'<div class="wrow"><button class="rn" data-goroute="'+esc(n)+'">'+esc(n)+'<small>'+imp[n].length+'건</small></button><div class="witems">'+imp[n].map(item).join("")+'</div></div>').join("")+(()=>{const hitIds=new Set(base.map(e=>e.id));Object.values(imp).forEach(a=>a.forEach(e=>hitIds.add(e.id)));const rest=activeItems().filter(e=>!hitIds.has(e.id)&&e.type==="notam");
+    Object.keys(imp).map(n=>'<div class="wrow"><button class="rn" data-goroute="'+esc(n)+'">'+esc(n)+'<small>'+imp[n].length+'건</small></button><div class="witems">'+imp[n].map(item).join("")+'</div></div>').join("")+(()=>{const hitIds=new Set(base.map(e=>e.id));Object.values(imp).forEach(a=>a.forEach(e=>hitIds.add(e.id)));const offR=ROUTES.filter(r=>r.off);const rest=activeItems().filter(e=>!hitIds.has(e.id)&&e.type==="notam"&&!offR.some(r=>routeHitFor(r,e.apts,eText(e),true)));
       return rest.length?'<div class="wrow"><button class="rn" data-go="plan" style="color:var(--fg)">노선 외 공항<small>노선 목록에 없음</small></button><div class="witems">'+rest.map(item).join("")+'</div></div>':''})();
   const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
   $("#body").innerHTML='<div class="kpis">'+
@@ -1058,9 +1060,10 @@ function renderTodoBody(){
   $("#stats").innerHTML="<span>남은 업무 <b>"+c.todos+"</b></span><span>3일 이내 <b>"+c.soon3+"</b></span><span>기한 지남 <b>"+c.late+"</b></span>";
   $("#body").innerHTML=table("todo",a,q?"검색 결과가 없습니다.":v==="done"?"완료한 업무가 없습니다.":"남은 업무가 없습니다. '업무 추가'로 마감 업무를 등록하세요.");
 }
+function ronHTML(){return ROUTES.map(r=>'<button class="chip" type="button" data-ron="'+esc(r.name)+'" aria-pressed="'+(!r.off)+'">'+esc(r.name)+'</button>').join("")}
 function renderSettings(){
-  if($("#routes-ta"))return;
-  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선 필터</h3><p class="hint" style="margin:0">한 줄에 노선 하나씩 "노선명: 관련 ICAO 코드"로 적습니다. 노선을 고르면 이 코드들의 NOTAM·공지·AIRAC만 보입니다. 지금 값은 부산 기점 예시입니다.</p>'+
+  if($("#routes-ta")){const l=$("#ronlist");if(l)l.innerHTML=ronHTML();return}
+  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>사용 중인 노선</h3><p class="hint" style="margin:0">파란색이 사용 중인 노선입니다. 누르면 꺼지고, 꺼진 노선은 Dashboard의 영향 노선·주의할 것에서 빠집니다. Flight planning 노선 필터에서는 그대로 고를 수 있습니다.</p><div class="frow" id="ronlist" style="flex-wrap:wrap;gap:6px">'+ronHTML()+'</div><span class="hint" id="ronmsg"></span></div>'+'<div class="form" style="box-shadow:var(--shadow)"><h3>노선 필터</h3><p class="hint" style="margin:0">한 줄에 노선 하나씩 "노선명: 관련 ICAO 코드"로 적습니다. 노선을 고르면 이 코드들의 NOTAM·공지·AIRAC만 보입니다. 지금 값은 부산 기점 예시입니다.</p>'+
     '<textarea id="routes-ta" rows="14" style="font-variant-numeric:tabular-nums">'+esc(ROUTES.map(r=>r.name+": "+r.codes.join(" ")).join("\n"))+'</textarea>'+
     '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
     '<div class="form" style="box-shadow:var(--shadow)"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p>'+
@@ -1133,7 +1136,10 @@ function init(){
     if(t.dataset.cy){state.cycle=t.dataset.cy;state.q.aip="";const q=$("#q");if(q)q.value="";state.imp.clear();state.cmt=false;render();return}
     if(t.dataset.route!==undefined){state.route=t.dataset.route||null;render();return}
     if(t.id==="rreset"){$("#routes-ta").value=DEFAULT_ROUTES.map(r=>r.name+": "+r.codes.join(" ")).join("\n");return}
-    if(t.id==="rsave"){const list=$("#routes-ta").value.split("\n").map(l=>l.split(":")).filter(p=>p[0].trim()&&p[1]).map(p=>({name:p[0].trim().toUpperCase().slice(0,20),codes:codesOf(p[1])})).slice(0,40);
+    if(t.dataset.ron){const list=ROUTES.map(r=>r.name===t.dataset.ron?Object.assign({},r,{off:!r.off}):r);
+      try{await saveRoutes(list);$("#ronmsg").textContent="저장했습니다."}catch(err){$("#ronmsg").textContent="저장하지 못했습니다."}render();return}
+    if(t.dataset.ack){const x=ENTRIES.find(y=>y.id===t.dataset.ack);if(x)patchEntry(x.id,{ack:!x.ack}).catch(()=>{});return}
+    if(t.id==="rsave"){const list=$("#routes-ta").value.split("\n").map(l=>l.split(":")).filter(p=>p[0].trim()&&p[1]).map(p=>{const name=p[0].trim().toUpperCase().slice(0,20),old=ROUTES.find(r=>r.name===name);return {name,codes:codesOf(p[1]),off:!!(old&&old.off)}}).slice(0,40);
       try{await saveRoutes(list);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
     if(t.dataset.st){state.st=t.dataset.st;render();return}
     if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
@@ -1279,12 +1285,12 @@ async function supaLoad(){
   const [en,cm,st]=await Promise.all([sb.from("entries").select("*").order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle()]);
   if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
   ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
-    from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden);
+    from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,ack:!!d.ack,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden);
   const m={};(cm.data||[]).forEach(r=>{(m[r.rec]=m[r.rec]||[]).push({id:r.id,text:r.text,uid:"me",at:Date.parse(r.created_at)||0})});COMMENTS=m;
   if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=st.data.routes;
   keep(render);
 }
-const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden"];
+const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden","ack"];
 function pick(e){const o={};DATA_KEYS.forEach(k=>{if(e[k]!==undefined)o[k]=e[k]});return o}
 async function supaSave(o,id){
   if(id){const e=ENTRIES.find(x=>x.id===id);const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,o)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error}
@@ -1319,11 +1325,11 @@ async function connect(){return connectSupa();
     if(!snap.metadata.fromCache)clearTimeout(timer);
     ENTRIES=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,type:String(v.type||""),title:String(v.title||""),body:String(v.body||""),no:String(v.no||""),
       apts:Array.isArray(v.apts)?v.apts.map(String):[],from:String(v.from||""),to:String(v.to||""),date:String(v.date||""),due:String(v.due||""),owner:String(v.owner||""),
-      done:!!v.done,closed:!!v.closed,by:typeof v.by==="string"?v.by:"",at:+v.at||0,upd:+v.upd||0}}).filter(e=>TYPES[e.type]);
+      done:!!v.done,closed:!!v.closed,ack:!!v.ack,by:typeof v.by==="string"?v.by:"",at:+v.at||0,upd:+v.upd||0}}).filter(e=>TYPES[e.type]);
     await resolve(ENTRIES.map(e=>e.by));keep(render);
   },()=>{render()});
   db.doc("settings/routes").onSnapshot(snap=>{const v=snap.exists?snap.data():null;
-    if(v&&Array.isArray(v.list)&&v.list.length)ROUTES=v.list.map(r=>({name:String(r.name||""),codes:Array.isArray(r.codes)?r.codes.map(String):[]})).filter(r=>r.name);keep(render)},()=>{});
+    if(v&&Array.isArray(v.list)&&v.list.length)ROUTES=v.list.map(r=>({name:String(r.name||""),codes:Array.isArray(r.codes)?r.codes.map(String):[],off:!!r.off})).filter(r=>r.name);keep(render)},()=>{});
 }
 init();
 </script>
