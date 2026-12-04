@@ -927,7 +927,7 @@ function renderSide(){
     '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("irreg","Abnormal",c.irrOpen,false)+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot"><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
-    (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
+    (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
 }
 function seg(key,items){return '<div class="seg" role="group">'+items.map(([v,l,n])=>'<button data-seg="'+key+'" data-v="'+v+'" aria-pressed="'+(state[key]===v)+'">'+l+(n!==undefined?'<span class="n">'+n+'</span>':'')+'</button>').join("")+'</div>'}
 function sbox(ph){return '<label class="sbox" for="q">'+ic("search")+'<input id="q" type="search" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(curQ())+'"></label>'}
@@ -1111,7 +1111,7 @@ function init(){
   const h=(location.hash||"").slice(1);if(MENU_IDS.includes(h))state.menu=h;
   window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(MENU_IDS.includes(h)&&h!==state.menu)go(h)});
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){e.preventDefault();const g=$("#gq");if(g)g.focus()}});
-  $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
+  $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}if(e.target.id==="syncnow"){const b=e.target;b.textContent="동기화 중…";syncAll().finally(()=>{const x=$("#syncnow");if(x)x.textContent="지금 동기화"});return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
   $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
   $("#view").addEventListener("input",e=>{
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
@@ -1263,15 +1263,18 @@ async function afterLogin(){
 }
 /* 저장소(data/entries.json)에 새로 정리된 항목을 로그인 계정 저장소로 자동 병합. 지운 항목(hidden)과 같은 제목은 건너뜀 */
 async function repoSync(){
-  const r=await fetch("data/entries.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:j.entries;if(!Array.isArray(list))return;
+  const r=await fetch("data/entries.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:j.entries;if(!Array.isArray(list))return;
   const {data,error}=await sb.from("entries").select("type,data");if(error)return;
   const sids=new Set(),titles=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""))});
   const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&!titles.has(o.type+"|"+o.title)).slice(0,200).map(o=>{const c={sid:String(o.sid)};
     ["title","body","no","from","to","date","due","owner"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
-  if(!add.length)return;
+  if(!add.length)return 0;
   const ins=await sb.from("entries").insert(add);if(ins.error)return;
-  await supaLoad();const st=$("#stats");if(st)st.insertAdjacentHTML("afterbegin",'<span class="hint" style="color:var(--accent)">새로 정리된 '+add.length+'건을 불러왔습니다</span>');
+  await supaLoad();const st=$("#stats");if(st)st.insertAdjacentHTML("afterbegin",'<span class="hint" style="color:var(--accent)">새로 정리된 '+add.length+'건을 불러왔습니다</span>');return add.length;
 }
+async function syncAll(){if(MODE!=="supa")return;const n=await repoSync().catch(()=>0);if(!n)await supaLoad()}
+let lastSync=Date.now();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&MODE==="supa"&&Date.now()-lastSync>60000){lastSync=Date.now();syncAll().catch(()=>{})}});
 async function supaLoad(){
   const [en,cm,st]=await Promise.all([sb.from("entries").select("*").order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle()]);
   if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
