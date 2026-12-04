@@ -959,7 +959,7 @@ function renderShell(){
     h='<div class="head"><div><h1>Do list</h1><p>기한 안에 처리할 업무를 마감일 순으로 봅니다. 체크하면 완료로 옮겨집니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("업무, 담당, 공항 검색")+addBtn("업무 추가")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
   }else if(m==="plan"){
-    h='<div class="head"><div><h1>Flight planning</h1><p>메일로 받은 NOTAM, 공지사항, 교체공항 정보. 노선을 고르거나 검색하면 세 가지를 함께 봅니다. AIRAC 변경사항은 AIP 메뉴에서 찾으세요.</p></div>'+dateBtn()+'</div><div id="formslot"></div>'+
+    h='<div class="head"><div><h1>Flight planning</h1><p>메일로 받은 NOTAM, 공지사항, 교체공항 정보. 검색하면 세 가지에서 함께 찾습니다. AIRAC 변경사항은 AIP 메뉴에서 찾으세요.</p></div>'+dateBtn()+'</div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("RJBB, KIX, A4173/26, 탱커링…")+addBtn(state.planView==="notice"?"공지 등록":state.planView==="altn"?"교체공항 등록":"NOTAM 등록")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
   }else if(m==="aip"){
     h='<div class="head"><div><h1>AIP · AIRAC</h1><p>"AIRAC YYMM CYCLE 국내외 변경사항" 결재문서를 1건 단위로 정리했습니다. 검색이나 중요·코멘트 조건은 모든 차수에서 찾습니다.</p></div>'+dateBtn()+'</div>'+
@@ -1016,8 +1016,8 @@ function renderHome(){
     (watch?'<div class="watch">'+watch+'</div>':'<div class="empty">기준일에 유효한 NOTAM·공지가 없습니다.</div>');
 }
 function renderPlanBody(){
-  const q=state.q.plan,combined=!!(q||state.route);
-  $("#filters").innerHTML=routeFilters();
+  state.route=null;const q=state.q.plan,combined=!!q;
+  const fl=$("#filters");fl.innerHTML="";fl.hidden=true;
   const notams=entries("notam").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
   const notices=entries("notice").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const altns=entries("altn").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(a.apts[0]||"").localeCompare(b.apts[0]||""));
@@ -1089,7 +1089,7 @@ async function importEntries(list){
   return add.length;
 }
 function renderHelp(){
-  $("#body").innerHTML='<div class="help"><h3>메뉴</h3><p>Do list는 마감 업무, Flight planning은 메일로 받은 NOTAM·공지사항·교체공항과 노선별 모아보기, AIP는 AIRAC 변경사항, Abnormal은 비정상 운항 기록과 대응 절차입니다. 표의 줄을 더블 클릭하면 내용을 크게 봅니다.</p>'+
+  $("#body").innerHTML='<div class="help"><h3>메뉴</h3><p>Do list는 마감 업무, Flight planning은 메일로 받은 NOTAM·공지사항·교체공항(검색 시 세 가지 모두에서 찾음), AIP는 AIRAC 변경사항, Abnormal은 비정상 운항 기록과 대응 절차입니다. 표의 줄을 더블 클릭하면 내용을 크게 봅니다.</p>'+
     '<h3>다음 AIRAC 차수 추가</h3><p>결재문서 "AIRAC YYMM CYCLE 국내외 변경사항"의 표를 캡처해 AIP 관리 프로젝트에 올리고 "2701 추가해줘"처럼 말씀해 주세요. 1건 단위로 정리해 AIP에 새 차수로 추가합니다. 빨간 "판독 확인"은 캡처 화질 때문에 추정한 부분입니다.</p>'+
     '<h3>저장 위치</h3><p>등록 내용, 코멘트, 노선은 본인 Supabase 저장소에 저장됩니다. 로그인한 본인 계정만 읽고 쓸 수 있고, 어느 PC에서 열어도 같은 내용이 보입니다.</p>'+
     '<h3>단축키</h3><p>"/"를 누르면 왼쪽 전체 검색으로 이동합니다. 전체 검색은 Flight planning에서 NOTAM·공지·교체공항을 함께 찾습니다. AIRAC는 AIP 메뉴에서 검색하세요.</p></div>';
@@ -1138,7 +1138,7 @@ function init(){
   });
   $("#view").addEventListener("click",async e=>{
     const t=e.target.closest("button");if(!t)return;
-    if(t.dataset.goroute!==undefined){state.route=t.dataset.goroute;state.q.plan="";go("plan");return}
+    if(t.dataset.goroute!==undefined){const ro=ROUTES.find(r=>r.name===t.dataset.goroute);state.q.plan=ro&&ro.arr||"";go("plan");return}
     if(t.dataset.go){go(t.dataset.go,t.dataset.sub);return}
     if(t.dataset.menu){go(t.dataset.menu);return}
     if(t.dataset.seg){state[t.dataset.seg]=t.dataset.v;state.form=null;render();return}
