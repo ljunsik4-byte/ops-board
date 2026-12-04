@@ -1,0 +1,1314 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co https://*.supabase.in wss://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+</head><body style="margin:0">
+<title>운항통제실 보드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: 밝은 회색 사이드바(검색 · Work · Others · 하단 상태 카드) + 흰 본문(상단 경로줄 → 제목 → 요약 카드/툴바 → 표).
+   참고 캡처의 SaaS 대시보드 톤. 파랑=주 동작, 초록/주황/빨강=상태, 마젠타=SUP, 노랑=코멘트. */
+:root{
+  --bg:#ffffff; --side:#f6f7f9; --panel:#ffffff; --sub:#f9fafb; --fg:#111827; --muted:#6b7280; --faint:#9ca3af; --line:#e5e7eb; --line-soft:#f0f1f4;
+  --accent:#1570cd; --accent-ink:#ffffff; --accent-soft:#e8f1fb;
+  --ok:#15803d; --ok-soft:#e6f5ec; --warn:#c2410c; --warn-soft:#fff1e6; --red:#dc2626; --red-soft:#fdecec;
+  --sup:#a21caf; --sup-soft:#f7e8fb; --note:#fff6d6; --note-edge:#eab308; --note-ink:#713f12; --off:#6b7280; --off-soft:#f1f2f4;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+  --font:"Inter","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --side:#15181e; --panel:#16191f; --sub:#1b1f26; --fg:#e8eaee; --muted:#9aa3af; --faint:#6b7280; --line:#262b33; --line-soft:#1f232a;
+  --accent:#4c9bf0; --accent-ink:#0b1220; --accent-soft:#16263b;
+  --ok:#4ade80; --ok-soft:#132a1c; --warn:#fb923c; --warn-soft:#33200f; --red:#f87171; --red-soft:#3a1717;
+  --sup:#e879f9; --sup-soft:#33173a; --note:#352d10; --note-edge:#ca9a0a; --note-ink:#fde68a; --off:#9aa3af; --off-soft:#20242b;
+  --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --side:#15181e; --panel:#16191f; --sub:#1b1f26; --fg:#e8eaee; --muted:#9aa3af; --faint:#6b7280; --line:#262b33; --line-soft:#1f232a;
+  --accent:#4c9bf0; --accent-ink:#0b1220; --accent-soft:#16263b;
+  --ok:#4ade80; --ok-soft:#132a1c; --warn:#fb923c; --warn-soft:#33200f; --red:#f87171; --red-soft:#3a1717;
+  --sup:#e879f9; --sup-soft:#33173a; --note:#352d10; --note-edge:#ca9a0a; --note-ink:#fde68a; --off:#9aa3af; --off-soft:#20242b;
+  --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--fg) 35%,transparent);display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.ovcard{width:100%;max-width:400px}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+/* ---------- 사이드바 ---------- */
+.side{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+  padding-block:calc(env(safe-area-inset-top,0px) + 14px) 14px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:12px}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 6px 8px;font-weight:700;font-size:15px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.gsearch{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 8px;color:var(--muted);margin-bottom:6px}
+.gsearch input{flex:1;min-width:0;border:0;background:transparent;font:inherit;padding:8px 0;color:var(--fg);outline:none}
+.gsearch kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--faint)}
+.gsearch:focus-within{border-color:var(--accent)}
+.grp{font-size:12.5px;color:var(--faint);padding:12px 8px 4px}
+.nav{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--muted);font-weight:500}
+.nav:hover{background:var(--panel);color:var(--fg)}
+.nav:focus-visible{outline:2px solid var(--accent)}
+.nav[aria-current="true"]{background:var(--panel);color:var(--fg);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+.nav .cnt{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--faint)}
+.nav .cnt.red{color:var(--red);font-weight:600}
+.side-foot{margin-top:auto;display:grid;gap:10px;padding-top:12px}
+.tipcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.tipcard b{display:block;color:var(--fg);font-size:13px;margin-bottom:2px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--faint)}
+.dot.on{background:var(--ok)}
+
+/* ---------- 본문 ---------- */
+.main{min-width:0;display:flex;flex-direction:column}
+.crumb{height:48px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);position:sticky;top:0;background:var(--bg);z-index:5;
+  padding-top:env(safe-area-inset-top,0px);padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.crumb b{color:var(--fg);font-weight:500}
+.crumb .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.content{padding-block:28px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.inner{max-width:1080px;margin:0 auto;display:grid;gap:20px}
+.inner > *,#body > *{min-width:0}
+.two table.tbl{min-width:480px}
+.head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.head h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:70ch}
+.datebtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 10px;height:36px;color:var(--muted);font-size:13px;background:var(--panel);box-shadow:var(--shadow)}
+.datebtn input{border:0;background:transparent;font:inherit;color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+
+.seg{display:inline-flex;background:var(--off-soft);border-radius:8px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:6px;font-size:13px;color:var(--muted);cursor:pointer;font-weight:500;display:flex;gap:6px;align-items:center}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.seg button .n{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.seg.cycles button{font-variant-numeric:tabular-nums}
+
+/* 요약 카드 */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.kpi{all:unset;cursor:pointer;padding:18px 20px;border-right:1px solid var(--line);display:grid;gap:8px}
+.kpi:last-child{border-right:0}
+.kpi:hover{background:var(--sub)}
+.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.kpi .v{font-size:22px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+.delta{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+.delta.bad{background:var(--red-soft);color:var(--red)}
+.delta.mid{background:var(--warn-soft);color:var(--warn)}
+
+/* 툴바 */
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar h2{margin:0;font-size:17px;font-weight:600;margin-right:auto}
+.sbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 10px;height:36px;background:var(--panel);color:var(--faint);box-shadow:var(--shadow);flex:0 1 300px;min-width:0}
+.sbox input{border:0;background:transparent;font:inherit;color:var(--fg);outline:none;flex:1;min-width:0}
+.sbox:focus-within{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:500;font-size:13.5px;cursor:pointer;box-shadow:var(--shadow)}
+.btn.ghost{background:var(--panel);color:var(--fg);border-color:var(--line)}
+.btn.ghost[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.filters{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;background:var(--sub)}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.frow .k{font-size:12.5px;color:var(--muted);width:44px;flex:none}
+.chip{font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;color:var(--muted)}
+.chip:hover{color:var(--fg)}
+.chip.hit{background:var(--red-soft);color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);font-weight:600}
+.chip.hit[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+.legend{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--red-soft);border:1px solid var(--red)}
+.tbl tbody tr[data-open]{cursor:zoom-in}
+#zoom{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px}
+#zoom .zc{background:var(--panel);color:var(--fg);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(860px,100%);max-height:88vh;overflow:auto;padding:28px 30px;display:grid;gap:14px}
+#zoom .zt{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
+#zoom .zm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+#zoom .zb{font-size:17px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+#zoom .zx{justify-self:end}
+.watch{display:grid;gap:10px}
+.wrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);align-items:start}
+.wrow .rn{all:unset;cursor:pointer;font-weight:600;font-size:14px;color:var(--red);display:grid;gap:4px}
+.wrow .rn small{color:var(--muted);font-weight:400;font-size:12px}
+.wrow .rn:hover{text-decoration:underline}
+.witems{display:grid;gap:6px}
+.witem{display:flex;gap:8px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
+.witem .wt{font-weight:500}
+.witem .wd{color:var(--muted);font-size:12.5px}
+@media (max-width:640px){.wrow{grid-template-columns:minmax(0,1fr)}}
+.chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.chip.k-sup[aria-pressed="true"]{background:var(--sup-soft);color:var(--sup);border-color:var(--sup)}
+.chip.k-note[aria-pressed="true"]{background:var(--note);color:var(--note-ink);border-color:var(--note-edge)}
+.chip.k-imp[aria-pressed="true"]{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.linkbtn{background:none;border:0;padding:0 4px;font-size:12.5px;color:var(--accent);cursor:pointer;font-weight:500}
+.hint{font-size:12.5px;color:var(--faint)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stats b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums;margin-right:2px}
+
+/* 표 */
+.tblwrap{border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--panel);box-shadow:var(--shadow)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+.tbl th{background:var(--sub);color:var(--muted);font-weight:500;font-size:12.5px;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.late td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.tbl tr.done td{color:var(--faint)}
+.tbl tr.done .t{text-decoration:line-through}
+.tbl .t{font-weight:500;color:var(--fg)}
+.tbl .b{color:var(--muted);font-size:13px;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.tbl .nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tfoot td{background:var(--sub);color:var(--muted);font-size:12.5px;padding:10px 14px;border-top:1px solid var(--line)}
+.idp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--panel)}
+.aptc{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:0 6px;border-radius:5px;background:var(--off-soft);margin:0 4px 2px 0}
+.rowacts{display:flex;gap:2px;white-space:nowrap}
+.rowacts button{border:0;background:none;color:var(--muted);font-size:12.5px;padding:2px 6px;border-radius:5px;cursor:pointer}
+.rowacts button:hover{background:var(--off-soft);color:var(--fg)}
+.rowacts button.danger:hover{color:var(--red)}
+.chkbox{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;margin:2px 0 0}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;white-space:nowrap;font-weight:500}
+.pill.on{background:var(--ok-soft);color:var(--ok)}
+.pill.soon{background:var(--accent-soft);color:var(--accent)}
+.pill.off,.pill.perm{background:var(--off-soft);color:var(--off)}
+.pill.chk{background:var(--warn-soft);color:var(--warn)}
+.pill.imp,.pill.late{background:var(--red-soft);color:var(--red)}
+.pill.cmt{background:var(--note);color:var(--note-ink)}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.sec-h{font-size:15px;font-weight:600;margin:6px 0 -6px;display:flex;gap:8px;align-items:baseline}
+.sec-h small{font-weight:500;color:var(--faint);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.two > div{display:grid;gap:10px;align-content:start;min-width:0}
+
+/* AIRAC 카드 */
+.country h3{font-size:13px;font-weight:600;color:var(--muted);margin:6px 0 8px}
+.apt{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow)}
+.apt-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sub)}
+.icao{font-weight:700;font-size:16px;letter-spacing:.03em}
+.iata{font-size:12.5px;color:var(--faint);font-weight:500}
+.aname{font-size:13px;color:var(--muted)}
+.rec{border-top:1px solid var(--line-soft);padding:14px 16px;display:grid;gap:8px;position:relative}
+.apt-h + .rec{border-top:0}
+.rec.has-note{box-shadow:inset 3px 0 0 var(--note-edge);background:var(--note)}
+.rec-h{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;white-space:nowrap}
+.tag.amdt{background:var(--accent-soft);color:var(--accent)}
+.tag.sup{background:var(--sup-soft);color:var(--sup)}
+.tag.route{background:var(--off-soft);color:var(--fg)}
+.meta-r{margin-left:auto;font-size:12px;color:var(--faint)}
+.title{margin:0;font-weight:600;font-size:15px;line-height:1.45}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:5px 10px;font-size:13px;color:var(--muted);cursor:pointer;margin-bottom:-1px;font-weight:500}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab .n{font-size:11.5px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--off-soft)}
+.tab .n.hot{background:var(--note-edge);color:#fff}
+.pane{display:grid;gap:8px}
+.period{font-size:13px;font-variant-numeric:tabular-nums;font-weight:500}
+.period .k{color:var(--muted);font-weight:400;margin-right:6px}
+ul.d{margin:0;padding-left:18px;font-size:13.5px}
+ul.d ul{padding-left:18px;margin:2px 0}
+.phases{display:grid;gap:6px}
+.phase{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;background:var(--panel)}
+.phase.now{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.phase .ph{font-size:12.5px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}
+.phase ul{margin:4px 0 0;padding-left:18px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.refs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.reflink{font-size:12px;font-weight:500;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 9px;cursor:pointer;color:var(--accent)}
+.ocr{font-size:12.5px;color:var(--red)}
+.ocr b{margin-right:6px}
+.latest{font-size:13px;color:var(--note-ink);display:flex;gap:6px;align-items:baseline;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.latest b{white-space:nowrap}
+.latest span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.clist{display:grid;gap:8px}
+.cm{background:var(--panel);border:1px solid var(--note-edge);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.cm .meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:2px}
+.cm .meta button{margin-left:auto;background:none;border:0;font-size:12px;color:var(--muted);cursor:pointer;padding:0}
+.cm p{margin:0;white-space:pre-wrap;word-break:break-word}
+.cform{display:grid;gap:6px}
+textarea,.fld input{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);width:100%}
+textarea{min-height:64px;resize:vertical}
+textarea:focus,.fld input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cform .row,.form .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;box-shadow:0 4px 16px rgba(16,24,40,.08)}
+.form h3{margin:0;font-size:16px;font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.fld{display:grid;gap:5px;font-size:12.5px;color:var(--muted);font-weight:500;min-width:0}
+.fld.wide{grid-column:1/-1}
+mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
+.help{display:grid;gap:12px;max-width:72ch;font-size:14px;color:var(--muted)}
+.help h3{color:var(--fg);font-size:15px;margin:8px 0 0}
+.foot{font-size:12px;color:var(--faint)}
+
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;padding-block:calc(env(safe-area-inset-top,0px) + 10px) 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .side .logo{width:100%;padding-bottom:2px}.gsearch{width:100%}
+  .grp,.side-foot{display:none}
+  .nav{padding:6px 10px}
+  .crumb{position:static}
+  .content,.crumb{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="app">
+  <aside class="side" id="side" aria-label="메뉴"></aside>
+  <div class="main">
+    <div class="crumb"><span id="crumb"></span><div class="r"><span class="hint" id="clock"></span></div></div>
+    <main class="content"><div class="inner" id="view"></div></main>
+  </div>
+</div>
+
+<script src="supabase.js"></script>
+<script>
+const CYCLES = {
+  "2612": { eff: "2026-11-26", route: "없음", source: "AIRAC 2612 CYCLE 국내외 변경사항" }
+};
+
+const APT = {
+  RKPU:{iata:"USN",name:"울산",country:"한국"},
+  RKPK:{iata:"PUS",name:"김해(부산)",country:"한국"},
+  RKTU:{iata:"CJJ",name:"청주",country:"한국"},
+  RJBB:{iata:"KIX",name:"간사이(오사카)",country:"일본"},
+  RJFF:{iata:"FUK",name:"후쿠오카",country:"일본"},
+  RJOM:{iata:"MYJ",name:"마쓰야마",country:"일본"},
+  ZLXY:{iata:"XIY",name:"시안 셴양",country:"중국"},
+  ZSQD:{iata:"TAO",name:"칭다오 자오둥",country:"중국"},
+  ZBHH:{iata:"HET",name:"후허하오터",country:"중국"},
+  VHHH:{iata:"HKG",name:"홍콩",country:"홍콩"},
+  VVTS:{iata:"SGN",name:"호찌민 떤선녓",country:"베트남"},
+  VTCC:{iata:"CNX",name:"치앙마이",country:"태국"}
+};
+
+const RECORDS = [
+ {id:"2612-RKPU-1",cycle:"2612",apt:"RKPU",kind:"AMDT",no:"11/26",label:"AIRAC AIP AMDT 11/26",
+  title:"RNP Y RWY 18, VOR RWY 18 접근 절차 폐지",
+  details:["FAA 기준 기존 절차 폐지 및 ICAO PANS-OPS 기준 신규 절차 발간 예정 (예정일: '27.03.18)","사용 가능 RWY 18 접근 절차: RNP Z(AR)"],
+  check:false},
+ {id:"2612-RKPK-1",cycle:"2612",apt:"RKPK",kind:"AMDT",no:"11/26",label:"AIRAC AIP AMDT 11/26",
+  title:"Radar Procedure(PAR approach) 폐지",details:[],check:false},
+ {id:"2612-RKTU-1",cycle:"2612",apt:"RKTU",kind:"AMDT",no:"11/26",label:"AIRAC AIP AMDT 11/26",
+  title:"Radar 절차 폐지, RCF 절차 개정, Speed Restriction 신설",
+  details:["Radar Procedure(ASR, PAR approach) 폐지","ICAO 기준 전환에 따른 Radio Communication Failure Procedure 개정","Speed Restriction 신설"],
+  check:false},
+ {id:"2612-RKTU-2",cycle:"2612",apt:"RKTU",kind:"SUP",no:"88/26",label:"AIRAC AIP SUP 88/26",
+  title:"장비 교체 공사에 따른 CHO VOR/DME 한시적 운용 중단",
+  details:["영향: RADAR 1C/D SID 사용 가능"],
+  period:{text:"'26.09.30 1600Z ~ '27.09.01 1600Z",start:"2026-09-30T16:00Z",end:"2027-09-01T16:00Z"},
+  refs:[{rel:"내용 정정",no:"SUP 71/26",note:"기존 SUP 71/26의 RADAR 1C/D SID 사용 불가 내용을 정정"}],
+  check:false},
+ {id:"2612-RJBB-1",cycle:"2612",apt:"RJBB",kind:"SUP",no:"258/26",label:"AIRAC AIP SUP 258/26",
+  title:"공사에 따른 RWY 06L/24R ILS/LOC 접근 절차 한시적 사용 제한",
+  details:[],
+  notes:["RWY 06L/24R는 주로 이륙용으로 사용"],
+  period:{text:"WIE ~ '27.12.22 1500Z",start:"2026-11-26T00:00Z",end:"2027-12-22T15:00Z"},
+  phases:[
+   {label:"(1) WIE ~ '27.01.20 1500Z",start:"2026-11-26T00:00Z",end:"2027-01-20T15:00Z",items:[
+     "RWY 06L: ILS Z/Y CAT I & II 사용 불가, LOC Z/Y 사용 가능 (GP, IM 06L U/S)",
+     "RWY 24R: ILS Z/Y CAT I & II 및 LOC Z/Y 모두 사용 불가 (LOC, GP, DME, IM 24R U/S)"]},
+   {label:"(2) '27.01.20 1500Z ~ '27.09.29 1500Z",start:"2027-01-20T15:00Z",end:"2027-09-29T15:00Z",items:[
+     "RWY 06L: ILS Z/Y CAT I & II 및 LOC Z/Y 모두 사용 불가 (LOC, GP, DME, IM 06L U/S)",
+     "RWY 24R: ILS Z/Y CAT I & II 사용 불가, LOC Z/Y 사용 가능 (GP, IM U/S & LOC, DME 사용 가능)"]},
+   {label:"(3) '27.09.29 1500Z ~ '27.12.22 1500Z",start:"2027-09-29T15:00Z",end:"2027-12-22T15:00Z",items:[
+     "RWY 06L: 정상 사용 가능",
+     "RWY 24R: ILS Z/Y CAT I & II 사용 불가, LOC Z/Y 사용 가능 (GP, IM U/S & LOC, DME 사용 가능)"]}
+  ],
+  refs:[{rel:"대체(수정 발부)",no:"SUP 218/26",note:"기간 변경에 따라 SUP 218/26을 수정 발부"}],
+  ocr:["시작일이 WIE(즉시)로만 적혀 있어 사이클 발효일 '26.11.26로 가정했습니다."],
+  check:false},
+ {id:"2612-RJFF-1",cycle:"2612",apt:"RJFF",kind:"SUP",no:"272/26",label:"AIP SUP 272/26",
+  title:"공사에 따른 West Apron 한시적 폐쇄",
+  details:[],
+  notes:["F1263/26 NOTAM 및 「[운항통제실] 일본 후쿠오카 공항(RJFF/FUK) 주기장 공사 및 운영 변경 안내」 크루월드 게시글 참고"],
+  period:{text:"'26.11 ~ '26.12",start:"2026-11-01T00:00Z",end:"2026-12-31T23:59Z",approx:true},
+  ocr:["원문 기간이 월 단위('26.11 ~ '26.12)라 11월 1일~12월 31일로 계산했습니다."],
+  check:false},
+ {id:"2612-RJOM-1",cycle:"2612",apt:"RJOM",kind:"SUP",no:"275/26",label:"AIP SUP 275/26",
+  title:"공사에 따른 TWY T4, T5 한시적 폐쇄",
+  details:["TWY T4 폐쇄: '26.11 ~ '27.01","TWY T5 폐쇄: '27.01 ~ '27.02"],
+  notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.11 ~ '27.02",start:"2026-11-01T00:00Z",end:"2027-02-28T23:59Z",approx:true},
+  refs:[{rel:"대체(수정 발부)",no:"SUP 208/26",note:"기간 변경에 따라 SUP 208/26을 수정 발부"}],
+  ocr:["원문 기간이 월 단위라 '26.11.01~'27.02.28로 계산했습니다."],
+  check:false},
+ {id:"2612-ZLXY-1",cycle:"2612",apt:"ZLXY",kind:"AMDT",no:"12/26",label:"AIP AMDT 12/26",
+  title:"RWY 05L/23R 개방 이후 유도로 진입 경로 및 오진입 시 조치 절차 신설",
+  details:["유도로 오진입 시 RWY 05L 또는 RWY 23R에 재진입하여 계류장으로 이동해야 함","세부 사항은 공항 차트 내 Note 사항 참조"],
+  check:true},
+ {id:"2612-ZLXY-2",cycle:"2612",apt:"ZLXY",kind:"AMDT",no:"12/26",label:"AIP AMDT 12/26",
+  title:"지상 차트(Airport Chart 및 Ground Movement Chart) 개정",
+  details:["공사 및 폐쇄구역 현행화","RWY Holding Position 추가","Taxiing 절차 개정"],
+  check:true},
+ {id:"2612-ZSQD-1",cycle:"2612",apt:"ZSQD",kind:"AMDT",no:"12/26",label:"AIP AMDT 12/26",
+  title:"RWY 16/34 Slope 정보 개정",
+  details:["RWY 16: NIL → 0.04%(1,189M) / 0%(30M) / -0.03%(2,381M)","RWY 34: NIL → 0.03%(2,381M) / 0%(30M) / -0.04%(1,189M)"],
+  ocr:["경사도 수치(0.04%, -0.03% 등)와 구간 길이는 작은 글씨라 원문과 대조가 필요합니다."],
+  check:false},
+ {id:"2612-ZSQD-2",cycle:"2612",apt:"ZSQD",kind:"AMDT",no:"12/26",label:"AIP AMDT 12/26",
+  title:"주기장 변경",details:["#133A, #133B 폐지","#133 신설"],check:false},
+ {id:"2612-ZBHH-1",cycle:"2612",apt:"ZBHH",kind:"AMDT",no:"12/26",label:"AIP AMDT 12/26",
+  title:"후허하오터 셩러 신공항 개항 및 기존 공항 폐쇄",
+  details:[
+   "신공항 명칭: Hohhot Shengle Airport (후허하오터 셩러 공항)",
+   "ICAO/IATA Code: ZBHH/HET (기존과 동일)",
+   "위치: 기존 공항 기준 남서쪽 약 46KM 지점",
+   "공항운영시간: H24",
+   "소방등급: CAT 9",
+   ["활주로 제원","RWY 07/25: 3,800M X 45M (PCR 1050/R/B/W/T, CONC)","RWY 08/26: 3,400M X 45M (PCR 1050/R/B/W/T, CONC)"],
+   ["등화시설","RWY 07, 08: PALS(CAT I), PAPI, RTHL, RCLL, REDL, RENL","RWY 25, 26: PALS(CAT II), PAPI, RTHL, RCLL, REDL, RENL"]
+  ],
+  check:true},
+ {id:"2612-VHHH-1",cycle:"2612",apt:"VHHH",kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"RWY 07L/25R 및 RWY 07R/25L Independent Parallel Approaches 절차 신설",
+  details:["RWY 07L/25R: ILS, RNP 등 계기접근 절차 적용","RWY 07R/25L: RNP AR 절차 적용"],
+  notes:["운영시간 및 예상 계기접근 절차는 Arrival ATIS를 통해 고시 예정","당사 홍콩공항 RNP AR 미인가"],
+  check:false},
+ {id:"2612-VHHH-2",cycle:"2612",apt:"VHHH",kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"Hong Kong Director Frequency (120.1 MHz) 추가",details:[],check:false},
+ {id:"2612-VHHH-3",cycle:"2612",apt:"VHHH",kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"비행절차 개정 (STAR, APP)",
+  details:[["STAR","RNAV ABBEY/BETTY/CANTO/SIERA 1E 신설"],
+           ["APP","RNP X RWY 07R(AR) 절차 신설","RNP Z/Y RWY 07R(AR) OCA(H) 상향: 430(410) → 490(463)"]],
+  ocr:["OCA(H) 수치 430(410) → 490(463)은 작은 글씨라 원문과 대조가 필요합니다."],
+  check:true},
+ {id:"2612-VVTS-1",cycle:"2612",apt:"VVTS",kind:"SUP",no:"60/26",label:"AIP SUP 60/26",
+  title:"RWY 25R 시단 동측 공사에 따른 야간 활주로 및 유도로 한시적 폐쇄",
+  details:[],
+  notes:["A4304~11/26 NOTAM 참고"],
+  period:{text:"'26.11.06 0700Z ~ '26.12.25 1700Z",start:"2026-11-06T07:00Z",end:"2026-12-25T17:00Z"},
+  phases:[
+   {label:"(1) Area 1 · '26.11.10 ~ '26.12.09, 1800~2300Z DAILY",start:"2026-11-10T18:00Z",end:"2026-12-09T23:00Z",items:[
+     "위치: RWY 25R 시단 동측 남쪽 부지 (TWY P1 동편 인접, RCL 최소 70M 이격 구역)",
+     "영향: RWY 25R/07L CLSD, TWY P1~P6 CLSD",
+     "영향: ILS/DME RWY 25R U/S, 폐쇄구역 Lighting System OFF"]},
+   {label:"(2) Area 2 · '26.11.06 0700Z ~ '26.12.25 1700Z",start:"2026-11-06T07:00Z",end:"2026-12-25T17:00Z",items:[
+     "위치: AREA 1 남측 인접 외곽 부지 (RWY 25R 시단 동측, RCL 최소 160M 이격 구역)",
+     "영향: 활주로 및 유도로 정상 운영 (운항 영향 없음)"]}
+  ],
+  ocr:["NOTAM 번호 'A4304~11/26'은 범위 표기인지 확인이 필요합니다.","Area 1 폐쇄는 매일 1800~2300Z에만 해당합니다. 기간 안이라도 그 시간 밖은 정상입니다."],
+  check:false},
+ {id:"2612-VTCC-1",cycle:"2612",apt:"VTCC",kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"지상 차트(Aircraft Parking/Docking Chart) 개정",
+  details:["#14~#15 주기장 사이 Guide Line Marking 삭제"],
+  check:true}
+];
+
+/* ===== 2606~2611 추가 (2026-12-03) ===== */
+Object.assign(CYCLES,{
+  "2606":{eff:"2026-06-11",route:"있음 (PUS/XIY)",source:"AIRAC 2606 CYCLE 국내외 변경사항"},
+  "2607":{eff:"2026-07-09",route:"없음",source:"AIRAC 2607 CYCLE 국내외 변경사항"},
+  "2608":{eff:"2026-08-06",route:"없음",source:"AIRAC 2608 CYCLE 국내외 변경사항"},
+  "2609":{eff:"2026-09-03",route:"없음",source:"AIRAC 2609 CYCLE 국내외 변경사항"},
+  "2610":{eff:"2026-10-01",route:"있음 (CXR/PUS, CEB/PUS)",source:"AIRAC 2610 CYCLE 국내외 변경사항"},
+  "2611":{eff:"2026-10-29",route:"없음",source:"AIRAC 2611 CYCLE 국내외 변경사항"}
+});
+Object.assign(APT,{
+  "항로":{iata:"",name:"당사 항로 변경",country:"항로"},
+  "ALL":{iata:"",name:"국내 전 공항",country:"한국"},
+  RKSI:{iata:"ICN",name:"인천",country:"한국"},
+  RKSS:{iata:"GMP",name:"김포",country:"한국"},
+  RKPC:{iata:"CJU",name:"제주",country:"한국"},
+  RKRR:{iata:"",name:"인천 FIR",country:"한국"},
+  RJAA:{iata:"NRT",name:"나리타",country:"일본"},
+  RJCC:{iata:"CTS",name:"신치토세(삿포로)",country:"일본"},
+  RJSS:{iata:"SDJ",name:"센다이",country:"일본"},
+  RJGG:{iata:"NGO",name:"주부(나고야)",country:"일본"},
+  RJJJ:{iata:"",name:"후쿠오카 FIR (원문 ENR / RJJJ FIR)",country:"일본"},
+  "ENR-CN":{iata:"",name:"중국 항로(ENR)",country:"중국"},
+  ZBSJ:{iata:"SJW",name:"스자좡",country:"중국"},
+  ZGGG:{iata:"CAN",name:"광저우 바이윈",country:"중국"},
+  ZYYJ:{iata:"YNJ",name:"옌지",country:"중국"},
+  "ZBPE/ZYSH/ZSHA":{iata:"",name:"베이징·선양·상하이 FIR",country:"중국"},
+  VMMC:{iata:"MFM",name:"마카오",country:"마카오"},
+  RCKH:{iata:"KHH",name:"가오슝",country:"대만"},
+  RCTP:{iata:"TPE",name:"타이베이 타오위안",country:"대만"},
+  RCSS:{iata:"TSA",name:"타이베이 쑹산",country:"대만"},
+  RCAA:{iata:"",name:"타이베이 FIR",country:"대만"},
+  VVDN:{iata:"DAD",name:"다낭",country:"베트남"},
+  VTBS:{iata:"BKK",name:"방콕 수완나품",country:"태국"},
+  RPSP:{iata:"TAG",name:"보홀 팡라오",country:"필리핀"},
+  RPLC:{iata:"CRK",name:"클라크",country:"필리핀"},
+  RPLL:{iata:"MNL",name:"마닐라",country:"필리핀"},
+  RPHI:{iata:"",name:"마닐라 FIR",country:"필리핀"},
+  WADD:{iata:"DPS",name:"발리 덴파사르",country:"인도네시아"},
+  WADL:{iata:"LOP",name:"롬복",country:"인도네시아"}
+});
+const VMMC_WIN=["'26.10.24 ~ '27.01.28","'27.02.13 ~ '28.01.17","'28.02.01 ~ '29.02.04","'29.02.20 ~ '29.10.26"];
+const VMMC_PH=[["2026-10-24","2027-01-28"],["2027-02-13","2028-01-17"],["2028-02-01","2029-02-04"],["2029-02-20","2029-10-26"]]
+  .map((d,i)=>({label:VMMC_WIN[i]+" · 매일 1600~2359Z",start:d[0]+"T16:00Z",end:d[1]+"T23:59Z",items:["야간 활주로 폐쇄"]}));
+const VMMC_LIMIT=[["운항 제한 사항","폐쇄 기간 중 회항 및 비상상황 발생 시에도 활주로 개방 불가","비행계획서상 교체공항 지정 불가"]];
+
+RECORDS.push(
+ /* ---------- 2606 ---------- */
+ {id:"2606-ROUTE-1",cycle:"2606",apt:"항로",kind:"ROUTE",no:"",label:"항로 변경",
+  title:"PUS/XIY (PUSXIY2) 항로 변경: AGVUR → OVKOM",
+  details:["(기존) …VYK B215 AGVUR W287 MENED W276 LOVRA ZLXY","(변경) …VYK B215 OVKOM W287 MENED W276 LOVRA ZLXY"],
+  notes:["중국 ENR AIP AMDT 06/26 (B215, W287 FIX 변경)과 연동"],check:false},
+ {id:"2606-RKPK-1",cycle:"2606",apt:"RKPK",kind:"SUP",no:"40/26",label:"AIRAC AIP SUP 40/26",
+  title:"장비 교체에 따른 Busan VORTAC(PSN) 한시적 운용 중단",
+  details:[["영향: 일부 SID 내 Transition 사용 불가","SOORO 2 SID: BESNA, BUSAN(PSN), ENGOT, KALOD Transition 사용 불가","⇒ SOORO FIX 이후 RADAR VECTOR 제공"]],
+  period:{text:"'26.06.10 1600Z ~ '26.12.31 1600Z",start:"2026-06-10T16:00Z",end:"2026-12-31T16:00Z"},check:false},
+ {id:"2606-RJFF-1",cycle:"2606",apt:"RJFF",kind:"AMDT",no:"05/26",label:"AIRAC AIP AMDT 05/26",
+  title:"지상이동(TAXIING) 절차 개정: Runway Crossing Taxi Procedures for ILS Signal Protection",
+  details:[["세부 절차","RWY 34R ILS 접근 시: E10 → C8 → W9 또는 E7 → C5 → W6","RWY 16L ILS 접근 시: W3 → C2 → E4 또는 W6 → C5 → E7"]],check:false},
+ {id:"2606-RJCC-1",cycle:"2606",apt:"RJCC",kind:"AMDT",no:"05/26",label:"AIRAC AIP AMDT 05/26",
+  title:"Conventional SID 사용 시 Take Off Minima 세분화",details:[],notes:["상세 내용 첨부파일 참고"],check:true},
+ {id:"2606-RJCC-2",cycle:"2606",apt:"RJCC",kind:"AMDT",no:"05/26",label:"AIRAC AIP AMDT 05/26",
+  title:"비행절차(SID/STAR/APP) 전면 개정",
+  details:[["SID","DALBI ONE (RNAV1) → DALBI TWO (RNAV1)","SAVIT TWO → SAVIT THREE","VAR 및 Procedure Course 변경"],
+   ["STAR","YOTEI SOUTH (RNAV1) → NAVER 1Y (RNAV1)","YUNEY SOUTH (RNAV1) → NAVER 1P (RNAV1)","Holding Procedure 변경","다수 FIX 신설 및 폐지"],
+   ["APP","ILS Z or LOC Z RWY01L/01R → ILS Z or LOC RWY01L/01R","ILS Y or LOC Y RWY01L/01R → ILS Y RWY01L/01R (LOC 절차 분리/폐지)","ILS Y or LOC Y RWY19R (CAT II & III) → ILS Y RWY19R (CAT II & III) (LOC 절차 분리/폐지)","Missed Approach 및 Holding Procedure 변경","다수 FIX 신설 및 폐지"]],
+  check:true},
+ {id:"2606-RJJJ-1",cycle:"2606",apt:"RJJJ",kind:"SUP",no:"104/26",label:"AIP SUP 104/26",
+  title:"ROCKET(H3) 발사 관련 공역 통제",details:["영향: PUS/GUM 항로상 영향 발생 시 우회항로 사용 예정"],notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.06.11 ~ '26.08.31",start:"2026-06-11T00:00Z",end:"2026-08-31T23:59Z",approx:true},
+  ocr:["원문 공항 칸이 'ENR'로 적혀 있어 후쿠오카 FIR(RJJJ)로 묶었습니다."],check:false},
+ {id:"2606-ENRCN-1",cycle:"2606",apt:"ENR-CN",kind:"AMDT",no:"06/26",label:"AIP AMDT 06/26",
+  title:"B215 항로 내 FIX 변경 (AGVUR → OVKOM)",
+  details:["(기존) …ADBES SUMSO TOKUD AGVUR KAPDO OMKAK LEBOM…","(변경) …ADBES SUMSO TOKUD OVKOM KAPDO OMKAK LEBOM…"],
+  notes:["상기 PUS/XIY 항로 변경사항 참조"],check:false},
+ {id:"2606-ENRCN-2",cycle:"2606",apt:"ENR-CN",kind:"AMDT",no:"06/26",label:"AIP AMDT 06/26",
+  title:"W287 항로 내 FIX 변경 (AGVUR → OVKOM)",
+  details:["(기존) AGVUR ISDAK PARGI MENED","(변경) OVKOM ISDAK PARGI MENED"],notes:["상기 PUS/XIY 항로 변경사항 참조"],check:false},
+ {id:"2606-ZBSJ-1",cycle:"2606",apt:"ZBSJ",kind:"AMDT",no:"06/26",label:"AIP AMDT 06/26",
+  title:"비행절차(SID/STAR/APP) 개정",details:[],notes:["상세 내용 첨부파일 참고"],check:true},
+
+ /* ---------- 2607 ---------- */
+ {id:"2607-ALL-1",cycle:"2607",apt:"ALL",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",
+  title:"각 공항 항공정보실(AIS) → 항공교통업무취급소(ARO) 명칭 변경",details:[],notes:["조직 개편에 따른 명칭 변경으로 업무 변경 없음"],check:false},
+ {id:"2607-RKSI-1",cycle:"2607",apt:"RKSI",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",title:"Hot Spot 1~3 위치 변경",details:[],check:true},
+ {id:"2607-RKTU-1",cycle:"2607",apt:"RKTU",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",title:"ILS Z & LOC Z RWY 06L Missed Approach 절차 개정",details:[],check:true},
+ {id:"2607-RJAA-1",cycle:"2607",apt:"RJAA",kind:"AMDT",no:"13/26",label:"AIP AMDT 13/26",
+  title:"Intersection Departure 가용 활주로 길이 및 Landing 후 Exit TWY 기준 거리 변경",
+  details:[["Intersection Departure 시 사용 가능 활주로 길이 변경","RWY 34L (TWY A9): 3,630M → 3,620M","RWY 16L (TWY B2): 2,030M → 2,020M"],
+   ["Landing 후 Exit TWY 기준 거리 변경","RWY 34R (TWY B2): 2,030M → 2,020M"]],check:false},
+ {id:"2607-RJSS-1",cycle:"2607",apt:"RJSS",kind:"AMDT",no:"07/26",label:"AIRAC AIP AMDT 07/26",title:"SID/STAR/APP 절차 전면 개정",details:[],notes:["상세 내용 첨부파일 참고"],check:true},
+ {id:"2607-RJSS-2",cycle:"2607",apt:"RJSS",kind:"SUP",no:"131/26",label:"AIRAC AIP SUP 131/26",
+  title:"공사로 인한 Sendai VOR/DME(SDE) 한시적 사용 불가",
+  details:["대체 절차: Miyagi VOR/DME(MGE)",["영향","Sendai reversal 6 Departure 절차 변경","ILS Y or LOC Y & VOR RWY 27 절차 변경"]],
+  period:{text:"'26.07.08 1500Z ~ '26.12.23 1500Z",start:"2026-07-08T15:00Z",end:"2026-12-23T15:00Z"},check:false},
+ {id:"2607-RJBB-1",cycle:"2607",apt:"RJBB",kind:"SUP",no:"99/26",label:"AIRAC AIP SUP 99/26",
+  title:"공사로 인한 ILS-GP & IM 06L 한시적 사용 불가",
+  details:[["영향","ILS Z/Y RWY 06L CAT I & CAT II 절차 사용 불가","LOC Z/Y RWY 06L 절차 사용 가능"]],
+  period:{text:"'26.07.08 1500Z ~ '27.08.04 1500Z",start:"2026-07-08T15:00Z",end:"2027-08-04T15:00Z"},check:false},
+ {id:"2607-RJCC-1",cycle:"2607",apt:"RJCC",kind:"SUP",no:"166/26",label:"AIP SUP 166/26",
+  title:"공사로 인한 TWY B10, B10S 한시적 폐쇄",details:[],notes:["세부 일정은 별도 NOTAM 발부 예정"],
+  period:{text:"'26.08 ~ '26.11 (H24)",start:"2026-08-01T00:00Z",end:"2026-11-30T23:59Z",approx:true},
+  ocr:["원문 기간이 월 단위라 '26.08.01~'26.11.30으로 계산했습니다."],check:false},
+ {id:"2607-ZLXY-1",cycle:"2607",apt:"ZLXY",kind:"AMDT",no:"07/26",label:"AIP AMDT 07/26",
+  title:"Intersection Departure 시 TORA/TODA/ASDA 추가",
+  details:["RWY 05L (TWY A9): 3,200M","RWY 23R (TWY A2): 3,100M","RWY 06L (TWY M13): 3,600M","RWY 06L (TWY M12): 3,200M","RWY 24R (TWY M2): 3,600M","RWY 24R (TWY M3): 3,450M","RWY 24R (TWY M4): 3,200M"],
+  ocr:["활주로 길이 수치는 작은 글씨라 원문과 대조가 필요합니다."],check:false},
+ {id:"2607-VHHH-1",cycle:"2607",apt:"VHHH",kind:"AMDT",no:"07/26",label:"AIRAC AIP AMDT 07/26",
+  title:"RNP 1 수행 불가 시 RNAV 1 전환 절차 신설",
+  details:["적용 조건: RNP 수행 불가 또는 GNSS 신호 상실 시",
+   ["절차","RNAV 1(DME/DME/IRU) 항법으로 전환 후 ATC에 \"UNABLE RNP 1 (due to reason)\" 즉시 보고","출발 전 발생 시 Delivery에 최초 보고 후 Non-RF RNP 1 SID 수행"],
+   ["제한사항","TD DME 사용 불가 시 RNAV 1 (DME/DME/IRU) 백업 항법 적용 불가"]],check:true},
+ {id:"2607-VTBS-1",cycle:"2607",apt:"VTBS",kind:"AMDT",no:"07/26",label:"AIRAC AIP AMDT 07/26",
+  title:"접근 절차 내 고도 변경",
+  details:["ILS or LOC Z & RNP RWY 19: LAVOG, 3,000FT → 2,500FT","ILS or LOC Z & RNP RWY 20L: RUMAD, 4,000FT → 3,500FT","RNP RWY 20R: ANORU, 4,000FT → 3,500FT"],
+  notes:["A1683/26 NOTAM으로 05/15부터 선적용 중"],check:true},
+
+ /* ---------- 2608 ---------- */
+ {id:"2608-RKPC-1",cycle:"2608",apt:"RKPC",kind:"SUP",no:"56/26",label:"AIRAC AIP SUP 56/26",
+  title:"장비 교체로 인한 ILS/DME RWY 07 한시적 사용 불가",
+  details:[["영향","ILS Y/Z or LOC Y/Z RWY 07 CAT I & II 절차 사용 불가","RWY 07 이륙 최저치 상향: RVR 125M → 150M"]],
+  notes:["8/3 1400Z부 사전 NOTAM 발부 및 적용 중"],
+  period:{text:"'26.08.05 1600Z ~ '27.04.14 1600Z",start:"2026-08-05T16:00Z",end:"2027-04-14T16:00Z"},check:false},
+ {id:"2608-RCKH-1",cycle:"2608",apt:"RCKH",kind:"AMDT",no:"03/26",label:"AIRAC AIP AMDT 03/26",
+  title:"TWY 명칭 변경 및 신설, Centerline Lights 신설, HOT SPOT 개정",
+  details:["Rapid Exit TWY D, F 신설",["명칭 변경","J → B","B → C","C → E","D → G","E → H","F → J"],
+   "TWY C, E, G, H, J, S Centerline Lights 신설",["HOT SPOT 개정","1, 2 개정","3~5 삭제"]],check:true},
+ {id:"2608-WADD-1",cycle:"2608",apt:"WADD",kind:"AMDT",no:"178",label:"AIRAC AIP AMDT 178",
+  title:"비행절차 개정",
+  details:["STAR: KIDUL 2A RNAV → KIDUL 2B RNAV, 절차명 변경","APP: VOR RWY 09 및 VOR RWY 27 절차 개정"],check:true},
+
+ /* ---------- 2609 ---------- */
+ {id:"2609-RKTU-1",cycle:"2609",apt:"RKTU",kind:"AMDT",no:"08/26",label:"AIRAC AIP AMDT 08/26",
+  title:"비행절차 설계 기준 변경에 따른 비행절차 전면 개정 및 일부 절차 신설",
+  details:[],notes:["FAA U.S. TERPS → ICAO PANS-OPS 기준 적용","상세 내용 첨부파일 참고"],check:true},
+ {id:"2609-RKTU-2",cycle:"2609",apt:"RKTU",kind:"SUP",no:"64/26",label:"AIRAC AIP SUP 64/26",
+  title:"포장 공사에 따른 TWY E2 폐쇄 및 CIVIL APRON 확장 공사에 따른 일부 구역 폐쇄",
+  details:[],
+  period:{text:"WIE ~ '26.11.15 1500Z",start:"2026-09-03T00:00Z",end:"2026-11-15T15:00Z"},
+  phases:[
+   {label:"TWY E2 폐쇄 · WIE ~ '26.11.15 1500Z",start:"2026-09-03T00:00Z",end:"2026-11-15T15:00Z",items:["포장 공사에 따른 TWY E2 폐쇄"]},
+   {label:"CIVIL APRON 일부 폐쇄 · WIE ~ '26.10.26 1500Z",start:"2026-09-03T00:00Z",end:"2026-10-26T15:00Z",items:["폐쇄 구역: #2 ~ #8 주기장 후방 지역","청주공항으로 회항 시 가용 주기장 여부 사전 확인 필요"]}],
+  refs:[{rel:"대체(수정 발부)",no:"SUP 08/26",note:"공사 기간 연장에 따라 AIRAC AIP SUP 08/26 수정 발부"}],
+  ocr:["시작일이 WIE로만 적혀 있어 사이클 발효일 '26.09.03로 가정했습니다."],check:false},
+ {id:"2609-RKPK-1",cycle:"2609",apt:"RKPK",kind:"AMDT",no:"08/26",label:"AIRAC AIP AMDT 08/26",
+  title:"비행절차 설계 기준 변경에 따른 비행절차 전면 개정",
+  details:[["SID","SOORO 2 → ENGOT 1S / BESNA 1S / KALOD 1S","BAHDA 2 → ENGOT 1B / BESNA 1B"],
+   ["STAR","PEDLO 2 RNAV → KALEK 1P / INVOK 1P RNAV","KEVOK 2 RNAV → ANROD 1K / MASTA 1K RNAV","GAYHA 3 RNAV → ANROD 1G / MASTA 1G RNAV"],
+   ["APP","RWY 36L: ILS Z / LOC Z → ILS X or LOC X CAT I","RWY 36R: RNP → RNP Y","RWY 18L/R: VOR A → VOR C","RWY 18R: RNP AR (신설), TUSRA Visual (신설)"],
+   ["주의사항","RWY 36L: ILS CAT II → CAT I Downgraded (A1214/26 NOTAM)","RWY 36R: ILS CHART 추후 발간 예정","RWY 18R: RNP AR 추가 승인이 필요한 절차로, 승인 전까지 사용 불가"]],
+  notes:["FAA U.S. TERPS → ICAO PANS-OPS 기준 적용"],check:true},
+ {id:"2609-RKPK-2",cycle:"2609",apt:"RKPK",kind:"AMDT",no:"08/26",label:"AIRAC AIP AMDT 08/26",
+  title:"주기장 신설 및 폐쇄",
+  details:["주기장 #39 신설","헬기 전용 주기장 #931~#933 폐쇄","헬기/항공기 병행 사용 주기장 #59 신설"],
+  notes:["09.02 1500Z ~ 10.01 1500Z, 신설 주기장 사용 불가 (A1212/26 NOTAM)"],check:true},
+ {id:"2609-RKPK-3",cycle:"2609",apt:"RKPK",kind:"SUP",no:"62/26",label:"AIRAC AIP SUP 62/26",
+  title:"장비 교체 공사에 따른 Busan VORTAC(PSN) 한시적 운용 중단",
+  details:[["영향","ENGOT 1S / BESNA 1S / KALOD 1S / ENGOT 1B / BESNA 1B SID 절차 변경","⇒ SOORO, BAHDA FIX 이후 Radar Vector 지시 예정"]],
+  period:{text:"WIE ~ '26.12.31 1600Z",start:"2026-09-03T00:00Z",end:"2026-12-31T16:00Z"},
+  refs:[{rel:"대체(수정 발부)",no:"SUP 40/26",note:"SID 개정에 따라 AIRAC AIP SUP 40/26 수정 발부"}],
+  ocr:["시작일이 WIE로만 적혀 있어 사이클 발효일 '26.09.03로 가정했습니다."],check:false},
+ {id:"2609-RKPK-4",cycle:"2609",apt:"RKPK",kind:"SUP",no:"63/26",label:"AIRAC AIP SUP 63/26",
+  title:"유도로중심선등(TCLL) 재설치 공사에 따른 단계별 사용 제한",
+  details:[["운용 제한사항","실제 작업은 매일 최종 정기편 운항 종료 후 다음날 운항 개시 전까지 실시","각 공사 구역 내 TCLL은 해당 공사 기간 동안 24시간 사용 불가","공사 구역은 작업시간(1400~2000Z) 동안 폐쇄"]],
+  period:{text:"'26.09.03 1400Z ~ '27.12.10 2000Z",start:"2026-09-03T14:00Z",end:"2027-12-10T20:00Z"},
+  phases:[
+   {label:"1~2단계 · '26.09.03 ~ '26.12.19, 1400~2000Z",start:"2026-09-03T14:00Z",end:"2026-12-19T20:00Z",items:["구역: 국내선 계류장 내 TWY"]},
+   {label:"3~4단계 · '27.02.01 ~ '27.05.29, 1400~2000Z",start:"2027-02-01T14:00Z",end:"2027-05-29T20:00Z",items:["구역: TWY R ~ TWY G10, TWY R ~ TWY G9"]},
+   {label:"5~6단계 · '27.06.01 ~ '27.12.10, 1400~2000Z",start:"2027-06-01T14:00Z",end:"2027-12-10T20:00Z",items:["구역: TWY R, TWY R ~ TWY G8"]}],check:false},
+ {id:"2609-RJAA-1",cycle:"2609",apt:"RJAA",kind:"AMDT",no:"10/25",label:"AIRAC AIP AMDT 10/25",
+  title:"TWY 신설 및 명칭 개정",details:["TWY W1~W3 신설","TWY W4~W13, Q4~Q8 명칭 개정"],
+  ocr:["번호가 원문에 'AMDT 10/25'로 보입니다. 연도(25/26)를 원문과 대조해 주세요."],check:true},
+ {id:"2609-RJJJ-1",cycle:"2609",apt:"RJJJ",kind:"SUP",no:"174/26",label:"AIP SUP 174/26",
+  title:"ROCKET(H3) 발사 관련 공역 통제",details:["영향: PUS/GUM 항로상 영향 발생 시 우회항로 사용 예정"],notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.09.03 ~ '26.09.30",start:"2026-09-03T00:00Z",end:"2026-09-30T23:59Z",approx:true},check:false},
+ {id:"2609-ZGGG-1",cycle:"2609",apt:"ZGGG",kind:"AMDT",no:"09/26",label:"AIP AMDT 09/26",
+  title:"공사 구역 변경 및 제한사항 추가",details:["TWY B1 east of TWY Y U/S","TWY J41 U/S"],check:true},
+ {id:"2609-ZGGG-2",cycle:"2609",apt:"ZGGG",kind:"AMDT",no:"09/26",label:"AIP AMDT 09/26",
+  title:"비행절차 개정 (SID, STAR, APP)",
+  details:[["SID","RNAV BOVMA 8/9 → RNAV BOVMA 4/6: RWY 02L/R 및 RWY 03 관련 내용 개정"],["STAR","RNAV OLPAB 4/5/8: IAF 변경"],
+   ["APP","RNAV ILS/DME Z RWY 01L/R: Initial APP 절차 변경","RNAV ILS/DME Z RWY 02L/R, 03: Initial APP, Missed APP 및 Holding 절차 변경","RNAV ILS/DME Z RWY 20L/R, 21: Missed APP 절차 변경"]],check:true},
+ {id:"2609-VMMC-1",cycle:"2609",apt:"VMMC",kind:"SUP",no:"03/26",label:"AIP SUP 03/26",
+  title:"RWY 34 ILS 'MSN' 교체 공사에 따른 한시적 사용 불가",
+  details:["사용 불가 절차: RNAV ILS Z, ILS Y, ILS X RWY 34","대체 절차: RNP, VOR DME RWY 34"],notes:["실제 중단 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.09.10 0000Z ~ '27.02.01 0000Z",start:"2026-09-10T00:00Z",end:"2027-02-01T00:00Z"},check:false},
+ {id:"2609-VTBS-1",cycle:"2609",apt:"VTBS",kind:"AMDT",no:"09/26",label:"AIRAC AIP AMDT 09/26",
+  title:"비행절차 개정 (SID, STAR, APP)",
+  details:[["SID","LIPLI 1K/1F/1H/1J/1E → LIPLI 3K/3F/3H/3J/3E"],["STAR","EASTE 1C/1D → EASTE 2C/2D"],["APP","ILS or LOC Z RWY 19/20L, RNP RWY 20R: IF ALT 변경"]],check:false},
+ {id:"2609-RPSP-1",cycle:"2609",apt:"RPSP",kind:"AMDT",no:"05/26",label:"AIRAC AIP AMDT 05/26",
+  title:"ARO(ATS Reporting Office) 및 관제 시설 운영시간 변경: 2200~1400Z → H24",details:[],check:false},
+ {id:"2609-WADL-1",cycle:"2609",apt:"WADL",kind:"SUP",no:"60/26",label:"AIRAC AIP SUP 60/26",
+  title:"공항 운영시간 한시적 변경",
+  details:["공항 운영시간: H24 → 2200~1300Z","ATS 관제 시설 운영시간: H24 → 2200~1300Z"],
+  notes:["당사의 경우 별도 계약을 통해 공항 운영시간 외 교체공항 사용 가능"],
+  period:{text:"'26.09.03 ~ '27.10.31",start:"2026-09-03T00:00Z",end:"2027-10-31T23:59Z",approx:true},check:false},
+
+ /* ---------- 2610 ---------- */
+ {id:"2610-ROUTE-1",cycle:"2610",apt:"항로",kind:"ROUTE",no:"",label:"항로 변경",
+  title:"CXR/PUS (CXRPUS3), CEB/PUS (CEBPUS1) 항로 변경",
+  details:["(기존) …POTIB M646 HCN B591 SANAS M750 MOLKA…","(변경) …POTIB Q11 TINHO KUDOS M750 MOLKA…"],
+  notes:["대만 RCAA FIR AIRAC AIP AMDT 04/26 (권고 항로 변경)과 연동"],check:false},
+ {id:"2610-RKPK-1",cycle:"2610",apt:"RKPK",kind:"AMDT",no:"09/26",label:"AIRAC AIP AMDT 09/26",
+  title:"RWY 18L/R RNAV STAR CHART 개정",details:["ARECO → GAYHA 구간 Course 변경: 270° → 271°"],check:true},
+ {id:"2610-RKTU-1",cycle:"2610",apt:"RKTU",kind:"SUP",no:"71/26",label:"AIRAC AIP SUP 71/26",
+  title:"장비 교체 공사에 따른 CHO VOR/DME 한시적 운용 중단",details:["영향: RADAR 1C/D SID 사용 불가"],
+  period:{text:"'26.09.30 1600Z ~ '27.09.01 1600Z",start:"2026-09-30T16:00Z",end:"2027-09-01T16:00Z"},check:false},
+ {id:"2610-RKRR-1",cycle:"2610",apt:"RKRR",kind:"SUP",no:"69/26",label:"AIRAC AIP SUP 69/26",
+  title:"CPDLC 시범 운영",details:["세부절차 첨부파일 참고"],notes:["운영상 문제로 시범 운영으로 전환"],
+  period:{text:"'26.09.30 1600Z ~ '27.09.30 1500Z",start:"2026-09-30T16:00Z",end:"2027-09-30T15:00Z"},check:false},
+ {id:"2610-RJFF-1",cycle:"2610",apt:"RJFF",kind:"AMDT",no:"11/26",label:"AIRAC AIP AMDT 11/26",
+  title:"Oita ACA - Fukuoka ACA 통합에 따른 공역 및 주파수 개정",
+  details:["신규 APP/DEP 주파수: 120.6 / 127.7 / 119.05 MHz",["주파수 역할 변경","128.45 MHz: ASR 전용 주파수로 지정","119.7 MHz: ASR → 일반 주파수 전환"]],check:false},
+ {id:"2610-RJFF-2",cycle:"2610",apt:"RJFF",kind:"SUP",no:"226/26",label:"AIP SUP 226/26",
+  title:"공사로 인한 TWY E8 한시적 폐쇄",details:[],notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.10 ~ '27.01",start:"2026-10-01T00:00Z",end:"2027-01-31T23:59Z",approx:true},
+  ocr:["원문 기간이 월 단위라 '26.10.01~'27.01.31로 계산했습니다."],check:false},
+ {id:"2610-RJBB-1",cycle:"2610",apt:"RJBB",kind:"SUP",no:"218/26",label:"AIRAC AIP SUP 218/26",
+  title:"공사로 인한 Kansai ILS 시설 일부 한시적 사용 불가 (RWY 06L/24R)",details:[],
+  period:{text:"WIE ~ '27.09.29 1500Z",start:"2026-10-01T00:00Z",end:"2027-09-29T15:00Z"},
+  phases:[
+   {label:"(1) WIE ~ '26.11.25 1500Z",start:"2026-10-01T00:00Z",end:"2026-11-25T15:00Z",items:["RWY 06L: ILS Z/Y CAT I & II 사용 불가, LOC Z/Y 사용 가능","RWY 24R: ILS Z/Y CAT I & II 및 LOC Z/Y 모두 사용 불가"]},
+   {label:"(2) '26.11.25 1500Z ~ '27.08.04 1500Z",start:"2026-11-25T15:00Z",end:"2027-08-04T15:00Z",items:["RWY 06L: ILS Z/Y CAT I & II 및 LOC Z/Y 모두 사용 불가","RWY 24R: ILS Z/Y CAT I & II 사용 불가, LOC Z/Y 사용 가능"]},
+   {label:"(3) '27.08.04 1500Z ~ '27.09.29 1500Z",start:"2027-08-04T15:00Z",end:"2027-09-29T15:00Z",items:["RWY 06L: 정상 사용 가능","RWY 24R: ILS Z/Y CAT I & II 사용 불가, LOC Z/Y 사용 가능"]}],
+  refs:[{rel:"대체",no:"SUP 19/26",note:"06L LOC/DME 사용불가 신설 및 24R IM 기간 연장"},{rel:"대체",no:"SUP 99/26",note:"06L LOC/DME 사용불가 신설 및 24R IM 기간 연장"}],
+  ocr:["시작일이 WIE로만 적혀 있어 사이클 발효일 '26.10.01로 가정했습니다."],check:false},
+ {id:"2610-RJGG-1",cycle:"2610",apt:"RJGG",kind:"SUP",no:"225/26",label:"AIP SUP 225/26",
+  title:"신규 TWY/RWY 공사로 인한 일부 TWY 한시적 폐쇄",details:["상세 내용 첨부파일 참고"],
+  ocr:["원문에 기간이 없어 유효 여부를 판단할 수 없습니다. 첨부파일에서 기간을 확인해 주세요."],check:false},
+ {id:"2610-RJJJ-1",cycle:"2610",apt:"RJJJ",kind:"SUP",no:"198/26",label:"AIP SUP 198/26",
+  title:"ROCKET(H3) 발사 관련 공역 통제",details:["영향: PUS/GUM 항로상 영향으로 우회항로 사용 예정"],notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.10.01 ~ '26.11.30",start:"2026-10-01T00:00Z",end:"2026-11-30T23:59Z",approx:true},check:false},
+ {id:"2610-ZYYJ-1",cycle:"2610",apt:"ZYYJ",kind:"AMDT",no:"10/26",label:"AIP AMDT 10/26",
+  title:"TWY 명칭 개정",details:["TWY B (North of RWY) → A7","TWY A (North of RWY) → A8","TWY A (South of RWY) → A6","TWY B (South of RWY) → A5","TWY C → A3"],check:true},
+ {id:"2610-RCAA-1",cycle:"2610",apt:"RCAA",kind:"AMDT",no:"04/26",label:"AIRAC AIP AMDT 04/26",
+  title:"1750~2020Z POTIB 경유 RKRR FIR 입항 운항편 대상 권고 항로 변경",
+  details:["(기존) POTIB M646 HCN B591 SANAS M750 MOLKA","(변경) POTIB Q11 TINHO KUDOS M750 MOLKA"],
+  notes:["상기 CXR/PUS, CEB/PUS 항로 변경사항 참조","A3072/26 NOTAM 발부로 09/01부터 사전 적용 중"],check:false},
+ {id:"2610-RCTP-1",cycle:"2610",apt:"RCTP",kind:"AMDT",no:"04/26",label:"AIRAC AIP AMDT 04/26",
+  title:"활주로 정기 폐쇄 시간 변경",
+  details:["(기존) RWY 05L/23R: 0230-0300Z, 05R/23L: 0330-0400Z","(변경) RWY 05L/23R: 0300-0330Z, 05R/23L: 0400-0430Z"],check:false},
+ {id:"2610-RCKH-1",cycle:"2610",apt:"RCKH",kind:"AMDT",no:"04/26",label:"AIRAC AIP AMDT 04/26",title:"HOT SPOT 3 신규 추가",details:[],check:false},
+ {id:"2610-VMMC-1",cycle:"2610",apt:"VMMC",kind:"SUP",no:"01/26",label:"AIP SUP 01/26",
+  title:"공항 확장 공사로 인한 야간시간대 활주로 폐쇄",details:VMMC_LIMIT,notes:["실제 폐쇄 일정은 NOTAM 발부 예정"],
+  period:{text:"'26.10.24 ~ '29.10.26, 해당 기간 내 매일 1600~2359Z",start:"2026-10-24T16:00Z",end:"2029-10-26T23:59Z"},
+  phases:VMMC_PH,check:false},
+ {id:"2610-VVDN-1",cycle:"2610",apt:"VVDN",kind:"AMDT",no:"03/26",label:"AIRAC AIP AMDT 03/26",
+  title:"GP Hold Position 및 운용 절차 신설",
+  details:[["GP HOLD 1","TWY E 상 위치 (TWY E2 중심선에서 남쪽 654m, TWY E1 중심선에서 북쪽 176m)","Aircraft Code E 이하 기종 사용"],
+   ["GP HOLD 2","TWY E 상 위치 (TWY E1 중심선에서 남쪽 72m)","Aircraft Code C 이하 기종 사용"]],
+  notes:["A2510/26 NOTAM 발부로 08/06부터 사전 적용 중"],check:false},
+ {id:"2610-VVDN-2",cycle:"2610",apt:"VVDN",kind:"AMDT",no:"03/26",label:"AIRAC AIP AMDT 03/26",
+  title:"RWY 17L/35R 이·착륙 항공기 Code에 따른 TWY E 사용 제한",
+  details:["Code D/E 항공기 이·착륙 시: TWY E는 Code C 이하 항공기만 사용 가능","Code C 항공기 이·착륙 시: TWY E는 Code E 이하 항공기까지 사용 가능"],
+  notes:["A2511/26 NOTAM 발부로 08/06부터 사전 적용 중"],check:false},
+
+ /* ---------- 2611 ---------- */
+ {id:"2611-RKSI-1",cycle:"2611",apt:"RKSI",kind:"AMDT",no:"10/26",label:"AIRAC AIP AMDT 10/26",
+  title:"Central De-icing Zone (#301~#312) EMB 도입 및 운영절차 신설",details:["EMB: Electronic Message Board"],check:false},
+ {id:"2611-RKSI-2",cycle:"2611",apt:"RKSI",kind:"AMDT",no:"10/26",label:"AIRAC AIP AMDT 10/26",
+  title:"De-icing 절차 개정",details:["GHA(Ground Handling Agent)별 디아이싱 주파수 분리 운용","당사 사용 주파수: 122.225 MHz"],check:false},
+ {id:"2611-RKSS-1",cycle:"2611",apt:"RKSS",kind:"SUP",no:"80/26",label:"AIRAC AIP SUP 80/26",
+  title:"장비 교체로 인한 ILS/DME RWY 32L 한시적 운용 중단",
+  details:["교체 장비: LOC, DME, GP 32L",["영향","ILS or LOC 32L 접근 절차 사용 불가","활주로 분리 운영: RWY 32L(이륙 전용), RWY 32R(착륙 전용)","RWY 14R/32L 주간 폐쇄 예정: 10/29, 11/3"]],
+  notes:["A1492/26 NOTAM에 따라 10/19부터 사전 적용 중","별첨 「김포공항 계기착륙시설 현대화사업 1, 2」 참고"],
+  period:{text:"'26.10.28 1600Z ~ '27.02.17 1600Z",start:"2026-10-28T16:00Z",end:"2027-02-17T16:00Z"},check:false},
+ {id:"2611-RJBB-1",cycle:"2611",apt:"RJBB",kind:"SUP",no:"247/26",label:"AIP SUP 247/26",
+  title:"공사로 인한 RWY 06L/24R 운영 제한 및 TWY 한시적 폐쇄",
+  details:["RWY 06L/24R 등화시설 사용 불가: '26.12 ~ '27.09","RWY 06L/24R 가용 길이 단축: '27.01 ~ '27.09","TWY B14, Y(B12~B14 구간) 폐쇄: '27.01 ~ '27.09"],
+  notes:["세부 시행 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.12 ~ '27.09",start:"2026-12-01T00:00Z",end:"2027-09-30T23:59Z",approx:true},
+  ocr:["원문 기간이 월 단위라 '26.12.01~'27.09.30으로 계산했습니다."],check:false},
+ {id:"2611-ZBPE-1",cycle:"2611",apt:"ZBPE/ZYSH/ZSHA",kind:"AMDT",no:"11/26",label:"AIP AMDT 11/26",
+  title:"베이징 특별제한구역 ZB(SR)801 신설",
+  details:["범위: 베이징 중심 반경 300 KM, SFC~UNL, H24 운영","운항 제한: 상업용·비즈니스 비행 및 군용·통관·경찰·소방 구조 목적 외 비행금지",
+   ["운항 절차","공역 진입 전 관제기관(ATC)에 보안상태 보고","전 구간 트랜스폰더(SSR) 상시 송출","인가된 비행계획(FPL) 임의 변경 금지"]],
+  notes:["A4484, 4646/26 NOTAM에 따라 9/19부터 사전 적용 중"],check:false},
+ {id:"2611-ZGGG-1",cycle:"2611",apt:"ZGGG",kind:"AMDT",no:"11/26",label:"AIP AMDT 11/26",
+  title:"Baiyun Apron 주파수 변경",details:["East two: 121.7 MHz","East Three: 121.625 MHz"],check:false},
+ {id:"2611-ZGGG-2",cycle:"2611",apt:"ZGGG",kind:"AMDT",no:"11/26",label:"AIP AMDT 11/26",
+  title:"지상 차트(Airport Chart 및 Ground Movement Chart) 개정",details:["TWY J23, V1 신설","공사구역 현행화","HOT SPOT 5 신설"],check:false},
+ {id:"2611-RCSS-1",cycle:"2611",apt:"RCSS",kind:"AMDT",no:"05/26",label:"AIRAC AIP AMDT 05/26",
+  title:"비행절차(SID) 개정",details:["대상 절차: KUDOS 1G/2H, PIANO 2H, MOLKA 1G/2H, ROBIN 1G 2H","변경 사항: WINTO FIX 고도 제한 신설"],check:true},
+ {id:"2611-VMMC-1",cycle:"2611",apt:"VMMC",kind:"SUP",no:"04/26",label:"AIP SUP 04/26",
+  title:"공항 확장 공사로 인한 야간시간대 활주로 폐쇄",details:VMMC_LIMIT,
+  period:{text:"'26.10.24 ~ '29.10.26, 해당 기간 내 매일 1600~2359Z",start:"2026-10-24T16:00Z",end:"2029-10-26T23:59Z"},
+  phases:VMMC_PH,
+  refs:[{rel:"대체(수정 발부)",no:"SUP 01/26",note:"실제 폐쇄 일정 변경에 따라 AIP SUP 01/26 수정 발부"}],check:false},
+ {id:"2611-RPHI-1",cycle:"2611",apt:"RPHI",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",
+  title:"G578 항로 내 Waypoint 변경",
+  details:["(기존) … ALDIN - PARAL - ZAM - TABUL - GORAI","(변경) … ALDIN - PARBI - ZAM - TAPUK - GORAI"],notes:["PUSDPS3, DPSPUS3 항로 변경"],check:false},
+ {id:"2611-RPLC-1",cycle:"2611",apt:"RPLC",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",
+  title:"RWY 02/20 운영 시간 변경: H24 → 0000~1259Z, 1431~2359Z",
+  details:[["폐쇄 시간대 공항 이용 조건","긴급·회항편: 30분 전 사전 요청 시 수용 가능","기타 사유: Airport Duty Manager 승인 및 Clark Tower 협의 필요"]],check:false},
+ {id:"2611-RPLL-1",cycle:"2611",apt:"RPLL",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",
+  title:"TWY 개정",details:["TWY P → P4 명칭 변경","TWY P3, H6 신설","TWY J 확장"],check:false},
+ {id:"2611-RPLL-2",cycle:"2611",apt:"RPLL",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",
+  title:"RWY 운영 시간 변경",
+  details:[["RWY 13/31","월/수/목/금/일: H24","화/토: 0000~1500Z, 1900~2359Z","RWY 13 이륙 제한: 1500~1900Z"],
+   ["RWY 06/24","월/화/목/금/토: 0000~2200Z, 2220~2359Z","수/일: 0000~1630Z, 2130~2359Z"]],check:false}
+);
+
+/* ===== 중요 항목 자동 분류 ===== */
+const IMP={
+  prec:{label:"정밀접근",hint:"ILS·LOC·GP·PAR·CAT II/III",re:/\bILS\b|\bLOC\b|\bGP\b|ILS-GP|Glide ?path|\bPAR\b|PAR approach|CAT\s*(I{1,3}|II)\b|\bIM\b/i},
+  rwy:{label:"활주로 폐쇄·제한",hint:"RWY CLSD, 활주로 폐쇄, 운영시간·가용 길이 변경",re:/RWY[^\n]{0,40}CLSD|활주로[^\n]{0,15}폐쇄|RWY[^\n]{0,25}폐쇄|정기 폐쇄|가용 길이 단축|공항 운영시간|기존 공항 폐쇄|RWY [0-9\/LRC ]+ 운영 시간|RWY 운영 시간|활주로 길이|이륙 전용|착륙 전용/}
+};
+function recText(r){const f=x=>Array.isArray(x)?x.map(f).join("\n"):String(x);
+  return [r.title,f(r.details||[]),f(r.notes||[]),(r.phases||[]).map(p=>p.label+"\n"+p.items.join("\n")).join("\n")].join("\n")}
+/* 자동 분류 예외: 건 id → 빼거나 더할 태그 */
+const TAG_OFF={"2610-RJGG-1":["rwy"]}, TAG_ADD={};
+RECORDS.forEach(r=>{const t=recText(r);r.tags=Object.keys(IMP).filter(k=>IMP[k].re.test(t)&&!(TAG_OFF[r.id]||[]).includes(k)).concat(TAG_ADD[r.id]||[])});
+
+/* ===== 공통 ===== */
+const $=s=>document.querySelector(s);
+const CATS=["AIRAC AIP AMDT","AIP AMDT","AIRAC AIP SUP","AIP SUP","항로 변경"];
+const COUNTRY_ORDER=["항로","한국","일본","중국","홍콩","마카오","대만","베트남","태국","필리핀","인도네시아","싱가포르","미국"];
+const MENUS=[{id:"irreg",label:"비정상"},{id:"plan",label:"비행계획"},{id:"todo",label:"마감 업무"}];
+const TYPES={notam:"NOTAM",notice:"공지사항",altn:"교체공항",irreg:"비정상 운항 기록",guide:"비정상 대응 절차",prep:"사전 대응 계획",todo:"마감 업무"};
+/* 노선 예시(부산 기점). 화면의 '노선 편집'에서 바꿀 수 있습니다. */
+const DEFAULT_ROUTES=[
+ ["PUS-KIX","RKPK RJBB RJJJ"],["PUS-FUK","RKPK RJFF RJJJ"],["PUS-NRT","RKPK RJAA RJJJ"],["PUS-CTS","RKPK RJCC RJJJ"],
+ ["PUS-XIY","RKPK ZLXY ENR-CN"],["PUS-HKG","RKPK VHHH RCAA"],["PUS-MFM","RKPK VMMC RCAA"],["PUS-TPE","RKPK RCTP RCAA"],
+ ["PUS-DAD","RKPK VVDN"],["PUS-SGN","RKPK VVTS"],["PUS-BKK","RKPK VTBS"],["PUS-CNX","RKPK VTCC"],["PUS-CEB","RKPK RPHI RCAA"],["PUS-GUM","RKPK RJJJ"]
+].map(([name,c])=>({name,codes:c.split(" ").concat(["RKRR","ALL"])}));
+
+const state={menu:"plan",planView:"airac",irregView:"all",todoView:"open",cycle:null,
+  q:{irreg:"",plan:"",todo:""},route:null,st:"all",cats:new Set(CATS),imp:new Set(),chk:false,cmt:false,ref:null,tab:{},
+  form:null,editRoutes:false};
+let COMMENTS={},ENTRIES=[],ROUTES=DEFAULT_ROUTES;
+let db=null,user=null,myId=null,canWrite=true,names={},MODE="wait";
+
+RECORDS.forEach(r=>{r.cat=r.label.replace(/\s+[\d\/]+$/,"").trim()});
+RECORDS.forEach(r=>(r.refs||[]).forEach(x=>{if(!/대체|정정|수정/.test(x.rel))return;const k=x.no.replace(/^.*?(SUP|AMDT)\s*/,"$1 ");
+  const o=RECORDS.find(o=>o!==r&&o.apt===r.apt&&(o.kind+" "+o.no)===k);if(o)o.supBy={label:r.label,no:r.kind+" "+r.no,cycle:r.cycle,rel:x.rel}}));
+
+function todayISO(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function dayMs(iso){return new Date(iso+"T00:00:00Z").getTime()}
+function refTime(){return new Date(state.ref+"T12:00:00Z").getTime()}
+function effOf(r){return new Date(CYCLES[r.cycle].eff+"T00:00:00Z").getTime()}
+function statusOf(r){
+  const t=refTime();
+  if(r.supBy&&t>=new Date(CYCLES[r.supBy.cycle].eff+"T00:00:00Z").getTime()) return "replaced";
+  if(r.kind!=="SUP") return t>=effOf(r)?"perm":"soon";
+  if(!r.period) return t>=effOf(r)?"active":"soon";
+  const s=new Date(r.period.start).getTime(),e=r.period.end?new Date(r.period.end).getTime():Infinity;
+  return t<s?"soon":t>e?"ended":"active";
+}
+function inPhase(p){const t=refTime();return t>=new Date(p.start).getTime()&&t<=new Date(p.end).getTime()}
+function flat(x){return Array.isArray(x)?x.map(flat).join(" "):String(x)}
+RECORDS.forEach(r=>{const a=APT[r.apt]||{};
+  r._h=[r.cycle,r.apt,a.iata,a.name,a.country,r.label,"sup "+r.no,"amdt "+r.no,r.no,r.title,flat(r.details||[]),flat(r.notes||[]),
+    (r.period&&r.period.text)||"",(r.phases||[]).map(p=>p.label+" "+p.items.join(" ")).join(" "),
+    (r.refs||[]).map(x=>x.no+" "+(x.note||"")).join(" ")].join(" ").toLowerCase()});
+function tokens(q){return (q||"").toLowerCase().replace(/airac/g," ").replace(/\baip\b/g," ").split(/\s+/).filter(Boolean)}
+function curQ(){return state.q[state.menu]||""}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function hl(s){
+  const out=esc(s),ts=tokens(curQ()).filter(t=>t.length>1);
+  if(!ts.length) return out;
+  const re=new RegExp("("+ts.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+  return out.split(/(<[^>]+>)/).map(p=>p.startsWith("<")?p:p.replace(re,"<mark>$1</mark>")).join("");
+}
+function list(items){
+  if(!items||!items.length) return "";
+  return '<ul class="d">'+items.map(it=>Array.isArray(it)
+    ?"<li>"+hl(it[0])+"<ul>"+it.slice(1).map(x=>"<li>"+hl(x)+"</li>").join("")+"</ul></li>"
+    :"<li>"+hl(it)+"</li>").join("")+"</ul>";
+}
+function kst(ms){try{return new Date(ms).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})}catch(e){return ""}}
+function who(uid){return uid===myId?(MODE==="local"?"이 PC":"나"):(names[uid]||"동료")}
+function fmtD(iso){return iso?iso.slice(2).replace(/-/g,"."):""}
+function codesOf(s){return String(s||"").toUpperCase().split(/[\s,\/·]+/).filter(Boolean).slice(0,20)}
+function cmts(r){return COMMENTS[r.id]||[]}
+
+/* ===== 노선 ===== */
+function routeObj(){return state.menu==="plan"&&ROUTES.find(r=>r.name===state.route)||null}
+function routeHit(codes,text){const ro=routeObj();if(!ro)return true;
+  if((codes||[]).some(c=>ro.codes.includes(c)))return true;
+  const pair=ro.name.replace("-","/").toLowerCase(),rev=ro.name.split("-").reverse().join("/").toLowerCase();
+  return !!text&&(text.includes(pair)||text.includes(rev));
+}
+
+function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set([ro.codes[0],"RKRR","ALL"]):null;
+  const cs=base?ro.codes.filter(c=>!base.has(c)):ro.codes;
+  if((codes||[]).some(c=>cs.includes(c)))return true;
+  const pair=ro.name.replace("-","/").toLowerCase(),rev=ro.name.split("-").reverse().join("/").toLowerCase();
+  return !!text&&(text.includes(pair)||text.includes(rev));
+}
+function activeItems(){return entries("notam").filter(e=>validStatus(e)[0]==="on").concat(entries("notice").filter(e=>!(e.to&&dayMs(state.ref)>dayMs(e.to))&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
+function routeImpact(){const act=activeItems(),m={};ROUTES.forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,eText(e),true));if(hit.length)m[r.name]=hit});return m}
+function baseImpact(){const bases=new Set(ROUTES.map(r=>r.codes[0]).concat(["RKRR"]));return activeItems().filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
+
+/* ===== AIRAC ===== */
+const airacQ=()=>state.menu==="aip"?state.q.aip:state.q.plan;
+const airacAll=()=>!!(airacQ()||state.imp.size||state.cmt||(state.menu==="plan"&&state.route));
+function airacMatch(r,ignoreCycle){
+  if(!ignoreCycle&&!airacAll()&&r.cycle!==state.cycle) return false;
+  if(!state.cats.has(r.cat)) return false;
+  if(state.chk&&!r.check) return false;
+  if(state.cmt&&!cmts(r).length) return false;
+  if(state.imp.size&&!r.tags.some(t=>state.imp.has(t))) return false;
+  if(!routeHit([r.apt],r._h)) return false;
+  const st=statusOf(r);
+  if(state.st==="active"&&!(st==="active"||st==="perm")) return false;
+  if(state.st==="soon"&&st!=="soon") return false;
+  if(state.st==="ended"&&!(st==="ended"||st==="replaced")) return false;
+  const h=r._h+" "+cmts(r).map(c=>c.text.toLowerCase()).join(" ");
+  return tokens(airacQ()).every(t=>h.includes(t));
+}
+const ST={active:["on","유효 중"],soon:["soon","발효 예정"],ended:["off","종료"],perm:["perm","반영됨"],replaced:["off","대체됨"]};
+function contentPane(r){
+  let h="";
+  if(r.period) h+='<div class="period"><span class="k">기간</span>'+hl(r.period.text)+(r.period.approx?' <span class="k">(월 단위)</span>':'')+'</div>';
+  h+=list(r.details);
+  if(r.phases) h+='<div class="phases">'+r.phases.map(p=>{const now=inPhase(p);
+    return '<div class="phase'+(now?' now':'')+'"><div class="ph">'+hl(p.label)+(now?' <span class="pill on">기준일 해당</span>':'')+'</div><ul>'+p.items.map(x=>"<li>"+hl(x)+"</li>").join("")+"</ul></div>"}).join("")+"</div>";
+  (r.notes||[]).forEach(n=>h+='<p class="note">※ '+hl(n)+"</p>");
+  if(r.refs&&r.refs.length) h+='<div class="refs">'+r.refs.map(x=>"<span>"+esc(x.rel)+':</span><button class="reflink" data-q="'+esc(x.no)+'" title="'+esc(x.note||"")+'">'+esc(x.no)+"</button>").join(" ")+"</div>";
+  if(r.supBy) h+='<div class="refs"><span>'+(/정정/.test(r.supBy.rel)?"정정됨":"대체됨")+' (AIRAC '+esc(r.supBy.cycle)+'):</span><button class="reflink" data-q="'+esc(r.supBy.no)+'">'+esc(r.supBy.label)+'</button></div>';
+  (r.ocr||[]).forEach(o=>h+='<div class="ocr"><b>판독 확인</b>'+esc(o)+"</div>");
+  return h||'<p class="note">추가 세부 내용 없음</p>';
+}
+function commentPane(r){
+  const cs=cmts(r);
+  let h='<div class="clist">'+(cs.length?cs.map(c=>'<div class="cm"><div class="meta"><b>'+esc(who(c.uid))+"</b><span>"+esc(kst(c.at))+"</span>"+
+      (c.uid&&c.uid===myId?'<button data-cdel="'+esc(c.id)+'">삭제</button>':"")+"</div><p>"+hl(c.text)+"</p></div>").join("")
+    :'<p class="hint">아직 코멘트가 없습니다. 관련 NOTAM, 공지, 당사 조치 사항을 남겨 두세요.</p>')+"</div>";
+  if(MODE==="wait") h+='<p class="hint">코멘트를 불러오는 중입니다.</p>';
+  else if(!canWrite) h+='<p class="hint">이 링크는 보기 권한이라 코멘트를 쓸 수 없습니다.</p>';
+  else h+='<form class="cform" data-rec="'+r.id+'"><textarea id="ta-'+r.id+'" placeholder="예: F1263/26 NOTAM으로 기간 12/20까지 연장됨" aria-label="코멘트"></textarea><div class="row"><button class="btn" type="submit">코멘트 등록</button><span class="hint" data-msg></span></div></form>';
+  return h;
+}
+function recHTML(r){
+  const st=ST[statusOf(r)],cs=cmts(r),tab=state.tab[r.id]||"c";
+  let h='<article class="rec'+(cs.length?" has-note":"")+'" id="r-'+r.id+'"><div class="rec-h">'+
+    '<span class="tag '+r.kind.toLowerCase()+'">'+hl(r.label)+'</span><span class="pill '+st[0]+'">'+st[1]+"</span>"+
+    r.tags.map(t=>'<span class="pill imp">'+IMP[t].label+'</span>').join("")+(r.check?'<span class="pill chk">확인 필요</span>':"")+
+    (cs.length?'<span class="pill cmt">코멘트 '+cs.length+"</span>":"")+
+    ((airacAll()||state.menu==="plan")?'<span class="meta-r">AIRAC '+r.cycle+'</span>':'')+
+    '</div><p class="title">'+hl(r.title)+"</p>";
+  if(cs.length&&tab==="c"){const c=cs[cs.length-1];h+='<button class="latest" data-tab="m" data-rec="'+r.id+'"><b>최근 코멘트</b><span>'+esc(c.text)+"</span></button>"}
+  h+='<div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="c" data-rec="'+r.id+'" aria-selected="'+(tab==="c")+'">내용</button>'+
+     '<button class="tab" role="tab" data-tab="m" data-rec="'+r.id+'" aria-selected="'+(tab==="m")+'">코멘트<span class="n'+(cs.length?" hot":"")+'">'+cs.length+"</span></button></div>";
+  h+='<div class="pane" role="tabpanel">'+(tab==="c"?contentPane(r):commentPane(r))+"</div>";
+  return h+"</article>";
+}
+function airacGroups(rows){
+  const by={};rows.forEach(r=>{const k=(APT[r.apt]||{}).country||"기타";(by[k]=by[k]||{});(by[k][r.apt]=by[k][r.apt]||[]).push(r)});
+  const ks=Object.keys(by).sort((a,b)=>{const i=COUNTRY_ORDER.indexOf(a),j=COUNTRY_ORDER.indexOf(b);return(i<0?99:i)-(j<0?99:j)});
+  return ks.map(k=>'<section class="country"><h3>'+esc(k)+"</h3>"+Object.keys(by[k]).map(a=>{const ap=APT[a]||{};
+    return '<div class="apt"><div class="apt-h"><span class="icao">'+hl(a)+'</span><span class="iata">'+hl(ap.iata||"")+'</span><span class="aname">'+hl(ap.name||"")+"</span></div>"+by[k][a].map(recHTML).join("")+"</div>"}).join("")+"</section>").join("");
+}
+function cycleStats(c){const rs=RECORDS.filter(r=>c==="all"||r.cycle===c);
+  return {n:rs.length,sup:rs.filter(r=>r.kind==="SUP"&&statusOf(r)==="active").length,chk:rs.filter(r=>r.check).length,cmt:rs.filter(r=>cmts(r).length).length}}
+
+
+/* ===== 등록 항목 (표) ===== */
+function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
+function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>h.includes(t))}
+function entries(type){return ENTRIES.filter(e=>e.type===type)}
+function validStatus(e){const t=dayMs(state.ref);
+  if(e.from&&t<dayMs(e.from))return["soon","발효 예정"];if(e.to&&t>dayMs(e.to))return["off","종료"];return["on","유효 중"]}
+function dday(due){return Math.round((dayMs(due)-dayMs(todayISO()))/864e5)}
+function prepPast(e){return e.to?dday(e.to)<0:!!(e.from&&dday(e.from)<0)}
+function aptChips(e){return (e.apts||[]).map(a=>'<span class="aptc">'+hl(a)+"</span>").join("")||'<span class="hint">-</span>'}
+function tb(e){return '<div class="t">'+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>':'')}
+function acts(e){return '<div class="rowacts">'+""+
+  '<button data-edit="'+esc(e.id)+'">수정</button><button class="danger" data-del="'+esc(e.id)+'">삭제</button></div>'}
+function ddPill(d,done){if(done)return '<span class="pill off">완료</span>';if(d===null)return '<span class="hint">-</span>';
+  return d<0?'<span class="pill late">'+(-d)+'일 지남</span>':d===0?'<span class="pill late">오늘</span>':'<span class="pill '+(d<=3?"chk":"soon")+'">D-'+d+'</span>'}
+const COLS={
+  todo:[["","width:36px"],["업무"],["마감"],["남은 기간"],["담당"],["관련 공항"],[""]],
+  notam:[["NOTAM"],["공항"],["내용"],["유효"],["상태"],[""]],
+  notice:[["제목"],["공항"],["게시일"],["상태"],[""]],
+  altn:[["공항"],["내용"],["확인일"],[""]],
+  irreg:[["발생일"],["공항"],["내용·조치"],[""]],
+  prep:[["예상일"],["남은 기간"],["공항"],["예상 상황·대응 계획"],[""]],
+  guide:[["상황"],["공항"],["대응 절차"],[""]]
+};
+function rowHTML(e){
+  const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
+  switch(e.type){
+    case "todo":{const d=e.due?dday(e.due):null,late=!e.done&&d!==null&&d<0;
+      return '<tr class="'+(late?"late":"")+(e.done?" done":"")+'"><td><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" '+(e.done?"checked":"")+' aria-label="완료"></td><td>'+tb(e)+'</td><td class="nw">'+esc(fmtD(e.due)||"-")+'</td><td>'+ddPill(d,e.done)+'</td><td class="nw">'+hl(e.owner||"-")+'</td><td>'+aptChips(e)+'</td><td>'+acts(e)+'</td></tr>'}
+    case "notam":{const st=validStatus(e);
+      return '<tr><td><span class="idp">'+hl(e.no||"-")+'</span></td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.from)||"-")+' ~ '+esc(fmtD(e.to)||"미정")+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
+    case "notice":{const end=e.to&&dayMs(state.ref)>dayMs(e.to);
+      return '<tr><td>'+tb(e)+by+'</td><td>'+aptChips(e)+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td><span class="pill '+(end?"off":"on")+'">'+(end?"게시 종료":"게시 중")+'</span></td><td>'+acts(e)+'</td></tr>'}
+    case "altn":return '<tr><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>';
+    case "irreg":return '<tr><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td>'+acts(e)+'</td></tr>';
+    case "prep":{const d=e.from?dday(e.from):null,past=prepPast(e);
+      return '<tr class="'+(past?"done":"")+'"><td class="nw">'+esc(fmtD(e.from)||"미정")+(e.to?'<div class="hint">~ '+esc(fmtD(e.to))+'</div>':'')+'</td><td>'+(past?'<span class="pill off">지남</span>':d!==null&&d<=0?'<span class="pill late">진행 중</span>':ddPill(d,false))+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td>'+acts(e)+'</td></tr>'}
+    case "guide":return '<tr><td style="min-width:180px"><div class="t">'+hl(e.title)+'</div>'+by+'</td><td>'+aptChips(e)+'</td><td><div class="b" style="color:var(--fg)">'+hl(e.body||"")+'</div></td><td>'+acts(e)+'</td></tr>';
+  }
+  return "";
+}
+function table(type,arr,emptyMsg,limit){
+  if(!arr.length) return '<div class="empty">'+emptyMsg+'</div>';
+  const rows=limit?arr.slice(0,limit):arr;
+  return '<div class="tblwrap"><table class="tbl"><thead><tr>'+COLS[type].map(c=>'<th'+(c[1]?' style="'+c[1]+'"':'')+'>'+c[0]+'</th>').join("")+'</tr></thead><tbody>'+
+    rows.map(e=>rowHTML(e).replace(/^<tr/,'<tr data-open="'+esc(e.id)+'"')).join("")+'</tbody><tfoot><tr><td colspan="'+COLS[type].length+'">'+(limit&&arr.length>limit?limit+"건 표시 / 전체 "+arr.length+"건":"전체 "+arr.length+"건")+'</td></tr></tfoot></table></div>';
+}
+
+/* ===== 화면 ===== */
+const IC={
+  home:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  plan:'<path d="M2.5 13.5 21 6l-4.5 14-4.2-5.3-5.3 3.3 1-5.6z"/>',
+  aip:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 16h7"/>',
+  irreg:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.7M12 17v.3"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  filter:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>'
+};
+const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
+const MENU_INFO={
+  home:["Dashboard","오늘의 운항통제"],todo:["Do list","Do list · 마감 업무"],plan:["Flight planning","Flight planning · NOTAM·공지"],
+  aip:["AIP","AIP · AIRAC 변경사항"],irreg:["Abnormal","Abnormal · 비정상"],settings:["Settings","Settings"],help:["도움말","도움말"]
+};
+function counts(){
+  const todos=entries("todo").filter(e=>!e.done),late=todos.filter(e=>e.due&&dday(e.due)<0).length;
+  const notamOn=entries("notam").filter(e=>validStatus(e)[0]==="on").length;
+  const irrOpen=entries("irreg").filter(e=>!e.closed).length;
+  const prepSoon=entries("prep").filter(e=>!prepPast(e)&&e.from&&dday(e.from)<=7).length;
+  const supOn=RECORDS.filter(r=>r.kind==="SUP"&&statusOf(r)==="active").length;
+  return {todos:todos.length,late,notamOn,irrOpen,prepSoon,supOn,soon3:todos.filter(e=>e.due&&dday(e.due)>=0&&dday(e.due)<=3).length};
+}
+function renderSide(){
+  const c=counts();
+  const nav=(id,label,cnt,red)=>'<button class="nav" data-menu="'+id+'" aria-current="'+(state.menu===id)+'">'+ic(id)+'<span>'+label+'</span>'+(cnt?'<span class="cnt'+(red?" red":"")+'">'+cnt+'</span>':'')+'</button>';
+  $("#side").innerHTML='<div class="logo"><i>OC</i>운항통제실 보드</div>'+
+    '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
+    nav("home","Dashboard")+
+    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("irreg","Abnormal",c.irrOpen,false)+
+    '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
+    '<div class="side-foot"><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
+    (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
+}
+function seg(key,items){return '<div class="seg" role="group">'+items.map(([v,l,n])=>'<button data-seg="'+key+'" data-v="'+v+'" aria-pressed="'+(state[key]===v)+'">'+l+(n!==undefined?'<span class="n">'+n+'</span>':'')+'</button>').join("")+'</div>'}
+function sbox(ph){return '<label class="sbox" for="q">'+ic("search")+'<input id="q" type="search" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(curQ())+'"></label>'}
+function addBtn(label){return canWrite&&MODE!=="wait"?'<button class="btn" id="addbtn" type="button">'+ic("plus")+label+'</button>':''}
+function dateBtn(){return '<label class="datebtn" for="ref" title="NOTAM·AIRAC 유효 여부를 판단하는 기준일">'+ic("cal")+'기준일<input id="ref" type="date" value="'+esc(state.ref)+'"></label>'}
+
+/* 메뉴·하위 화면이 바뀔 때만 뼈대를 다시 만든다 (검색창 입력 유지) */
+let shellKey="";
+function renderShell(){
+  const m=state.menu,key=m+"|"+(m==="plan"?state.planView:m==="irreg"?state.irregView:m==="todo"?state.todoView:m==="aip"?state.cycle:"")+"|"+MODE+"|"+canWrite;
+  if(key===shellKey&&$("#body"))return;shellKey=key;
+  $("#crumb").innerHTML=esc(MENU_INFO[m][0]);
+  let h="";
+  if(m==="home"){
+    h='<div class="head"><div><h1>오늘의 운항통제</h1><p>'+esc(new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,"."))+' 기준으로 영향 있는 노선과 지금 주의할 NOTAM·공지를 봅니다.</p></div>'+dateBtn()+'</div><div id="body" style="display:grid;gap:20px"></div>';
+  }else if(m==="todo"){
+    h='<div class="head"><div><h1>Do list</h1><p>기한 안에 처리할 업무를 마감일 순으로 봅니다. 체크하면 완료로 옮겨집니다.</p></div></div><div id="formslot"></div>'+
+      '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("업무, 담당, 공항 검색")+addBtn("업무 추가")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
+  }else if(m==="plan"){
+    h='<div class="head"><div><h1>Flight planning</h1><p>비행계획에 필요한 NOTAM, 공지사항, 교체공항 정보. 노선을 고르거나 검색하면 AIP(AIRAC) 변경사항까지 함께 찾습니다.</p></div>'+dateBtn()+'</div><div id="formslot"></div>'+
+      '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("RJBB, KIX, F1263/26, SUP 258/26…")+addBtn(state.planView==="notice"?"공지 등록":state.planView==="altn"?"교체공항 등록":"NOTAM 등록")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
+  }else if(m==="aip"){
+    h='<div class="head"><div><h1>AIP · AIRAC</h1><p>"AIRAC YYMM CYCLE 국내외 변경사항" 결재문서를 1건 단위로 정리했습니다. 검색이나 중요·코멘트 조건은 모든 차수에서 찾습니다.</p></div>'+dateBtn()+'</div>'+
+      '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항·공역, SUP 258/26, ILS…")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body"></div>';
+  }else if(m==="irreg"){
+    const lbl=state.irregView==="guide"?"대응 절차 등록":"기록 등록";
+    h='<div class="head"><div><h1>Abnormal</h1><p>비정상 운항 기록과 상황별 대응 절차를 관리합니다. 줄을 더블 클릭하면 내용을 크게 봅니다.</p></div></div><div id="formslot"></div>'+
+      '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항, 회항, 태풍, 대응 절차…")+addBtn(lbl)+'</div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
+  }else if(m==="settings"){
+    h='<div class="head"><div><h1>Settings</h1><p>Flight planning의 노선 필터를 관리합니다.</p></div></div><div id="body"></div>';
+  }else{
+    h='<div class="head"><div><h1>도움말</h1></div></div><div id="body"></div>';
+  }
+  $("#view").innerHTML=h+'<p class="foot">운항 판단은 반드시 AIP 원문과 최신 NOTAM으로 확인하세요.</p>';
+}
+function renderSeg(){
+  const s=$("#segslot");if(!s)return;const m=state.menu;
+  if(m==="todo"){const a=entries("todo");s.innerHTML=seg("todoView",[["open","할 일",a.filter(e=>!e.done).length],["late","기한 지남",a.filter(e=>!e.done&&e.due&&dday(e.due)<0).length],["done","완료",a.filter(e=>e.done).length],["all","전체",a.length]])}
+  if(m==="plan")s.innerHTML=seg("planView",[["notam","NOTAM",entries("notam").length],["notice","공지사항",entries("notice").length],["altn","교체공항",entries("altn").length]]);
+  if(m==="aip")s.innerHTML='<div class="seg cycles" role="group">'+Object.keys(CYCLES).sort().reverse().map(c=>'<button data-cy="'+c+'" aria-pressed="'+(!airacAll()&&state.cycle===c)+'" title="EFF '+CYCLES[c].eff+'">'+c+'<span class="n">'+cycleStats(c).n+'</span></button>').join("")+'</div>';
+  if(m==="irreg"){s.innerHTML=seg("irregView",[["all","운항 기록",entries("irreg").length],["guide","대응 절차",entries("guide").length]])}
+}
+function aipFilters(){
+  const allOn=state.cats.size===CATS.length;
+  return '<div class="frow"><span class="k">상태</span>'+[["all","전체"],["active","현재 유효"],["soon","발효 예정"],["ended","종료"]].map(([v,l])=>'<button class="chip" data-st="'+v+'" aria-pressed="'+(state.st===v)+'">'+l+'</button>').join("")+'</div>'+
+    '<div class="frow"><span class="k">구분</span><button class="chip" id="fallcat" aria-pressed="'+allOn+'">'+(allOn?"전체 해제":"전체 선택")+'</button>'+
+    CATS.map(c=>'<button class="chip '+(/SUP/.test(c)?"k-sup":"")+'" data-cat="'+c+'" aria-pressed="'+state.cats.has(c)+'">'+c+'</button>').join("")+'</div>'+
+    '<div class="frow"><span class="k">중요</span>'+Object.keys(IMP).map(k=>'<button class="chip k-imp" data-imp="'+k+'" aria-pressed="'+state.imp.has(k)+'" title="'+esc(IMP[k].hint)+'">'+IMP[k].label+" "+RECORDS.filter(r=>r.tags.includes(k)).length+'</button>').join("")+
+    '<span class="k" style="width:auto;margin-left:10px">추가</span><button class="chip k-note" id="fcmt" aria-pressed="'+state.cmt+'">코멘트</button><button class="chip" id="fchk" aria-pressed="'+state.chk+'">확인 필요</button></div>';
+}
+function routeFilters(){
+  const imp=routeImpact(),ni=Object.keys(imp).length;
+  let h='<div class="frow"><span class="k">노선</span><button class="chip" data-route="" aria-pressed="'+(!state.route)+'">전체</button>'+
+    ROUTES.map(r=>'<button class="chip'+(imp[r.name]?" hit":"")+'" data-route="'+esc(r.name)+'" aria-pressed="'+(state.route===r.name)+'" title="'+esc(r.codes.join(" "))+(imp[r.name]?" · 기준일 영향 "+imp[r.name].length+"건":"")+'">'+esc(r.name)+(imp[r.name]?" "+imp[r.name].length:"")+'</button>').join("")+
+    '<button class="linkbtn" data-menu="settings" type="button">노선 편집</button>'+(ni?'<span class="legend"><i></i>기준일 유효 NOTAM·공지 영향 노선 '+ni+'개</span>':'')+'</div>';
+  if(state.route||state.q.plan) h+=aipFilters();
+  return h;
+}
+function renderHome(){
+  const c=counts();
+  const todos=entries("todo").filter(e=>!e.done).sort((x,y)=>(x.due||"9999").localeCompare(y.due||"9999"));
+  const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
+  const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
+  const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":"chk")+'">'+(e.type==="notam"?"NOTAM":"공지")+'</span><span class="wt">'+esc(e.title||e.no||"")+'</span><span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
+  const watch=(base.length?'<div class="wrow"><button class="rn" data-go="plan">기점 공통<small>PUS · RKRR</small></button><div class="witems">'+base.map(item).join("")+'</div></div>':'')+
+    Object.keys(imp).map(n=>'<div class="wrow"><button class="rn" data-goroute="'+esc(n)+'">'+esc(n)+'<small>'+imp[n].length+'건</small></button><div class="witems">'+imp[n].map(item).join("")+'</div></div>').join("")+(()=>{const hitIds=new Set(base.map(e=>e.id));Object.values(imp).forEach(a=>a.forEach(e=>hitIds.add(e.id)));const rest=activeItems().filter(e=>!hitIds.has(e.id)&&e.type==="notam");
+      return rest.length?'<div class="wrow"><button class="rn" data-go="plan" style="color:var(--fg)">노선 외 공항<small>노선 목록에 없음</small></button><div class="witems">'+rest.map(item).join("")+'</div></div>':''})();
+  const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
+  $("#body").innerHTML='<div class="kpis">'+
+    k("todo","todo","가장 임박한 마감",ddTxt,nxt?esc(nxt.title.slice(0,14)):"",nd!==null&&nd<=0?"bad":"mid")+
+    k("plan","plan","영향 노선",Object.keys(imp).length+"개",base.length?"기점 공통 "+base.length:"","mid")+
+    k("plan","plan","유효 NOTAM",c.notamOn+"건","등록 "+entries("notam").length,"")+
+    k("aip","aip","기준일 유효 SUP",c.supOn+"건","AIRAC "+Object.keys(CYCLES).sort().reverse()[0],"")+'</div>'+
+    '<div class="bar"><h2>기준일 '+esc(fmtD(state.ref))+' 주의할 것</h2><button class="linkbtn" data-go="plan">Flight planning에서 보기</button></div>'+
+    (watch?'<div class="watch">'+watch+'</div>':'<div class="empty">기준일에 유효한 NOTAM·공지가 없습니다.</div>');
+}
+function renderPlanBody(){
+  const q=state.q.plan,combined=!!(q||state.route);
+  $("#filters").innerHTML=routeFilters();
+  const notams=entries("notam").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
+  const notices=entries("notice").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const altns=entries("altn").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(a.apts[0]||"").localeCompare(b.apts[0]||""));
+  if(combined){const rows=RECORDS.filter(r=>airacMatch(r,true));
+    $("#stats").innerHTML=(state.route?"<span>노선 <b>"+esc(state.route)+"</b></span>":"")+"<span>NOTAM <b>"+notams.length+"</b></span><span>공지사항 <b>"+notices.length+"</b></span><span>교체공항 <b>"+altns.length+"</b></span><span>AIP <b>"+rows.length+"</b>건</span>";
+    $("#body").innerHTML='<div class="sec-h">NOTAM <small>'+notams.length+'</small></div>'+table("notam",notams,"조건에 맞는 NOTAM이 없습니다.")+
+      '<div class="sec-h">공지사항 <small>'+notices.length+'</small></div>'+table("notice",notices,"조건에 맞는 공지사항이 없습니다.")+
+      '<div class="sec-h">교체공항 <small>'+altns.length+'</small></div>'+table("altn",altns,"조건에 맞는 교체공항 정보가 없습니다.")+
+      '<div class="sec-h">AIP · AIRAC <small>'+rows.length+'</small></div>'+(rows.length?airacGroups(rows):'<div class="empty">조건에 맞는 AIRAC 변경사항이 없습니다.</div>');
+  }else if(state.planView==="notam"){
+    $("#stats").innerHTML="<span>등록 <b>"+notams.length+"</b>건</span><span>기준일 유효 <b>"+notams.filter(e=>validStatus(e)[0]==="on").length+"</b></span>";
+    $("#body").innerHTML=table("notam",notams,"등록된 NOTAM이 없습니다. 'NOTAM 등록'으로 첫 NOTAM을 추가하세요.");
+  }else if(state.planView==="altn"){
+    $("#stats").innerHTML="<span>등록 <b>"+altns.length+"</b>건</span>";
+    $("#body").innerHTML=table("altn",altns,"등록된 교체공항 정보가 없습니다. '교체공항 등록'으로 운영시간·사용 조건을 추가하세요.");
+  }else{
+    $("#stats").innerHTML="<span>등록 <b>"+notices.length+"</b>건</span>";
+    $("#body").innerHTML=table("notice",notices,"등록된 공지사항이 없습니다. '공지 등록'으로 크루월드 게시글이나 사내 공지를 추가하세요.");
+  }
+}
+function renderAipBody(){
+  $("#filters").innerHTML=aipFilters();
+  const c=airacAll()?"all":state.cycle,s=cycleStats(c),rows=RECORDS.filter(r=>airacMatch(r));
+  $("#stats").innerHTML=(c==="all"?"<span><b>전체 차수</b>에서 찾는 중</span>":"<span>AIRAC <b>"+c+"</b> · EFF "+CYCLES[c].eff.replace(/-/g,".")+" · 항로 변경 "+esc(CYCLES[c].route)+"</span>")+
+    "<span><b>"+rows.length+"</b>/ "+s.n+"건 표시</span><span>유효 SUP <b>"+s.sup+"</b></span><span>확인 필요 <b>"+s.chk+"</b></span><span>코멘트 <b>"+s.cmt+"</b></span>";
+  $("#body").innerHTML=rows.length?airacGroups(rows):'<div class="empty">조건에 맞는 변경사항이 없습니다. 구분 조건을 다시 켜 보세요.</div>';
+}
+function renderIrregBody(){
+  const q=state.q.irreg,v=state.irregView;
+  const zh='<span class="hint">줄을 더블 클릭하면 크게 볼 수 있습니다.</span>';
+  if(q){const g=k=>entries(k).filter(e=>eMatch(e,q));const L=g("irreg"),G=g("guide");
+    $("#stats").innerHTML="<span>검색 결과: 운항 기록 <b>"+L.length+"</b></span><span>대응 절차 <b>"+G.length+"</b></span>"+zh;
+    $("#body").innerHTML='<div class="sec-h">운항 기록 <small>'+L.length+'</small></div>'+table("irreg",L,"없음")+'<div class="sec-h">대응 절차 <small>'+G.length+'</small></div>'+table("guide",G,"없음");return}
+  if(v==="guide"){const a=entries("guide").sort((x,y)=>x.title.localeCompare(y.title,"ko"));
+    $("#stats").innerHTML="<span>등록 <b>"+a.length+"</b>건</span>"+zh;$("#body").innerHTML=table("guide",a,"등록된 대응 절차가 없습니다. '대응 절차 등록'으로 상황별 대응 방법을 정리해 두세요.");return}
+  if(v==="prep"){const all=entries("prep");const a=all.filter(e=>!prepPast(e)).sort((x,y)=>(x.from||"9999").localeCompare(y.from||"9999")),old=all.filter(prepPast).sort((x,y)=>(y.from||"").localeCompare(x.from||""));
+    $("#stats").innerHTML="<span>예정 <b>"+a.length+"</b>건</span><span>7일 이내 <b>"+a.filter(e=>e.from&&dday(e.from)<=7).length+"</b></span>";
+    $("#body").innerHTML=table("prep",a,"예정된 사전 대응 계획이 없습니다. 공사, 장비 중단, 기상 등 다가올 상황을 '사전 대응 등록'으로 적어 두세요.")+(old.length?'<div class="sec-h">지난 계획 <small>'+old.length+'</small></div>'+table("prep",old,""):"");return}
+  let a=entries("irreg");
+  a.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+  $("#stats").innerHTML="<span>표시 <b>"+a.length+"</b>건</span>"+zh;
+  $("#body").innerHTML=table("irreg",a,"기록된 비정상 상황이 없습니다. '기록 등록'으로 회항·지연·결항 등을 기록하세요.");
+}
+function renderTodoBody(){
+  const q=state.q.todo,v=state.todoView;let a=entries("todo").filter(e=>eMatch(e,q));
+  if(v==="open")a=a.filter(e=>!e.done);if(v==="done")a=a.filter(e=>e.done);if(v==="late")a=a.filter(e=>!e.done&&e.due&&dday(e.due)<0);
+  a.sort((x,y)=>(x.done-y.done)||(x.due||"9999").localeCompare(y.due||"9999"));
+  const c=counts();
+  $("#stats").innerHTML="<span>남은 업무 <b>"+c.todos+"</b></span><span>3일 이내 <b>"+c.soon3+"</b></span><span>기한 지남 <b>"+c.late+"</b></span>";
+  $("#body").innerHTML=table("todo",a,q?"검색 결과가 없습니다.":v==="done"?"완료한 업무가 없습니다.":"남은 업무가 없습니다. '업무 추가'로 마감 업무를 등록하세요.");
+}
+function renderSettings(){
+  if($("#routes-ta"))return;
+  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선 필터</h3><p class="hint" style="margin:0">한 줄에 노선 하나씩 "노선명: 관련 ICAO 코드"로 적습니다. 노선을 고르면 이 코드들의 NOTAM·공지·AIRAC만 보입니다. 지금 값은 부산 기점 예시입니다.</p>'+
+    '<textarea id="routes-ta" rows="14" style="font-variant-numeric:tabular-nums">'+esc(ROUTES.map(r=>r.name+": "+r.codes.join(" ")).join("\n"))+'</textarea>'+
+    '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
+    '<div class="form" style="box-shadow:var(--shadow)"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p>'+
+    '<div class="row"><input type="file" id="impfile" accept=".json,application/json"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><span class="hint" id="impmsg"></span></div></div>';
+}
+async function importEntries(list){
+  const have=new Set(ENTRIES.map(e=>e.type+"|"+e.title));
+  const add=(Array.isArray(list)?list:[]).filter(o=>o&&TYPES[o.type]&&typeof o.title==="string"&&o.title.trim()&&!have.has(o.type+"|"+o.title)).slice(0,500).map(o=>{const c={};
+    ["title","body","no","from","to","date","due","owner"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,o:c}});
+  if(!add.length)return 0;
+  if(MODE==="db"){for(const a of add)await db.collection("entries").add(Object.assign({},a.o,{type:a.type,by:myId||"",at:Date.now()}))}
+  else if(MODE==="supa"){const {error}=await sb.from("entries").insert(add.map(a=>({type:a.type,data:pick(a.o)})));if(error)throw error;await supaLoad()}
+  else{add.forEach((a,i)=>ENTRIES.push(Object.assign({},a.o,{id:"e"+Date.now()+"-"+i,type:a.type,by:"local",at:Date.now()})));if(!LS.set("airac-entries",ENTRIES))throw {code:"local"};render()}
+  return add.length;
+}
+function renderHelp(){
+  $("#body").innerHTML='<div class="help"><h3>메뉴</h3><p>Do list는 마감 업무, Flight planning은 NOTAM·공지사항·교체공항과 노선별 모아보기, AIP는 AIRAC 변경사항, Abnormal은 비정상 운항 기록과 대응 절차입니다. 표의 줄을 더블 클릭하면 내용을 크게 봅니다.</p>'+
+    '<h3>다음 AIRAC 차수 추가</h3><p>결재문서 "AIRAC YYMM CYCLE 국내외 변경사항"의 표를 캡처해 AIP 관리 프로젝트에 올리고 "2701 추가해줘"처럼 말씀해 주세요. 1건 단위로 정리해 AIP에 새 차수로 추가합니다. 빨간 "판독 확인"은 캡처 화질 때문에 추정한 부분입니다.</p>'+
+    '<h3>저장 위치</h3><p>등록 내용, 코멘트, 노선은 본인 Supabase 저장소에 저장됩니다. 로그인한 본인 계정만 읽고 쓸 수 있고, 어느 PC에서 열어도 같은 내용이 보입니다.</p>'+
+    '<h3>단축키</h3><p>"/"를 누르면 왼쪽 전체 검색으로 이동합니다. 전체 검색은 Flight planning에서 NOTAM·공지·AIRAC를 함께 찾습니다.</p></div>';
+}
+function render(){
+  renderSide();renderShell();renderSeg();
+  const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
+  const m=state.menu;
+  if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
+  else if(m==="irreg")renderIrregBody();else if(m==="settings")renderSettings();else renderHelp();
+}
+function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
+  const meta=[TYPES[e.type],e.no,e.date&&fmtD(e.date),(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"")),e.due&&"마감 "+fmtD(e.due),e.owner].filter(Boolean);
+  const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
+  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(e.title||e.no||"")+'</div><div class="zm">'+meta.map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+aptChips(e)+'</div><div class="zb">'+esc(e.body||"")+'</div></div>';
+  z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus();
+}
+function keep(fn){
+  const d={};document.querySelectorAll("textarea").forEach(t=>{if(t.id)d[t.id]=t.value});
+  const act=document.activeElement&&document.activeElement.id;fn();
+  Object.keys(d).forEach(id=>{const t=document.getElementById(id);if(t&&t.value!==d[id])t.value=d[id]});
+  if(act){const a=document.getElementById(act);if(a&&document.activeElement!==a)a.focus()}
+}
+
+/* ===== 이벤트 ===== */
+const MENU_IDS=["home","todo","plan","aip","irreg","settings","help"];
+function go(menu,sub){state.menu=menu;state.form=null;if(sub&&menu==="irreg")state.irregView=sub;try{history.replaceState(null,"","#"+menu)}catch(e){}render();window.scrollTo(0,0)}
+function init(){
+  state.menu="home";state.cycle=Object.keys(CYCLES).sort().reverse()[0];state.ref=todayISO();
+  state.q={plan:"",aip:"",irreg:"",todo:""};state.planView="notam";
+  const h=(location.hash||"").slice(1);if(MENU_IDS.includes(h))state.menu=h;
+  window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(MENU_IDS.includes(h)&&h!==state.menu)go(h)});
+  document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){e.preventDefault();const g=$("#gq");if(g)g.focus()}});
+  $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
+  $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
+  $("#view").addEventListener("input",e=>{
+    if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
+  });
+  $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){const z=$("#zoom");if(z)z.remove()}});
+  $("#view").addEventListener("change",e=>{
+    if(e.target.id==="impfile"){const f=e.target.files&&e.target.files[0];if(!f)return;const m=$("#impmsg");m.textContent="읽는 중…";
+      f.text().then(t=>{const d=JSON.parse(t);return importEntries(Array.isArray(d)?d:d.entries)}).then(n=>{m.textContent=n?n+"건을 등록했습니다.":"새로 등록할 항목이 없습니다."}).catch(()=>{m.textContent="파일을 읽지 못했습니다. 정리해 드린 JSON 파일인지 확인해 주세요."});e.target.value="";return}
+    if(e.target.id==="ref"){state.ref=e.target.value||todayISO();render();return}
+    const c=e.target.closest("[data-done]");if(c)patchEntry(c.dataset.done,{done:c.checked}).catch(()=>{c.checked=!c.checked});
+  });
+  $("#view").addEventListener("click",async e=>{
+    const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.goroute!==undefined){state.route=t.dataset.goroute;state.q.plan="";go("plan");return}
+    if(t.dataset.go){go(t.dataset.go,t.dataset.sub);return}
+    if(t.dataset.menu){go(t.dataset.menu);return}
+    if(t.dataset.seg){state[t.dataset.seg]=t.dataset.v;state.form=null;render();return}
+    if(t.dataset.cy){state.cycle=t.dataset.cy;state.q.aip="";const q=$("#q");if(q)q.value="";state.imp.clear();state.cmt=false;render();return}
+    if(t.dataset.route!==undefined){state.route=t.dataset.route||null;render();return}
+    if(t.id==="rreset"){$("#routes-ta").value=DEFAULT_ROUTES.map(r=>r.name+": "+r.codes.join(" ")).join("\n");return}
+    if(t.id==="rsave"){const list=$("#routes-ta").value.split("\n").map(l=>l.split(":")).filter(p=>p[0].trim()&&p[1]).map(p=>({name:p[0].trim().toUpperCase().slice(0,20),codes:codesOf(p[1])})).slice(0,40);
+      try{await saveRoutes(list);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
+    if(t.dataset.st){state.st=t.dataset.st;render();return}
+    if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
+    if(t.dataset.cat){const c=t.dataset.cat;state.cats.has(c)?state.cats.delete(c):state.cats.add(c);render();return}
+    if(t.dataset.imp){const k=t.dataset.imp;state.imp.has(k)?state.imp.delete(k):state.imp.add(k);render();return}
+    if(t.id==="fcmt"){state.cmt=!state.cmt;render();return}
+    if(t.id==="fchk"){state.chk=!state.chk;render();return}
+    if(t.id==="addbtn"){const type=state.menu==="plan"?(["notice","altn"].includes(state.planView)?state.planView:"notam"):state.menu==="irreg"?(state.irregView==="guide"?"guide":"irreg"):"todo";
+      state.form={type};render();const f=document.querySelector("#eform input,#eform textarea");if(f)f.focus();return}
+    if(t.id==="fcancel"){state.form=null;render();return}
+    if(t.dataset.tab){state.tab[t.dataset.rec]=t.dataset.tab;render();if(t.dataset.tab==="m"){const ta=document.getElementById("ta-"+t.dataset.rec);if(ta)ta.focus()}return}
+    if(t.classList.contains("reflink")){const q=t.dataset.q;state.q.aip=q;state.st="all";if(state.menu!=="aip")go("aip");else render();const qi=$("#q");if(qi){qi.value=q;qi.scrollIntoView({block:"center"})}return}
+    if(t.dataset.edit){const x=ENTRIES.find(y=>y.id===t.dataset.edit);if(x){state.form={type:x.type,id:x.id};render();window.scrollTo({top:0})}return}
+    if(t.dataset.del){if(t.dataset.armed){delEntry(t.dataset.del).catch(()=>{})}else{t.dataset.armed="1";t.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent="삭제"}},4000)}return}
+    if(t.dataset.toggle){const x=ENTRIES.find(y=>y.id===t.dataset.toggle);if(x)patchEntry(x.id,{closed:!x.closed}).catch(()=>{});return}
+    if(t.dataset.cdel){t.disabled=true;
+      if(MODE==="supa"){supaCommentDel(t.dataset.cdel).catch(()=>{t.disabled=false});return}
+      if(MODE==="local"){Object.keys(COMMENTS).forEach(k=>{COMMENTS[k]=COMMENTS[k].filter(c=>c.id!==t.dataset.cdel);if(!COMMENTS[k].length)delete COMMENTS[k]});LS.set("airac-comments",COMMENTS);render()}
+      else if(db)db.doc("comments/"+t.dataset.cdel).delete().catch(()=>{t.disabled=false});return}
+  });
+  $("#view").addEventListener("submit",async e=>{
+    e.preventDefault();const f=e.target;
+    if(f.id==="eform"){const o=readForm(),msg=$("#fmsg");
+      if(!o.title&&!o.no&&!o.body){msg.textContent="제목이나 내용을 입력해 주세요.";return}
+      const btn=f.querySelector("button[type=submit]");btn.disabled=true;msg.textContent="저장 중…";
+      try{await saveEntry(o,state.form.id);state.form=null;render()}
+      catch(err){btn.disabled=false;msg.textContent=err&&err.code==="invalid_argument"?"이 링크에서는 등록 권한이 없습니다.":err&&err.code==="quota_exceeded"?"저장 공간이 가득 찼습니다. 오래된 항목을 지워 주세요.":"저장하지 못했습니다. 다시 눌러 주세요."}
+      return}
+    if(!f.classList.contains("cform"))return;
+    const rec=f.dataset.rec,ta=f.querySelector("textarea"),msg=f.querySelector("[data-msg]"),btn=f.querySelector("button");
+    const text=ta.value.trim();if(!text)return;
+    if(MODE==="supa"){btn.disabled=true;msg.textContent="저장 중…";try{await supaComment(rec,text)}catch(err){btn.disabled=false;msg.textContent="저장하지 못했습니다. 다시 눌러 주세요."}return}
+    if(MODE==="local"){(COMMENTS[rec]=COMMENTS[rec]||[]).push({id:"c"+Date.now(),text:text.slice(0,2000),uid:"local",at:Date.now()});
+      if(!LS.set("airac-comments",COMMENTS)){msg.textContent="이 브라우저에서는 저장할 수 없습니다.";return}ta.value="";render();return}
+    if(!db)return;btn.disabled=true;msg.textContent="저장 중…";
+    try{await db.collection("comments").add({rec,text:text.slice(0,2000),uid:myId||"",at:Date.now()});ta.value=""}
+    catch(err){btn.disabled=false;if(err&&err.code==="invalid_argument"){canWrite=false;msg.textContent="이 링크에서는 코멘트를 쓸 권한이 없습니다."}else msg.textContent="저장하지 못했습니다. 잠시 후 다시 눌러 주세요."}
+  });
+  render();connect();
+}
+
+/* ===== 등록 폼 ===== */
+const FORMS={
+  notam:[["no","NOTAM 번호","text","예: F1263/26"],["apts","공항·FIR (ICAO, 여러 개는 띄어쓰기)","text","예: RJFF"],["from","유효 시작","date"],["to","유효 종료","date"],["title","요약","text","예: West Apron 폐쇄 기간 연장"],["body","내용","area","NOTAM 원문이나 메모"]],
+  notice:[["title","제목","text","예: 후쿠오카 주기장 운영 변경 안내"],["apts","관련 공항 (선택)","text","예: RJFF"],["date","게시일","date"],["to","게시 종료 (선택)","date"],["body","내용","area",""]],
+  altn:[["apts","공항 (ICAO, 여러 개는 띄어쓰기)","text","예: RPSP RPVM"],["date","확인일","date"],["title","요약","text","예: 운영시간 외에도 교체공항 사용 가능"],["body","내용","area","운영시간, 사용 조건, 연락처 등"]],
+  irreg:[["date","발생일","date"],["apts","공항·FIR","text","예: VHHH"],["title","제목","text","예: 태풍으로 HKG 회항 2편"],["body","내용·조치","area",""]],
+  guide:[["title","상황","text","예: 태풍으로 VHHH 착륙 불가 시"],["apts","관련 공항 (선택)","text","예: VHHH RCTP"],["body","대응 절차","area","단계별로 적어 두세요. 예: 1) 교체공항 기상·NOTAM 확인 2) 연료 재계산 3) 지점 통보"]],
+  prep:[["title","예상 상황","text","예: RJBB 06L/24R ILS·LOC 사용 제한 단계 전환"],["from","예상 시작","date"],["to","예상 종료 (선택)","date"],["apts","공항·FIR","text","예: RJBB"],["body","사전 대응 계획","area","예: 해당 기간 편 운항승무원 브리핑, 교체공항 RJGG 지정 검토"]],
+  todo:[["title","업무","text","예: 2701 AIRAC 변경사항 결재 상신"],["due","마감일","date"],["owner","담당","text","예: 이준식"],["apts","관련 공항 (선택)","text",""],["body","메모","area",""]]
+};
+function formHTML(){
+  const f=state.form;if(!f)return "";
+  const e=f.id?ENTRIES.find(x=>x.id===f.id)||{}:{};
+  const val=k=>k==="apts"?(e.apts||[]).join(" "):(e[k]||((k==="date")?todayISO():""));
+  return '<form class="form" id="eform"><h3>'+TYPES[f.type]+(f.id?" 수정":" 등록")+'</h3><div class="fgrid">'+
+    FORMS[f.type].map(([k,l,t,ph])=>'<label class="fld'+(t==="area"||k==="title"?" wide":"")+'" for="f-'+k+'">'+l+
+      (t==="area"?'<textarea id="f-'+k+'" placeholder="'+esc(ph||"")+'">'+esc(val(k))+'</textarea>'
+       :'<input id="f-'+k+'" type="'+t+'" value="'+esc(val(k))+'" placeholder="'+esc(ph||"")+'"'+(k==="title"&&f.type!=="notam"?" required":"")+'>')+'</label>').join("")+
+    '</div><div class="row"><button class="btn" type="submit">'+(f.id?"저장":"등록")+'</button><button class="btn ghost" type="button" id="fcancel">취소</button><span class="hint" id="fmsg"></span></div></form>';
+}
+function readForm(){const f=state.form,o={};FORMS[f.type].forEach(([k])=>{const v=($("#f-"+k).value||"").trim();o[k]=k==="apts"?codesOf(v):v.slice(0,k==="body"?5000:300)});return o}
+
+/* ===== 저장소 (claude.ai 공유 저장소, 없으면 이 PC 브라우저) ===== */
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+async function saveEntry(o,id){
+  if(MODE==="supa")return supaSave(o,id);
+  if(MODE==="db"){if(id)await db.doc("entries/"+id).update(Object.assign({},o,{upd:Date.now()}));else await db.collection("entries").add(Object.assign(o,{type:state.form.type,by:myId||"",at:Date.now()}));return}
+  if(id){const e=ENTRIES.find(x=>x.id===id);Object.assign(e,o,{upd:Date.now()})}else ENTRIES.push(Object.assign(o,{id:"e"+Date.now(),type:state.form.type,by:"local",at:Date.now()}));
+  if(!LS.set("airac-entries",ENTRIES))throw {code:"local"};render();
+}
+async function patchEntry(id,patch){
+  if(MODE==="supa")return supaPatch(id,patch);
+  if(MODE==="db"){await db.doc("entries/"+id).update(Object.assign({},patch,{upd:Date.now()}));return}
+  const e=ENTRIES.find(x=>x.id===id);if(e){Object.assign(e,patch,{upd:Date.now()});LS.set("airac-entries",ENTRIES);render()}
+}
+async function delEntry(id){
+  if(MODE==="supa")return supaDel(id);
+  if(MODE==="db"){await db.doc("entries/"+id).delete();return}
+  ENTRIES=ENTRIES.filter(x=>x.id!==id);LS.set("airac-entries",ENTRIES);render();
+}
+async function saveRoutes(list){
+  ROUTES=list;if(MODE==="supa"){await supaRoutes(list);render();return}
+  if(MODE==="db"){await db.doc("settings/routes").set({list,upd:Date.now()})}else{LS.set("airac-routes",list);render()}
+}
+
+
+/* ===== 웹사이트 버전: Supabase 저장소 + 로그인 (본인만) ===== */
+const SUPA_DEFAULT={url:"",key:""}; /* 배포 시 Project URL · publishable key 입력 */
+let sb=null,sbUser=null;
+function supaCfg(){const c=LS.get("board-supa-cfg",null);return SUPA_DEFAULT.url?SUPA_DEFAULT:(c&&c.url&&c.key?c:null)}
+function overlay(html){let o=$("#overlay");if(!o){o=document.createElement("div");o.id="overlay";document.body.appendChild(o)}o.innerHTML=html;o.hidden=!html}
+function setupScreen(msg){
+  overlay('<div class="ov"><form class="form ovcard" id="cfgform"><h3>저장소 연결</h3><p class="hint" style="margin:0">Supabase의 Project Settings → API Keys에 있는 값을 입력하세요. 이 브라우저에만 기억됩니다.</p>'+
+    '<label class="fld" for="cfg-url">Project URL<input id="cfg-url" type="url" required placeholder="https://xxxx.supabase.co"></label>'+
+    '<label class="fld" for="cfg-key">Publishable(anon) key<input id="cfg-key" type="text" required placeholder="sb_publishable_… 또는 eyJ…"></label>'+
+    '<div class="row"><button class="btn" type="submit">연결</button><span class="hint">'+esc(msg||"")+'</span></div></form></div>');
+  $("#cfgform").addEventListener("submit",e=>{e.preventDefault();const url=$("#cfg-url").value.trim().replace(/\/+$/,""),key=$("#cfg-key").value.trim();
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(url)){setupScreen("Project URL 형식이 아닙니다. https://xxxx.supabase.co 형태로 입력하세요.");return}
+    if(/service_role|sb_secret_/i.test(key)){setupScreen("secret(service_role) 키는 쓰면 안 됩니다. publishable(anon) 키를 넣으세요.");return}
+    LS.set("board-supa-cfg",{url,key});overlay("");connectSupa()});
+}
+function loginScreen(msg){
+  overlay('<div class="ov"><form class="form ovcard" id="loginform"><div class="logo" style="padding:0"><i>OC</i>운항통제실 보드</div><h3>로그인</h3>'+
+    '<label class="fld" for="lg-email">이메일<input id="lg-email" type="email" autocomplete="username" required></label>'+
+    '<label class="fld" for="lg-pw">비밀번호<input id="lg-pw" type="password" autocomplete="current-password" required></label>'+
+    '<div class="row"><button class="btn" type="submit">로그인</button><span class="hint" id="lg-msg" role="alert">'+esc(msg||"")+'</span></div>'+
+    (SUPA_DEFAULT.url?'':'<button class="linkbtn" type="button" id="cfgreset" style="justify-self:start">저장소 연결 다시 설정</button>')+'</form></div>');
+  $("#loginform").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button[type=submit]");b.disabled=true;$("#lg-msg").textContent="확인 중…";
+    const {error}=await sb.auth.signInWithPassword({email:$("#lg-email").value.trim(),password:$("#lg-pw").value});
+    if(error){b.disabled=false;$("#lg-msg").textContent="이메일 또는 비밀번호가 맞지 않습니다.";return}
+    overlay("");await afterLogin()});
+  const r=$("#cfgreset");if(r)r.addEventListener("click",()=>{try{localStorage.removeItem("board-supa-cfg")}catch(e){}setupScreen()});
+}
+async function connectSupa(){
+  if(!window.supabase){MODE="local";myId="local";COMMENTS=LS.get("airac-comments",{})||{};ENTRIES=LS.get("airac-entries",[])||[];render();
+    overlay('<div class="ov"><div class="form ovcard"><h3>저장소에 연결하지 못했습니다</h3><p class="hint" style="margin:0">인터넷 연결이나 회사 방화벽을 확인해 주세요. 지금은 이 브라우저에만 저장되는 임시 모드입니다.</p><div class="row"><button class="btn" type="button" onclick="document.getElementById(\'overlay\').hidden=true">임시 모드로 보기</button></div></div></div>');return}
+  const cfg=supaCfg();if(!cfg){setupScreen();return}
+  sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session){await afterLogin()}else loginScreen();
+}
+async function afterLogin(){
+  const {data}=await sb.auth.getUser();sbUser=data&&data.user;if(!sbUser){loginScreen();return}
+  MODE="supa";myId="me";canWrite=true;shellKey="";await supaLoad();
+}
+async function supaLoad(){
+  const [en,cm,st]=await Promise.all([sb.from("entries").select("*").order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle()]);
+  if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
+  ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
+    from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]);
+  const m={};(cm.data||[]).forEach(r=>{(m[r.rec]=m[r.rec]||[]).push({id:r.id,text:r.text,uid:"me",at:Date.parse(r.created_at)||0})});COMMENTS=m;
+  if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=st.data.routes;
+  keep(render);
+}
+const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed"];
+function pick(e){const o={};DATA_KEYS.forEach(k=>{if(e[k]!==undefined)o[k]=e[k]});return o}
+async function supaSave(o,id){
+  if(id){const e=ENTRIES.find(x=>x.id===id);const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,o)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error}
+  else{const {error}=await sb.from("entries").insert({type:state.form.type,data:pick(o)});if(error)throw error}
+  await supaLoad();
+}
+async function supaPatch(id,patch){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,patch)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;await supaLoad()}
+async function supaDel(id){const {error}=await sb.from("entries").delete().eq("id",id);if(error)throw error;await supaLoad()}
+async function supaRoutes(list){const {error}=await sb.from("settings").upsert({owner:sbUser.id,routes:list,updated_at:new Date().toISOString()});if(error)throw error}
+async function supaComment(rec,text){const {error}=await sb.from("comments").insert({rec,text});if(error)throw error;await supaLoad()}
+async function supaCommentDel(id){const {error}=await sb.from("comments").delete().eq("id",id);if(error)throw error;await supaLoad()}
+async function supaLogout(){await sb.auth.signOut();ENTRIES=[];COMMENTS={};ROUTES=DEFAULT_ROUTES;MODE="wait";render();loginScreen("로그아웃했습니다.")}
+
+async function connect(){return connectSupa();
+  try{user=await claude.use("user")}catch(e){user=null}
+  try{db=await claude.use("db")}catch(e){db=null}
+  if(!db){MODE="local";myId="local";COMMENTS=LS.get("airac-comments",{})||{};ENTRIES=LS.get("airac-entries",[])||[];
+    const r=LS.get("airac-routes",null);if(Array.isArray(r)&&r.length)ROUTES=r;render();return}
+  MODE="db";
+  if(user){try{myId=await user.id()}catch(e){}try{const w=await user.can("data.write");if(w===false)canWrite=false}catch(e){}}
+  render();
+  const timer=setTimeout(()=>{const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">저장된 항목을 아직 불러오지 못했습니다.</span>')},10000);
+  const resolve=async ids=>{ids=[...new Set(ids.filter(x=>typeof x==="string"&&x&&!(x in names)))];if(user&&ids.length){try{const ps=await user.profiles(ids);ids.forEach(id=>{names[id]=(ps[id]&&ps[id].name)||"동료"})}catch(e){}}};
+  db.collection("comments").orderBy("at","asc").onSnapshot(async snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);const m={};
+    snap.docs.forEach(d=>{const v=d.data()||{};if(typeof v.rec!=="string"||typeof v.text!=="string")return;(m[v.rec]=m[v.rec]||[]).push({id:d.id,text:v.text,uid:typeof v.uid==="string"?v.uid:"",at:+v.at||0})});
+    COMMENTS=m;await resolve(snap.docs.map(d=>(d.data()||{}).uid));keep(render);
+  },()=>{clearTimeout(timer);render()});
+  db.collection("entries").onSnapshot(async snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    ENTRIES=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,type:String(v.type||""),title:String(v.title||""),body:String(v.body||""),no:String(v.no||""),
+      apts:Array.isArray(v.apts)?v.apts.map(String):[],from:String(v.from||""),to:String(v.to||""),date:String(v.date||""),due:String(v.due||""),owner:String(v.owner||""),
+      done:!!v.done,closed:!!v.closed,by:typeof v.by==="string"?v.by:"",at:+v.at||0,upd:+v.upd||0}}).filter(e=>TYPES[e.type]);
+    await resolve(ENTRIES.map(e=>e.by));keep(render);
+  },()=>{render()});
+  db.doc("settings/routes").onSnapshot(snap=>{const v=snap.exists?snap.data():null;
+    if(v&&Array.isArray(v.list)&&v.list.length)ROUTES=v.list.map(r=>({name:String(r.name||""),codes:Array.isArray(r.codes)?r.codes.map(String):[]})).filter(r=>r.name);keep(render)},()=>{});
+}
+init();
+</script>
+
+</body></html>
