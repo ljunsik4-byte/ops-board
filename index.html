@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co https://*.supabase.in wss://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co https://*.supabase.in wss://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 </head><body style="margin:0">
@@ -1259,17 +1259,29 @@ async function connectSupa(){
 async function afterLogin(){
   const {data}=await sb.auth.getUser();sbUser=data&&data.user;if(!sbUser){loginScreen();return}
   MODE="supa";myId="me";canWrite=true;shellKey="";await supaLoad();
+  repoSync().catch(()=>{});
+}
+/* 저장소(data/entries.json)에 새로 정리된 항목을 로그인 계정 저장소로 자동 병합. 지운 항목(hidden)과 같은 제목은 건너뜀 */
+async function repoSync(){
+  const r=await fetch("data/entries.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:j.entries;if(!Array.isArray(list))return;
+  const {data,error}=await sb.from("entries").select("type,data");if(error)return;
+  const sids=new Set(),titles=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""))});
+  const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&!titles.has(o.type+"|"+o.title)).slice(0,200).map(o=>{const c={sid:String(o.sid)};
+    ["title","body","no","from","to","date","due","owner"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
+  if(!add.length)return;
+  const ins=await sb.from("entries").insert(add);if(ins.error)return;
+  await supaLoad();const st=$("#stats");if(st)st.insertAdjacentHTML("afterbegin",'<span class="hint" style="color:var(--accent)">새로 정리된 '+add.length+'건을 불러왔습니다</span>');
 }
 async function supaLoad(){
   const [en,cm,st]=await Promise.all([sb.from("entries").select("*").order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle()]);
   if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
   ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
-    from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]);
+    from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden);
   const m={};(cm.data||[]).forEach(r=>{(m[r.rec]=m[r.rec]||[]).push({id:r.id,text:r.text,uid:"me",at:Date.parse(r.created_at)||0})});COMMENTS=m;
   if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=st.data.routes;
   keep(render);
 }
-const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed"];
+const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden"];
 function pick(e){const o={};DATA_KEYS.forEach(k=>{if(e[k]!==undefined)o[k]=e[k]});return o}
 async function supaSave(o,id){
   if(id){const e=ENTRIES.find(x=>x.id===id);const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,o)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error}
@@ -1277,7 +1289,9 @@ async function supaSave(o,id){
   await supaLoad();
 }
 async function supaPatch(id,patch){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,patch)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;await supaLoad()}
-async function supaDel(id){const {error}=await sb.from("entries").delete().eq("id",id);if(error)throw error;await supaLoad()}
+async function supaDel(id){const e=ENTRIES.find(x=>x.id===id);
+  if(e&&e.sid){const {error}=await sb.from("entries").update({data:Object.assign(pick(e),{hidden:true}),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;await supaLoad();return}
+  const {error}=await sb.from("entries").delete().eq("id",id);if(error)throw error;await supaLoad()}
 async function supaRoutes(list){const {error}=await sb.from("settings").upsert({owner:sbUser.id,routes:list,updated_at:new Date().toISOString()});if(error)throw error}
 async function supaComment(rec,text){const {error}=await sb.from("comments").insert({rec,text});if(error)throw error;await supaLoad()}
 async function supaCommentDel(id){const {error}=await sb.from("comments").delete().eq("id",id);if(error)throw error;await supaLoad()}
