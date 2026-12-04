@@ -806,8 +806,11 @@ function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set([ro.cod
   return !!text&&(text.includes(pair)||text.includes(rev));
 }
 function activeItems(){return entries("notam").filter(e=>!e.ack&&validStatus(e)[0]==="on").concat(entries("notice").filter(e=>!e.ack&&!noticeEnded(e)&&!(e.date&&dayMs(state.ref)<dayMs(e.date))))}
-function routeImpact(){const act=activeItems(),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,eText(e),true));if(hit.length)m[r.name]=hit});return m}
-function baseImpact(){const bases=new Set(ROUTES.filter(r=>!r.off).map(r=>r.codes[0]).concat(["RKRR"]));return activeItems().filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
+/* AIP·AIRAC: 기준일에 유효한 SUP 중 숙지하지 않은 것. 숙지 표시는 comments에 rec "ack:<레코드 id>"로 저장 */
+function aipAcked(r){return !!(COMMENTS["ack:"+r.id]||[]).length}
+function aipItems(){return RECORDS.filter(r=>statusOf(r)==="active"&&!aipAcked(r)).map(r=>({type:"aip",id:"aip:"+r.id,rid:r.id,title:r.title,no:r.label,apts:[r.apt],_h:r._h,to:r.period&&r.period.end?String(r.period.end).slice(0,10):""}))}
+function routeImpact(){const act=activeItems().concat(aipItems()),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,e.type==="aip"?e._h:eText(e),true));if(hit.length)m[r.name]=hit});return m}
+function baseImpact(){const bases=new Set(ROUTES.filter(r=>!r.off).map(r=>r.codes[0]).concat(["RKRR"]));return activeItems().concat(aipItems()).filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
 
 /* ===== AIRAC ===== */
 const airacQ=()=>state.menu==="aip"?state.q.aip:state.q.plan;
@@ -855,7 +858,9 @@ function recHTML(r){
     '<span class="tag '+r.kind.toLowerCase()+'">'+hl(r.label)+'</span><span class="pill '+st[0]+'">'+st[1]+"</span>"+
     r.tags.map(t=>'<span class="pill imp">'+IMP[t].label+'</span>').join("")+(r.check?'<span class="pill chk">확인 필요</span>':"")+
     (cs.length?'<span class="pill cmt">코멘트 '+cs.length+"</span>":"")+
+    (aipAcked(r)?'<span class="pill off">숙지함</span>':'')+
     ((airacAll()||state.menu==="plan")?'<span class="meta-r">AIRAC '+r.cycle+'</span>':'')+
+    (statusOf(r)==="active"&&canWrite&&MODE!=="wait"?'<button class="linkbtn" data-aack="'+esc(r.id)+'" style="margin-left:'+((airacAll()||state.menu==="plan")?"8px":"auto")+';font-size:12.5px" title="숙지한 SUP는 Dashboard에서 빠집니다">'+(aipAcked(r)?"숙지 해제":"숙지함")+'</button>':'')+
     '</div><p class="title">'+hl(r.title)+"</p>";
   if(cs.length&&tab==="c"){const c=cs[cs.length-1];h+='<button class="latest" data-tab="m" data-rec="'+r.id+'"><b>최근 코멘트</b><span>'+esc(c.text)+"</span></button>"}
   h+='<div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="c" data-rec="'+r.id+'" aria-selected="'+(tab==="c")+'">내용</button>'+
@@ -1020,7 +1025,7 @@ function renderHome(){
   const todos=entries("todo").filter(e=>!e.done).sort((x,y)=>(x.due||"9999").localeCompare(y.due||"9999"));
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
-  const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":"chk")+'">'+(e.type==="notam"?"NOTAM":"공지")+'</span><span class="wt">'+esc(e.title||e.no||"")+'</span><span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
+  const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":"공지")+'</span>'+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<span class="wt">'+esc(e.title||e.no||"")+'</span>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
   const watch=(base.length?'<div class="wrow"><button class="rn" data-go="plan">기점 공통<small>PUS · RKRR</small></button><div class="witems">'+base.map(item).join("")+'</div></div>':'')+
     Object.keys(imp).map(n=>'<div class="wrow"><button class="rn" data-goroute="'+esc(n)+'">'+esc(n)+'<small>'+imp[n].length+'건</small></button><div class="witems">'+imp[n].map(item).join("")+'</div></div>').join("")+(()=>{const hitIds=new Set(base.map(e=>e.id));Object.values(imp).forEach(a=>a.forEach(e=>hitIds.add(e.id)));const offR=ROUTES.filter(r=>r.off);const rest=activeItems().filter(e=>!hitIds.has(e.id)&&e.type==="notam"&&!offR.some(r=>routeHitFor(r,e.apts,eText(e),true)));
       return rest.length?'<div class="wrow"><button class="rn" data-go="plan" style="color:var(--fg)">노선 외 공항<small>노선 목록에 없음</small></button><div class="witems">'+rest.map(item).join("")+'</div></div>':''})();
@@ -1185,6 +1190,11 @@ function init(){
     if(t.dataset.edit){const x=ENTRIES.find(y=>y.id===t.dataset.edit);if(x){state.form={type:x.type,id:x.id};render();window.scrollTo({top:0})}return}
     if(t.dataset.del){if(t.dataset.armed){delEntry(t.dataset.del).catch(()=>{})}else{t.dataset.armed="1";t.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent="삭제"}},4000)}return}
     if(t.dataset.toggle){const x=ENTRIES.find(y=>y.id===t.dataset.toggle);if(x)patchEntry(x.id,{closed:!x.closed}).catch(()=>{});return}
+    if(t.dataset.aipq){const r=RECORDS.find(x=>x.id===t.dataset.aipq);if(r){state.q.aip=r.apt+" "+r.kind+" "+r.no;state.cycle=r.cycle;go("aip")}return}
+    if(t.dataset.aack){const rec="ack:"+t.dataset.aack,cur=COMMENTS[rec]||[];t.disabled=true;
+      try{if(cur.length){for(const c of cur){if(MODE==="supa")await supaCommentDel(c.id);else if(MODE==="local"){delete COMMENTS[rec];LS.set("airac-comments",COMMENTS)}else if(db)await db.doc("comments/"+c.id).delete()}}
+        else{if(MODE==="supa")await supaComment(rec,"숙지함");else if(MODE==="local"){COMMENTS[rec]=[{id:"c"+Date.now(),text:"숙지함",uid:"local",at:Date.now()}];LS.set("airac-comments",COMMENTS)}else if(db)await db.collection("comments").add({rec,text:"숙지함",uid:myId||"",at:Date.now()})}}
+      catch(err){}render();return}
     if(t.dataset.cdel){t.disabled=true;
       if(MODE==="supa"){supaCommentDel(t.dataset.cdel).catch(()=>{t.disabled=false});return}
       if(MODE==="local"){Object.keys(COMMENTS).forEach(k=>{COMMENTS[k]=COMMENTS[k].filter(c=>c.id!==t.dataset.cdel);if(!COMMENTS[k].length)delete COMMENTS[k]});LS.set("airac-comments",COMMENTS);render()}
