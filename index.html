@@ -150,6 +150,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
 .tbl tr.late td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .tbl tr.done td{color:var(--faint)}
 .tbl tr.ackd td{background:var(--sub)}
+.rtbl input:not([type=checkbox]){width:100%;min-width:60px;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);text-transform:uppercase}
+.rtbl td{padding:6px 8px}
 .tbl tr.ackd .b{opacity:.7}
 .tbl tr.done .t{text-decoration:line-through}
 .tbl .t{font-weight:500;color:var(--fg)}
@@ -709,11 +711,19 @@ const COUNTRY_ORDER=["항로","한국","일본","중국","홍콩","마카오","�
 const MENUS=[{id:"irreg",label:"비정상"},{id:"plan",label:"비행계획"},{id:"todo",label:"마감 업무"}];
 const TYPES={notam:"NOTAM",notice:"공지사항",altn:"교체공항",irreg:"비정상 운항 기록",guide:"비정상 대응 절차",prep:"사전 대응 계획",todo:"마감 업무"};
 /* 노선 예시(부산 기점). 화면의 '노선 편집'에서 바꿀 수 있습니다. */
-const DEFAULT_ROUTES=[
- ["PUS-KIX","RKPK RJBB RJJJ"],["PUS-FUK","RKPK RJFF RJJJ"],["PUS-NRT","RKPK RJAA RJJJ"],["PUS-CTS","RKPK RJCC RJJJ"],
- ["PUS-XIY","RKPK ZLXY ENR-CN"],["PUS-HKG","RKPK VHHH RCAA"],["PUS-MFM","RKPK VMMC RCAA"],["PUS-TPE","RKPK RCTP RCAA"],
- ["PUS-DAD","RKPK VVDN"],["PUS-SGN","RKPK VVTS"],["PUS-BKK","RKPK VTBS"],["PUS-CNX","RKPK VTCC"],["PUS-CEB","RKPK RPHI RCAA"],["PUS-GUM","RKPK RJJJ"]
-].map(([name,c])=>({name,codes:c.split(" ").concat(["RKRR","ALL"])}));
+/* 노선 = 왕복 개념: 출발·도착 공항 + 통과 FIR. codes는 검색용으로 자동 생성 (중국 FIR이 있으면 AIRAC 중국 항로 묶음 ENR-CN 포함) */
+function normRoute(r){r=r||{};let dep=String(r.dep||"").toUpperCase().trim(),arr=String(r.arr||"").toUpperCase().trim(),firs=Array.isArray(r.firs)?r.firs.map(x=>String(x).toUpperCase().trim()).filter(Boolean):null;
+  if(!dep&&Array.isArray(r.codes)){const c=r.codes.map(String).filter(x=>x!=="ALL"&&x!=="ENR-CN");dep=c[0]||"";arr=c[1]||"";firs=c.slice(2)}
+  firs=(firs||[]).filter(x=>x!==dep&&x!==arr);if(!firs.includes("RKRR"))firs.unshift("RKRR");
+  const codes=[dep,arr].concat(firs).filter(Boolean);if(firs.some(x=>/^Z[A-Z]{3}$/.test(x)))codes.push("ENR-CN");codes.push("ALL");
+  return {name:String(r.name||"").toUpperCase().trim().slice(0,20),dep,arr,firs,codes,off:!!r.off}}
+function normRoutes(l){return (Array.isArray(l)?l:[]).map(normRoute).filter(r=>r.name&&r.dep)}
+const DEFAULT_ROUTES=normRoutes([
+ ["PUS-KIX","RKPK","RJBB","RJJJ"],["PUS-FUK","RKPK","RJFF","RJJJ"],["PUS-NRT","RKPK","RJAA","RJJJ"],["PUS-CTS","RKPK","RJCC","RJJJ"],
+ ["PUS-XIY","RKPK","ZLXY","ZSHA ZHWH ZLHW"],["PUS-HKG","RKPK","VHHH","ZSHA RCAA VHHK"],["PUS-MFM","RKPK","VMMC","ZSHA RCAA VHHK ZGZU"],["PUS-TPE","RKPK","RCTP","ZSHA RJJJ RCAA"],
+ ["PUS-DAD","RKPK","VVDN","ZSHA RCAA VHHK ZJSA VVHM"],["PUS-SGN","RKPK","VVTS","ZSHA RCAA VHHK ZJSA VVHM"],["PUS-BKK","RKPK","VTBS","ZSHA RCAA VHHK ZJSA VVHN VLVT VTBB"],["PUS-CNX","RKPK","VTCC","ZSHA RCAA VHHK ZJSA VVHN VLVT VTBB"],
+ ["PUS-CEB","RKPK","RPVM","RJJJ RCAA RPHI"],["PUS-GUM","RKPK","PGUM","RJJJ KZAK"],["PUS-DPS","RKPK","WADD","RJJJ RCAA RPHI WAAF"]
+].map(([name,dep,arr,f])=>({name,dep,arr,firs:f.split(" ")})));
 
 const state={menu:"plan",planView:"airac",irregView:"all",todoView:"open",cycle:null,
   q:{irreg:"",plan:"",todo:""},route:null,st:"all",cats:new Set(CATS),imp:new Set(),chk:false,cmt:false,ref:null,tab:{},
@@ -983,7 +993,7 @@ function aipFilters(){
 function routeFilters(){
   const imp=routeImpact(),ni=Object.keys(imp).length;
   let h='<div class="frow"><span class="k">노선</span><button class="chip" data-route="" aria-pressed="'+(!state.route)+'">전체</button>'+
-    ROUTES.map(r=>'<button class="chip'+(imp[r.name]?" hit":"")+'" data-route="'+esc(r.name)+'" aria-pressed="'+(state.route===r.name)+'" title="'+esc(r.codes.join(" "))+(imp[r.name]?" · 기준일 영향 "+imp[r.name].length+"건":"")+'">'+esc(r.name)+(imp[r.name]?" "+imp[r.name].length:"")+'</button>').join("")+
+    ROUTES.map(r=>'<button class="chip'+(imp[r.name]?" hit":"")+'" data-route="'+esc(r.name)+'" aria-pressed="'+(state.route===r.name)+'" title="'+esc("출발 "+r.dep+" · 도착 "+r.arr+" · 경유 FIR "+r.firs.join(" "))+(imp[r.name]?" · 기준일 영향 "+imp[r.name].length+"건":"")+'">'+esc(r.name)+(imp[r.name]?" "+imp[r.name].length:"")+'</button>').join("")+
     '<button class="linkbtn" data-menu="settings" type="button">노선 편집</button>'+(ni?'<span class="legend"><i></i>기준일 유효 NOTAM·공지 영향 노선 '+ni+'개</span>':'')+'</div>';
   if(state.route||state.q.plan) h+=aipFilters();
   return h;
@@ -1060,12 +1070,13 @@ function renderTodoBody(){
   $("#stats").innerHTML="<span>남은 업무 <b>"+c.todos+"</b></span><span>3일 이내 <b>"+c.soon3+"</b></span><span>기한 지남 <b>"+c.late+"</b></span>";
   $("#body").innerHTML=table("todo",a,q?"검색 결과가 없습니다.":v==="done"?"완료한 업무가 없습니다.":"남은 업무가 없습니다. '업무 추가'로 마감 업무를 등록하세요.");
 }
-function ronHTML(){return ROUTES.map(r=>'<button class="chip" type="button" data-ron="'+esc(r.name)+'" aria-pressed="'+(!r.off)+'">'+esc(r.name)+'</button>').join("")}
+function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS-KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(r.dep)+'" placeholder="RKPK" maxlength="4"></td><td><input class="r-arr" value="'+esc(r.arr)+'" placeholder="RJBB" maxlength="4"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
+function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()&&r.dep.trim()).slice(0,40)}
 function renderSettings(){
-  if($("#routes-ta")){const l=$("#ronlist");if(l)l.innerHTML=ronHTML();return}
-  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>사용 중인 노선</h3><p class="hint" style="margin:0">파란색이 사용 중인 노선입니다. 누르면 꺼지고, 꺼진 노선은 Dashboard의 영향 노선·주의할 것에서 빠집니다. Flight planning 노선 필터에서는 그대로 고를 수 있습니다.</p><div class="frow" id="ronlist" style="flex-wrap:wrap;gap:6px">'+ronHTML()+'</div><span class="hint" id="ronmsg"></span></div>'+'<div class="form" style="box-shadow:var(--shadow)"><h3>노선 필터</h3><p class="hint" style="margin:0">한 줄에 노선 하나씩 "노선명: 관련 ICAO 코드"로 적습니다. 노선을 고르면 이 코드들의 NOTAM·공지·AIRAC만 보입니다. 지금 값은 부산 기점 예시입니다.</p>'+
-    '<textarea id="routes-ta" rows="14" style="font-variant-numeric:tabular-nums">'+esc(ROUTES.map(r=>r.name+": "+r.codes.join(" ")).join("\n"))+'</textarea>'+
-    '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
+  if($("#rtbl"))return;
+  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 개념으로 출발·도착 공항(ICAO)과 지나가는 FIR을 적습니다. 노선을 고르면 이 공항·FIR의 NOTAM·공지·AIRAC만 보입니다. "사용"을 끄면 Dashboard의 영향 노선·주의할 것에서 빠집니다(필터에서는 계속 고를 수 있음). 예시 노선의 FIR은 대략적인 경로 기준이니 실제 비행계획에 맞게 고쳐 주세요.</p>'+
+    '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:48px">사용</th><th>노선명</th><th style="width:90px">출발</th><th style="width:90px">도착</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+ROUTES.map(rrowHTML).join("")+'</tbody></table></div>'+
+    '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="radd">노선 추가</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
     '<div class="form" style="box-shadow:var(--shadow)"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p>'+
     '<div class="row"><input type="file" id="impfile" accept=".json,application/json"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><span class="hint" id="impmsg"></span></div></div>';
 }
@@ -1135,11 +1146,11 @@ function init(){
     if(t.dataset.seg){state[t.dataset.seg]=t.dataset.v;state.form=null;render();return}
     if(t.dataset.cy){state.cycle=t.dataset.cy;state.q.aip="";const q=$("#q");if(q)q.value="";state.imp.clear();state.cmt=false;render();return}
     if(t.dataset.route!==undefined){state.route=t.dataset.route||null;render();return}
-    if(t.id==="rreset"){$("#routes-ta").value=DEFAULT_ROUTES.map(r=>r.name+": "+r.codes.join(" ")).join("\n");return}
-    if(t.dataset.ron){const list=ROUTES.map(r=>r.name===t.dataset.ron?Object.assign({},r,{off:!r.off}):r);
-      try{await saveRoutes(list);$("#ronmsg").textContent="저장했습니다."}catch(err){$("#ronmsg").textContent="저장하지 못했습니다."}render();return}
+    if(t.id==="rreset"){$("#rtbl tbody").innerHTML=DEFAULT_ROUTES.map(rrowHTML).join("");$("#rmsg").textContent="예시로 바꿨습니다. '노선 저장'을 눌러야 적용됩니다.";return}
+    if(t.id==="radd"){$("#rtbl tbody").insertAdjacentHTML("beforeend",rrowHTML({name:"",dep:"RKPK",arr:"",firs:["RKRR"]}));const n=$("#rtbl tbody tr:last-child .r-name");if(n)n.focus();return}
+    if(t.classList&&t.classList.contains("r-del")){t.closest("tr").remove();$("#rmsg").textContent="'노선 저장'을 눌러야 적용됩니다.";return}
     if(t.dataset.ack){const x=ENTRIES.find(y=>y.id===t.dataset.ack);if(x)patchEntry(x.id,{ack:!x.ack}).catch(()=>{});return}
-    if(t.id==="rsave"){const list=$("#routes-ta").value.split("\n").map(l=>l.split(":")).filter(p=>p[0].trim()&&p[1]).map(p=>{const name=p[0].trim().toUpperCase().slice(0,20),old=ROUTES.find(r=>r.name===name);return {name,codes:codesOf(p[1]),off:!!(old&&old.off)}}).slice(0,40);
+    if(t.id==="rsave"){const list=readRoutes();
       try{await saveRoutes(list);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
     if(t.dataset.st){state.st=t.dataset.st;render();return}
     if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
@@ -1222,7 +1233,7 @@ async function delEntry(id){
   ENTRIES=ENTRIES.filter(x=>x.id!==id);LS.set("airac-entries",ENTRIES);render();
 }
 async function saveRoutes(list){
-  ROUTES=list;if(MODE==="supa"){await supaRoutes(list);render();return}
+  list=normRoutes(list);ROUTES=list;if(MODE==="supa"){await supaRoutes(list);render();return}
   if(MODE==="db"){await db.doc("settings/routes").set({list,upd:Date.now()})}else{LS.set("airac-routes",list);render()}
 }
 
@@ -1287,7 +1298,7 @@ async function supaLoad(){
   ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
     from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,ack:!!d.ack,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden);
   const m={};(cm.data||[]).forEach(r=>{(m[r.rec]=m[r.rec]||[]).push({id:r.id,text:r.text,uid:"me",at:Date.parse(r.created_at)||0})});COMMENTS=m;
-  if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=st.data.routes;
+  if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=normRoutes(st.data.routes);
   keep(render);
 }
 const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden","ack"];
@@ -1310,7 +1321,7 @@ async function connect(){return connectSupa();
   try{user=await claude.use("user")}catch(e){user=null}
   try{db=await claude.use("db")}catch(e){db=null}
   if(!db){MODE="local";myId="local";COMMENTS=LS.get("airac-comments",{})||{};ENTRIES=LS.get("airac-entries",[])||[];
-    const r=LS.get("airac-routes",null);if(Array.isArray(r)&&r.length)ROUTES=r;render();return}
+    const r=LS.get("airac-routes",null);if(Array.isArray(r)&&r.length)ROUTES=normRoutes(r);render();return}
   MODE="db";
   if(user){try{myId=await user.id()}catch(e){}try{const w=await user.can("data.write");if(w===false)canWrite=false}catch(e){}}
   render();
@@ -1329,7 +1340,7 @@ async function connect(){return connectSupa();
     await resolve(ENTRIES.map(e=>e.by));keep(render);
   },()=>{render()});
   db.doc("settings/routes").onSnapshot(snap=>{const v=snap.exists?snap.data():null;
-    if(v&&Array.isArray(v.list)&&v.list.length)ROUTES=v.list.map(r=>({name:String(r.name||""),codes:Array.isArray(r.codes)?r.codes.map(String):[],off:!!r.off})).filter(r=>r.name);keep(render)},()=>{});
+    if(v&&Array.isArray(v.list)&&v.list.length)ROUTES=normRoutes(v.list);keep(render)},()=>{});
 }
 init();
 </script>
