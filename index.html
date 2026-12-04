@@ -972,7 +972,7 @@ function renderShell(){
   $("#crumb").innerHTML=esc(MENU_INFO[m][0]);
   let h="";
   if(m==="home"){
-    h='<div class="head"><div><h1>오늘의 운항통제</h1><p>'+esc(new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,"."))+' 기준으로 영향 있는 노선과 지금 주의할 NOTAM·공지를 봅니다.</p></div>'+dateBtn()+'</div><div id="body" style="display:grid;gap:20px"></div>';
+    h='<div class="head"><div><h1>Dashboard</h1><p>'+esc(new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,"."))+' 기준으로 영향 있는 노선과 지금 주의할 NOTAM·공지를 봅니다.</p></div>'+dateBtn()+'</div><div id="body" style="display:grid;gap:20px"></div>';
   }else if(m==="todo"){
     h='<div class="head"><div><h1>Do list</h1><p>기한 안에 처리할 업무를 마감일 순으로 봅니다. 체크하면 완료로 옮겨집니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("업무, 담당, 공항 검색")+addBtn("업무 추가")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
