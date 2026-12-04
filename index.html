@@ -1222,7 +1222,7 @@ async function saveRoutes(list){
 
 
 /* ===== 웹사이트 버전: Supabase 저장소 + 로그인 (본인만) ===== */
-const SUPA_DEFAULT={url:"",key:""}; /* 배포 시 Project URL · publishable key 입력 */
+const SUPA_DEFAULT={url:"https://ebpwucptelaiarwudrxq.supabase.co",key:"sb_publishable_iM0kXLcS0y3kAMePSdWmVA_CWL2YqOQ"}; /* 배포 시 Project URL · publishable key 입력 */
 let sb=null,sbUser=null;
 function supaCfg(){const c=LS.get("board-supa-cfg",null);return SUPA_DEFAULT.url?SUPA_DEFAULT:(c&&c.url&&c.key?c:null)}
 function overlay(html){let o=$("#overlay");if(!o){o=document.createElement("div");o.id="overlay";document.body.appendChild(o)}o.innerHTML=html;o.hidden=!html}
