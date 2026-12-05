@@ -1167,12 +1167,20 @@ function keep(fn){
 
 /* ===== 이벤트 ===== */
 const MENU_IDS=["home","todo","plan","aip","irreg","settings","help"];
-function go(menu,sub){state.menu=menu;state.form=null;if(sub&&menu==="irreg")state.irregView=sub;try{history.replaceState(null,"","#"+menu)}catch(e){}render();window.scrollTo(0,0)}
+/* 화면 이동마다 브라우저 기록에 남겨 뒤로 가기·Backspace로 이전 화면(메뉴·탭·검색어)으로 돌아감 */
+function snap(){return {menu:state.menu,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
+function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}}
+  state.menu=menu;state.form=null;if(sub&&menu==="irreg")state.irregView=sub;
+  if(!noPush){try{history.pushState(snap(),"","#"+menu)}catch(e){}}render();window.scrollTo(0,0)}
+function restore(v){if(!v||!v.menu)return false;["planView","irregView","todoView","cycle"].forEach(k=>{if(v[k]!=null)state[k]=v[k]});if(v.q)state.q=Object.assign({},state.q,v.q);state.form=null;go(v.menu,null,true);return true}
 function init(){
   state.menu="home";state.cycle=Object.keys(CYCLES).sort().reverse()[0];state.ref=todayISO();
   state.q={plan:"",aip:"",irreg:"",todo:""};state.planView="notam";
   const h=(location.hash||"").slice(1);if(MENU_IDS.includes(h))state.menu=h;
-  window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(MENU_IDS.includes(h)&&h!==state.menu)go(h)});
+  window.addEventListener("popstate",e=>{if(restore(e.state))return;const h=location.hash.slice(1);go(MENU_IDS.includes(h)?h:"home",null,true)});
+  window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(MENU_IDS.includes(h)&&h!==state.menu)go(h,null,true)});
+  document.addEventListener("keydown",e=>{if(e.key!=="Backspace"||e.altKey||e.ctrlKey||e.metaKey)return;const a=document.activeElement,tg=(a&&a.tagName)||"";
+    if(/INPUT|TEXTAREA|SELECT/.test(tg)||(a&&a.isContentEditable))return;const z=$("#zoom");if(z){z.remove();e.preventDefault();return}e.preventDefault();history.back()});
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){e.preventDefault();const g=$("#gq");if(g)g.focus()}});
   $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}if(e.target.id==="syncnow"){const b=e.target;b.textContent="동기화 중…";syncAll().finally(()=>{const x=$("#syncnow");if(x)x.textContent="지금 동기화"});return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
   $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
@@ -1193,7 +1201,7 @@ function init(){
     if(t.dataset.goroute!==undefined){const ro=ROUTES.find(r=>r.name===t.dataset.goroute);state.q.plan=ro&&ro.arr||"";go("plan");return}
     if(t.dataset.go){go(t.dataset.go,t.dataset.sub);return}
     if(t.dataset.menu){go(t.dataset.menu);return}
-    if(t.dataset.seg){state[t.dataset.seg]=t.dataset.v;state.form=null;render();return}
+    if(t.dataset.seg){if(state[t.dataset.seg]!==t.dataset.v){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}state[t.dataset.seg]=t.dataset.v;try{history.pushState(snap(),"","#"+state.menu)}catch(e){}}state.form=null;render();return}
     if(t.dataset.cy){state.cycle=t.dataset.cy;state.q.aip="";const q=$("#q");if(q)q.value="";state.imp.clear();state.cmt=false;render();return}
     if(t.dataset.route!==undefined){state.route=t.dataset.route||null;render();return}
     if(t.id==="rreset"){$("#rtbl tbody").innerHTML=DEFAULT_ROUTES.map(rrowHTML).join("");$("#rmsg").textContent="예시로 바꿨습니다. '노선 저장'을 눌러야 적용됩니다.";return}
