@@ -1001,7 +1001,8 @@ function renderShell(){
   $("#crumb").innerHTML=esc(MENU_INFO[m][0]);
   let h="";
   if(m==="home"){
-    h='<div class="head"><div><h1>Dashboard</h1><p>'+esc(new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,"."))+' 기준으로 주의할 NOTAM·공지·AIP를 공항별, 항로·FIR별로 봅니다.</p></div>'+dateBtn()+'</div><div id="body" style="display:grid;gap:20px"></div>';
+    h='<div class="head"><div><h1>Dashboard</h1><p>'+esc(new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,"."))+' 기준으로 주의할 NOTAM·공지·AIP를 공항별, 항로·FIR별로 봅니다.</p></div>'+dateBtn()+'</div>'+
+      '<div class="bar"><span style="margin-left:auto"></span>'+sbox("공항(DAD, VVDN), FIR, ILS, 활주로…")+'</div><div id="body" style="display:grid;gap:20px"></div>';
   }else if(m==="todo"){
     h='<div class="head"><div><h1>Do list</h1><p>기한 안에 처리할 업무를 마감일 순으로 봅니다. 체크하면 완료로 옮겨집니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("업무, 담당, 공항 검색")+addBtn("업무 추가")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
@@ -1050,7 +1051,10 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":"공지")+'</span>'+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<span class="wt">'+esc(e.title||e.no||"")+'</span>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
-  const W=watchGroups(),aptN=W.apts.length,firN=W.firs.length;
+  const W=watchGroups(),hq=tokens(state.q.home||"");
+  if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
+    W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
+  const aptN=W.apts.length,firN=W.firs.length;
   const grp=(head,sub,attr,arr)=>'<div class="wrow"><button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button><div class="witems">'+arr.map(item).join("")+'</div></div>';
   const inA=W.apts.filter(g=>!g.outside),outA=W.apts.filter(g=>g.outside),ag=g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'"'+(g.outside?' style="color:var(--fg)"':''),g.items);
   const watch=(aptN?'<div class="sec-h">공항 <small>'+inA.length+'</small></div><div class="watch">'+inA.map(ag).join("")+'</div>'+
@@ -1063,7 +1067,8 @@ function renderHome(){
     k("plan","plan","유효 NOTAM",c.notamOn+"건","등록 "+entries("notam").length,"")+
     k("aip","aip","기준일 유효 SUP",c.supOn+"건","AIRAC "+Object.keys(CYCLES).sort().reverse()[0],"")+'</div>'+
     '<div class="bar"><h2>기준일 '+esc(fmtD(state.ref))+' 주의할 것</h2><button class="linkbtn" data-go="plan">Flight planning에서 보기</button></div>'+
-    (watch||'<div class="empty">기준일에 주의할 NOTAM·공지·AIP가 없습니다.</div>');
+    (hq.length?'<div class="stats"><span>검색 결과: 공항 <b>'+aptN+'</b>곳</span><span>항로·FIR <b>'+firN+'</b></span><span>항목 <b>'+W.apts.concat(W.firs).reduce((n,g)=>n+g.items.length,0)+'</b>건</span></div>':'')+
+    (watch||'<div class="empty">'+(hq.length?"검색어에 맞는 주의 항목이 없습니다.":"기준일에 주의할 NOTAM·공지·AIP가 없습니다.")+'</div>');
 }
 function endedBlock(type,arr){return arr.length?'<details class="ended"><summary>종료된 '+(type==="notam"?"NOTAM":"공지")+' '+arr.length+'건 (기준일 지남, 검색하면 함께 나옵니다)</summary>'+table(type,arr,"")+'</details>':""}
 function renderPlanBody(){
@@ -1177,7 +1182,7 @@ function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+
 function restore(v){if(!v||!v.menu)return false;["planView","irregView","todoView","cycle"].forEach(k=>{if(v[k]!=null)state[k]=v[k]});if(v.q)state.q=Object.assign({},state.q,v.q);state.form=null;go(v.menu,null,true);return true}
 function init(){
   state.menu="home";state.cycle=Object.keys(CYCLES).sort().reverse()[0];state.ref=todayISO();
-  state.q={plan:"",aip:"",irreg:"",todo:""};state.planView="notam";
+  state.q={home:"",plan:"",aip:"",irreg:"",todo:""};state.planView="notam";
   const h=(location.hash||"").slice(1);if(MENU_IDS.includes(h))state.menu=h;
   window.addEventListener("popstate",e=>{if(restore(e.state))return;const h=location.hash.slice(1);go(MENU_IDS.includes(h)?h:"home",null,true)});
   window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(MENU_IDS.includes(h)&&h!==state.menu)go(h,null,true)});
