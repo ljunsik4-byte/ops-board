@@ -837,8 +837,8 @@ function activeItems(){return entries("notam").filter(e=>!e.ack&&(validStatus(e)
 function aipAcked(r){return !!(COMMENTS["ack:"+r.id]||[]).length}
 function curCycle(){const t=refTime();return Object.keys(CYCLES).filter(c=>new Date(CYCLES[c].eff+"T00:00:00Z").getTime()<=t).sort().pop()}
 function aipWatch(r){const st=statusOf(r);if(r.kind==="SUP")return st==="active"||(st==="soon"&&r.period&&new Date(r.period.start).getTime()-refTime()<=7*864e5);
-  if(r.kind==="AMDT")return (st==="perm"&&r.cycle===curCycle())||st==="soon";return false}
-function aipItems(){return RECORDS.filter(r=>aipWatch(r)&&!aipAcked(r)).map(r=>({type:"aip",id:"aip:"+r.id,rid:r.id,title:r.title,no:r.label+(statusOf(r)==="soon"?" (발효 예정)":r.kind==="AMDT"?" (이번 차수 반영)":""),apts:[r.apt],_h:r._h,to:r.period&&r.period.end?String(r.period.end).slice(0,10):""}))}
+  if(r.kind==="AMDT")return st==="perm"||st==="soon";return false}
+function aipItems(){return RECORDS.filter(r=>aipWatch(r)&&!aipAcked(r)).map(r=>({type:"aip",id:"aip:"+r.id,rid:r.id,title:r.title,no:r.label+(statusOf(r)==="soon"?" (발효 예정)":r.kind==="AMDT"?(r.cycle===curCycle()?" (이번 차수 반영)":" ("+r.cycle+" 반영)"):""),apts:[r.apt],_h:r._h,to:r.period&&r.period.end?String(r.period.end).slice(0,10):""}))}
 function routeImpact(){const act=activeItems().concat(aipItems()),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,e.type==="aip"?e._h:eText(e),true));if(hit.length)m[r.name]=hit});return m}
 function baseImpact(){const bases=new Set([mainBase(),"RKRR"]);return activeItems().concat(aipItems()).filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
 
