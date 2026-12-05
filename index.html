@@ -849,7 +849,7 @@ function isFir(c){return FIR_SET.has(c)||ROUTES.some(r=>(r.firs||[]).includes(c)
 const APT_NAME_EXTRA={WARR:"수라바야",ZUTF:"청두 톈푸",ZUUU:"청두 솽류",RPVM:"세부 막탄",RPSP:"보홀 팡라오",WADD:"발리 덴파사르",PGUM:"괌",VVNB:"하노이",VVCR:"나트랑",VVPQ:"푸꾸옥",RPLL:"마닐라",RPLC:"클라크",RJAA:"나리타",RKSS:"김포",RKPU:"울산",RKPC:"제주"};
 function aptName(c){const a=(typeof APT!=="undefined"&&APT[c])||{};return a.name||APT_NAME_EXTRA[c]||""}
 function aptLabel(c){const a=(typeof APT!=="undefined"&&APT[c])||{},i=ICAO2IATA[c]||a.iata||"";return (i?i+" · ":"")+c}
-function watchGroups(){const items=activeItems().concat(aipItems()),on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
+function watchGroups(){const items=activeItems().concat(entries("altn").filter(e=>!e.ack&&!(e.to&&dayMs(e.to)+864e5<=dayMs(state.ref))),aipItems()),on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
   const A={},F={};
   /* 한 항목은 한 칸에만: 공항이 여러 개면 노선 공항(기점 제외) > 기점 > 그 밖의 공항 순으로 하나만 고름. 같은 종류·제목 중복도 한 번만 */
@@ -962,7 +962,7 @@ function dday(due){return Math.round((dayMs(due)-dayMs(todayISO()))/864e5)}
 function prepPast(e){return e.to?dday(e.to)<0:!!(e.from&&dday(e.from)<0)}
 function aptChips(e){return (e.apts||[]).map(a=>'<span class="aptc">'+hl(a)+"</span>").join("")||'<span class="hint">-</span>'}
 function tb(e){return '<div class="t">'+(e.ack?'<span class="pill off" style="margin-right:6px">숙지함</span>':'')+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>':'')}
-function acts(e){return '<div class="rowacts">'+(e.type==="notam"||e.type==="notice"?'<button data-ack="'+esc(e.id)+'" title="숙지한 항목은 Dashboard 주의할 것과 노선 음영에서 빠집니다">'+(e.ack?"숙지 해제":"숙지함")+'</button>':"")+
+function acts(e){return '<div class="rowacts">'+(e.type==="notam"||e.type==="notice"||e.type==="altn"?'<button data-ack="'+esc(e.id)+'" title="숙지한 항목은 Dashboard 주의할 것과 노선 음영에서 빠집니다">'+(e.ack?"숙지 해제":"숙지함")+'</button>':"")+
   '<button data-edit="'+esc(e.id)+'">수정</button><button class="danger" data-del="'+esc(e.id)+'">삭제</button></div>'}
 function ddPill(d,done){if(done)return '<span class="pill off">완료</span>';if(d===null)return '<span class="hint">-</span>';
   return d<0?'<span class="pill late">'+(-d)+'일 지남</span>':d===0?'<span class="pill late">오늘</span>':'<span class="pill '+(d<=3?"chk":"soon")+'">D-'+d+'</span>'}
@@ -1099,7 +1099,7 @@ function renderHome(){
   const todos=entries("todo").filter(e=>!e.done).sort((x,y)=>(x.due||"9999").localeCompare(y.due||"9999"));
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
-  const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":"공지")+'</span>'+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
+  const item=e=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?"교체공항":"공지")+'</span>'+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
