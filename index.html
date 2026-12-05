@@ -150,6 +150,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
 .tbl tr.late td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .tbl tr.done td{color:var(--faint)}
 .tbl tr.ackd td{background:var(--sub)}
+.cyc-ban{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--accent-soft,#e8f0fe);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13.5px;color:var(--fg)}
+.cyc-ban .cb-c{font-weight:700;color:var(--accent)}
+.cyc-ban .linkbtn{margin-left:auto}
 .rec.flash{box-shadow:0 0 0 3px var(--accent);transition:box-shadow .4s}
 .tbl tr.flash td{background:var(--accent-soft)!important;transition:background .4s}
 .wt.linkbtn:hover{text-decoration:underline}
@@ -1146,7 +1149,9 @@ function renderAipBody(){
   const c=airacAll()?"all":state.cycle,s=cycleStats(c),rows=RECORDS.filter(r=>airacMatch(r));
   $("#stats").innerHTML=(c==="all"?"<span><b>전체 차수</b>에서 찾는 중</span>":"<span>AIRAC <b>"+c+"</b> · EFF "+CYCLES[c].eff.replace(/-/g,".")+" · 항로 변경 "+esc(CYCLES[c].route)+"</span>")+
     "<span><b>"+rows.length+"</b>/ "+s.n+"건 표시</span><span>유효 SUP <b>"+s.sup+"</b></span><span>확인 필요 <b>"+s.chk+"</b></span><span>코멘트 <b>"+s.cmt+"</b></span>";
-  $("#body").innerHTML=rows.length?airacGroups(rows):'<div class="empty">조건에 맞는 변경사항이 없습니다. 구분 조건을 다시 켜 보세요.</div>';
+  const fq=/^id:(\S+)$/.exec((airacQ()||"").trim()),fr=fq&&RECORDS.find(r=>r.id===fq[1]);
+  const ban=fr?'<div class="cyc-ban"><span class="cb-c">AIRAC '+esc(fr.cycle)+' 차수</span><span>EFF '+esc(CYCLES[fr.cycle].eff.replace(/-/g,"."))+'</span><span>'+esc(fr.label)+'</span><span>'+esc(ST[statusOf(fr)][1])+'</span><button class="linkbtn" data-cycall="'+esc(fr.cycle)+'">'+esc(fr.cycle)+' 차수 전체 보기</button></div>':'';
+  $("#body").innerHTML=ban+(rows.length?airacGroups(rows):'<div class="empty">조건에 맞는 변경사항이 없습니다. 구분 조건을 다시 켜 보세요.</div>');
 }
 function renderIrregBody(){
   const q=state.q.irreg,v=state.irregView;
@@ -1283,6 +1288,7 @@ function init(){
         setTimeout(()=>{const tr=document.querySelector('tr[data-open="'+CSS.escape(x.id)+'"]');if(!tr)return;const d=tr.closest("details");if(d)d.open=true;
           tr.scrollIntoView({block:"center"});tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2600)},30)}return}
     if(t.dataset.aipq){const r=RECORDS.find(x=>x.id===t.dataset.aipq);if(r){state.q.aip="id:"+r.id;state.cycle=r.cycle;go("aip");flashRec(r.id)}return}
+    if(t.dataset.cycall){state.q.aip="";state.cycle=t.dataset.cycall;render();window.scrollTo({top:0});return}
     if(t.dataset.aedit){state.aedit=state.aedit===t.dataset.aedit?null:t.dataset.aedit;render();return}
     if(t.dataset.acancel){state.aedit=null;render();return}
     if(t.dataset.areset){const rec="edit:"+t.dataset.areset;t.disabled=true;try{await delCmtIds(rec,(COMMENTS[rec]||[]).map(c=>c.id))}catch(err){}state.aedit=null;render();return}
