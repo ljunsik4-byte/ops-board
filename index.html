@@ -800,19 +800,21 @@ function routeHit(codes,text){const ro=routeObj();if(!ro)return true;
 }
 
 /* Dashboard: 공항별 묶음 + 항로·FIR 묶음. 꺼진 노선에만 속한 공항은 제외 */
-const FIR_SET=new Set("RKRR RJJJ RCAA RPHI VHHK ZSHA ZBPE ZYSH ZGZU ZJSA ZHWH ZLHW ZPKM ZUUU ZWUQ VVHM VVHN VLVT VTBB VDPF WAAF WIIF WMFC WSJC KZAK PGZU ENR-CN ALL 항로 ZBPE/ZYSH/ZSHA".split(" "));
+const FIR_SET=new Set("RKRR RJJJ RCAA RPHI VHHK ZSHA ZBPE ZYSH ZGZU ZJSA ZHWH ZLHW ZPKM ZWUQ VVHM VVHN VLVT VTBB VDPF WAAF WIIF WMFC WSJC KZAK PGZU ENR-CN ALL 항로 ZBPE/ZYSH/ZSHA".split(" "));
 function isFir(c){return FIR_SET.has(c)||ROUTES.some(r=>(r.firs||[]).includes(c)&&r.dep!==c&&r.arr!==c)}
+const APT_NAME_EXTRA={WARR:"수라바야",ZUTF:"청두 톈푸",ZUUU:"청두 솽류",RPVM:"세부 막탄",RPSP:"보홀 팡라오",WADD:"발리 덴파사르",PGUM:"괌",VVNB:"하노이",VVCR:"나트랑",VVPQ:"푸꾸옥",RPLL:"마닐라",RPLC:"클라크",RJAA:"나리타",RKSS:"김포",RKPU:"울산",RKPC:"제주"};
+function aptName(c){const a=(typeof APT!=="undefined"&&APT[c])||{};return a.name||APT_NAME_EXTRA[c]||""}
 function aptLabel(c){const a=(typeof APT!=="undefined"&&APT[c])||{},i=ICAO2IATA[c]||a.iata||"";return (i?i+" · ":"")+c}
 function watchGroups(){const items=activeItems().concat(aipItems()),on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
   const A={},F={};
-  items.forEach(e=>{(e.apts||[]).forEach(c=>{if(!c)return;
+  items.forEach(e=>{const ap=(e.apts||[]).filter(Boolean);(ap.length?ap:["ALL"]).forEach(c=>{
     if(isFir(c)){(F[c]=F[c]||[]).push(e);return}
     if(!onA.has(c)&&offA.has(c))return;(A[c]=A[c]||[]).push(e)})});
   const order=c=>(c===mainBase()?0:onA.has(c)?1:2);
   const apts=Object.keys(A).sort((a,b)=>order(a)-order(b)||(ICAO2IATA[a]||a).localeCompare(ICAO2IATA[b]||b)).map(c=>{const a=(typeof APT!=="undefined"&&APT[c])||{};
     const rs=on.filter(r=>r.dep===c||r.arr===c).map(r=>r.name);
-    return {code:c,label:aptLabel(c),sub:(a.name?a.name+" · ":"")+A[c].length+"건"+(c===mainBase()?" · 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&c!==mainBase(),items:A[c]}});
+    return {code:c,label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(c===mainBase()?" · 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&c!==mainBase(),items:A[c]}});
   const firs=Object.keys(F).sort((a,b)=>(a==="ALL")-(b==="ALL")||a.localeCompare(b)).map(c=>{const rs=c==="ALL"||c==="RKRR"||c==="항로"?[]:on.filter(r=>r.codes.includes(c)).map(r=>r.name);
     const nm={ALL:"전 공항 공통",RKRR:"인천 FIR (전 노선)","ENR-CN":"중국 항로","항로":"항로 변경"}[c]||(c+" FIR");
     return {code:c,label:nm,sub:(rs.length?rs.slice(0,4).join(", ")+(rs.length>4?" 외 "+(rs.length-4):""):c==="RKRR"||c==="ALL"?"모든 노선":"")+" · "+F[c].length+"건",items:F[c]}});
