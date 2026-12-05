@@ -855,12 +855,12 @@ function aptLabel(c){const a=(typeof APT!=="undefined"&&APT[c])||{},i=ICAO2IATA[
 function watchGroups(){const items=activeItems().concat(entries("altn").filter(e=>!e.ack&&!(e.to&&dayMs(e.to)+864e5<=dayMs(state.ref))),aipItems()),on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
   const A={},F={},ALT={};on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)&&!ALT[x])ALT[x]=r.arr}));
-  /* 한 항목은 한 칸에만: 공항이 여러 개면 노선 공항(기점 제외) > 기점 > 그 밖의 공항 순으로 하나만 고름. 같은 종류·제목 중복도 한 번만 */
+  /* 한 항목은 한 칸에만: 공항이 여러 개면 노선 공항(기점 제외) > 교체공항 > 그 밖의 공항 > 기점 순으로 하나만 고름. 같은 종류·제목 중복도 한 번만 */
   const base=mainBase(),seen=new Set();
   items.forEach(e=>{const key=e.type+"|"+(e.title||"")+"|"+(e.no||"");if(seen.has(key))return;seen.add(key);
     const ap=(e.apts||[]).filter(Boolean);if(!ap.length){(F.ALL=F.ALL||[]).push(e);return}
     const air=ap.filter(c=>!isFir(c)&&!(!onA.has(c)&&offA.has(c))),fir=ap.filter(isFir);
-    if(air.length){const al=air.find(c=>ALT[c]),pick=air.find(c=>onA.has(c)&&c!==base)||(al&&ALT[al])||air.find(c=>c===base)||air[0];
+    if(air.length){const al=air.find(c=>ALT[c]),pick=air.find(c=>onA.has(c)&&c!==base)||(al&&ALT[al])||air.find(c=>c!==base)||air[0];
       const via=al&&ALT[al]===pick&&!air.includes(pick)?al:al&&ALT[al]===pick?al:"";(A[pick]=A[pick]||[]).push(via?Object.assign({},e,{_via:via}):e);return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
   const order=c=>(c===mainBase()?0:onA.has(c)?1:2);
