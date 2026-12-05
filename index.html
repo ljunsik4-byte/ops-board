@@ -150,6 +150,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
 .tbl tr.late td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .tbl tr.done td{color:var(--faint)}
 .tbl tr.ackd td{background:var(--sub)}
+.rec.flash{box-shadow:0 0 0 3px var(--accent);transition:box-shadow .4s}
 .tbl tr.flash td{background:var(--accent-soft)!important;transition:background .4s}
 .wt.linkbtn:hover{text-decoration:underline}
 details.ended{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;background:var(--panel)}
@@ -883,6 +884,7 @@ function baseImpact(){const bases=new Set([mainBase(),"RKRR"]);return activeItem
 const airacQ=()=>state.menu==="aip"?state.q.aip:state.q.plan;
 const airacAll=()=>!!(airacQ()||state.imp.size||state.cmt||(state.menu==="plan"&&state.route));
 function airacMatch(r,ignoreCycle){
+  const fq=/^id:(\S+)$/.exec((airacQ()||"").trim());if(fq)return r.id===fq[1];
   if(!ignoreCycle&&!airacAll()&&r.cycle!==state.cycle) return false;
   if(!state.cats.has(r.cat)) return false;
   if(state.chk&&!r.check) return false;
@@ -1196,6 +1198,7 @@ function renderHelp(){
     '<h3>저장 위치</h3><p>등록 내용, 코멘트, 노선은 본인 Supabase 저장소에 저장됩니다. 로그인한 본인 계정만 읽고 쓸 수 있고, 어느 PC에서 열어도 같은 내용이 보입니다.</p>'+
     '<h3>단축키</h3><p>"/"를 누르면 왼쪽 전체 검색으로 이동합니다. 전체 검색은 Flight planning에서 NOTAM·공지·교체공항을 함께 찾습니다. AIRAC는 AIP 메뉴에서 검색하세요.</p></div>';
 }
+function flashRec(id){setTimeout(()=>{const el=document.getElementById("r-"+id);if(!el)return;el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2600)},30)}
 function render(){
   applyEdits();renderSide();renderShell();renderSeg();
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
@@ -1248,7 +1251,8 @@ function init(){
   });
   $("#view").addEventListener("click",async e=>{
     const t=e.target.closest("button");if(!t)return;
-    if(t.dataset.goapt){const c=t.dataset.goapt;if(/^[A-Z]{4}$/.test(c)&&!isFir(c)){state.q.plan=c;go("plan")}else{state.q.aip=c==="ALL"?"":c;go("aip")}return}
+    if(t.dataset.goapt){const c=t.dataset.goapt,W=watchGroups(),g=W.apts.concat(W.firs).find(x=>x.code===c),onlyAip=g&&g.items.length&&g.items.every(e=>e.type==="aip");
+      if(/^[A-Z]{4}$/.test(c)&&!isFir(c)&&!onlyAip){state.q.plan=c;go("plan")}else{state.q.aip=c==="ALL"?"":c;go("aip")}return}
     if(t.dataset.goroute!==undefined){const ro=ROUTES.find(r=>r.name===t.dataset.goroute);state.q.plan=ro&&ro.arr||"";go("plan");return}
     if(t.dataset.go){go(t.dataset.go,t.dataset.sub);return}
     if(t.dataset.menu){go(t.dataset.menu);return}
@@ -1278,7 +1282,7 @@ function init(){
     if(t.dataset.eopen){const x=ENTRIES.find(y=>y.id===t.dataset.eopen);if(x){state.planView=x.type;state.q.plan="";go("plan");
         setTimeout(()=>{const tr=document.querySelector('tr[data-open="'+CSS.escape(x.id)+'"]');if(!tr)return;const d=tr.closest("details");if(d)d.open=true;
           tr.scrollIntoView({block:"center"});tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2600)},30)}return}
-    if(t.dataset.aipq){const r=RECORDS.find(x=>x.id===t.dataset.aipq);if(r){state.q.aip=r.apt+" "+r.kind+" "+r.no;state.cycle=r.cycle;go("aip")}return}
+    if(t.dataset.aipq){const r=RECORDS.find(x=>x.id===t.dataset.aipq);if(r){state.q.aip="id:"+r.id;state.cycle=r.cycle;go("aip");flashRec(r.id)}return}
     if(t.dataset.aedit){state.aedit=state.aedit===t.dataset.aedit?null:t.dataset.aedit;render();return}
     if(t.dataset.acancel){state.aedit=null;render();return}
     if(t.dataset.areset){const rec="edit:"+t.dataset.areset;t.disabled=true;try{await delCmtIds(rec,(COMMENTS[rec]||[]).map(c=>c.id))}catch(err){}state.aedit=null;render();return}
