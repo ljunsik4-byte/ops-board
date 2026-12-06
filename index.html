@@ -130,6 +130,8 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .witems{display:grid;gap:6px}
 .witem{display:flex;gap:8px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
 .witem .wt{font-weight:500}
+.memo-ta{width:100%;box-sizing:border-box;min-height:calc(100vh - 230px);font:inherit;font-size:14.5px;line-height:1.7;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);resize:vertical;box-shadow:var(--shadow)}
+.memo-ta:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .memo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px}
 .memo-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .memo-f{display:flex;gap:8px}
@@ -978,7 +980,22 @@ function cycleStats(c){const rs=RECORDS.filter(r=>c==="all"||r.cycle===c);
 /* ===== 등록 항목 (표) ===== */
 function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),(e.apts||[]).map(a=>ICAO2IATA[a]||"").join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
 function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>tokHit(h,t))}
-function entries(type){return ENTRIES.filter(e=>e.type===type)}
+function entries(type){return ENTRIES.filter(e=>e.type===type&&e.owner!=="__memo__")}
+/* 메모장: 자유 텍스트 1개. entries에 todo 형식(owner "__memo__", body=본문)으로 저장해 DB 구조 변경 없이 동기화. Do list·대시보드에는 안 나옴 */
+function memoDoc(){return ENTRIES.find(e=>e.owner==="__memo__"&&!e.hidden)}
+let memoTimer=null,memoBusy=false;
+async function memoSave(){const ta=$("#memo-ta"),st=$("#memo-st");if(!ta)return;const text=ta.value.slice(0,20000),d=memoDoc();if(d&&d.body===text){if(st)st.textContent="저장됨";return}
+  if(memoBusy){memoTimer=setTimeout(memoSave,600);return}memoBusy=true;if(st)st.textContent="저장 중…";
+  try{if(MODE==="supa"){if(d){const {error}=await sb.from("entries").update({data:pick(Object.assign({},d,{body:text})),updated_at:new Date().toISOString()}).eq("id",d.id);if(error)throw error;d.body=text}
+      else{const {data,error}=await sb.from("entries").insert({type:"todo",data:{title:"메모장",owner:"__memo__",body:text}}).select().single();if(error)throw error;ENTRIES.push(Object.assign({id:data.id,type:"todo",title:"메모장",owner:"__memo__",body:text}))}}
+    else if(MODE==="db"){if(d){d.body=text;await db.doc("entries/"+d.id).update({body:text,upd:Date.now()})}else await db.collection("entries").add({type:"todo",title:"메모장",owner:"__memo__",body:text,by:myId||"",at:Date.now()})}
+    else{if(d){d.body=text;d.upd=Date.now()}else ENTRIES.push({id:"memo",type:"todo",title:"메모장",owner:"__memo__",body:text,by:"local",at:Date.now()});if(!LS.set("airac-entries",ENTRIES))throw 0}
+    if(st)st.textContent="저장됨 "+kst(Date.now()).slice(-5)}catch(err){if(st)st.textContent="저장하지 못했습니다. 계속 적으시면 다시 저장을 시도합니다."}finally{memoBusy=false}}
+function renderMemoBody(){const ta=$("#memo-ta"),d=memoDoc();
+  if(ta){if(document.activeElement!==ta&&d&&d.body!==ta.value&&!memoTimer)ta.value=d.body||"";return}
+  $("#body").innerHTML='<textarea id="memo-ta" class="memo-ta" spellcheck="false" placeholder="일하면서 체크할 것을 자유롭게 적어 두세요. 자동으로 저장됩니다."'+(canWrite&&MODE!=="wait"?"":" disabled")+'>'+esc(d?d.body||"":"")+'</textarea>';
+  $("#memo-ta").addEventListener("input",()=>{const st=$("#memo-st");if(st)st.textContent="입력 중…";clearTimeout(memoTimer);memoTimer=setTimeout(()=>{memoTimer=null;memoSave()},800)});
+  $("#memo-ta").addEventListener("blur",()=>{if(memoTimer){clearTimeout(memoTimer);memoTimer=null;memoSave()}})}
 function validStatus(e){const t=nowMs();
   if(e.from&&t<tMs(e.from))return["soon","발효 예정"];if(e.to&&t>tMs(e.to,true))return["off","종료"];return["on","유효 중"]}
 function noticeEnded(e){return !!(e.to&&nowMs()>tMs(e.to,true))}
@@ -1026,6 +1043,7 @@ function table(type,arr,emptyMsg,limit){
 /* ===== 화면 ===== */
 const IC={
   home:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  memo:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
   todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   plan:'<path d="M2.5 13.5 21 6l-4.5 14-4.2-5.3-5.3 3.3 1-5.6z"/>',
   aip:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 16h7"/>',
@@ -1040,7 +1058,7 @@ const IC={
 const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const MENU_INFO={
   home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],plan:["Flight planning","Flight planning · NOTAM·공지"],
-  aip:["AIP","AIP · AIRAC 변경사항"],irreg:["Abnormal","Abnormal · 비정상"],settings:["Settings","Settings"],help:["도움말","도움말"]
+  aip:["AIP","AIP · AIRAC 변경사항"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
 };
 function counts(){
   const todos=entries("todo").filter(e=>!e.done),late=todos.filter(e=>e.due&&dday(e.due)<0).length;
@@ -1056,7 +1074,7 @@ function renderSide(){
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("irreg","Abnormal",c.irrOpen,false)+
+    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("irreg","Abnormal",c.irrOpen,false)+nav("memo","Memo")+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot"><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
@@ -1089,6 +1107,8 @@ function renderShell(){
     const lbl=state.irregView==="guide"?"대응 절차 등록":"기록 등록";
     h='<div class="head"><div><h1>Abnormal</h1><p>비정상 운항 기록과 상황별 대응 절차를 관리합니다. 줄을 더블 클릭하면 내용을 크게 봅니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항, 회항, 태풍, 대응 절차…")+addBtn(lbl)+'</div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
+  }else if(m==="memo"){
+    h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div><div id="body"></div>';
   }else if(m==="settings"){
     h='<div class="head"><div><h1>Settings</h1><p>Flight planning의 노선 필터를 관리합니다.</p></div></div><div id="body"></div>';
   }else{
@@ -1139,7 +1159,7 @@ function renderHome(){
   const memoBox='<div class="memo"><div class="memo-h"><b>메모</b><span class="hint">일하면서 체크할 것. 체크하면 완료되고 Do list에서도 같이 관리됩니다.</span></div>'+
     '<form class="memo-f" id="memoform"><input id="memo-in" maxlength="300" placeholder="예: 14시 CAN 슬롯 재확인" aria-label="메모 입력"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><button class="btn" type="submit">추가</button></form>'+
     (memos.length?'<div class="memo-l">'+memos.map(e=>'<label class="memo-i"><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" aria-label="완료"><span>'+esc(e.title)+'</span></label>').join("")+'</div>':'')+'</div>';
-  $("#body").innerHTML=memoBox+'<div class="kpis">'+
+  $("#body").innerHTML='<div class="kpis">'+
     k("todo","todo","가장 임박한 마감",ddTxt,nxt?esc(nxt.title.slice(0,14)):"",nd!==null&&nd<=0?"bad":"mid")+
     k("plan","plan","주의 공항",W.apts.filter(g=>!g.outside).length+"곳",firN?"항로·FIR "+firN:"","mid")+
     k("plan","plan","유효 NOTAM",c.notamOn+"건","등록 "+entries("notam").length,"")+
@@ -1247,7 +1267,7 @@ function render(){
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
   const m=state.menu;
   if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
-  else if(m==="irreg")renderIrregBody();else if(m==="settings")renderSettings();else renderHelp();
+  else if(m==="irreg")renderIrregBody();else if(m==="memo")renderMemoBody();else if(m==="settings")renderSettings();else renderHelp();
 }
 function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
   const meta=[TYPES[e.type],e.no,e.date&&fmtD(e.date),(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"")),e.due&&"마감 "+fmtD(e.due),e.owner].filter(Boolean);
@@ -1263,7 +1283,7 @@ function keep(fn){
 }
 
 /* ===== 이벤트 ===== */
-const MENU_IDS=["home","todo","plan","aip","irreg","settings","help"];
+const MENU_IDS=["home","todo","plan","aip","irreg","memo","settings","help"];
 /* 화면 이동마다 브라우저 기록에 남겨 뒤로 가기·Backspace로 이전 화면(메뉴·탭·검색어)으로 돌아감 */
 function snap(){return {menu:state.menu,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
 function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}}
