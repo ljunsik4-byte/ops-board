@@ -173,7 +173,11 @@ details.ended{border:1px dashed var(--line);border-radius:12px;padding:10px 14px
 details.ended summary{cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:500}
 details.ended[open] summary{margin-bottom:10px}
 .rtbl input:not([type=checkbox]){width:100%;min-width:60px;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);text-transform:uppercase}
-.rtbl td{padding:6px 8px}
+.rtbl{table-layout:fixed}
+.rtbl td{padding:3px 6px}
+.rtbl input:not([type=checkbox]){min-width:0!important;padding:4px 7px!important}
+.rtbl tr.rgrp td{background:var(--bg);font-weight:600;font-size:12.5px;color:var(--muted);padding:8px 8px 4px}
+.rtbl tr.rgrp small{font-weight:500;margin-left:4px}
 .tbl tr.ackd .b{opacity:.7}
 .tbl tr.done .t{text-decoration:line-through}
 .tbl .t{font-weight:500;color:var(--fg)}
@@ -1202,12 +1206,18 @@ function renderTodoBody(){
   $("#stats").innerHTML="<span>남은 업무 <b>"+c.todos+"</b></span><span>3일 이내 <b>"+c.soon3+"</b></span><span>기한 지남 <b>"+c.late+"</b></span>";
   $("#body").innerHTML=table("todo",a,q?"검색 결과가 없습니다.":v==="done"?"완료한 업무가 없습니다.":"남은 업무가 없습니다. '업무 추가'로 마감 업무를 등록하세요.");
 }
-function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(r.dep)+'" placeholder="RKPK" maxlength="4"></td><td><input class="r-arr" value="'+esc(r.arr)+'" placeholder="RJBB" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
-function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
+function countryOf(c){const a=(typeof APT!=="undefined"&&APT[c])||{};if(a.country&&a.country!=="항로")return a.country;c=String(c||"");
+  const P=[["RK","한국"],["RJ","일본"],["RO","일본"],["VH","홍콩"],["VM","마카오"],["RC","대만"],["ZM","몽골"],["Z","중국"],["VV","베트남"],["VT","태국"],["VL","라오스"],["VD","캄보디아"],["RP","필리핀"],["PG","괌·사이판"],["WA","인도네시아"],["WI","인도네시아"],["WM","말레이시아"],["WS","싱가포르"],["U","러시아"]];
+  const m=P.find(p=>c.startsWith(p[0]));return m?m[1]:"기타"}
+function routeRowsHTML(list){const by={};list.forEach(r=>{const k=r.arr?countryOf(r.arr):"기타";(by[k]=by[k]||[]).push(r)});
+  const ord=["한국","일본","중국","홍콩","마카오","대만","몽골","베트남","태국","라오스","캄보디아","필리핀","말레이시아","싱가포르","인도네시아","괌·사이판","러시아","기타"];
+  return Object.keys(by).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).map(k=>'<tr class="rgrp"><td colspan="7">'+esc(k)+' <small>'+by[k].length+'</small></td></tr>'+by[k].sort((x,y)=>x.name.localeCompare(y.name)).map(rrowHTML).join("")).join("")}
+function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(ICAO2IATA[r.dep]||r.dep)+'" placeholder="PUS" maxlength="4"></td><td><input class="r-arr" value="'+esc(ICAO2IATA[r.arr]||r.arr)+'" placeholder="KIX" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
+function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
 function renderSettings(){
   if($("#rtbl"))return;
-  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 개념으로 출발·도착 공항(ICAO)과 지나가는 FIR을 적습니다. 교체공항(예: TAG)을 적으면 Dashboard 도착 공항 칸에 그 교체공항 내용도 함께 보입니다. 노선을 고르면 이 공항·FIR의 NOTAM·공지·AIRAC만 보입니다. "사용"을 끄면 Dashboard의 영향 노선·주의할 것에서 빠집니다(필터에서는 계속 고를 수 있음). 예시 노선의 FIR은 대략적인 경로 기준이니 실제 비행계획에 맞게 고쳐 주세요.</p>'+
-    '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:48px">사용</th><th>노선명</th><th style="width:90px">출발 (PUS/RKPK)</th><th style="width:90px">도착</th><th style="width:110px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+ROUTES.map(rrowHTML).join("")+'</tbody></table></div>'+
+  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다.</p>'+
+    '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:46px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:110px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div>'+
     '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="radd">노선 추가</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
     '<div class="form" style="box-shadow:var(--shadow)"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p>'+
     '<div class="row"><input type="file" id="impfile" accept=".json,application/json"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><span class="hint" id="impmsg"></span></div></div>';
@@ -1292,14 +1302,14 @@ function init(){
     if(t.dataset.seg){if(state[t.dataset.seg]!==t.dataset.v){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}state[t.dataset.seg]=t.dataset.v;try{history.pushState(snap(),"","#"+state.menu)}catch(e){}}state.form=null;render();return}
     if(t.dataset.cy){state.cycle=t.dataset.cy;state.q.aip="";const q=$("#q");if(q)q.value="";state.imp.clear();state.cmt=false;render();return}
     if(t.dataset.route!==undefined){state.route=t.dataset.route||null;render();return}
-    if(t.id==="rreset"){$("#rtbl tbody").innerHTML=DEFAULT_ROUTES.map(rrowHTML).join("");$("#rmsg").textContent="예시로 바꿨습니다. '노선 저장'을 눌러야 적용됩니다.";return}
+    if(t.id==="rreset"){$("#rtbl tbody").innerHTML=routeRowsHTML(DEFAULT_ROUTES);$("#rmsg").textContent="예시로 바꿨습니다. '노선 저장'을 눌러야 적용됩니다.";return}
     if(t.id==="radd"){$("#rtbl tbody").insertAdjacentHTML("beforeend",rrowHTML({name:"",dep:"RKPK",arr:"",firs:["RKRR"],altns:[]}));const n=$("#rtbl tbody tr:last-child .r-name");if(n)n.focus();return}
     if(t.classList&&t.classList.contains("r-del")){t.closest("tr").remove();$("#rmsg").textContent="'노선 저장'을 눌러야 적용됩니다.";return}
     if(t.dataset.ack){const x=ENTRIES.find(y=>y.id===t.dataset.ack);if(x)patchEntry(x.id,{ack:!x.ack}).catch(()=>{});return}
     if(t.id==="rsave"){const list=readRoutes();
       const bad=[...new Set(list.flatMap(r=>r.firs||[]).filter(x=>!/^[A-Z]{4}$/.test(x)&&x!=="ENR-CN"))];
       if(bad.length){$("#rmsg").textContent="경유 FIR은 4레터(ICAO)로만 입력해 주세요: "+bad.join(", ");return}
-      try{await saveRoutes(list);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
+      try{await saveRoutes(list);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;const tb=$("#rtbl tbody");if(tb)tb.innerHTML=routeRowsHTML(ROUTES);$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
     if(t.dataset.st){state.st=t.dataset.st;render();return}
     if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
     if(t.dataset.cat){const c=t.dataset.cat;state.cats.has(c)?state.cats.delete(c):state.cats.add(c);render();return}
