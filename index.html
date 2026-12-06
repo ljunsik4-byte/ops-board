@@ -130,6 +130,10 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .witems{display:grid;gap:6px}
 .witem{display:flex;gap:8px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
 .witem .wt{font-weight:500}
+.conv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.conv label{display:flex;align-items:center;gap:5px;font-weight:600}
+.conv input{width:110px;font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);text-align:right}
+.conv input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .memo-ta{width:100%;box-sizing:border-box;min-height:calc(100vh - 230px);font:inherit;font-size:14.5px;line-height:1.7;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);resize:vertical;box-shadow:var(--shadow)}
 .memo-ta:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .memo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px}
@@ -994,6 +998,9 @@ async function memoSave(){const ta=$("#memo-ta"),st=$("#memo-st");if(!ta)return;
 function renderMemoBody(){const ta=$("#memo-ta"),d=memoDoc();
   if(ta){if(document.activeElement!==ta&&d&&d.body!==ta.value&&!memoTimer)ta.value=d.body||"";return}
   $("#body").innerHTML='<textarea id="memo-ta" class="memo-ta" spellcheck="false" placeholder="일하면서 체크할 것을 자유롭게 적어 두세요. 자동으로 저장됩니다."'+(canWrite&&MODE!=="wait"?"":" disabled")+'>'+esc(d?d.body||"":"")+'</textarea>';
+  const KG=2.20462,num=v=>{const n=parseFloat(String(v).replace(/,/g,""));return isFinite(n)?n:null},fmt=n=>String(Math.round(n*10)/10);
+  const ck=$("#conv-kg"),cl=$("#conv-lb");
+  if(ck&&cl){ck.addEventListener("input",()=>{const n=num(ck.value);cl.value=n===null?"":fmt(n*KG)});cl.addEventListener("input",()=>{const n=num(cl.value);ck.value=n===null?"":fmt(n/KG)})}
   $("#memo-ta").addEventListener("input",()=>{const st=$("#memo-st");if(st)st.textContent="입력 중…";clearTimeout(memoTimer);memoTimer=setTimeout(()=>{memoTimer=null;memoSave()},800)});
   $("#memo-ta").addEventListener("blur",()=>{if(memoTimer){clearTimeout(memoTimer);memoTimer=null;memoSave()}})}
 function validStatus(e){const t=nowMs();
@@ -1108,7 +1115,8 @@ function renderShell(){
     h='<div class="head"><div><h1>Abnormal</h1><p>비정상 운항 기록과 상황별 대응 절차를 관리합니다. 줄을 더블 클릭하면 내용을 크게 봅니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항, 회항, 태풍, 대응 절차…")+addBtn(lbl)+'</div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
   }else if(m==="memo"){
-    h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div><div id="body"></div>';
+    h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div>'+
+      '<div class="conv"><label>kg<input id="conv-kg" inputmode="decimal" autocomplete="off" placeholder="0"></label><span aria-hidden="true">⇄</span><label>lbs<input id="conv-lb" inputmode="decimal" autocomplete="off" placeholder="0"></label><span class="hint">1 kg = 2.20462 lbs</span></div><div id="body"></div>';
   }else if(m==="settings"){
     h='<div class="head"><div><h1>Settings</h1><p>Flight planning의 노선 필터를 관리합니다.</p></div></div><div id="body"></div>';
   }else{
