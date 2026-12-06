@@ -131,6 +131,13 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .witem{display:flex;gap:8px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
 .witem .wt{font-weight:500}
 .witem .wd{color:var(--muted);font-size:12.5px}
+.wcm{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.wcm summary{cursor:pointer;list-style:none;padding:0 4px;border-radius:6px;white-space:nowrap}
+.wcm summary::-webkit-details-marker{display:none}
+.wcm summary:hover{background:var(--accent-soft,#e8f0fe);color:var(--accent)}
+.witem:has(.wcm[open]){flex-wrap:wrap}
+.wcm[open]{flex-basis:100%;margin-left:0}
+.wcm .wcl{display:block;margin-top:4px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){.wrow{grid-template-columns:minmax(0,1fr)}}
 .chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .chip.k-sup[aria-pressed="true"]{background:var(--sup-soft);color:var(--sup);border-color:var(--sup)}
@@ -1107,7 +1114,7 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span></div>';
+  const item=(e,box)=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
@@ -1212,6 +1219,9 @@ function renderHelp(){
     '<h3>단축키</h3><p>"/"를 누르면 왼쪽 전체 검색으로 이동합니다. 전체 검색은 Flight planning에서 NOTAM·공지·교체공항을 함께 찾습니다. AIRAC는 AIP 메뉴에서 검색하세요.</p></div>';
 }
 function flashRec(id){setTimeout(()=>{const el=document.getElementById("r-"+id);if(!el)return;el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2600)},30)}
+/* 대시보드 코멘트 표시: 사용자가 단 코멘트만(숙지함 ack:, 수정본 edit: 기록은 다른 키라 제외) */
+function wcmHTML(e){const cs=(COMMENTS[e.type==="aip"?e.rid:e.id]||[]).filter(c=>c&&c.text);if(!cs.length)return "";const c=cs[cs.length-1];
+  return '<details class="wcm"><summary title="'+esc(c.text)+'">💬'+cs.length+'</summary><span class="wcl">'+esc(who(c.uid))+' · '+esc(kst(c.at))+' · '+esc(c.text.replace(/\s+/g," "))+'</span></details>'}
 function render(){
   applyEdits();renderSide();renderShell();renderSeg();
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
