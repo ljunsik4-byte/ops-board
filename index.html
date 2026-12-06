@@ -737,16 +737,17 @@ function normRoute(r){r=r||{};let dep=toICAO(r.dep),arr=toICAO(r.arr),firs=Array
   const nm=String(r.name||"").toUpperCase().split(/[-\/\s]+/);if(!dep&&nm[0])dep=toICAO(nm[0]);if(!arr&&nm[1])arr=toICAO(nm[1]);dep=toICAO(dep);arr=toICAO(arr);
   firs=(firs||[]).filter(x=>x!==dep&&x!==arr);if(!firs.includes("RKRR"))firs.unshift("RKRR");
   let altns=Array.isArray(r.altns)?r.altns.map(x=>toICAO(String(x).toUpperCase().trim())).filter(x=>x&&x!==dep&&x!==arr).slice(0,6):null;
-  if(!altns){const nmU=String(r.name||"").toUpperCase().trim(),d=(typeof DEF_ALTN!=="undefined"&&DEF_ALTN[nmU])||[];altns=d.slice()}
+  if(!altns){const nmU=String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/"),d=(typeof DEF_ALTN!=="undefined"&&DEF_ALTN[nmU])||[];altns=d.slice()}
   const codes=[dep,arr].concat(firs).filter(Boolean);if(firs.some(x=>/^Z[A-Z]{3}$/.test(x)))codes.push("ENR-CN");codes.push("ALL");altns.forEach(x=>{if(!codes.includes(x))codes.push(x)});
-  return {name:String(r.name||"").toUpperCase().trim().slice(0,20)||((ICAO2IATA[dep]||dep)+"-"+(ICAO2IATA[arr]||arr)),dep,arr,firs,altns,codes,off:!!r.off}}
-var DEF_ALTN={"PUS-CEB":["RPSP"]};
+  return {name:String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/").slice(0,20)||((ICAO2IATA[dep]||dep)+"/"+(ICAO2IATA[arr]||arr)),dep,arr,firs,altns,codes,off:!!r.off}}
+var DEF_ALTN={"PUS/CEB":["RPSP"]};
+const BASES=["RKPK","RKSI"];
 function normRoutes(l){return (Array.isArray(l)?l:[]).map(normRoute).filter(r=>r.name&&r.dep)}
 const DEFAULT_ROUTES=normRoutes([
- ["PUS-KIX","RKPK","RJBB","RJJJ"],["PUS-FUK","RKPK","RJFF","RJJJ"],["PUS-NRT","RKPK","RJAA","RJJJ"],["PUS-CTS","RKPK","RJCC","RJJJ"],
- ["PUS-XIY","RKPK","ZLXY","ZSHA ZHWH ZLHW"],["PUS-HKG","RKPK","VHHH","ZSHA RCAA VHHK"],["PUS-MFM","RKPK","VMMC","ZSHA RCAA VHHK ZGZU"],["PUS-TPE","RKPK","RCTP","ZSHA RJJJ RCAA"],
- ["PUS-DAD","RKPK","VVDN","ZSHA RCAA VHHK ZJSA VVHM"],["PUS-SGN","RKPK","VVTS","ZSHA RCAA VHHK ZJSA VVHM"],["PUS-BKK","RKPK","VTBS","ZSHA RCAA VHHK ZJSA VVHN VLVT VTBB"],["PUS-CNX","RKPK","VTCC","ZSHA RCAA VHHK ZJSA VVHN VLVT VTBB"],
- ["PUS-CEB","RKPK","RPVM","RJJJ RCAA RPHI","RPSP"],["PUS-GUM","RKPK","PGUM","RJJJ KZAK"],["PUS-DPS","RKPK","WADD","RJJJ RCAA RPHI WAAF"]
+ ["PUS/KIX","RKPK","RJBB","RJJJ"],["PUS/FUK","RKPK","RJFF","RJJJ"],["PUS/NRT","RKPK","RJAA","RJJJ"],["PUS/CTS","RKPK","RJCC","RJJJ"],
+ ["PUS/XIY","RKPK","ZLXY","ZSHA ZHWH ZLHW"],["PUS/HKG","RKPK","VHHH","ZSHA RCAA VHHK"],["PUS/MFM","RKPK","VMMC","ZSHA RCAA VHHK ZGZU"],["PUS/TPE","RKPK","RCTP","ZSHA RJJJ RCAA"],
+ ["PUS/DAD","RKPK","VVDN","ZSHA RCAA VHHK ZJSA VVHM"],["PUS/SGN","RKPK","VVTS","ZSHA RCAA VHHK ZJSA VVHM"],["PUS/BKK","RKPK","VTBS","ZSHA RCAA VHHK ZJSA VVHN VLVT VTBB"],["PUS/CNX","RKPK","VTCC","ZSHA RCAA VHHK ZJSA VVHN VLVT VTBB"],
+ ["PUS/CEB","RKPK","RPVM","RJJJ RCAA RPHI","RPSP"],["PUS/GUM","RKPK","PGUM","RJJJ KZAK"],["PUS/DPS","RKPK","WADD","RJJJ RCAA RPHI WAAF"]
 ].map(([name,dep,arr,f,a])=>({name,dep,arr,firs:f.split(" "),altns:a?a.split(" "):[]})));
 
 const state={menu:"plan",planView:"airac",irregView:"all",todoView:"open",cycle:null,
@@ -856,24 +857,25 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
   const A={},F={},ALT={};on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)&&!ALT[x])ALT[x]=r.arr}));
   /* 한 항목은 한 칸에만: 공항이 여러 개면 노선 공항(기점 제외) > 교체공항 > 그 밖의 공항 > 기점 순으로 하나만 고름. 같은 종류·제목 중복도 한 번만 */
-  const base=mainBase(),seen=new Set();
+  const BS=new Set(BASES),seen=new Set();BASES.forEach(c=>{A[c]=[]});
   items.forEach(e=>{const key=e.type+"|"+(e.title||"")+"|"+(e.no||"");if(seen.has(key))return;seen.add(key);
     const ap=(e.apts||[]).filter(Boolean);if(!ap.length){(F.ALL=F.ALL||[]).push(e);return}
-    const air=ap.filter(c=>!isFir(c)&&!(!onA.has(c)&&offA.has(c))),fir=ap.filter(isFir);
-    if(air.length){const al=air.find(c=>ALT[c]),pick=air.find(c=>onA.has(c)&&c!==base)||(al&&ALT[al])||air.find(c=>c!==base)||air[0];
+    const offOnly=ap.filter(c=>!isFir(c)&&!onA.has(c)&&offA.has(c)),air=ap.filter(c=>!isFir(c)&&!offOnly.includes(c)),fir=ap.filter(isFir);
+    if(offOnly.length&&air.every(c=>BS.has(c))&&!fir.length)return;
+    if(air.length){const al=air.find(c=>ALT[c]),pick=air.find(c=>onA.has(c)&&!BS.has(c))||(al&&ALT[al])||air.find(c=>!BS.has(c))||air[0];
       const via=al&&ALT[al]===pick&&!air.includes(pick)?al:al&&ALT[al]===pick?al:"";(A[pick]=A[pick]||[]).push(via?Object.assign({},e,{_via:via}):e);return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
-  const order=c=>(c===mainBase()?0:onA.has(c)?1:2);
+  const order=c=>(BS.has(c)?BASES.indexOf(c):onA.has(c)?5:9);
   const apts=Object.keys(A).sort((a,b)=>order(a)-order(b)||(ICAO2IATA[a]||a).localeCompare(ICAO2IATA[b]||b)).map(c=>{const a=(typeof APT!=="undefined"&&APT[c])||{};
     const rs=on.filter(r=>r.dep===c||r.arr===c).map(r=>r.name);
     const alts=[...new Set(on.filter(r=>r.arr===c).flatMap(r=>r.altns||[]))].map(x=>ICAO2IATA[x]||x);
-    return {code:c,label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(alts.length?" · 교체 "+alts.join(" "):"")+(c===mainBase()?" · 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&c!==mainBase(),items:A[c]}});
+    return {code:c,label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(alts.length?" · 교체 "+alts.join(" "):"")+(BS.has(c)?" · 국제선 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&!BS.has(c),items:A[c]}});
   const firs=Object.keys(F).sort((a,b)=>(a==="ALL")-(b==="ALL")||a.localeCompare(b)).map(c=>{const rs=c==="ALL"||c==="RKRR"||c==="항로"?[]:on.filter(r=>r.codes.includes(c)).map(r=>r.name);
     const nm={ALL:"전 공항 공통",RKRR:"인천 FIR (전 노선)","ENR-CN":"중국 항로","항로":"항로 변경"}[c]||(c+" FIR");
     return {code:c,label:nm,sub:(rs.length?rs.slice(0,4).join(", ")+(rs.length>4?" 외 "+(rs.length-4):""):c==="RKRR"||c==="ALL"?"모든 노선":"")+" · "+F[c].length+"건",items:F[c]}});
   return {apts,firs}}
 function mainBase(){const n={};ROUTES.filter(r=>!r.off).forEach(r=>{n[r.dep]=(n[r.dep]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||"RKPK"}
-function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set([mainBase(),"RKRR","ALL"]):null;
+function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set(BASES.concat([mainBase(),"RKRR","ALL"])):null;
   const cs=base?ro.codes.filter(c=>!base.has(c)):ro.codes;
   if((codes||[]).some(c=>cs.includes(c)))return true;
   const nm=ro.name.split(/[-\/\s]+/),pair=nm.join("/").toLowerCase(),rev=nm.slice().reverse().join("/").toLowerCase();
@@ -886,7 +888,7 @@ function curCycle(){const t=refTime();return Object.keys(CYCLES).filter(c=>new D
 function aipWatch(r){const st=statusOf(r);return st!=="ended"&&st!=="replaced"}
 function aipItems(){return RECORDS.filter(r=>aipWatch(r)&&!aipAcked(r)).map(r=>({type:"aip",id:"aip:"+r.id,rid:r.id,title:r.title,no:r.label+(statusOf(r)==="soon"?" (발효 예정)":r.kind==="AMDT"?(r.cycle===curCycle()?" (이번 차수 반영)":" ("+r.cycle+" 반영)"):""),apts:[r.apt],_h:r._h,to:r.period&&r.period.end?String(r.period.end).slice(0,10):""}))}
 function routeImpact(){const act=activeItems().concat(aipItems()),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,e.type==="aip"?e._h:eText(e),true));if(hit.length)m[r.name]=hit});return m}
-function baseImpact(){const bases=new Set([mainBase(),"RKRR"]);return activeItems().concat(aipItems()).filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
+function baseImpact(){const bases=new Set(BASES.concat([mainBase(),"RKRR"]));return activeItems().concat(aipItems()).filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
 
 /* ===== AIRAC ===== */
 const airacQ=()=>state.menu==="aip"?state.q.aip:state.q.plan;
@@ -1110,7 +1112,7 @@ function renderHome(){
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
   const aptN=W.apts.length,firN=W.firs.length;
-  const grp=(head,sub,attr,arr,code)=>'<div class="wrow"><button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button><div class="witems">'+arr.map(e=>item(e,code)).join("")+'</div></div>';
+  const grp=(head,sub,attr,arr,code)=>'<div class="wrow"><button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button><div class="witems">'+(arr.length?arr.map(e=>item(e,code)).join(""):'<span class="hint">주의할 항목 없음</span>')+'</div></div>';
   const inA=W.apts.filter(g=>!g.outside),outA=W.apts.filter(g=>g.outside),ag=g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'"'+(g.outside?' style="color:var(--fg)"':''),g.items,g.code);
   const watch=(aptN?'<div class="sec-h">공항 <small>'+inA.length+'</small></div><div class="watch">'+inA.map(ag).join("")+'</div>'+
       (outA.length?'<details class="ended"><summary>노선 외 공항 '+outA.length+'곳 (Settings 노선에 없는 공항)</summary><div class="watch">'+outA.map(ag).join("")+'</div></details>':''):'')+
@@ -1183,7 +1185,7 @@ function renderTodoBody(){
   $("#stats").innerHTML="<span>남은 업무 <b>"+c.todos+"</b></span><span>3일 이내 <b>"+c.soon3+"</b></span><span>기한 지남 <b>"+c.late+"</b></span>";
   $("#body").innerHTML=table("todo",a,q?"검색 결과가 없습니다.":v==="done"?"완료한 업무가 없습니다.":"남은 업무가 없습니다. '업무 추가'로 마감 업무를 등록하세요.");
 }
-function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS-KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(r.dep)+'" placeholder="RKPK" maxlength="4"></td><td><input class="r-arr" value="'+esc(r.arr)+'" placeholder="RJBB" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
+function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(r.dep)+'" placeholder="RKPK" maxlength="4"></td><td><input class="r-arr" value="'+esc(r.arr)+'" placeholder="RJBB" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
 function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
 function renderSettings(){
   if($("#rtbl"))return;
@@ -1275,6 +1277,8 @@ function init(){
     if(t.classList&&t.classList.contains("r-del")){t.closest("tr").remove();$("#rmsg").textContent="'노선 저장'을 눌러야 적용됩니다.";return}
     if(t.dataset.ack){const x=ENTRIES.find(y=>y.id===t.dataset.ack);if(x)patchEntry(x.id,{ack:!x.ack}).catch(()=>{});return}
     if(t.id==="rsave"){const list=readRoutes();
+      const bad=[...new Set(list.flatMap(r=>r.firs||[]).filter(x=>!/^[A-Z]{4}$/.test(x)&&x!=="ENR-CN"))];
+      if(bad.length){$("#rmsg").textContent="경유 FIR은 4레터(ICAO)로만 입력해 주세요: "+bad.join(", ");return}
       try{await saveRoutes(list);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
     if(t.dataset.st){state.st=t.dataset.st;render();return}
     if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
