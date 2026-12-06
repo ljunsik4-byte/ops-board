@@ -741,7 +741,7 @@ function normRoute(r){r=r||{};let dep=toICAO(r.dep),arr=toICAO(r.arr),firs=Array
   const codes=[dep,arr].concat(firs).filter(Boolean);if(firs.some(x=>/^Z[A-Z]{3}$/.test(x)))codes.push("ENR-CN");codes.push("ALL");altns.forEach(x=>{if(!codes.includes(x))codes.push(x)});
   return {name:String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/").slice(0,20)||((ICAO2IATA[dep]||dep)+"/"+(ICAO2IATA[arr]||arr)),dep,arr,firs,altns,codes,off:!!r.off}}
 var DEF_ALTN={"PUS/CEB":["RPSP"]};
-const BASES=["RKPK","RKSI"];
+const BASES=["RKPK","RKSI","RKPU","RKSS","RKPC"];
 function normRoutes(l){return (Array.isArray(l)?l:[]).map(normRoute).filter(r=>r.name&&r.dep)}
 const DEFAULT_ROUTES=normRoutes([
  ["PUS/KIX","RKPK","RJBB","RJJJ"],["PUS/FUK","RKPK","RJFF","RJJJ"],["PUS/NRT","RKPK","RJAA","RJJJ"],["PUS/CTS","RKPK","RJCC","RJJJ"],
@@ -849,7 +849,7 @@ function routeHit(codes,text){const ro=routeObj();if(!ro)return true;
 
 /* Dashboard: 공항별 묶음 + 항로·FIR 묶음. 꺼진 노선에만 속한 공항은 제외 */
 const FIR_SET=new Set("RKRR RJJJ RCAA RPHI VHHK ZSHA ZBPE ZYSH ZGZU ZJSA ZHWH ZLHW ZPKM ZWUQ VVHM VVHN VLVT VTBB VDPF WAAF WIIF WMFC WSJC KZAK PGZU ENR-CN ALL 항로 ZBPE/ZYSH/ZSHA".split(" "));
-function isFir(c){return FIR_SET.has(c)||ROUTES.some(r=>(r.firs||[]).includes(c)&&r.dep!==c&&r.arr!==c)}
+function isFir(c){if(ICAO2IATA[c]||(typeof APT!=="undefined"&&APT[c]&&APT[c].iata))return false;return FIR_SET.has(c)||ROUTES.some(r=>(r.firs||[]).includes(c)&&r.dep!==c&&r.arr!==c)}
 const APT_NAME_EXTRA={WARR:"수라바야",ZUTF:"청두 톈푸",ZUUU:"청두 솽류",RPVM:"세부 막탄",RPSP:"보홀 팡라오",WADD:"발리 덴파사르",PGUM:"괌",VVNB:"하노이",VVCR:"나트랑",VVPQ:"푸꾸옥",RPLL:"마닐라",RPLC:"클라크",RJAA:"나리타",RKSS:"김포",RKPU:"울산",RKPC:"제주"};
 function aptName(c){const a=(typeof APT!=="undefined"&&APT[c])||{};return a.name||APT_NAME_EXTRA[c]||""}
 function aptLabel(c){const a=(typeof APT!=="undefined"&&APT[c])||{},i=ICAO2IATA[c]||a.iata||"";return (i?i+" · ":"")+c}
@@ -857,7 +857,7 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
   const A={},F={},ALT={};on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)&&!ALT[x])ALT[x]=r.arr}));
   /* 한 항목은 한 칸에만: 공항이 여러 개면 노선 공항(기점 제외) > 교체공항 > 그 밖의 공항 > 기점 순으로 하나만 고름. 같은 종류·제목 중복도 한 번만 */
-  const BS=new Set(BASES),seen=new Set();BASES.forEach(c=>{A[c]=[]});
+  const BS=new Set(BASES),seen=new Set();
   items.forEach(e=>{const key=e.type+"|"+(e.title||"")+"|"+(e.no||"");if(seen.has(key))return;seen.add(key);
     const ap=(e.apts||[]).filter(Boolean);if(!ap.length){(F.ALL=F.ALL||[]).push(e);return}
     const offOnly=ap.filter(c=>!isFir(c)&&!onA.has(c)&&offA.has(c)),air=ap.filter(c=>!isFir(c)&&!offOnly.includes(c)),fir=ap.filter(isFir);
