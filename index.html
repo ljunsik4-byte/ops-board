@@ -130,6 +130,12 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .witems{display:grid;gap:6px}
 .witem{display:flex;gap:8px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
 .witem .wt{font-weight:500}
+.memo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px}
+.memo-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.memo-f{display:flex;gap:8px}
+.memo-f input{flex:1;min-width:0;font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+.memo-l{display:grid;gap:6px}
+.memo-i{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
 .witem .wd{color:var(--muted);font-size:12.5px}
 .wcm{margin-left:auto;font-size:12.5px;color:var(--muted)}
 .wcm summary{cursor:pointer;list-style:none;padding:0 4px;border-radius:6px;white-space:nowrap}
@@ -1125,7 +1131,11 @@ function renderHome(){
       (outA.length?'<details class="ended"><summary>노선 외 공항 '+outA.length+'곳 (Settings 노선에 없는 공항)</summary><div class="watch">'+outA.map(ag).join("")+'</div></details>':''):'')+
     (firN?'<div class="sec-h">항로 · FIR <small>'+firN+'</small></div><div class="watch">'+W.firs.map(g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join("")+'</div>':'');
   const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
-  $("#body").innerHTML='<div class="kpis">'+
+  const memos=entries("todo").filter(e=>e.owner==="메모"&&!e.done).sort((x,y)=>(x.at||0)-(y.at||0));
+  const memoBox='<div class="memo"><div class="memo-h"><b>메모</b><span class="hint">일하면서 체크할 것. 체크하면 완료되고 Do list에서도 같이 관리됩니다.</span></div>'+
+    '<form class="memo-f" id="memoform"><input id="memo-in" maxlength="300" placeholder="예: 14시 CAN 슬롯 재확인" aria-label="메모 입력"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><button class="btn" type="submit">추가</button></form>'+
+    (memos.length?'<div class="memo-l">'+memos.map(e=>'<label class="memo-i"><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" aria-label="완료"><span>'+esc(e.title)+'</span></label>').join("")+'</div>':'')+'</div>';
+  $("#body").innerHTML=memoBox+'<div class="kpis">'+
     k("todo","todo","가장 임박한 마감",ddTxt,nxt?esc(nxt.title.slice(0,14)):"",nd!==null&&nd<=0?"bad":"mid")+
     k("plan","plan","주의 공항",W.apts.filter(g=>!g.outside).length+"곳",firN?"항로·FIR "+firN:"","mid")+
     k("plan","plan","유효 NOTAM",c.notamOn+"건","등록 "+entries("notam").length,"")+
@@ -1236,7 +1246,7 @@ function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old
   z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus();
 }
 function keep(fn){
-  const d={};document.querySelectorAll("textarea,input[id^='ae-']").forEach(t=>{if(t.id)d[t.id]=t.value});
+  const d={};document.querySelectorAll("textarea,input[id^='ae-'],#memo-in").forEach(t=>{if(t.id)d[t.id]=t.value});
   const act=document.activeElement&&document.activeElement.id;fn();
   Object.keys(d).forEach(id=>{const t=document.getElementById(id);if(t&&t.value!==d[id])t.value=d[id]});
   if(act){const a=document.getElementById(act);if(a&&document.activeElement!==a)a.focus()}
@@ -1339,6 +1349,9 @@ function init(){
       const text=JSON.stringify(ed);if(text.length>2000){msg.textContent="내용이 너무 깁니다(2000자 이내). 조금 줄여 주세요.";return}
       const rec="edit:"+r.id,old=(COMMENTS[rec]||[]).map(c=>c.id),btn=f.querySelector("button[type=submit]");btn.disabled=true;msg.textContent="저장 중…";
       try{await putCmt(rec,text);await delCmtIds(rec,old);state.aedit=null;render()}catch(err){btn.disabled=false;msg.textContent="저장하지 못했습니다. 다시 눌러 주세요."}
+      return}
+    if(f.id==="memoform"){const i=$("#memo-in"),v=(i.value||"").trim();if(!v)return;i.disabled=true;
+      const prev=state.form;state.form={type:"todo"};try{await saveEntry({title:v.slice(0,300),owner:"메모"});const j=$("#memo-in");if(j){j.value="";j.disabled=false;j.focus()}}catch(err){i.disabled=false}finally{state.form=prev}
       return}
     if(!f.classList.contains("cform"))return;
     const rec=f.dataset.rec,ta=f.querySelector("textarea"),msg=f.querySelector("[data-msg]"),btn=f.querySelector("button");
