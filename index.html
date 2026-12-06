@@ -871,8 +871,8 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
     const alts=[...new Set(on.filter(r=>r.arr===c).flatMap(r=>r.altns||[]))].map(x=>ICAO2IATA[x]||x);
     return {code:c,label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(alts.length?" · 교체 "+alts.join(" "):"")+(BS.has(c)?" · 국제선 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&!BS.has(c),items:A[c]}});
   const firs=Object.keys(F).sort((a,b)=>(a==="ALL")-(b==="ALL")||a.localeCompare(b)).map(c=>{const rs=c==="ALL"||c==="RKRR"||c==="항로"?[]:on.filter(r=>r.codes.includes(c)).map(r=>r.name);
-    const nm={ALL:"전 공항 공통",RKRR:"인천 FIR (전 노선)","ENR-CN":"중국 항로","항로":"항로 변경"}[c]||(c+" FIR");
-    return {code:c,label:nm,sub:(rs.length?rs.slice(0,4).join(", ")+(rs.length>4?" 외 "+(rs.length-4):""):c==="RKRR"||c==="ALL"?"모든 노선":"")+" · "+F[c].length+"건",items:F[c]}});
+    const nm={ALL:"전 공항 공통",RKRR:"인천 FIR","ENR-CN":"중국 항로","항로":"항로 변경"}[c]||(c+" FIR");
+    return {code:c,label:nm,sub:F[c].length+"건",items:F[c]}});
   return {apts,firs}}
 function mainBase(){const n={};ROUTES.filter(r=>!r.off).forEach(r=>{n[r.dep]=(n[r.dep]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||"RKPK"}
 function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set(BASES.concat([mainBase(),"RKRR","ALL"])):null;
