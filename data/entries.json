@@ -9,7 +9,7 @@
    "from": "2026-12-01T00:00",
    "to": "2026-12-29T23:59",
    "title": "DAD RWY 17L/35R 이착륙·지상활주 불가, TWY 일부 폐쇄",
-   "body": "기간: 12/01 0000Z ~ 12/29 2359Z (EST)\n영향: Traffic으로 인한 Holding 가능성, RTOW 산정 시 유의\n\nA4555/26: RWY 17L/35R NOT AVBL FOR TKOF, LDG AND TAX\nRMK: RWY 17L/35R과 TWY E1, E4, E6 교차 지점은 지상활주 가능\n\nA4556/26: TWY E2, E3, E7, G2 TEMPO CLSD\nTWY E 일부 (TWY E1 CL에서 남쪽 45M 지점부터 RWY 35R 시작점까지) CLSD\n(공지: 조X희)",
+   "body": "기간: 12/01 0000Z ~ 12/29 2359Z (EST)\n영향: Traffic으로 인한 Holding 가능성, RTOW 산정 시 유의\n\nA4555/26: RWY 17L/35R NOT AVBL FOR TKOF, LDG AND TAX\nRMK: RWY 17L/35R과 TWY E1, E4, E6 교차 지점은 지상활주 가능\n\nA4556/26: TWY E2, E3, E7, G2 TEMPO CLSD\nTWY E 일부 (TWY E1 CL에서 남쪽 45M 지점부터 RWY 35R 시작점까지) CLSD\n\n[AIP SUP 발부, 추가 공지] 다낭 활주로 공사에 따른 공항 운영 변경\n항행·등화: RWY 35R ILS, RWY 17L/35R PAPI 및 등화 시스템 사용 불가\n폐쇄: RWY 17L/35R (TWY E1, E4, E6 횡단 구간 개방), TWY E2, E3, E7, G2 및 TWY E 남측 일부\n공사 기간 중 지상 이동 경로\n- RWY 35L 착륙: After landing → TWY G4/G6 → crossing RWY 17L/35R → TWY E4/E6 → TWY E → Apron\n- RWY 35L 이륙: Apron → TWY E → TWY E1 → crossing RWY 17L/35R → TWY G1 → take-off at the beginning of RWY 35L\n  또는 Apron → TWY E → TWY E4/E6 → crossing RWY 17L/35R → TWY G4/G6 → turn left into RWY 17R → taxi on RWY 17R → backtrack at the beginning of RWY 35L → take-off\n(공지: 조X희)",
    "sid": "2612-dad-rwy"
   },
   {
@@ -198,6 +198,18 @@
    "title": "FliteBrief Enroute Extras: RoutePlot 차트 내 공항 써클 표출 기능 안내",
    "body": "Dispatch 서류의 RoutePlot 차트 내 공항 써클 표출 기능 안내\n\n1. 기능 개요\n- FliteBrief의 Enroute Extras 설정 시 DB에 지정된 공항과 비행계획서상의 출발·도착·교체공항이 RoutePlot 차트에 써클로 표출됨\n- 써클로 표출된 공항의 MET/TAF 정보가 조회되며, IFOCS의 Sector Table과 유사한 기능\n\n2. 설정 방법\n- FliteBrief Admin 계정으로 로그인\n- Settings → Enroute Extras 메뉴에서 설정 (Dep / Dest / Airway / Enroute Airfield 지정, 예: RKPK-WADD에 RKPC, ROAH, RCTP, WAAA, RPVM, WBKK, RPLL 등)\n\n3. 운영상 유의사항\n- 우회항로(1/2/3)를 포함하여 써클 표출 대상 공항을 최소한으로 설정 → IFOCS의 Sector Table과 상이함\n→ NOTAM 제공 공항과 MET/TAF 제공 공항이 다를 수 있음 (LJ 동일 적용)\n→ 설정된 공항 외의 기상정보가 필요한 경우, 운항승무원에게 WXRQ 기능을 활용하도록 안내\n(공지: 조X희, 12/08)",
    "sid": "2612-fb-enroute-extras"
+  },
+  {
+   "type": "notam",
+   "no": "A1274/26",
+   "apts": [
+    "RKPK"
+   ],
+   "from": "2026-09-02T16:00",
+   "to": "",
+   "title": "PUS 이륙 기상 미니마 상향 (CIG 200FT / RVR 550M)",
+   "body": "B) 2609021600 C) PERM\nE) RWY 18L/R AND RWY 36L/R TKOF WX MINIMA CHANGED AS FLW: CEILING 200FT / RVR 550M. REF TO AIP RKPK AD 2.22\n\n저시정 운영절차(CAT II 기반으로 운영 중) 한시적 중단에 따른 이륙 미니마 상향\n- CAT II 운영 재개 시 미니마도 원복 예정 (희)",
+   "sid": "2612-pus-tkof-mnm"
   }
  ]
 }
