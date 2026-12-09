@@ -745,7 +745,7 @@ const $=s=>document.querySelector(s);
 const CATS=["AIRAC AIP AMDT","AIP AMDT","AIRAC AIP SUP","AIP SUP","항로 변경"];
 const COUNTRY_ORDER=["항로","한국","일본","중국","홍콩","마카오","대만","베트남","태국","필리핀","인도네시아","싱가포르","미국"];
 const MENUS=[{id:"irreg",label:"비정상"},{id:"plan",label:"비행계획"},{id:"todo",label:"마감 업무"}];
-const TYPES={notam:"NOTAM",notice:"공지사항",altn:"교체공항",irreg:"비정상 운항 기록",guide:"비정상 대응 절차",prep:"사전 대응 계획",todo:"마감 업무"};
+const TYPES={sys:"System",notam:"NOTAM",notice:"공지사항",altn:"교체공항",irreg:"비정상 운항 기록",guide:"비정상 대응 절차",prep:"사전 대응 계획",todo:"마감 업무"};
 /* 노선 예시(부산 기점). 화면의 '노선 편집'에서 바꿀 수 있습니다. */
 /* 공항 코드 IATA(3) ↔ ICAO(4) 대응: 검색할 때 둘 중 무엇을 쳐도 같은 결과 */
 const ICAO2IATA={RKSI:"ICN",RKSS:"GMP",RKPK:"PUS",RKPC:"CJU",RKTU:"CJJ",RKPU:"USN",RKTN:"TAE",RKJB:"MWX",RKJJ:"KWJ",RKNY:"YNY",RKPS:"HIN",RKTH:"KPO",RKJY:"RSU",RKNW:"WJU",RKSM:"SSN",RJBB:"KIX",RJOO:"ITM",RJFF:"FUK",RJAA:"NRT",RJTT:"HND",RJCC:"CTS",RJGG:"NGO",RJFK:"KOJ",RJFM:"KMI",RJFO:"OIT",RJFT:"KMJ",RJFU:"NGS",RJOM:"MYJ",RJOA:"HIJ",RJOT:"TAK",RJOK:"KCZ",RJSS:"SDJ",RJSN:"KIJ",RJEC:"AKJ",RJCH:"HKD",RJSA:"AOJ",ROAH:"OKA",RJNK:"KMQ",RJNS:"FSZ",RJBE:"UKB",RJKA:"ASJ",ROIG:"ISG",RJCK:"KUH",RJBD:"SHM",RJDC:"UBJ",RJOB:"OKJ",RJOS:"TKS",ZBAA:"PEK",ZBAD:"PKX",ZSPD:"PVG",ZSSS:"SHA",ZGGG:"CAN",ZGSZ:"SZX",ZLXY:"XIY",ZSQD:"TAO",ZYTL:"DLC",ZYTX:"SHE",ZYHB:"HRB",ZYYJ:"YNJ",ZSNJ:"NKG",ZSHC:"HGH",ZSAM:"XMN",ZSFZ:"FOC",ZUUU:"CTU",ZUTF:"TFU",ZPPP:"KMG",ZJHK:"HAK",ZJSY:"SYX",ZHHH:"WUH",ZGHA:"CSX",ZUCK:"CKG",ZSJN:"TNA",ZBTJ:"TSN",ZSWX:"WUX",ZSYT:"YNT",ZBYN:"TYN",ZGNN:"NNG",ZGKL:"KWL",ZWWW:"URC",ZLLL:"LHW",ZHCC:"CGO",ZSOF:"HFE",ZSNB:"NGB",ZYCC:"CGQ",ZBSJ:"SJW",ZSWH:"WEH",ZSYA:"YTY",ZGZH:"ZUH",ZJQH:"BAR",VHHH:"HKG",VMMC:"MFM",RCTP:"TPE",RCSS:"TSA",RCKH:"KHH",RCMQ:"RMQ",RCNN:"TNN",RCYU:"HUN",VVDN:"DAD",VVTS:"SGN",VVNB:"HAN",VVCR:"CXR",VVPQ:"PQC",VVDL:"DLI",VVCI:"HPH",VVPB:"HUI",VVVH:"VII",VVCT:"VCA",VVDB:"DIN",VTBS:"BKK",VTBD:"DMK",VTCC:"CNX",VTSP:"HKT",VTSM:"USM",VTCT:"CEI",VTBU:"UTP",VTSB:"URT",VTSG:"KBV",RPLL:"MNL",RPVM:"CEB",RPLC:"CRK",RPVK:"KLO",RPSP:"TAG",RPMD:"DVO",RPVP:"PPS",RPLI:"LAO",RPVD:"DGT",RPLB:"SFS",WADD:"DPS",WARR:"SUB",WIII:"CGK",WSSS:"SIN",WMKK:"KUL",WMKP:"PEN",WBKK:"BKI",WBGG:"KCH",WMKL:"LGK",WICA:"KJT",WIDD:"BTH",WAMM:"MDC",WAAA:"UPG",VDPP:"PNH",VDSA:"SAI",VDTI:"TCH",VLVT:"VTE",VLLB:"LPQ",VYYY:"RGN",VYMD:"MDL",VRMM:"MLE",VNKT:"KTM",VCBI:"CMB",VGHS:"DAC",PGUM:"GUM",PGSN:"SPN",PTRO:"ROR",PKMJ:"MAJ",ZMCK:"UBN",ZMUB:"ULN",UHWW:"VVO",UHHH:"KHV",UHSS:"UUS",UIII:"IKT",UNNT:"OVB",UAAA:"ALA",UACC:"NQZ",UTTT:"TAS",UAFM:"FRU",OMDB:"DXB",OMAA:"AUH",OTHH:"DOH",YSSY:"SYD",YBBN:"BNE",YMML:"MEL",PHNL:"HNL",KLAX:"LAX",KSFO:"SFO",KJFK:"JFK",EGLL:"LHR",LFPG:"CDG",EDDF:"FRA"};
@@ -773,7 +773,7 @@ const DEFAULT_ROUTES=normRoutes([
  ["PUS/CEB","RKPK","RPVM","RJJJ RCAA RPHI","RPSP"],["PUS/GUM","RKPK","PGUM","RJJJ KZAK"],["PUS/DPS","RKPK","WADD","RJJJ RCAA RPHI WAAF"]
 ].map(([name,dep,arr,f,a])=>({name,dep,arr,firs:f.split(" "),altns:a?a.split(" "):[]})));
 
-const state={menu:"plan",planView:"airac",irregView:"all",todoView:"open",cycle:null,
+const state={menu:"plan",sysView:"all",planView:"airac",irregView:"all",todoView:"open",cycle:null,
   q:{irreg:"",plan:"",todo:""},route:null,st:"all",cats:new Set(CATS),imp:new Set(),chk:false,cmt:false,ref:null,tab:{},
   form:null,editRoutes:false};
 let COMMENTS={},ENTRIES=[],ROUTES=DEFAULT_ROUTES;
@@ -984,7 +984,10 @@ function cycleStats(c){const rs=RECORDS.filter(r=>c==="all"||r.cycle===c);
 /* ===== 등록 항목 (표) ===== */
 function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),(e.apts||[]).map(a=>ICAO2IATA[a]||"").join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
 function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>tokHit(h,t))}
-function entries(type){return ENTRIES.filter(e=>e.type===type&&e.owner!=="__memo__")}
+function entries(type){if(type==="sys")return ENTRIES.filter(e=>e.owner==="__sys__"&&!e.hidden);return ENTRIES.filter(e=>e.type===type&&e.owner!=="__memo__"&&e.owner!=="__sys__")}
+/* System: 시스템 관련 메일. DB에는 type "notice" + owner "__sys__" + no(JPP/FB)로 저장(DB 구조 변경 없음). 대시보드·Flight planning에는 안 나옴 */
+const SYS_CATS=[["JPP","JetPlanner Pro"],["FB","Flight Brief"]];
+function realT(t){return t==="sys"?"notice":t}
 /* 메모장: 자유 텍스트 1개. entries에 todo 형식(owner "__memo__", body=본문)으로 저장해 DB 구조 변경 없이 동기화. Do list·대시보드에는 안 나옴 */
 function memoDoc(){return ENTRIES.find(e=>e.owner==="__memo__"&&!e.hidden)}
 let memoTimer=null,memoBusy=false;
@@ -1010,7 +1013,7 @@ function dday(due){return Math.round((dayMs(due)-dayMs(todayISO()))/864e5)}
 function prepPast(e){return e.to?dday(e.to)<0:!!(e.from&&dday(e.from)<0)}
 function aptChips(e){return (e.apts||[]).map(a=>'<span class="aptc">'+hl(a)+"</span>").join("")||'<span class="hint">-</span>'}
 function tb(e){return '<div class="t">'+(e.ack?'<span class="pill off" style="margin-right:6px">숙지함</span>':'')+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>':'')}
-function acts(e){return '<div class="rowacts">'+(e.type==="notam"||e.type==="notice"||e.type==="altn"?'<button data-ack="'+esc(e.id)+'" title="숙지한 항목은 Dashboard 주의할 것과 노선 음영에서 빠집니다">'+(e.ack?"숙지 해제":"숙지함")+'</button>':"")+
+function acts(e){return '<div class="rowacts">'+((e.type==="notam"||e.type==="notice"||e.type==="altn")&&e.owner!=="__sys__"?'<button data-ack="'+esc(e.id)+'" title="숙지한 항목은 Dashboard 주의할 것과 노선 음영에서 빠집니다">'+(e.ack?"숙지 해제":"숙지함")+'</button>':"")+
   '<button data-edit="'+esc(e.id)+'">수정</button><button class="danger" data-del="'+esc(e.id)+'">삭제</button></div>'}
 function ddPill(d,done){if(done)return '<span class="pill off">완료</span>';if(d===null)return '<span class="hint">-</span>';
   return d<0?'<span class="pill late">'+(-d)+'일 지남</span>':d===0?'<span class="pill late">오늘</span>':'<span class="pill '+(d<=3?"chk":"soon")+'">D-'+d+'</span>'}
@@ -1019,10 +1022,13 @@ const COLS={
   notam:[["NOTAM"],["공항"],["내용"],["유효"],["상태"],[""]],
   notice:[["제목"],["공항"],["게시일"],["상태"],[""]],
   altn:[["공항"],["내용"],["확인일"],[""]],
+  sys:[["구분","width:70px"],["내용"],["날짜","width:90px"],[""]],
   irreg:[["발생일"],["공항"],["내용·조치"],[""]],
   prep:[["예상일"],["남은 기간"],["공항"],["예상 상황·대응 계획"],[""]],
   guide:[["상황"],["공항"],["대응 절차"],[""]]
 };
+function sysRow(e){const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
+  return '<tr><td><span class="pill soon">'+hl(e.no||"-")+'</span></td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>'}
 function rowHTML(e){
   const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
   switch(e.type){
@@ -1044,13 +1050,14 @@ function table(type,arr,emptyMsg,limit){
   if(!arr.length) return '<div class="empty">'+emptyMsg+'</div>';
   const rows=limit?arr.slice(0,limit):arr;
   return '<div class="tblwrap"><table class="tbl"><thead><tr>'+COLS[type].map(c=>'<th'+(c[1]?' style="'+c[1]+'"':'')+'>'+c[0]+'</th>').join("")+'</tr></thead><tbody>'+
-    rows.map(e=>rowHTML(e).replace(/^<tr/,'<tr data-open="'+esc(e.id)+'"')).join("")+'</tbody><tfoot><tr><td colspan="'+COLS[type].length+'">'+(limit&&arr.length>limit?limit+"건 표시 / 전체 "+arr.length+"건":"전체 "+arr.length+"건")+'</td></tr></tfoot></table></div>';
+    rows.map(e=>(type==='sys'?sysRow(e):rowHTML(e)).replace(/^<tr/,'<tr data-open="'+esc(e.id)+'"')).join("")+'</tbody><tfoot><tr><td colspan="'+COLS[type].length+'">'+(limit&&arr.length>limit?limit+"건 표시 / 전체 "+arr.length+"건":"전체 "+arr.length+"건")+'</td></tr></tfoot></table></div>';
 }
 
 /* ===== 화면 ===== */
 const IC={
   home:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   memo:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
+  sys:'<rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>',
   todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   plan:'<path d="M2.5 13.5 21 6l-4.5 14-4.2-5.3-5.3 3.3 1-5.6z"/>',
   aip:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 16h7"/>',
@@ -1065,7 +1072,7 @@ const IC={
 const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const MENU_INFO={
   home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],plan:["Flight planning","Flight planning · NOTAM·공지"],
-  aip:["AIP","AIP · AIRAC 변경사항"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
+  aip:["AIP","AIP · AIRAC 변경사항"],sys:["System","System · 시스템"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
 };
 function counts(){
   const todos=entries("todo").filter(e=>!e.done),late=todos.filter(e=>e.due&&dday(e.due)<0).length;
@@ -1081,7 +1088,7 @@ function renderSide(){
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("irreg","Abnormal",c.irrOpen,false)+nav("memo","Memo")+
+    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",c.irrOpen,false)+nav("memo","Memo")+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot"><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
@@ -1094,7 +1101,7 @@ function dateBtn(){return '<label class="datebtn" for="ref" title="NOTAM·AIRAC 
 /* 메뉴·하위 화면이 바뀔 때만 뼈대를 다시 만든다 (검색창 입력 유지) */
 let shellKey="";
 function renderShell(){
-  const m=state.menu,key=m+"|"+(m==="plan"?state.planView:m==="irreg"?state.irregView:m==="todo"?state.todoView:m==="aip"?state.cycle:"")+"|"+MODE+"|"+canWrite;
+  const m=state.menu,key=m+"|"+(m==="plan"?state.planView:m==="irreg"?state.irregView:m==="sys"?state.sysView:m==="todo"?state.todoView:m==="aip"?state.cycle:"")+"|"+MODE+"|"+canWrite;
   if(key===shellKey&&$("#body"))return;shellKey=key;
   $("#crumb").innerHTML=esc(MENU_INFO[m][0]);
   let h="";
@@ -1110,6 +1117,9 @@ function renderShell(){
   }else if(m==="aip"){
     h='<div class="head"><div><h1>AIP · AIRAC</h1><p>"AIRAC YYMM CYCLE 국내외 변경사항" 결재문서를 1건 단위로 정리했습니다. 검색이나 중요·코멘트 조건은 모든 차수에서 찾습니다.</p></div>'+dateBtn()+'</div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항·공역, SUP 258/26, ILS…")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body"></div>';
+  }else if(m==="sys"){
+    h='<div class="head"><div><h1>System</h1><p>시스템 관련 메일을 모아 둡니다. JPP(JetPlanner Pro), FB(Flight Brief)로 나눠 보고, 이벤트가 있을 때 검색해서 찾습니다. 줄을 더블 클릭하면 크게 봅니다.</p></div></div><div id="formslot"></div>'+
+      '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("RoutePlot, 써클, Enroute Extras…")+addBtn("System 등록")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
   }else if(m==="irreg"){
     const lbl=state.irregView==="guide"?"대응 절차 등록":"기록 등록";
     h='<div class="head"><div><h1>Abnormal</h1><p>비정상 운항 기록과 상황별 대응 절차를 관리합니다. 줄을 더블 클릭하면 내용을 크게 봅니다.</p></div></div><div id="formslot"></div>'+
@@ -1129,6 +1139,7 @@ function renderSeg(){
   if(m==="todo"){const a=entries("todo");s.innerHTML=seg("todoView",[["open","할 일",a.filter(e=>!e.done).length],["late","기한 지남",a.filter(e=>!e.done&&e.due&&dday(e.due)<0).length],["done","완료",a.filter(e=>e.done).length],["all","전체",a.length]])}
   if(m==="plan")s.innerHTML=seg("planView",[["notam","NOTAM",entries("notam").length],["notice","공지사항",entries("notice").length],["altn","교체공항",entries("altn").length]]);
   if(m==="aip")s.innerHTML='<div class="seg cycles" role="group">'+Object.keys(CYCLES).sort().reverse().map(c=>'<button data-cy="'+c+'" aria-pressed="'+(!airacAll()&&state.cycle===c)+'" title="EFF '+CYCLES[c].eff+'">'+c+'<span class="n">'+cycleStats(c).n+'</span></button>').join("")+'</div>';
+  if(m==="sys"){const a=entries("sys");s.innerHTML=seg("sysView",[["all","전체",a.length]].concat(SYS_CATS.map(([k])=>[k,k,a.filter(e=>e.no===k).length])))}
   if(m==="irreg"){s.innerHTML=seg("irregView",[["all","운항 기록",entries("irreg").length],["guide","대응 절차",entries("guide").length]])}
 }
 function aipFilters(){
@@ -1210,6 +1221,10 @@ function renderAipBody(){
   const ban=fr?'<div class="cyc-ban"><span class="cb-c">AIRAC '+esc(fr.cycle)+' 차수</span><span>EFF '+esc(CYCLES[fr.cycle].eff.replace(/-/g,"."))+'</span><span>'+esc(fr.label)+'</span><span>'+esc(ST[statusOf(fr)][1])+'</span><button class="linkbtn" data-cycall="'+esc(fr.cycle)+'">'+esc(fr.cycle)+' 차수 전체 보기</button></div>':'';
   $("#body").innerHTML=ban+(rows.length?airacGroups(rows):'<div class="empty">조건에 맞는 변경사항이 없습니다. 구분 조건을 다시 켜 보세요.</div>');
 }
+function renderSysBody(){const q=state.q.sys||"",v=state.sysView;
+  let a=entries("sys").filter(e=>eMatch(e,q));if(v!=="all"&&!q)a=a.filter(e=>e.no===v);a.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+  $("#stats").innerHTML=(q?"<span>검색 결과 <b>"+a.length+"</b>건 (JPP·FB 모두)</span>":"<span>표시 <b>"+a.length+"</b>건</span>")+'<span class="hint">'+SYS_CATS.map(c=>c[0]+" = "+c[1]).join(" · ")+'</span>';
+  $("#body").innerHTML=table("sys",a,q?"검색어에 맞는 시스템 메일이 없습니다.":"등록된 시스템 메일이 없습니다. 'System 등록'으로 추가하세요.")}
 function renderIrregBody(){
   const q=state.q.irreg,v=state.irregView;
   const zh='<span class="hint">줄을 더블 클릭하면 크게 볼 수 있습니다.</span>';
@@ -1275,10 +1290,10 @@ function render(){
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
   const m=state.menu;
   if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
-  else if(m==="irreg")renderIrregBody();else if(m==="memo")renderMemoBody();else if(m==="settings")renderSettings();else renderHelp();
+  else if(m==="irreg")renderIrregBody();else if(m==="sys")renderSysBody();else if(m==="memo")renderMemoBody();else if(m==="settings")renderSettings();else renderHelp();
 }
 function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
-  const meta=[TYPES[e.type],e.no,e.date&&fmtD(e.date),(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"")),e.due&&"마감 "+fmtD(e.due),e.owner].filter(Boolean);
+  const meta=[e.owner==="__sys__"?"System":TYPES[e.type],e.no,e.date&&fmtD(e.date),(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"")),e.due&&"마감 "+fmtD(e.due),e.owner].filter(Boolean);
   const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
   z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(e.title||e.no||"")+'</div><div class="zm">'+meta.map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+aptChips(e)+'</div><div class="zb">'+esc(e.body||"")+'</div></div>';
   z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus();
@@ -1291,13 +1306,13 @@ function keep(fn){
 }
 
 /* ===== 이벤트 ===== */
-const MENU_IDS=["home","todo","plan","aip","irreg","memo","settings","help"];
+const MENU_IDS=["home","todo","plan","aip","sys","irreg","memo","settings","help"];
 /* 화면 이동마다 브라우저 기록에 남겨 뒤로 가기·Backspace로 이전 화면(메뉴·탭·검색어)으로 돌아감 */
-function snap(){return {menu:state.menu,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
+function snap(){return {menu:state.menu,sysView:state.sysView,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
 function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}}
   state.menu=menu;state.form=null;if(sub&&menu==="irreg")state.irregView=sub;
   if(!noPush){try{history.pushState(snap(),"","#"+menu)}catch(e){}}render();window.scrollTo(0,0)}
-function restore(v){if(!v||!v.menu)return false;["planView","irregView","todoView","cycle"].forEach(k=>{if(v[k]!=null)state[k]=v[k]});if(v.q)state.q=Object.assign({},state.q,v.q);state.form=null;go(v.menu,null,true);return true}
+function restore(v){if(!v||!v.menu)return false;["sysView","planView","irregView","todoView","cycle"].forEach(k=>{if(v[k]!=null)state[k]=v[k]});if(v.q)state.q=Object.assign({},state.q,v.q);state.form=null;go(v.menu,null,true);return true}
 function init(){
   state.menu="home";state.cycle=Object.keys(CYCLES).sort().reverse()[0];state.ref=todayISO();
   state.q={home:"",plan:"",aip:"",irreg:"",todo:""};state.planView="notam";
@@ -1344,12 +1359,12 @@ function init(){
     if(t.dataset.imp){const k=t.dataset.imp;state.imp.has(k)?state.imp.delete(k):state.imp.add(k);render();return}
     if(t.id==="fcmt"){state.cmt=!state.cmt;render();return}
     if(t.id==="fchk"){state.chk=!state.chk;render();return}
-    if(t.id==="addbtn"){const type=state.menu==="plan"?(["notice","altn"].includes(state.planView)?state.planView:"notam"):state.menu==="irreg"?(state.irregView==="guide"?"guide":"irreg"):"todo";
+    if(t.id==="addbtn"){const type=state.menu==="sys"?"sys":state.menu==="plan"?(["notice","altn"].includes(state.planView)?state.planView:"notam"):state.menu==="irreg"?(state.irregView==="guide"?"guide":"irreg"):"todo";
       state.form={type};render();const f=document.querySelector("#eform input,#eform textarea");if(f)f.focus();return}
     if(t.id==="fcancel"){state.form=null;render();return}
     if(t.dataset.tab){state.tab[t.dataset.rec]=t.dataset.tab;render();if(t.dataset.tab==="m"){const ta=document.getElementById("ta-"+t.dataset.rec);if(ta)ta.focus()}return}
     if(t.classList.contains("reflink")){const q=t.dataset.q;state.q.aip=q;state.st="all";if(state.menu!=="aip")go("aip");else render();const qi=$("#q");if(qi){qi.value=q;qi.scrollIntoView({block:"center"})}return}
-    if(t.dataset.edit){const x=ENTRIES.find(y=>y.id===t.dataset.edit);if(x){state.form={type:x.type,id:x.id};render();window.scrollTo({top:0})}return}
+    if(t.dataset.edit){const x=ENTRIES.find(y=>y.id===t.dataset.edit);if(x){state.form={type:x.owner==="__sys__"?"sys":x.type,id:x.id};render();window.scrollTo({top:0})}return}
     if(t.dataset.del){if(t.dataset.armed){delEntry(t.dataset.del).catch(()=>{})}else{t.dataset.armed="1";t.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent="삭제"}},4000)}return}
     if(t.dataset.toggle){const x=ENTRIES.find(y=>y.id===t.dataset.toggle);if(x)patchEntry(x.id,{closed:!x.closed}).catch(()=>{});return}
     if(t.dataset.eopen){const x=ENTRIES.find(y=>y.id===t.dataset.eopen);if(x){state.planView=x.type;state.q.plan="";go("plan");
@@ -1408,6 +1423,7 @@ function init(){
 const FORMS={
   notam:[["no","NOTAM 번호","text","예: F1263/26"],["apts","공항·FIR (ICAO, 여러 개는 띄어쓰기)","text","예: RJFF"],["from","유효 시작 (UTC)","datetime-local"],["to","유효 종료 (UTC)","datetime-local"],["title","요약","text","예: West Apron 폐쇄 기간 연장"],["body","내용","area","NOTAM 원문이나 메모"]],
   notice:[["title","제목","text","예: 후쿠오카 주기장 운영 변경 안내"],["apts","관련 공항 (선택)","text","예: RJFF"],["date","게시일","date"],["to","게시 종료 (선택)","date"],["body","내용","area",""]],
+  sys:[["no","구분 (JPP 또는 FB)","text","JPP"],["date","날짜","date"],["title","제목","text","예: RoutePlot 공항 써클 표출 기능 안내"],["body","내용","area",""]],
   altn:[["apts","공항 (ICAO, 여러 개는 띄어쓰기)","text","예: RPSP RPVM"],["date","확인일","date"],["title","요약","text","예: 운영시간 외에도 교체공항 사용 가능"],["body","내용","area","운영시간, 사용 조건, 연락처 등"]],
   irreg:[["date","발생일","date"],["apts","공항·FIR","text","예: VHHH"],["title","제목","text","예: 태풍으로 HKG 회항 2편"],["body","내용·조치","area",""]],
   guide:[["title","상황","text","예: 태풍으로 VHHH 착륙 불가 시"],["apts","관련 공항 (선택)","text","예: VHHH RCTP"],["body","대응 절차","area","단계별로 적어 두세요. 예: 1) 교체공항 기상·NOTAM 확인 2) 연료 재계산 3) 지점 통보"]],
@@ -1425,14 +1441,14 @@ function formHTML(){
        :'<input id="f-'+k+'" type="'+t+'" value="'+esc(val(k))+'" placeholder="'+esc(ph||"")+'"'+(k==="title"&&f.type!=="notam"?" required":"")+'>')+'</label>').join("")+
     '</div><div class="row"><button class="btn" type="submit">'+(f.id?"저장":"등록")+'</button><button class="btn ghost" type="button" id="fcancel">취소</button><span class="hint" id="fmsg"></span></div></form>';
 }
-function readForm(){const f=state.form,o={};FORMS[f.type].forEach(([k])=>{const v=($("#f-"+k).value||"").trim();o[k]=k==="apts"?codesOf(v):v.slice(0,k==="body"?5000:300)});return o}
+function readForm(){const f=state.form,o={};FORMS[f.type].forEach(([k])=>{const v=($("#f-"+k).value||"").trim();o[k]=k==="apts"?codesOf(v):v.slice(0,k==="body"?5000:300)});if(f.type==="sys"){o.owner="__sys__";o.no=String(o.no||"").toUpperCase().replace(/\s+/g,"")}return o}
 
 /* ===== 저장소 (claude.ai 공유 저장소, 없으면 이 PC 브라우저) ===== */
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 async function saveEntry(o,id){
   if(MODE==="supa")return supaSave(o,id);
-  if(MODE==="db"){if(id)await db.doc("entries/"+id).update(Object.assign({},o,{upd:Date.now()}));else await db.collection("entries").add(Object.assign(o,{type:state.form.type,by:myId||"",at:Date.now()}));return}
-  if(id){const e=ENTRIES.find(x=>x.id===id);Object.assign(e,o,{upd:Date.now()})}else ENTRIES.push(Object.assign(o,{id:"e"+Date.now(),type:state.form.type,by:"local",at:Date.now()}));
+  if(MODE==="db"){if(id)await db.doc("entries/"+id).update(Object.assign({},o,{upd:Date.now()}));else await db.collection("entries").add(Object.assign(o,{type:realT(state.form.type),by:myId||"",at:Date.now()}));return}
+  if(id){const e=ENTRIES.find(x=>x.id===id);Object.assign(e,o,{upd:Date.now()})}else ENTRIES.push(Object.assign(o,{id:"e"+Date.now(),type:realT(state.form.type),by:"local",at:Date.now()}));
   if(!LS.set("airac-entries",ENTRIES))throw {code:"local"};render();
 }
 async function patchEntry(id,patch){
@@ -1524,7 +1540,7 @@ const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","do
 function pick(e){const o={};DATA_KEYS.forEach(k=>{if(e[k]!==undefined)o[k]=e[k]});return o}
 async function supaSave(o,id){
   if(id){const e=ENTRIES.find(x=>x.id===id);const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,o)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error}
-  else{const {error}=await sb.from("entries").insert({type:state.form.type,data:pick(o)});if(error)throw error}
+  else{const {error}=await sb.from("entries").insert({type:realT(state.form.type),data:pick(o)});if(error)throw error}
   await supaLoad();
 }
 async function supaPatch(id,patch){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,patch)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;await supaLoad()}

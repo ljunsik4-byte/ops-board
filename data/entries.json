@@ -188,6 +188,16 @@
    "title": "GMP RWY 14R ILS IM U/S, CAT III → CAT I 하향 (MINIMA 상향)",
    "body": "김포공항 계기착륙시설(32L LOC/DME) 현대화 사업에 따른 RWY 14R CAT I 하향\n기간: 12/08 1400Z ~ 12/22 2000Z\n내용: RWY 14R IM U/S로 CAT III → CAT I 하향\n영향: RWY 14R MINIMA 상향\n활주로 운용: 이륙 RWY 32L, 14L // 착륙 RWY 32R, 14R\n\nA1809/26 NOTAMN Q)RKRR/QIIAS/I/BO/A/000/999/3733N12648E005 A)RKSS B)2612081400 C)2612222000\nE)ILS IM RWY 14R U/S DUE TO REPLACEMENT\nA1810/26 NOTAMN Q)RKRR/QIUCG/I/NBO/A/000/999/3733N12648E005 A)RKSS B)2612081400 C)2612222000\nE)ILS CAT III RWY 14R DOWNGRADED TO CAT I DUE TO IM U/S\n(공지: 조X희)",
    "sid": "2612-gmp-14r-cat1"
+  },
+  {
+   "type": "notice",
+   "owner": "__sys__",
+   "no": "FB",
+   "apts": [],
+   "date": "2026-12-08",
+   "title": "FliteBrief Enroute Extras: RoutePlot 차트 내 공항 써클 표출 기능 안내",
+   "body": "Dispatch 서류의 RoutePlot 차트 내 공항 써클 표출 기능 안내\n\n1. 기능 개요\n- FliteBrief의 Enroute Extras 설정 시 DB에 지정된 공항과 비행계획서상의 출발·도착·교체공항이 RoutePlot 차트에 써클로 표출됨\n- 써클로 표출된 공항의 MET/TAF 정보가 조회되며, IFOCS의 Sector Table과 유사한 기능\n\n2. 설정 방법\n- FliteBrief Admin 계정으로 로그인\n- Settings → Enroute Extras 메뉴에서 설정 (Dep / Dest / Airway / Enroute Airfield 지정, 예: RKPK-WADD에 RKPC, ROAH, RCTP, WAAA, RPVM, WBKK, RPLL 등)\n\n3. 운영상 유의사항\n- 우회항로(1/2/3)를 포함하여 써클 표출 대상 공항을 최소한으로 설정 → IFOCS의 Sector Table과 상이함\n→ NOTAM 제공 공항과 MET/TAF 제공 공항이 다를 수 있음 (LJ 동일 적용)\n→ 설정된 공항 외의 기상정보가 필요한 경우, 운항승무원에게 WXRQ 기능을 활용하도록 안내\n(공지: 조X희, 12/08)",
+   "sid": "2612-fb-enroute-extras"
   }
  ]
 }
