@@ -879,14 +879,15 @@ function aptLabel(c){const a=(typeof APT!=="undefined"&&APT[c])||{},i=ICAO2IATA[
 function watchGroups(){const items=activeItems().concat(entries("altn").filter(e=>!e.ack&&!(e.to&&dayMs(e.to)+864e5<=dayMs(state.ref))),aipItems()),on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
   const A={},F={},ALT={};on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)&&!ALT[x])ALT[x]=r.arr}));
-  /* 한 항목은 한 칸에만: 공항이 여러 개면 노선 공항(기점 제외) > 교체공항 > 그 밖의 공항 > 기점 순으로 하나만 고름. 같은 종류·제목 중복도 한 번만 */
+  /* 공항이 여러 개면 기점(국내 공항)이 아닌 공항 칸마다 하나씩 표시. 노선 교체공항은 도착 공항 칸으로. 국내 공항만 있으면 그 칸들. 같은 칸 안에서는 중복 없음 */
   const BS=new Set(BASES),seen=new Set();
   items.forEach(e=>{const key=e.type+"|"+(e.title||"")+"|"+(e.no||"");if(seen.has(key))return;seen.add(key);
-    const ap=(e.apts||[]).filter(Boolean);if(!ap.length){(F.ALL=F.ALL||[]).push(e);return}
+    const ap=[...new Set((e.apts||[]).filter(Boolean).map(toICAO))];if(!ap.length){(F.ALL=F.ALL||[]).push(e);return}
     const offOnly=ap.filter(c=>!isFir(c)&&!onA.has(c)&&offA.has(c)),air=ap.filter(c=>!isFir(c)&&!offOnly.includes(c)),fir=ap.filter(isFir);
     if(offOnly.length&&air.every(c=>BS.has(c))&&!fir.length)return;
-    if(air.length){const al=air.find(c=>ALT[c]),pick=air.find(c=>onA.has(c)&&!BS.has(c))||(al&&ALT[al])||air.find(c=>!BS.has(c))||air[0];
-      const via=al&&ALT[al]===pick&&!air.includes(pick)?al:al&&ALT[al]===pick?al:"";(A[pick]=A[pick]||[]).push(via?Object.assign({},e,{_via:via}):e);return}
+    if(air.length){const box={};air.forEach(c=>{const b=(onA.has(c)&&!BS.has(c))?c:ALT[c]?ALT[c]:!BS.has(c)?c:null;if(!b)return;if(!(b in box))box[b]="";if(b!==c)box[b]=c});
+      if(!Object.keys(box).length)air.forEach(c=>{box[c]=""});
+      Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
   const order=c=>(BS.has(c)?BASES.indexOf(c):onA.has(c)?5:9);
   const apts=Object.keys(A).sort((a,b)=>order(a)-order(b)||(ICAO2IATA[a]||a).localeCompare(ICAO2IATA[b]||b)).map(c=>{const a=(typeof APT!=="undefined"&&APT[c])||{};
@@ -1286,7 +1287,7 @@ function flashRec(id){setTimeout(()=>{const el=document.getElementById("r-"+id);
 function wcmHTML(e){const cs=(COMMENTS[e.type==="aip"?e.rid:e.id]||[]).filter(c=>c&&c.text);if(!cs.length)return "";const c=cs[cs.length-1];
   return '<details class="wcm"><summary title="'+esc(c.text)+'">💬'+cs.length+'</summary><span class="wcl">'+esc(who(c.uid))+' · '+esc(kst(c.at))+' · '+esc(c.text.replace(/\s+/g," "))+'</span></details>'}
 function render(){
-  applyEdits();renderSide();renderShell();renderSeg();
+  ENTRIES.forEach(e=>{if(Array.isArray(e.apts)&&e.apts.some(c=>/^[A-Za-z]{3}$/.test(c)))e.apts=[...new Set(e.apts.map(c=>toICAO(String(c).toUpperCase())))]});applyEdits();renderSide();renderShell();renderSeg();
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
   const m=state.menu;
   if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
@@ -1421,14 +1422,14 @@ function init(){
 
 /* ===== 등록 폼 ===== */
 const FORMS={
-  notam:[["no","NOTAM 번호","text","예: F1263/26"],["apts","공항·FIR (ICAO, 여러 개는 띄어쓰기)","text","예: RJFF"],["from","유효 시작 (UTC)","datetime-local"],["to","유효 종료 (UTC)","datetime-local"],["title","요약","text","예: West Apron 폐쇄 기간 연장"],["body","내용","area","NOTAM 원문이나 메모"]],
-  notice:[["title","제목","text","예: 후쿠오카 주기장 운영 변경 안내"],["apts","관련 공항 (선택)","text","예: RJFF"],["date","게시일","date"],["to","게시 종료 (선택)","date"],["body","내용","area",""]],
+  notam:[["no","NOTAM 번호","text","예: F1263/26"],["apts","공항·FIR (3·4레터, 여러 개는 띄어쓰기)","text","예: RJFF"],["from","유효 시작 (UTC)","datetime-local"],["to","유효 종료 (UTC)","datetime-local"],["title","요약","text","예: West Apron 폐쇄 기간 연장"],["body","내용","area","NOTAM 원문이나 메모"]],
+  notice:[["title","제목","text","예: 후쿠오카 주기장 운영 변경 안내"],["apts","관련 공항 (선택, 3·4레터)","text","예: RJFF"],["date","게시일","date"],["to","게시 종료 (선택)","date"],["body","내용","area",""]],
   sys:[["no","구분 (JPP 또는 FB)","text","JPP"],["date","날짜","date"],["title","제목","text","예: RoutePlot 공항 써클 표출 기능 안내"],["body","내용","area",""]],
-  altn:[["apts","공항 (ICAO, 여러 개는 띄어쓰기)","text","예: RPSP RPVM"],["date","확인일","date"],["title","요약","text","예: 운영시간 외에도 교체공항 사용 가능"],["body","내용","area","운영시간, 사용 조건, 연락처 등"]],
+  altn:[["apts","공항 (3·4레터, 여러 개는 띄어쓰기)","text","예: RPSP RPVM"],["date","확인일","date"],["title","요약","text","예: 운영시간 외에도 교체공항 사용 가능"],["body","내용","area","운영시간, 사용 조건, 연락처 등"]],
   irreg:[["date","발생일","date"],["apts","공항·FIR","text","예: VHHH"],["title","제목","text","예: 태풍으로 HKG 회항 2편"],["body","내용·조치","area",""]],
-  guide:[["title","상황","text","예: 태풍으로 VHHH 착륙 불가 시"],["apts","관련 공항 (선택)","text","예: VHHH RCTP"],["body","대응 절차","area","단계별로 적어 두세요. 예: 1) 교체공항 기상·NOTAM 확인 2) 연료 재계산 3) 지점 통보"]],
+  guide:[["title","상황","text","예: 태풍으로 VHHH 착륙 불가 시"],["apts","관련 공항 (선택, 3·4레터)","text","예: VHHH RCTP"],["body","대응 절차","area","단계별로 적어 두세요. 예: 1) 교체공항 기상·NOTAM 확인 2) 연료 재계산 3) 지점 통보"]],
   prep:[["title","예상 상황","text","예: RJBB 06L/24R ILS·LOC 사용 제한 단계 전환"],["from","예상 시작","date"],["to","예상 종료 (선택)","date"],["apts","공항·FIR","text","예: RJBB"],["body","사전 대응 계획","area","예: 해당 기간 편 운항승무원 브리핑, 교체공항 RJGG 지정 검토"]],
-  todo:[["title","업무","text","예: 2701 AIRAC 변경사항 결재 상신"],["due","마감일","date"],["owner","담당","text","예: 이준식"],["apts","관련 공항 (선택)","text",""],["body","메모","area",""]]
+  todo:[["title","업무","text","예: 2701 AIRAC 변경사항 결재 상신"],["due","마감일","date"],["owner","담당","text","예: 이준식"],["apts","관련 공항 (선택, 3·4레터)","text",""],["body","메모","area",""]]
 };
 function formHTML(){
   const f=state.form;if(!f)return "";
@@ -1441,7 +1442,7 @@ function formHTML(){
        :'<input id="f-'+k+'" type="'+t+'" value="'+esc(val(k))+'" placeholder="'+esc(ph||"")+'"'+(k==="title"&&f.type!=="notam"?" required":"")+'>')+'</label>').join("")+
     '</div><div class="row"><button class="btn" type="submit">'+(f.id?"저장":"등록")+'</button><button class="btn ghost" type="button" id="fcancel">취소</button><span class="hint" id="fmsg"></span></div></form>';
 }
-function readForm(){const f=state.form,o={};FORMS[f.type].forEach(([k])=>{const v=($("#f-"+k).value||"").trim();o[k]=k==="apts"?codesOf(v):v.slice(0,k==="body"?5000:300)});if(f.type==="sys"){o.owner="__sys__";o.no=String(o.no||"").toUpperCase().replace(/\s+/g,"")}return o}
+function readForm(){const f=state.form,o={};FORMS[f.type].forEach(([k])=>{const v=($("#f-"+k).value||"").trim();o[k]=k==="apts"?[...new Set(codesOf(v).map(toICAO))]:v.slice(0,k==="body"?5000:300)});if(f.type==="sys"){o.owner="__sys__";o.no=String(o.no||"").toUpperCase().replace(/\s+/g,"")}return o}
 
 /* ===== 저장소 (claude.ai 공유 저장소, 없으면 이 PC 브라우저) ===== */
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
