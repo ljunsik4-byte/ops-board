@@ -133,6 +133,7 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .conv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted)}
 .conv label{display:flex;align-items:center;gap:5px;font-weight:600}
 .conv input{width:110px;font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);text-align:right}
+.dconv{margin:0}.dconv input{width:84px;padding:4px 8px;font-size:13px}
 .conv input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .memo-ta{width:100%;box-sizing:border-box;min-height:calc(100vh - 230px);font:inherit;font-size:14.5px;line-height:1.7;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);resize:vertical;box-shadow:var(--shadow)}
 .memo-ta:focus{outline:2px solid var(--accent);outline-offset:-1px}
@@ -1006,9 +1007,7 @@ function renderMemoBody(){const ta=$("#memo-ta"),d=memoDoc();
   if(ta){if(document.activeElement!==ta&&d&&d.body!==ta.value&&!memoTimer)ta.value=d.body||"";return}
   $("#body").innerHTML='<textarea id="memo-ta" class="memo-ta" spellcheck="false" placeholder="일하면서 체크할 것을 자유롭게 적어 두세요. 자동으로 저장됩니다."'+(canWrite&&MODE!=="wait"?"":" disabled")+'>'+esc(d?d.body||"":"")+'</textarea>';
   const KG=2.20462,num=v=>{const n=parseFloat(String(v).replace(/,/g,""));return isFinite(n)?n:null},fmt=n=>String(Math.round(n*10)/10);
-  const ck=$("#conv-kg"),cl=$("#conv-lb");
-  if(ck&&cl){ck.addEventListener("input",()=>{const n=num(ck.value);cl.value=n===null?"":fmt(n*KG)});cl.addEventListener("input",()=>{const n=num(cl.value);ck.value=n===null?"":fmt(n/KG)})}
-  $("#memo-ta").addEventListener("input",()=>{const st=$("#memo-st");if(st)st.textContent="입력 중…";clearTimeout(memoTimer);memoTimer=setTimeout(()=>{memoTimer=null;memoSave()},800)});
+    $("#memo-ta").addEventListener("input",()=>{const st=$("#memo-st");if(st)st.textContent="입력 중…";clearTimeout(memoTimer);memoTimer=setTimeout(()=>{memoTimer=null;memoSave()},800)});
   $("#memo-ta").addEventListener("blur",()=>{if(memoTimer){clearTimeout(memoTimer);memoTimer=null;memoSave()}})}
 function validStatus(e){const t=nowMs();
   if(e.from&&t<tMs(e.from))return["soon","발효 예정"];if(e.to&&t>tMs(e.to,true))return["off","종료"];return["on","유효 중"]}
@@ -1093,7 +1092,7 @@ function renderSide(){
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",c.irrOpen,false)+nav("memo","Memo")+
+    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",c.irrOpen,false)+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot"><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
@@ -1112,7 +1111,7 @@ function renderShell(){
   let h="";
   if(m==="home"){
     h='<div class="head"><div><h1>Dashboard</h1><p>'+esc(new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,"."))+' 기준으로 주의할 NOTAM·공지·AIP를 공항별, 항로·FIR별로 봅니다.</p></div>'+dateBtn()+'</div>'+
-      '<div class="bar"><span style="margin-left:auto"></span>'+sbox("공항(DAD, VVDN), FIR, ILS, 활주로…")+'</div><div id="body" style="display:grid;gap:20px"></div>';
+      '<div class="bar"><div class="conv dconv" title="kg ⇄ lbs 환산 (1 kg = 2.20462 lbs)"><label>kg<input id="conv-kg" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="kg"></label><span aria-hidden="true">⇄</span><label>lbs<input id="conv-lb" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="lbs"></label></div><span style="margin-left:auto"></span>'+sbox("공항(DAD, VVDN), FIR, ILS, 활주로…")+'</div><div id="body" style="display:grid;gap:20px"></div>';
   }else if(m==="todo"){
     h='<div class="head"><div><h1>Do list</h1><p>기한 안에 처리할 업무를 마감일 순으로 봅니다. 체크하면 완료로 옮겨집니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("업무, 담당, 공항 검색")+addBtn("업무 추가")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
@@ -1311,7 +1310,7 @@ function keep(fn){
 }
 
 /* ===== 이벤트 ===== */
-const MENU_IDS=["home","todo","plan","aip","sys","irreg","memo","settings","help"];
+const MENU_IDS=["home","todo","plan","aip","sys","irreg","settings","help"];
 /* 화면 이동마다 브라우저 기록에 남겨 뒤로 가기·Backspace로 이전 화면(메뉴·탭·검색어)으로 돌아감 */
 function snap(){return {menu:state.menu,sysView:state.sysView,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
 function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}}
@@ -1330,6 +1329,7 @@ function init(){
   $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}if(e.target.id==="syncnow"){const b=e.target;b.textContent="동기화 중…";syncAll().finally(()=>{const x=$("#syncnow");if(x)x.textContent="지금 동기화"});return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
   $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
   $("#view").addEventListener("input",e=>{
+    if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
