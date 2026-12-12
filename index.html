@@ -189,6 +189,9 @@ details.ended[open] summary{margin-bottom:10px}
 .tbl .t{font-weight:500;color:var(--fg)}
 .tbl .b{color:var(--muted);font-size:13px;white-space:pre-wrap;word-break:break-word;margin-top:2px}
 .tbl .nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl.fpc .b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tbl .more{border:0;background:none;padding:2px 0 0;color:var(--accent);font-size:12.5px;cursor:pointer}
+.tbl:not(.fpc) .more{display:none}
 .tbl tfoot td{background:var(--sub);color:var(--muted);font-size:12.5px;padding:10px 14px;border-top:1px solid var(--line)}
 .idp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--panel)}
 .aptc{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:0 6px;border-radius:5px;background:var(--off-soft);margin:0 4px 2px 0}
@@ -1012,17 +1015,18 @@ function validStatus(e){const t=nowMs();
 function noticeEnded(e){return !!(e.to&&nowMs()>tMs(e.to,true))}
 function dday(due){return Math.round((dayMs(due)-dayMs(todayISO()))/864e5)}
 function prepPast(e){return e.to?dday(e.to)<0:!!(e.from&&dday(e.from)<0)}
+function vzD(v,d){const t=fmtD(v)||"";if(!t)return esc(d);const m=t.match(/^(.*?)\s(\(.*\))$/);return m?esc(m[1])+'<div class="hint">'+esc(m[2])+'</div>':esc(t)}
 function aptChips(e){return (e.apts||[]).map(a=>'<span class="aptc">'+hl(a)+"</span>").join("")||'<span class="hint">-</span>'}
-function tb(e){return '<div class="t">'+(e.ack?'<span class="pill off" style="margin-right:6px">숙지함</span>':'')+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>':'')}
+function tb(e){return '<div class="t">'+(e.ack?'<span class="pill off" style="margin-right:6px">숙지함</span>':'')+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>'+(/^(notam|notice|altn)$/.test(e.type)&&e.owner!=="__sys__"&&(e.body.split("\n").length>4||e.body.length>240)?'<button class="more" data-zoom="'+esc(e.id)+'">전체 보기</button>':''):'')}
 function acts(e){return '<div class="rowacts">'+((e.type==="notam"||e.type==="notice"||e.type==="altn")&&e.owner!=="__sys__"?'<button data-ack="'+esc(e.id)+'" title="숙지한 항목은 Dashboard 주의할 것과 노선 음영에서 빠집니다">'+(e.ack?"숙지 해제":"숙지함")+'</button>':"")+
   '<button data-edit="'+esc(e.id)+'">수정</button><button class="danger" data-del="'+esc(e.id)+'">삭제</button></div>'}
 function ddPill(d,done){if(done)return '<span class="pill off">완료</span>';if(d===null)return '<span class="hint">-</span>';
   return d<0?'<span class="pill late">'+(-d)+'일 지남</span>':d===0?'<span class="pill late">오늘</span>':'<span class="pill '+(d<=3?"chk":"soon")+'">D-'+d+'</span>'}
 const COLS={
   todo:[["","width:36px"],["업무"],["마감"],["남은 기간"],["담당"],["관련 공항"],[""]],
-  notam:[["NOTAM"],["공항"],["내용"],["유효"],["상태"],[""]],
-  notice:[["제목"],["공항"],["게시일"],["상태"],[""]],
-  altn:[["공항"],["내용"],["확인일"],[""]],
+  notam:[["NOTAM","width:110px"],["공항","width:70px"],["내용","min-width:340px"],["유효","width:150px"],["상태","width:76px"],[""]],
+  notice:[["제목","min-width:360px"],["공항"],["게시일"],["상태"],[""]],
+  altn:[["공항"],["내용","min-width:360px"],["확인일"],[""]],
   sys:[["구분","width:70px"],["내용"],["날짜","width:90px"],[""]],
   irreg:[["발생일"],["공항"],["내용·조치"],[""]],
   prep:[["예상일"],["남은 기간"],["공항"],["예상 상황·대응 계획"],[""]],
@@ -1036,7 +1040,7 @@ function rowHTML(e){
     case "todo":{const d=e.due?dday(e.due):null,late=!e.done&&d!==null&&d<0;
       return '<tr class="'+(late?"late":"")+(e.done?" done":"")+'"><td><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" '+(e.done?"checked":"")+' aria-label="완료"></td><td>'+tb(e)+'</td><td class="nw">'+esc(fmtD(e.due)||"-")+'</td><td>'+ddPill(d,e.done)+'</td><td class="nw">'+hl(e.owner||"-")+'</td><td>'+aptChips(e)+'</td><td>'+acts(e)+'</td></tr>'}
     case "notam":{const st=validStatus(e);
-      return '<tr class="'+(e.ack?"ackd":"")+'"><td><span class="idp">'+hl(e.no||"-")+'</span></td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.from)||"-")+' ~ '+esc(fmtD(e.to)||"미정")+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
+      return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+String(e.no||"-").split(/\s*,\s*/).map(x=>'<span class="idp">'+hl(x)+'</span>').join('<div style="height:4px"></div>')+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+vzD(e.from,"-")+'<div style="margin-top:4px">~ '+vzD(e.to,"미정")+'</div></td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "notice":{const end=noticeEnded(e);
       return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+tb(e)+by+'</td><td>'+aptChips(e)+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td><span class="pill '+(end?"off":"on")+'">'+(end?"게시 종료":"게시 중")+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "altn":return '<tr><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>';
@@ -1050,7 +1054,7 @@ function rowHTML(e){
 function table(type,arr,emptyMsg,limit){
   if(!arr.length) return '<div class="empty">'+emptyMsg+'</div>';
   const rows=limit?arr.slice(0,limit):arr;
-  return '<div class="tblwrap"><table class="tbl"><thead><tr>'+COLS[type].map(c=>'<th'+(c[1]?' style="'+c[1]+'"':'')+'>'+c[0]+'</th>').join("")+'</tr></thead><tbody>'+
+  return '<div class="tblwrap"><table class="tbl'+(/^(notam|notice|altn)$/.test(type)&&!(state.q&&state.q[state.menu])?' fpc':'')+'"><thead><tr>'+COLS[type].map(c=>'<th'+(c[1]?' style="'+c[1]+'"':'')+'>'+c[0]+'</th>').join("")+'</tr></thead><tbody>'+
     rows.map(e=>(type==='sys'?sysRow(e):rowHTML(e)).replace(/^<tr/,'<tr data-open="'+esc(e.id)+'"')).join("")+'</tbody><tfoot><tr><td colspan="'+COLS[type].length+'">'+(limit&&arr.length>limit?limit+"건 표시 / 전체 "+arr.length+"건":"전체 "+arr.length+"건")+'</td></tr></tfoot></table></div>';
 }
 
@@ -1329,6 +1333,7 @@ function init(){
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
+  $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){const z=$("#zoom");if(z)z.remove()}});
   $("#view").addEventListener("change",e=>{
     if(e.target.id==="impfile"){const f=e.target.files&&e.target.files[0];if(!f)return;const m=$("#impmsg");m.textContent="읽는 중…";
