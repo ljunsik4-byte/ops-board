@@ -110,6 +110,9 @@ def main():
     for p in prev:  # 이번에 성공한 공항인데 목록에서 빠진 NOTAM은 취소·만료로 보고 종료 처리
         if p["sid"] in got:
             continue
+        loc0 = (p.get("apts") or [""])[0]
+        if not impact(p["body"].split("\n\n[자동 수집")[0], loc0 in firs)[0]:
+            continue  # 수집 기준이 바뀌어 더 이상 대상이 아닌 것은 삭제
         loc = (p.get("apts") or [""])[0]
         if loc not in ok_locs:
             got[p["sid"]] = p  # 조회 실패한 공항은 그대로 유지
