@@ -1,16 +1,28 @@
 {
- "note": "야간 노선(Settings 야간 체크, 2026-12-15 사용자 알림: PUS/CAN, PUS/CXR, PUS/DAD, PUS/BKK, PUS/CNX, PUS/CEB, PUS/DPS, PUS/GUM, PUS/BKI)의 출발·도착·교체공항. FIR 제외. 사이트 대시보드가 빠진 공항을 알려 줌.",
+ "note": "야간 노선(Settings 야간 체크, 2026-12-15 사용자 캡처)의 출발·도착·교체공항. FIR 제외. CAN 교체공항 'MFI'는 확인 중(MFM 추정, 미포함). 사이트 대시보드가 빠진 공항을 알려 줌.",
  "locations": [
   "RKPK",
   "ZGGG",
+  "ZGSZ",
+  "VHHH",
   "VVCR",
+  "VVTS",
   "VVDN",
+  "VVPB",
   "VTBS",
+  "VTBD",
+  "VTBU",
   "VTCC",
+  "VLVT",
   "RPVM",
+  "RPSP",
   "WADD",
+  "WADL",
+  "WARR",
   "PGUM",
+  "PGSN",
+  "RJBB",
   "WBKK",
-  "RPSP"
+  "WBSB"
  ]
 }
