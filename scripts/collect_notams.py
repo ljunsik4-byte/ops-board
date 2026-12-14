@@ -36,9 +36,16 @@ def fetch(loc, now):
     body = urllib.parse.urlencode(form).encode()
     rows, page = [], 1
     while page <= 20:
-        req = urllib.request.Request(URL.format(page), data=body, headers=HEADERS, method="POST")
-        with urllib.request.urlopen(req, timeout=40) as r:
-            j = json.loads(r.read().decode("utf-8", "replace"))
+        for attempt in range(3):  # 시간 초과·인증서 체인 오류가 가끔 있어 재시도
+            try:
+                req = urllib.request.Request(URL.format(page), data=body, headers=HEADERS, method="POST")
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    j = json.loads(r.read().decode("utf-8", "replace"))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+                time.sleep(8 * (attempt + 1))
         data = j.get("DATA") or []
         rows += data
         total = int(j.get("Total") or len(rows))
@@ -55,9 +62,17 @@ def ts(v):
     return "" if not m else "20%s-%s-%sT%s:%s" % m.groups()
 
 
-def entry(x, loc):
-    full = str(x.get("FULL_TEXT") or "").strip()
-    ok, why = impact(full or ("E)" + str(x.get("ECODE") or "")))
+def clean(full):
+    """AFTN 헤더(GG ..., 시각+발신처) 줄과 \r 제거"""
+    lines = [l.strip() for l in str(full or "").replace("\r", "").split("\n")]
+    while lines and (re.match(r"^(GG|FF|DD|SS)\s+[A-Z]{8}", lines[0]) or re.match(r"^\d{6}\s+[A-Z]{8}$", lines[0])):
+        lines.pop(0)
+    return "\n".join(l for l in lines if l)
+
+
+def entry(x, loc, fir):
+    full = clean(x.get("FULL_TEXT"))
+    ok, why = impact(full or ("E)" + str(x.get("ECODE") or "")), fir)
     if not ok:
         return None
     no = str(x.get("NOTAM_NO") or "").strip()
@@ -73,7 +88,8 @@ def entry(x, loc):
 
 def main():
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
-    locs = json.load(open(LOC_FILE))["locations"]
+    cfg = json.load(open(LOC_FILE))
+    locs, firs = cfg["locations"], set(cfg.get("firs", []))
     try:
         prev = json.load(open(OUT_FILE)).get("entries", [])
     except Exception:
@@ -83,7 +99,7 @@ def main():
         loc = loc.upper().strip()
         try:
             for x in fetch(loc, now):
-                e = entry(x, loc)
+                e = entry(x, loc, loc in firs)
                 if e and e["no"]:
                     got[e["sid"]] = e
             ok_locs.add(loc)
