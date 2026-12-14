@@ -129,7 +129,12 @@ def main():
             p = dict(p, to=nowiso, body=p["body"] + "\n(%sZ 수집 시 목록에서 빠짐: 취소·만료 추정)" % nowiso.replace("T", " "))
         if p["to"] >= (now - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M"):
             got[p["sid"]] = p
-    out = {"source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색", "updated": nowiso + "Z",
+    prev_upd = ""
+    try:
+        prev_upd = json.load(open(OUT_FILE)).get("updated", "")
+    except Exception:
+        pass
+    out = {"source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색", "updated": (nowiso + "Z") if ok_locs else prev_upd,  # 한 곳도 못 받았으면 최근 수집 시각 유지
            "ok": sorted(ok_locs), "failed": fail,
            "entries": sorted(got.values(), key=lambda e: (e["apts"][0], e["no"]))}
     old = json.dumps({k: v for k, v in (json.load(open(OUT_FILE)) if os.path.exists(OUT_FILE) else {}).items() if k != "updated"}, sort_keys=True, ensure_ascii=False)
