@@ -921,6 +921,8 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
       if(!Object.keys(box).length)air.forEach(c=>{box[c]=""});
       Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
+  /* 자동 수집 NOTAM은 각 칸 맨 아래 */
+  const autoLast=a=>a.filter(e=>e.src!=="auto").concat(a.filter(e=>e.src==="auto"));Object.keys(A).forEach(c=>{A[c]=autoLast(A[c])});Object.keys(F).forEach(c=>{F[c]=autoLast(F[c])});
   const HID={};Object.keys(A).forEach(c=>{const r=timeFilter(c,A[c]);if(r.hid)HID[c]=r.hid;if(r.keep.length)A[c]=r.keep;else delete A[c]});
   Object.keys(F).forEach(c=>{const r=timeFilter(c,F[c]);if(r.hid)HID[c]=r.hid;if(r.keep.length)F[c]=r.keep;else delete F[c]});
   const order=c=>(BS.has(c)?BASES.indexOf(c):onA.has(c)?5:9);
@@ -1234,7 +1236,7 @@ function autoInfo(list){const n=list.filter(e=>e.src==="auto").length;let h='<sp
 function renderPlanBody(){
   state.route=null;const q=state.q.plan,combined=!!q;
   const fl=$("#filters");fl.innerHTML="";fl.hidden=true;
-  const notams=entries("notam").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
+  const notams=entries("notam").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>((a.src==="auto")-(b.src==="auto"))||(b.from||"").localeCompare(a.from||""));
   const notices=entries("notice").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const altns=entries("altn").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(a.apts[0]||"").localeCompare(b.apts[0]||""));
   if(combined){
