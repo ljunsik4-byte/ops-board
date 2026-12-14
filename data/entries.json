@@ -210,6 +210,18 @@
    "title": "PUS 이륙 기상 미니마 상향 (CIG 200FT / RVR 550M)",
    "body": "B) 2609021600 C) PERM\nE) RWY 18L/R AND RWY 36L/R TKOF WX MINIMA CHANGED AS FLW: CEILING 200FT / RVR 550M. REF TO AIP RKPK AD 2.22\n\n저시정 운영절차(CAT II 기반으로 운영 중) 한시적 중단에 따른 이륙 미니마 상향\n- CAT II 운영 재개 시 미니마도 원복 예정 (희)",
    "sid": "2612-pus-tkof-mnm"
+  },
+  {
+   "type": "notam",
+   "no": "A6504/26",
+   "apts": [
+    "ZSQD"
+   ],
+   "from": "2026-12-16T03:11",
+   "to": "2026-12-16T04:26",
+   "title": "ZSHA FIR 임시 위험(금지) 공역 설정 (PUS/TAO BX683 인근 주의)",
+   "body": "영향일: 12/16 0311-0426Z\n내용: ZSHA FIR 임시 위험금지 공역 설정 (N3509E12046 반경 20KM, SFC-UNL, 진입 금지)\n영향 노선: BX683 (PUS/TAO 0130/0335Z) - 항로상 직접 영향은 없으나 근교 지역 운항 시 주의\n\nA6504/26 NOTAMN\nQ)ZSHA/QRDCA/IV/BO/W/000/999/3509N12046E011\nA)ZSHA B)2612160311 C)2612160426\nE) A TEMPORARY DANGER AREA ESTABLISHED, THE AREA WITHIN A CIRCLE CENTERED AT N3509E12046 WITH RADIUS OF 20KM. VERTICAL LIMITS:SFC-UNL. AIRCRAFT ARE FORBIDDEN TO FLY INTO THE AREA.\nF)SFC G)UNL\n-OC CMT: THE AREA IS CENTERED AT LATUX 182/20NM(37KM).\n(공지: 조X희)",
+   "sid": "2612-tao-zsha-a6504"
   }
  ]
 }
