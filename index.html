@@ -910,8 +910,8 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
 let NIGHT={updated:"",locations:[],entries:[]};
 async function loadNight(){try{const r=await fetch("data/night-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){NIGHT=j;keep(render)}}catch(e){}}
 function nightAirports(){const m={};ROUTES.filter(r=>!r.off&&r.night).forEach(r=>{[r.dep,r.arr].forEach(c=>{if(c&&!m[c])m[c]={box:c,via:""}});(r.altns||[]).forEach(c=>{if(c&&!m[c])m[c]={box:r.arr,via:c}})});return m}
-function nightItems(){const m=nightAirports(),now=nowMs(),out=[];
-  (NIGHT.entries||[]).forEach(x=>{const a=m[x.loc];if(!a||!x.no)return;if((COMMENTS["ack:auto:"+x.loc+":"+x.no]||[]).length)return;
+function nightItems(){const m=nightAirports(),now=nowMs(),out=[],dup=new Set(),mailNos=new Set(entries("notam").flatMap(e=>String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]));
+  (NIGHT.entries||[]).forEach(x=>{const a=m[x.loc];if(!a||!x.no)return;const dk=x.loc+"|"+(x.e||"")+"|"+(x.from||"")+"|"+(x.to||"");if(dup.has(dk))return;dup.add(dk);if(mailNos.has(x.no))return;/* 메일 NOTAM에 같은 번호가 있으면 메일 쪽만 *//* A·C 시리즈 같은 내용 중복은 하나만 */if((COMMENTS["ack:auto:"+x.loc+":"+x.no]||[]).length)return;
     if(x.to&&tMs(x.to)<=now)return;if(x.from&&tMs(x.from)-now>3*864e5)return;
     out.push({box:a.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:((ICAO2IATA[x.loc]||x.loc)+" "+(x.e||"")).slice(0,120),no:x.no,apts:[x.loc],from:x.from||"",to:x.to||"",cat:x.cat||"",d:x.d||"",body:x.full||x.e||""},a.via?{_via:a.via}:{})})});return out}
 function nightNote(){const m=nightAirports(),codes=Object.keys(m);if(!codes.length)return "";const have=new Set(NIGHT.locations||[]),miss=codes.filter(c=>!have.has(c));
