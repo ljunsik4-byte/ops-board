@@ -1530,7 +1530,7 @@ async function repoSync(){
     if(!diff)continue;const nd=Object.assign({},d);keys.forEach(k=>{if(o[k]!=null)nd[k]=String(o[k])});nd.apts=Array.isArray(o.apts)?o.apts.map(String):[];
     const u=await sb.from("entries").update({data:nd}).eq("id",x.id);if(!u.error)nUpd++}
   const sids=new Set(),titles=new Set(),mailNo=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""));if(x.type==="notam"&&d.src!=="auto")String(d.no||"").split(/[\s,]+/).forEach(n=>{if(n)mailNo.add(n.toUpperCase())})});
-  const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&!titles.has(o.type+"|"+o.title)&&!(o.src==="auto"&&(mailNo.has(String(o.no||"").toUpperCase())||(o.to&&Date.parse(o.to+(o.to.length>10?":00Z":"T23:59:59Z"))<Date.now())))).slice(0,200).map(o=>{const c={sid:String(o.sid)};
+  const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&(o.src==="auto"||!titles.has(o.type+"|"+o.title))&&!(o.src==="auto"&&(mailNo.has(String(o.no||"").toUpperCase())||(o.to&&Date.parse(o.to+(o.to.length>10?":00Z":"T23:59:59Z"))<Date.now())))).slice(0,200).map(o=>{const c={sid:String(o.sid)};
     ["title","body","no","from","to","date","due","owner","src"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
   if(!add.length){if(nUpd)await supaLoad();return nUpd}
   const ins=await sb.from("entries").insert(add);if(ins.error)return;
