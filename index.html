@@ -1514,9 +1514,9 @@ async function afterLogin(){
   cleanupAuto().catch(()=>{});repoSync().catch(()=>{});
 }
 /* 저장소(data/entries.json)에 새로 정리된 항목을 로그인 계정 저장소로 자동 병합. 지운 항목(hidden)과 같은 제목은 건너뜀 */
-/* 2026-12-14 자동 NOTAM 수집 취소: 그때 들어온 자동 수집 NOTAM(sid "auto-…")은 화면에서 빼고 저장소에서도 숨김 처리(삭제 아님) */
+/* 2026-12-14 자동 NOTAM 수집 취소: 그때 들어온 자동 수집 NOTAM(sid "auto-…")은 사용자 요청으로 저장소에서 삭제. 메일 NOTAM 등 다른 항목은 건드리지 않음 */
 async function cleanupAuto(){const {data,error}=await sb.from("entries").select("id,data");if(error)return;
-  for(const x of (data||[])){const d=x.data||{};if(/^auto-/.test(String(d.sid||""))&&!d.hidden)await sb.from("entries").update({data:Object.assign({},d,{hidden:true})}).eq("id",x.id)}}
+  for(const x of (data||[])){const d=x.data||{};if(/^auto-/.test(String(d.sid||"")))await sb.from("entries").delete().eq("id",x.id)}}
 async function repoSync(){
   const r=await fetch("data/entries.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:j.entries;if(!Array.isArray(list))return;
   const {data,error}=await sb.from("entries").select("id,type,data,created_at,updated_at");if(error)return;
