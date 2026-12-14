@@ -1,8 +1,8 @@
 name: Collect NOTAMs
 on:
-  # 2026-12-14: AIM 서버가 GitHub 서버 접속을 시간 초과로 막아 자동 실행을 멈춤(수동 실행만). 재개 시 아래 두 줄 주석 해제.
-  # schedule:
-  #   - cron: "17 */3 * * *"
+  # 2026-12-14: 3시간 간격에서 접속 차단이 있어 6시간 간격·호출 최소화로 재개(공항 사이 5초, 페이지 사이 3초)
+  schedule:
+    - cron: "23 */6 * * *"
   workflow_dispatch:
     inputs:
       probe:

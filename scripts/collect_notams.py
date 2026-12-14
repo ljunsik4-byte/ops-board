@@ -52,7 +52,7 @@ def fetch(loc, now):
         if not data or len(rows) >= total:
             break
         page += 1
-        time.sleep(1.5)
+        time.sleep(3)
     return [x for x in rows if str(x.get("LOCATION", "")).upper() in (loc, "")] or rows
 
 
@@ -131,7 +131,7 @@ def main():
             ok_locs.add(loc)
         except Exception as ex:
             fail.append("%s: %s" % (loc, str(ex)[:120]))
-        time.sleep(1.5)
+        time.sleep(5)  # 공항 사이 5초: 서버 부담 최소화(12/14 접속 차단 재발 방지)
     nowiso = now.strftime("%Y-%m-%dT%H:%M")
     for p in prev:  # 이번에 성공한 공항인데 목록에서 빠진 NOTAM은 취소·만료로 보고 종료 처리
         if p["sid"] in got:
