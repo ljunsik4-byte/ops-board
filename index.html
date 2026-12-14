@@ -194,9 +194,6 @@ details.ended[open] summary{margin-bottom:10px}
 .tbl .more{border:0;background:none;padding:2px 0 0;color:var(--accent);font-size:12.5px;cursor:pointer}
 .tbl:not(.fpc) .more{display:none}
 .tbl tfoot td{background:var(--sub);color:var(--muted);font-size:12.5px;padding:10px 14px;border-top:1px solid var(--line)}
-.pill.auto{background:rgba(124,58,237,.13);color:#7c3aed}
-.idp.auto{border-color:rgba(124,58,237,.45);color:#7c3aed}
-.rtime{white-space:nowrap}.rtime .r-t{width:50px!important;text-align:center;padding-left:4px!important;padding-right:4px!important}.rtime .hint{margin:0 3px}
 .idp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--panel)}
 .aptc{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:0 6px;border-radius:5px;background:var(--off-soft);margin:0 4px 2px 0}
 .rowacts{display:flex;gap:2px;white-space:nowrap}
@@ -769,7 +766,7 @@ function normRoute(r){r=r||{};let dep=toICAO(r.dep),arr=toICAO(r.arr),firs=Array
   let altns=Array.isArray(r.altns)?r.altns.map(x=>toICAO(String(x).toUpperCase().trim())).filter(x=>x&&x!==dep&&x!==arr).slice(0,6):null;
   if(!altns){const nmU=String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/"),d=(typeof DEF_ALTN!=="undefined"&&DEF_ALTN[nmU])||[];altns=d.slice()}
   const codes=[dep,arr].concat(firs).filter(Boolean);if(firs.some(x=>/^Z[A-Z]{3}$/.test(x)))codes.push("ENR-CN");codes.push("ALL");altns.forEach(x=>{if(!codes.includes(x))codes.push(x)});
-  return {name:String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/").slice(0,20)||((ICAO2IATA[dep]||dep)+"/"+(ICAO2IATA[arr]||arr)),dep,arr,firs,altns,codes,off:!!r.off,t:normT(r.t)}}
+  return {name:String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/").slice(0,20)||((ICAO2IATA[dep]||dep)+"/"+(ICAO2IATA[arr]||arr)),dep,arr,firs,altns,codes,off:!!r.off}}
 var DEF_ALTN={"PUS/CEB":["RPSP"]};
 const BASES=["RKPK","RKSI","RKPU","RKSS","RKPC"];
 function normRoutes(l){return (Array.isArray(l)?l:[]).map(normRoute).filter(r=>r.name&&r.dep)}
@@ -883,31 +880,6 @@ function isFir(c){if(ICAO2IATA[c]||(typeof APT!=="undefined"&&APT[c]&&APT[c].iat
 const APT_NAME_EXTRA={WARR:"수라바야",ZUTF:"청두 톈푸",ZUUU:"청두 솽류",RPVM:"세부 막탄",RPSP:"보홀 팡라오",WADD:"발리 덴파사르",PGUM:"괌",VVNB:"하노이",VVCR:"나트랑",VVPQ:"푸꾸옥",RPLL:"마닐라",RPLC:"클라크",RJAA:"나리타",RKSS:"김포",RKPU:"울산",RKPC:"제주"};
 function aptName(c){const a=(typeof APT!=="undefined"&&APT[c])||{};return a.name||APT_NAME_EXTRA[c]||""}
 function aptLabel(c){const a=(typeof APT!=="undefined"&&APT[c])||{},i=ICAO2IATA[c]||a.iata||"";return (i?i+" · ":"")+c}
-/* 노선 시간(UTC, 매일 같은 스케줄): t={od 가는편 출발, oa 가는편 도착, id 오는편 출발, ia 오는편 도착} "HHMM".
-   대시보드의 NOTAM은 그 시간대(공항: 앞뒤 1시간, 도착 공항: 도착 1시간 전~복편 출발 1시간 후, 교체공항: 도착 앞뒤 1시간, FIR: 비행 구간)에 걸리는 것만 표시.
-   시간이 없는 노선이 하나라도 걸리는 칸은 거르지 않음. AIP·공지·교체공항 항목은 거르지 않음. */
-const TBUF=60;
-function hm(v){const m=String(v||"").replace(/[:\s]/g,"").match(/^(\d{1,2})(\d{2})$/);if(!m)return null;const h=+m[1],mi=+m[2];return h<24&&mi<60?h*60+mi:null}
-function normT(t){t=t||{};const o={};["od","oa","id","ia"].forEach(k=>{const v=hm(t[k]);o[k]=v==null?"":String(Math.floor(v/60)).padStart(2,"0")+String(v%60).padStart(2,"0")});return o}
-function routeWins(r){const t=r.t||{},od=hm(t.od),oa=hm(t.oa);if(od==null||oa==null)return null;
-  const OA=oa<od?oa+1440:oa;let ID=hm(t.id);ID=ID==null?OA+60:ID;while(ID<OA)ID+=1440;let IA=hm(t.ia);IA=IA==null?ID+(OA-od):IA;while(IA<ID)IA+=1440;
-  const W={},add=(k,a,b)=>{(W[k]=W[k]||[]).push([a,b])};
-  add(r.dep,od-TBUF,od+TBUF);add(r.dep,IA-TBUF,IA+TBUF);add(r.arr,OA-TBUF,ID+TBUF);
-  (r.altns||[]).forEach(c=>add("ALT:"+c,OA-TBUF,OA+TBUF));
-  const fs=(r.firs||[]).slice();if(fs.some(x=>/^Z[A-Z]{3}$/.test(x)))fs.push("ENR-CN");fs.forEach(c=>{add(c,od,OA);add(c,ID,IA)});return W}
-/* 칸(box)에 해당하는 시간창(UTC ms 구간 목록). null이면 거르지 않음 */
-function boxWins(box,via){const on=ROUTES.filter(r=>!r.off);const key=via?"ALT:"+via:box;
-  const rs=on.filter(r=>via?(r.arr===box&&(r.altns||[]).includes(via)):(r.dep===box||r.arr===box||(r.firs||[]).includes(box)||(box==="ENR-CN"&&(r.firs||[]).some(x=>/^Z[A-Z]{3}$/.test(x)))));
-  if(!rs.length)return null;const out=[];const day0=Date.parse(state.ref+"T00:00:00Z");
-  for(const r of rs){const W=routeWins(r);if(!W)return null;(W[key]||[]).forEach(([a,b])=>{for(let k=-1;k<=3;k++)out.push([day0+(k*1440+a)*6e4,day0+(k*1440+b)*6e4])})}
-  return out.length?out:null}
-/* NOTAM의 D) 매일 시간대(UTC). "DAILY 1600-2059", "0000-0800 1200-1300"처럼 숫자 구간만 있을 때만 사용 */
-function notamSched(e){const m=String(e.body||"").match(/\bD\)\s*([^\n]*?)(?=\s+E\)|\n|$)/);if(!m)return null;const s=m[1].replace(/\bDAILY\b/i,"").trim();
-  if(!/^(\d{4}\s*-\s*\d{4}[\s,]*)+$/.test(s))return null;return [...s.matchAll(/(\d{4})\s*-\s*(\d{4})/g)].map(x=>[hm(x[1]),hm(x[2])])}
-function notamHits(e,wins){const ns=e.from?tMs(e.from):-Infinity,ne=e.to?tMs(e.to,true):Infinity,sc=notamSched(e);
-  return wins.some(([ws,we])=>{const a=Math.max(ws,ns),b=Math.min(we,ne);if(a>b)return false;if(!sc)return true;
-    for(let d=Math.floor(a/864e5)*864e5-864e5;d<=b;d+=864e5)for(const [s,t] of sc){const x=d+s*6e4,y=d+(t<s?t+1440:t)*6e4;if(x<=b&&y>=a)return true}return false})}
-function timeFilter(box,arr){let hid=0;const keep=arr.filter(e=>{if(e.type!=="notam")return true;const w=boxWins(box,e._via);if(!w||notamHits(e,w))return true;hid++;return false});return {keep,hid}}
 function watchGroups(){const items=activeItems().concat(entries("altn").filter(e=>!e.ack&&!(e.to&&dayMs(e.to)+864e5<=dayMs(state.ref))),aipItems()),on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
   const A={},F={},ALT={};on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)&&!ALT[x])ALT[x]=r.arr}));
@@ -921,18 +893,14 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
       if(!Object.keys(box).length)air.forEach(c=>{box[c]=""});
       Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
-  /* 자동 수집 NOTAM은 각 칸 맨 아래 */
-  const autoLast=a=>a.filter(e=>e.src!=="auto").concat(a.filter(e=>e.src==="auto"));Object.keys(A).forEach(c=>{A[c]=autoLast(A[c])});Object.keys(F).forEach(c=>{F[c]=autoLast(F[c])});
-  const HID={};Object.keys(A).forEach(c=>{const r=timeFilter(c,A[c]);if(r.hid)HID[c]=r.hid;if(r.keep.length)A[c]=r.keep;else delete A[c]});
-  Object.keys(F).forEach(c=>{const r=timeFilter(c,F[c]);if(r.hid)HID[c]=r.hid;if(r.keep.length)F[c]=r.keep;else delete F[c]});
   const order=c=>(BS.has(c)?BASES.indexOf(c):onA.has(c)?5:9);
   const apts=Object.keys(A).sort((a,b)=>order(a)-order(b)||(ICAO2IATA[a]||a).localeCompare(ICAO2IATA[b]||b)).map(c=>{const a=(typeof APT!=="undefined"&&APT[c])||{};
     const rs=on.filter(r=>r.dep===c||r.arr===c).map(r=>r.name);
     const alts=[...new Set(on.filter(r=>r.arr===c).flatMap(r=>r.altns||[]))].map(x=>ICAO2IATA[x]||x);
-    return {code:c,label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(HID[c]?" · 노선 시간 외 NOTAM "+HID[c]+"건 숨김":"")+(alts.length?" · 교체 "+alts.join(" "):"")+(BS.has(c)?" · 국제선 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&!BS.has(c),items:A[c]}});
+    return {code:c,label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(alts.length?" · 교체 "+alts.join(" "):"")+(BS.has(c)?" · 국제선 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&!BS.has(c),items:A[c]}});
   const firs=Object.keys(F).sort((a,b)=>(a==="ALL")-(b==="ALL")||a.localeCompare(b)).map(c=>{const rs=c==="ALL"||c==="RKRR"||c==="항로"?[]:on.filter(r=>r.codes.includes(c)).map(r=>r.name);
     const nm={ALL:"전 공항 공통",RKRR:"인천 FIR","ENR-CN":"중국 항로","항로":"항로 변경"}[c]||(c+" FIR");
-    return {code:c,label:nm,sub:F[c].length+"건"+(HID[c]?" · 노선 시간 외 NOTAM "+HID[c]+"건 숨김":""),items:F[c]}});
+    return {code:c,label:nm,sub:F[c].length+"건",items:F[c]}});
   return {apts,firs}}
 function mainBase(){const n={};ROUTES.filter(r=>!r.off).forEach(r=>{n[r.dep]=(n[r.dep]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||"RKPK"}
 function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set(BASES.concat([mainBase(),"RKRR","ALL"])):null;
@@ -1021,9 +989,7 @@ function cycleStats(c){const rs=RECORDS.filter(r=>c==="all"||r.cycle===c);
 /* ===== 등록 항목 (표) ===== */
 function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),(e.apts||[]).map(a=>ICAO2IATA[a]||"").join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
 function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>tokHit(h,t))}
-function entries(type){if(type==="sys")return ENTRIES.filter(e=>e.owner==="__sys__"&&!e.hidden);const a=ENTRIES.filter(e=>e.type===type&&e.owner!=="__memo__"&&e.owner!=="__sys__");if(type!=="notam")return a;
-  /* 자동 수집 NOTAM(src "auto")은 메일로 정리한 NOTAM에 같은 번호가 있으면 숨김 */
-  const mail=new Set();a.forEach(e=>{if(e.src!=="auto")String(e.no||"").split(/[\s,]+/).forEach(n=>{if(n)mail.add(n.toUpperCase())})});return a.filter(e=>e.src!=="auto"||!mail.has(String(e.no||"").toUpperCase()))}
+function entries(type){if(type==="sys")return ENTRIES.filter(e=>e.owner==="__sys__"&&!e.hidden);return ENTRIES.filter(e=>e.type===type&&e.owner!=="__memo__"&&e.owner!=="__sys__")}
 /* System: 시스템 관련 메일. DB에는 type "notice" + owner "__sys__" + no(JPP/FB)로 저장(DB 구조 변경 없음). 대시보드·Flight planning에는 안 나옴 */
 const SYS_CATS=[["JPP","JetPlanner Pro"],["FB","Flight Brief"]];
 function realT(t){return t==="sys"?"notice":t}
@@ -1065,15 +1031,15 @@ const COLS={
   prep:[["예상일"],["남은 기간"],["공항"],["예상 상황·대응 계획"],[""]],
   guide:[["상황"],["공항"],["대응 절차"],[""]]
 };
-function sysRow(e){const by='<div class="hint">'+esc((e.src==="auto"?"자동 수집":who(e.by)))+' · '+esc(kst(e.upd||e.at))+'</div>';
+function sysRow(e){const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
   return '<tr><td><span class="pill soon">'+hl(e.no||"-")+'</span></td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>'}
 function rowHTML(e){
-  const by='<div class="hint">'+esc((e.src==="auto"?"자동 수집":who(e.by)))+' · '+esc(kst(e.upd||e.at))+'</div>';
+  const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
   switch(e.type){
     case "todo":{const d=e.due?dday(e.due):null,late=!e.done&&d!==null&&d<0;
       return '<tr class="'+(late?"late":"")+(e.done?" done":"")+'"><td><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" '+(e.done?"checked":"")+' aria-label="완료"></td><td>'+tb(e)+'</td><td class="nw">'+esc(fmtD(e.due)||"-")+'</td><td>'+ddPill(d,e.done)+'</td><td class="nw">'+hl(e.owner||"-")+'</td><td>'+aptChips(e)+'</td><td>'+acts(e)+'</td></tr>'}
     case "notam":{const st=validStatus(e);
-      return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+String(e.no||"-").split(/\s*,\s*/).map(x=>'<span class="idp'+(e.src==="auto"?' auto':'')+'">'+hl(x)+'</span>').join('<div style="height:4px"></div>')+(e.src==="auto"?'<div style="margin-top:4px"><span class="pill auto" title="공개 소스에서 자동 수집한 NOTAM (담당자 공지 아님)">자동</span></div>':'')+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+vzD(e.from,"-")+'<div style="margin-top:4px">~ '+vzD(e.to,"미정")+'</div></td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
+      return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+String(e.no||"-").split(/\s*,\s*/).map(x=>'<span class="idp">'+hl(x)+'</span>').join('<div style="height:4px"></div>')+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+vzD(e.from,"-")+'<div style="margin-top:4px">~ '+vzD(e.to,"미정")+'</div></td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "notice":{const end=noticeEnded(e);
       return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+tb(e)+by+'</td><td>'+aptChips(e)+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td><span class="pill '+(end?"off":"on")+'">'+(end?"게시 종료":"게시 중")+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "altn":return '<tr><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>';
@@ -1201,7 +1167,7 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>'<div class="witem"><span class="pill '+(e.type==="notam"&&e.src==="auto"?"auto":e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"&&e.src==="auto"?"자동 NOTAM":e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
+  const item=(e,box)=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
@@ -1226,17 +1192,10 @@ function renderHome(){
     (watch||'<div class="empty">'+(hq.length?"검색어에 맞는 주의 항목이 없습니다.":"기준일에 주의할 NOTAM·공지·AIP가 없습니다.")+'</div>');
 }
 function endedBlock(type,arr){return arr.length?'<details class="ended"><summary>종료된 '+(type==="notam"?"NOTAM":"공지")+' '+arr.length+'건 (기준일 지남, 검색하면 함께 나옵니다)</summary>'+table(type,arr,"")+'</details>':""}
-/* 자동 수집 NOTAM 현황: 건수, 최근 수집 시각, 노선에 있는데 수집 대상(data/notam-locations.json)에 없는 공항·FIR */
-let AUTO_META=null;
-function autoInfo(list){const n=list.filter(e=>e.src==="auto").length;let h='<span><span class="pill auto">자동</span> <b>'+n+'</b></span>';
-  if(AUTO_META){if(AUTO_META.updated)h+='<span class="hint">최근 수집 '+esc(kst(Date.parse(AUTO_META.updated)))+'</span>';
-    const L=new Set(AUTO_META.locations||[]),need=[];ROUTES.filter(r=>!r.off).forEach(r=>[r.dep,r.arr].concat(r.altns||[]).forEach(c=>{c=toICAO(c||"");if(/^[A-Z]{4}$/.test(c)&&!L.has(c)&&!need.includes(c))need.push(c)}));
-    if(need.length)h+='<span class="hint" style="color:var(--red)">자동 수집 대상 아님: '+esc(need.join(", "))+' (Claude에게 알려 주세요)</span>'}
-  return h}
 function renderPlanBody(){
   state.route=null;const q=state.q.plan,combined=!!q;
   const fl=$("#filters");fl.innerHTML="";fl.hidden=true;
-  const notams=entries("notam").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>((a.src==="auto")-(b.src==="auto"))||(b.from||"").localeCompare(a.from||""));
+  const notams=entries("notam").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
   const notices=entries("notice").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const altns=entries("altn").filter(e=>eMatch(e,q)&&routeHit(e.apts,eText(e))).sort((a,b)=>(a.apts[0]||"").localeCompare(b.apts[0]||""));
   if(combined){
@@ -1245,7 +1204,7 @@ function renderPlanBody(){
       '<div class="sec-h">공지사항 <small>'+notices.length+'</small></div>'+table("notice",notices,"조건에 맞는 공지사항이 없습니다.")+
       '<div class="sec-h">교체공항 <small>'+altns.length+'</small></div>'+table("altn",altns,"조건에 맞는 교체공항 정보가 없습니다.");
   }else if(state.planView==="notam"){
-    $("#stats").innerHTML="<span>등록 <b>"+notams.length+"</b>건</span><span>기준일 유효 <b>"+notams.filter(e=>validStatus(e)[0]==="on").length+"</b></span>"+autoInfo(notams);
+    $("#stats").innerHTML="<span>등록 <b>"+notams.length+"</b>건</span><span>기준일 유효 <b>"+notams.filter(e=>validStatus(e)[0]==="on").length+"</b></span>";
     const live=notams.filter(e=>validStatus(e)[0]!=="off"),gone=notams.filter(e=>validStatus(e)[0]==="off");
     $("#body").innerHTML=table("notam",live,gone.length?"유효하거나 발효 예정인 NOTAM이 없습니다.":"등록된 NOTAM이 없습니다. 'NOTAM 등록'으로 첫 NOTAM을 추가하세요.")+endedBlock("notam",gone);
   }else if(state.planView==="altn"){
@@ -1299,13 +1258,13 @@ function countryOf(c){const a=(typeof APT!=="undefined"&&APT[c])||{};if(a.countr
   const m=P.find(p=>c.startsWith(p[0]));return m?m[1]:"기타"}
 function routeRowsHTML(list){const by={};list.forEach(r=>{const k=r.arr?countryOf(r.arr):"기타";(by[k]=by[k]||[]).push(r)});
   const ord=["한국","일본","중국","홍콩","마카오","대만","몽골","베트남","태국","라오스","캄보디아","필리핀","말레이시아","싱가포르","인도네시아","괌·사이판","러시아","기타"];
-  return Object.keys(by).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).map(k=>'<tr class="rgrp"><td colspan="8">'+esc(k)+' <small>'+by[k].length+'</small></td></tr>'+by[k].sort((x,y)=>x.name.localeCompare(y.name)).map(rrowHTML).join("")).join("")}
-function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(ICAO2IATA[r.dep]||r.dep)+'" placeholder="PUS" maxlength="4"></td><td><input class="r-arr" value="'+esc(ICAO2IATA[r.arr]||r.arr)+'" placeholder="KIX" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td class="rtime">'+["od","oa","id","ia"].map((k,i)=>(i===2?'<span class="hint"> / </span>':i%2?'<span class="hint">→</span>':'')+'<input class="r-t" data-k="'+k+'" value="'+esc((r.t||{})[k]||"")+'" placeholder="'+["출발","도착","출발","도착"][i]+'" maxlength="5" inputmode="numeric" aria-label="'+["가는편 출발","가는편 도착","오는편 출발","오는편 도착"][i]+' (UTC)">').join("")+'</td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
-function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked,t:Object.fromEntries([...tr.querySelectorAll(".r-t")].map(x=>[x.dataset.k,x.value]))})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
+  return Object.keys(by).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).map(k=>'<tr class="rgrp"><td colspan="7">'+esc(k)+' <small>'+by[k].length+'</small></td></tr>'+by[k].sort((x,y)=>x.name.localeCompare(y.name)).map(rrowHTML).join("")).join("")}
+function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(ICAO2IATA[r.dep]||r.dep)+'" placeholder="PUS" maxlength="4"></td><td><input class="r-arr" value="'+esc(ICAO2IATA[r.arr]||r.arr)+'" placeholder="KIX" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
+function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
 function renderSettings(){
   if($("#rtbl"))return;
-  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다. 시간(UTC, 0030처럼 4자리)을 넣으면 Dashboard에 그 시간대에 걸리는 NOTAM만 보입니다(공항은 앞뒤 1시간).</p>'+
-    '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:46px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:110px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:286px">시간 UTC (가는편 / 오는편)</th><th style="width:56px"></th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div>'+
+  $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다.</p>'+
+    '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:46px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:110px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div>'+
     '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="radd">노선 추가</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
     '<div class="form" style="box-shadow:var(--shadow)"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p>'+
     '<div class="row"><input type="file" id="impfile" accept=".json,application/json"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><span class="hint" id="impmsg"></span></div></div>';
@@ -1552,14 +1511,14 @@ async function connectSupa(){
 async function afterLogin(){
   const {data}=await sb.auth.getUser();sbUser=data&&data.user;if(!sbUser){loginScreen();return}
   MODE="supa";myId="me";canWrite=true;shellKey="";await supaLoad();
-  repoSync().catch(()=>{});
+  cleanupAuto().catch(()=>{});repoSync().catch(()=>{});
 }
 /* 저장소(data/entries.json)에 새로 정리된 항목을 로그인 계정 저장소로 자동 병합. 지운 항목(hidden)과 같은 제목은 건너뜀 */
+/* 2026-12-14 자동 NOTAM 수집 취소: 그때 들어온 자동 수집 NOTAM(sid "auto-…")은 화면에서 빼고 저장소에서도 숨김 처리(삭제 아님) */
+async function cleanupAuto(){const {data,error}=await sb.from("entries").select("id,data");if(error)return;
+  for(const x of (data||[])){const d=x.data||{};if(/^auto-/.test(String(d.sid||""))&&!d.hidden)await sb.from("entries").update({data:Object.assign({},d,{hidden:true})}).eq("id",x.id)}}
 async function repoSync(){
-  const r=await fetch("data/entries.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=(Array.isArray(j)?j:j.entries)||[];if(!Array.isArray(list))return;
-  /* 자동 수집 NOTAM(data/auto-notams.json, GitHub Action이 갱신)도 같은 방식으로 병합. src "auto"로 구분 */
-  try{const rl=await fetch("data/notam-locations.json?t="+Date.now(),{cache:"no-store"});if(rl.ok)AUTO_META=Object.assign(AUTO_META||{},{locations:(await rl.json()).locations||[]})}catch(_){}
-  try{const ra=await fetch("data/auto-notams.json?t="+Date.now(),{cache:"no-store"});if(ra.ok){const ja=await ra.json();AUTO_META=Object.assign(AUTO_META||{},{updated:ja.updated||"",failed:ja.failed||[]});(ja.entries||[]).forEach(o=>{if(o&&o.sid&&o.type==="notam")list.push(Object.assign({},o,{src:"auto"}))})}}catch(_){}
+  const r=await fetch("data/entries.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:j.entries;if(!Array.isArray(list))return;
   const {data,error}=await sb.from("entries").select("id,type,data,created_at,updated_at");if(error)return;
   /* 저장소에서 고친 항목(같은 sid)은, 사용자가 사이트에서 손대지 않은 경우에만 내용 갱신 */
   const bySid={};list.forEach(o=>{if(o&&o.sid)bySid[o.sid]=o});let nUpd=0;
@@ -1567,10 +1526,10 @@ async function repoSync(){
     const keys=["title","body","no","from","to","date"],diff=keys.some(k=>String(o[k]||"")!==String(d[k]||""))||JSON.stringify(o.apts||[])!==JSON.stringify(d.apts||[]);
     if(!diff)continue;const nd=Object.assign({},d);keys.forEach(k=>{if(o[k]!=null)nd[k]=String(o[k])});nd.apts=Array.isArray(o.apts)?o.apts.map(String):[];
     const u=await sb.from("entries").update({data:nd}).eq("id",x.id);if(!u.error)nUpd++}
-  const sids=new Set(),titles=new Set(),mailNo=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""));if(x.type==="notam"&&d.src!=="auto")String(d.no||"").split(/[\s,]+/).forEach(n=>{if(n)mailNo.add(n.toUpperCase())})});
-  const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&(o.src==="auto"||!titles.has(o.type+"|"+o.title))&&!(o.src==="auto"&&(mailNo.has(String(o.no||"").toUpperCase())||(o.to&&Date.parse(o.to+(o.to.length>10?":00Z":"T23:59:59Z"))<Date.now())))).slice(0,600).map(o=>{const c={sid:String(o.sid)};
-    ["title","body","no","from","to","date","due","owner","src"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
-  if(!add.length){if(nUpd)await supaLoad();else render();return nUpd}
+  const sids=new Set(),titles=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""))});
+  const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&!titles.has(o.type+"|"+o.title)).slice(0,200).map(o=>{const c={sid:String(o.sid)};
+    ["title","body","no","from","to","date","due","owner"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
+  if(!add.length){if(nUpd)await supaLoad();return nUpd}
   const ins=await sb.from("entries").insert(add);if(ins.error)return;
   await supaLoad();const st=$("#stats");if(st)st.insertAdjacentHTML("afterbegin",'<span class="hint" style="color:var(--accent)">새로 정리된 '+add.length+'건을 불러왔습니다</span>');return add.length;
 }
@@ -1580,13 +1539,13 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 async function supaLoad(){
   const [en,cm,st]=await Promise.all([sb.from("entries").select("*").order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle()]);
   if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
-  ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,src:String(d.src||(/^auto-/.test(String(d.sid||""))?"auto":"")),title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
-    from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,ack:!!d.ack,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden);
+  ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
+    from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,ack:!!d.ack,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden&&!/^auto-/.test(e.sid||""));
   const m={};(cm.data||[]).forEach(r=>{(m[r.rec]=m[r.rec]||[]).push({id:r.id,text:r.text,uid:"me",at:Date.parse(r.created_at)||0})});COMMENTS=m;
   if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=normRoutes(st.data.routes);
   keep(render);
 }
-const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden","ack","src"];
+const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden","ack"];
 function pick(e){const o={};DATA_KEYS.forEach(k=>{if(e[k]!==undefined)o[k]=e[k]});return o}
 async function supaSave(o,id){
   if(id){const e=ENTRIES.find(x=>x.id===id);const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,o)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error}
@@ -1619,7 +1578,7 @@ async function connect(){return connectSupa();
   },()=>{clearTimeout(timer);render()});
   db.collection("entries").onSnapshot(async snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);
-    ENTRIES=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,type:String(v.type||""),src:String(v.src||""),title:String(v.title||""),body:String(v.body||""),no:String(v.no||""),
+    ENTRIES=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,type:String(v.type||""),title:String(v.title||""),body:String(v.body||""),no:String(v.no||""),
       apts:Array.isArray(v.apts)?v.apts.map(String):[],from:String(v.from||""),to:String(v.to||""),date:String(v.date||""),due:String(v.due||""),owner:String(v.owner||""),
       done:!!v.done,closed:!!v.closed,ack:!!v.ack,by:typeof v.by==="string"?v.by:"",at:+v.at||0,upd:+v.upd||0}}).filter(e=>TYPES[e.type]);
     await resolve(ENTRIES.map(e=>e.by));keep(render);
