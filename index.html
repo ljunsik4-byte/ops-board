@@ -1260,12 +1260,20 @@ function routeRowsHTML(list){const by={};list.forEach(r=>{const k=r.arr?countryO
   const ord=["한국","일본","중국","홍콩","마카오","대만","몽골","베트남","태국","라오스","캄보디아","필리핀","말레이시아","싱가포르","인도네시아","괌·사이판","러시아","기타"];
   return Object.keys(by).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).map(k=>'<tr class="rgrp"><td colspan="8">'+esc(k)+' <small>'+by[k].length+'</small></td></tr>'+by[k].sort((x,y)=>x.name.localeCompare(y.name)).map(rrowHTML).join("")).join("")}
 function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input type="checkbox" class="chkbox r-night" '+(r.night?"checked":"")+' aria-label="야간 노선" title="야간 운항 노선"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(ICAO2IATA[r.dep]||r.dep)+'" placeholder="PUS" maxlength="4"></td><td><input class="r-arr" value="'+esc(ICAO2IATA[r.arr]||r.arr)+'" placeholder="KIX" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
+/* 노선 표 보호(2026-12-15): 서버 노선이 바뀌면 손대지 않은 표는 새로 그림, 노선이 빠지는 저장은 한 번 더 확인, 저장 직전 노선은 백업(최근 10개) */
+let ROUTE_BAKS=[],RT_SIG="",RT_DIRTY=false,RT_CONFIRM="",RT_BAKI=-1;
+function routeBaks(){return MODE==="supa"?ROUTE_BAKS:(LS.get("airac-routes-bak",[])||[])}
+async function backupRoutes(old){if(!Array.isArray(old)||!old.length)return;const b={date:new Date().toISOString(),list:old.map(r=>({name:r.name,dep:r.dep,arr:r.arr,firs:r.firs,altns:r.altns,off:!!r.off,night:!!r.night}))};
+  if(MODE==="supa"){const {error}=await sb.from("entries").insert({type:"todo",data:{owner:"__routes__",title:"노선 백업",date:b.date,body:JSON.stringify(b.list)}});if(error)throw error;ROUTE_BAKS.unshift(b);ROUTE_BAKS=ROUTE_BAKS.slice(0,10);
+    const {data}=await sb.from("entries").select("id,data,created_at").eq("type","todo").order("created_at",{ascending:false});const olds=(data||[]).filter(x=>(x.data||{}).owner==="__routes__").slice(10);
+    for(const x of olds)await sb.from("entries").delete().eq("id",x.id);return}
+  const l=LS.get("airac-routes-bak",[])||[];l.unshift(b);LS.set("airac-routes-bak",l.slice(0,10))}
 function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked,night:!!(tr.querySelector(".r-night")||{}).checked})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
 function renderSettings(){
-  if($("#rtbl"))return;
+  const sig=JSON.stringify(ROUTES);if($("#rtbl")&&(RT_DIRTY||RT_SIG===sig))return;RT_SIG=sig;RT_DIRTY=false;RT_CONFIRM="";RT_BAKI=-1;
   $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다. "야간"은 야간에 운항하는 노선 표시입니다(지금은 표시만 저장, 이후 야간 노선 특이 NOTAM 확인에 쓸 예정).</p>'+
     '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:46px">사용</th><th style="width:46px" title="야간 운항 노선">야간</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:110px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div>'+
-    '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="radd">노선 추가</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><span class="hint" id="rmsg"></span></div></div>'+
+    '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="radd">노선 추가</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><button class="btn ghost" type="button" id="rbak" title="노선을 저장하기 직전 상태(최근 10개)를 불러옵니다">이전 노선 불러오기</button><span class="hint" id="rmsg"></span></div></div>'+
     '<div class="form" style="box-shadow:var(--shadow)"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p>'+
     '<div class="row"><input type="file" id="impfile" accept=".json,application/json"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><span class="hint" id="impmsg"></span></div></div>';
 }
@@ -1328,14 +1336,14 @@ function init(){
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){e.preventDefault();const g=$("#gq");if(g)g.focus()}});
   $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}if(e.target.id==="syncnow"){const b=e.target;b.textContent="동기화 중…";syncAll().finally(()=>{const x=$("#syncnow");if(x)x.textContent="지금 동기화"});return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
   $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
-  $("#view").addEventListener("input",e=>{
+  $("#view").addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#rtbl"))RT_DIRTY=true;
     if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
   $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){const z=$("#zoom");if(z)z.remove()}});
-  $("#view").addEventListener("change",e=>{
+  $("#view").addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#rtbl"))RT_DIRTY=true;
     if(e.target.id==="impfile"){const f=e.target.files&&e.target.files[0];if(!f)return;const m=$("#impmsg");m.textContent="읽는 중…";
       f.text().then(t=>{const d=JSON.parse(t);return importEntries(Array.isArray(d)?d:d.entries)}).then(n=>{m.textContent=n?n+"건을 등록했습니다.":"새로 등록할 항목이 없습니다."}).catch(()=>{m.textContent="파일을 읽지 못했습니다. 정리해 드린 JSON 파일인지 확인해 주세요."});e.target.value="";return}
     if(e.target.id==="ref"){state.ref=e.target.value||todayISO();render();return}
@@ -1351,14 +1359,18 @@ function init(){
     if(t.dataset.seg){if(state[t.dataset.seg]!==t.dataset.v){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}state[t.dataset.seg]=t.dataset.v;try{history.pushState(snap(),"","#"+state.menu)}catch(e){}}state.form=null;render();return}
     if(t.dataset.cy){state.cycle=t.dataset.cy;state.q.aip="";const q=$("#q");if(q)q.value="";state.imp.clear();state.cmt=false;render();return}
     if(t.dataset.route!==undefined){state.route=t.dataset.route||null;render();return}
-    if(t.id==="rreset"){$("#rtbl tbody").innerHTML=routeRowsHTML(DEFAULT_ROUTES);$("#rmsg").textContent="예시로 바꿨습니다. '노선 저장'을 눌러야 적용됩니다.";return}
-    if(t.id==="radd"){$("#rtbl tbody").insertAdjacentHTML("beforeend",rrowHTML({name:"",dep:"RKPK",arr:"",firs:["RKRR"],altns:[]}));const n=$("#rtbl tbody tr:last-child .r-name");if(n)n.focus();return}
-    if(t.classList&&t.classList.contains("r-del")){t.closest("tr").remove();$("#rmsg").textContent="'노선 저장'을 눌러야 적용됩니다.";return}
+    if(t.id==="rbak"){const L=routeBaks();if(!L.length){$("#rmsg").textContent="아직 저장된 이전 노선이 없습니다(노선 저장 때부터 자동 백업).";return}RT_BAKI=(RT_BAKI+1)%L.length;const b=L[RT_BAKI];
+      $("#rtbl tbody").innerHTML=routeRowsHTML(normRoutes(b.list));RT_DIRTY=true;$("#rmsg").textContent=kst(Date.parse(b.date))+" 저장 직전 노선 "+b.list.length+"개를 불러왔습니다("+(RT_BAKI+1)+"/"+L.length+", 한 번 더 누르면 더 이전 것). 맞으면 '노선 저장'을 누르세요.";return}
+    if(t.id==="rreset"){RT_DIRTY=true;$("#rtbl tbody").innerHTML=routeRowsHTML(DEFAULT_ROUTES);$("#rmsg").textContent="예시로 바꿨습니다. '노선 저장'을 눌러야 적용됩니다.";return}
+    if(t.id==="radd"){RT_DIRTY=true;$("#rtbl tbody").insertAdjacentHTML("beforeend",rrowHTML({name:"",dep:"RKPK",arr:"",firs:["RKRR"],altns:[]}));const n=$("#rtbl tbody tr:last-child .r-name");if(n)n.focus();return}
+    if(t.classList&&t.classList.contains("r-del")){RT_DIRTY=true;t.closest("tr").remove();$("#rmsg").textContent="'노선 저장'을 눌러야 적용됩니다.";return}
     if(t.dataset.ack){const x=ENTRIES.find(y=>y.id===t.dataset.ack);if(x)patchEntry(x.id,{ack:!x.ack}).catch(()=>{});return}
     if(t.id==="rsave"){const list=readRoutes();
       const bad=[...new Set(list.flatMap(r=>r.firs||[]).filter(x=>!/^[A-Z]{4}$/.test(x)&&x!=="ENR-CN"))];
       if(bad.length){$("#rmsg").textContent="경유 FIR은 4레터(ICAO)로만 입력해 주세요: "+bad.join(", ");return}
-      try{await saveRoutes(list);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;const tb=$("#rtbl tbody");if(tb)tb.innerHTML=routeRowsHTML(ROUTES);$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
+      const nn=new Set(normRoutes(list).map(r=>r.name)),gone=ROUTES.map(r=>r.name).filter(n=>!nn.has(n)),gk=gone.join(",");
+      if(gone.length&&RT_CONFIRM!==gk){RT_CONFIRM=gk;$("#rmsg").textContent="다음 노선 "+gone.length+"개가 빠집니다: "+gone.join(", ")+". 맞으면 '노선 저장'을 한 번 더 누르세요.";return}
+      try{if(JSON.stringify(normRoutes(list))!==JSON.stringify(ROUTES))await backupRoutes(ROUTES).catch(()=>{});await saveRoutes(list);RT_DIRTY=false;RT_CONFIRM="";RT_SIG=JSON.stringify(ROUTES);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;const tb=$("#rtbl tbody");if(tb)tb.innerHTML=routeRowsHTML(ROUTES);$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
     if(t.dataset.st){state.st=t.dataset.st;render();return}
     if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
     if(t.dataset.cat){const c=t.dataset.cat;state.cats.has(c)?state.cats.delete(c):state.cats.add(c);render();return}
@@ -1541,6 +1553,8 @@ async function supaLoad(){
   if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
   ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
     from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,ack:!!d.ack,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden&&!/^auto-/.test(e.sid||""));
+  ROUTE_BAKS=ENTRIES.filter(e=>e.owner==="__routes__").sort((a,b)=>b.at-a.at).map(e=>{let l=[];try{l=JSON.parse(e.body)}catch(x){}return {date:e.date||new Date(e.at).toISOString(),list:Array.isArray(l)?l:[]}}).filter(b=>b.list.length);
+  ENTRIES=ENTRIES.filter(e=>e.owner!=="__routes__");
   const m={};(cm.data||[]).forEach(r=>{(m[r.rec]=m[r.rec]||[]).push({id:r.id,text:r.text,uid:"me",at:Date.parse(r.created_at)||0})});COMMENTS=m;
   if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=normRoutes(st.data.routes);
   keep(render);
