@@ -1578,13 +1578,13 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 async function supaLoad(){
   const [en,cm,st]=await Promise.all([sb.from("entries").select("*").order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle()]);
   if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
-  ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
+  ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,src:String(d.src||(/^auto-/.test(String(d.sid||""))?"auto":"")),title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
     from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,ack:!!d.ack,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden);
   const m={};(cm.data||[]).forEach(r=>{(m[r.rec]=m[r.rec]||[]).push({id:r.id,text:r.text,uid:"me",at:Date.parse(r.created_at)||0})});COMMENTS=m;
   if(st.data&&Array.isArray(st.data.routes)&&st.data.routes.length)ROUTES=normRoutes(st.data.routes);
   keep(render);
 }
-const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden","ack"];
+const DATA_KEYS=["title","body","no","apts","from","to","date","due","owner","done","closed","sid","hidden","ack","src"];
 function pick(e){const o={};DATA_KEYS.forEach(k=>{if(e[k]!==undefined)o[k]=e[k]});return o}
 async function supaSave(o,id){
   if(id){const e=ENTRIES.find(x=>x.id===id);const {error}=await sb.from("entries").update({data:pick(Object.assign({},e,o)),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error}
@@ -1617,7 +1617,7 @@ async function connect(){return connectSupa();
   },()=>{clearTimeout(timer);render()});
   db.collection("entries").onSnapshot(async snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);
-    ENTRIES=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,type:String(v.type||""),title:String(v.title||""),body:String(v.body||""),no:String(v.no||""),
+    ENTRIES=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,type:String(v.type||""),src:String(v.src||""),title:String(v.title||""),body:String(v.body||""),no:String(v.no||""),
       apts:Array.isArray(v.apts)?v.apts.map(String):[],from:String(v.from||""),to:String(v.to||""),date:String(v.date||""),due:String(v.due||""),owner:String(v.owner||""),
       done:!!v.done,closed:!!v.closed,ack:!!v.ack,by:typeof v.by==="string"?v.by:"",at:+v.at||0,upd:+v.upd||0}}).filter(e=>TYPES[e.type]);
     await resolve(ENTRIES.map(e=>e.by));keep(render);
