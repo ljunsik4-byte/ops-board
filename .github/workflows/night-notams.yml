@@ -1,0 +1,33 @@
+name: Night route NOTAMs
+on:
+  # 2026-12-15 사용자 요청: 야간 노선 출발·도착·교체공항 특이 NOTAM만. 6시간마다, 호출 최소화
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "접속 확인만 할 공항(예: RKPK). 비우면 전체 수집"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency: night-notams
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/collect_night.py
+        env:
+          PROBE: ${{ github.event.inputs.probe }}
+      - name: Commit if changed
+        if: ${{ !github.event.inputs.probe }}
+        run: |
+          git config user.name "notam-bot"
+          git config user.email "notam-bot@users.noreply.github.com"
+          git add data/night-notams.json
+          git diff --cached --quiet || (git commit -m "Update night route NOTAMs" && git pull --rebase -q && git push)

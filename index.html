@@ -207,6 +207,8 @@ details.ended[open] summary{margin-bottom:10px}
 .pill.off,.pill.perm{background:var(--off-soft);color:var(--off)}
 .pill.chk{background:var(--warn-soft);color:var(--warn)}
 .pill.imp,.pill.late{background:var(--red-soft);color:var(--red)}
+.pill.auto{background:rgba(124,58,237,.13);color:#7c3aed}
+.nnote{font-size:12px;color:var(--muted);margin:2px 0 8px}
 .pill.cmt{background:var(--note);color:var(--note-ink)}
 .empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .sec-h{font-size:15px;font-weight:600;margin:6px 0 -6px;display:flex;gap:8px;align-items:baseline}
@@ -893,6 +895,7 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
       if(!Object.keys(box).length)air.forEach(c=>{box[c]=""});
       Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
+  const nseen=new Set();nightItems().forEach(x=>{const k=x.box+"|"+x.e.id;if(nseen.has(k))return;nseen.add(k);(A[x.box]=A[x.box]||[]).push(x.e)});
   const order=c=>(BS.has(c)?BASES.indexOf(c):onA.has(c)?5:9);
   const apts=Object.keys(A).sort((a,b)=>order(a)-order(b)||(ICAO2IATA[a]||a).localeCompare(ICAO2IATA[b]||b)).map(c=>{const a=(typeof APT!=="undefined"&&APT[c])||{};
     const rs=on.filter(r=>r.dep===c||r.arr===c).map(r=>r.name);
@@ -902,6 +905,23 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
     const nm={ALL:"전 공항 공통",RKRR:"인천 FIR","ENR-CN":"중국 항로","항로":"항로 변경"}[c]||(c+" FIR");
     return {code:c,label:nm,sub:F[c].length+"건",items:F[c]}});
   return {apts,firs}}
+/* 야간 노선 자동 NOTAM (2026-12-15): 저장소 data/night-notams.json(국토부 AIM, 6시간마다)을 직접 읽음. 메일 NOTAM 저장소에는 넣지 않음.
+   Settings에서 "야간"을 켠 노선(사용 중)의 출발·도착·교체공항만, 해당 공항 칸 맨 아래 보라색 "자동"으로. 숙지함은 comments rec "ack:auto:<공항>:<번호>" */
+let NIGHT={updated:"",locations:[],entries:[]};
+async function loadNight(){try{const r=await fetch("data/night-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){NIGHT=j;keep(render)}}catch(e){}}
+function nightAirports(){const m={};ROUTES.filter(r=>!r.off&&r.night).forEach(r=>{[r.dep,r.arr].forEach(c=>{if(c&&!m[c])m[c]={box:c,via:""}});(r.altns||[]).forEach(c=>{if(c&&!m[c])m[c]={box:r.arr,via:c}})});return m}
+function nightItems(){const m=nightAirports(),now=nowMs(),out=[];
+  (NIGHT.entries||[]).forEach(x=>{const a=m[x.loc];if(!a||!x.no)return;if((COMMENTS["ack:auto:"+x.loc+":"+x.no]||[]).length)return;
+    if(x.to&&tMs(x.to)<=now)return;if(x.from&&tMs(x.from)-now>3*864e5)return;
+    out.push({box:a.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:((ICAO2IATA[x.loc]||x.loc)+" "+(x.e||"")).slice(0,120),no:x.no,apts:[x.loc],from:x.from||"",to:x.to||"",cat:x.cat||"",d:x.d||"",body:x.full||x.e||""},a.via?{_via:a.via}:{})})});return out}
+function nightNote(){const m=nightAirports(),codes=Object.keys(m);if(!codes.length)return "";const have=new Set(NIGHT.locations||[]),miss=codes.filter(c=>!have.has(c));
+  return '<p class="nnote"><span class="pill auto">자동</span> 야간 노선 특이 NOTAM(활주로 폐쇄·제한, 정밀접근 불가, 활주로 등화·ALS, 운영시간 제한) · 국토부 AIM · '+(NIGHT.updated?"수집 "+esc(fmtD(NIGHT.updated.replace("Z",""))):"아직 수집 전")+
+    (miss.length?' · <b style="color:var(--warn)">수집 대상에 없는 공항: '+esc(miss.map(c=>ICAO2IATA[c]||c).join(" "))+' (Claude에게 알려 주세요)</b>':'')+'</p>'}
+function zoomAuto(id){const e=nightItems().map(x=>x.e).find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
+  const meta=["자동 수집(국토부 AIM)",e.cat,e.no,(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"PERM")),e.d&&"D) "+e.d].filter(Boolean);
+  const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
+  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(e.title)+'</div><div class="zm">'+meta.map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+'</div><div class="zb">'+esc(e.body)+'\n\n운항 판단은 담당자 공지·브리핑으로 재확인하세요.</div></div>';
+  z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus()}
 function mainBase(){const n={};ROUTES.filter(r=>!r.off).forEach(r=>{n[r.dep]=(n[r.dep]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||"RKPK"}
 function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set(BASES.concat([mainBase(),"RKRR","ALL"])):null;
   const cs=base?ro.codes.filter(c=>!base.has(c)):ro.codes;
@@ -1167,14 +1187,14 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
+  const item=(e,box)=>e.auto?'<div class="witem"><span class="pill auto">자동 · '+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc([e.no,e.apts.join(" "),e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to):"PERM"].filter(Boolean).join(" · "))+'</span><button class="linkbtn" data-aack="'+esc(e.id.slice(5).replace(/^/,"auto:"))+'" title="숙지하면 대시보드에서 뺍니다">숙지함</button></div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
   const aptN=W.apts.length,firN=W.firs.length;
   const grp=(head,sub,attr,arr,code)=>'<div class="wrow"><button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button><div class="witems">'+(arr.length?arr.map(e=>item(e,code)).join(""):'<span class="hint">주의할 항목 없음</span>')+'</div></div>';
   const inA=W.apts.filter(g=>!g.outside),outA=W.apts.filter(g=>g.outside),ag=g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'"'+(g.outside?' style="color:var(--fg)"':''),g.items,g.code);
-  const watch=(aptN?'<div class="sec-h">공항 <small>'+inA.length+'</small></div><div class="watch">'+inA.map(ag).join("")+'</div>'+
+  const watch=nightNote()+(aptN?'<div class="sec-h">공항 <small>'+inA.length+'</small></div><div class="watch">'+inA.map(ag).join("")+'</div>'+
       (outA.length?'<details class="ended"><summary>노선 외 공항 '+outA.length+'곳 (Settings 노선에 없는 공항)</summary><div class="watch">'+outA.map(ag).join("")+'</div></details>':''):'')+
     (firN?'<div class="sec-h">항로 · FIR <small>'+firN+'</small></div><div class="watch">'+W.firs.map(g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join("")+'</div>':'');
   const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
@@ -1385,6 +1405,7 @@ function init(){
     if(t.dataset.edit){const x=ENTRIES.find(y=>y.id===t.dataset.edit);if(x){state.form={type:x.owner==="__sys__"?"sys":x.type,id:x.id};render();window.scrollTo({top:0})}return}
     if(t.dataset.del){if(t.dataset.armed){delEntry(t.dataset.del).catch(()=>{})}else{t.dataset.armed="1";t.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent="삭제"}},4000)}return}
     if(t.dataset.toggle){const x=ENTRIES.find(y=>y.id===t.dataset.toggle);if(x)patchEntry(x.id,{closed:!x.closed}).catch(()=>{});return}
+    if(t.dataset.nzoom){zoomAuto(t.dataset.nzoom);return}
     if(t.dataset.eopen){const x=ENTRIES.find(y=>y.id===t.dataset.eopen);if(x){state.planView=x.type;state.q.plan="";go("plan");
         setTimeout(()=>{const tr=document.querySelector('tr[data-open="'+CSS.escape(x.id)+'"]');if(!tr)return;const d=tr.closest("details");if(d)d.open=true;
           tr.scrollIntoView({block:"center"});tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2600)},30)}return}
@@ -1434,7 +1455,7 @@ function init(){
     try{await db.collection("comments").add({rec,text:text.slice(0,2000),uid:myId||"",at:Date.now()});ta.value=""}
     catch(err){btn.disabled=false;if(err&&err.code==="invalid_argument"){canWrite=false;msg.textContent="이 링크에서는 코멘트를 쓸 권한이 없습니다."}else msg.textContent="저장하지 못했습니다. 잠시 후 다시 눌러 주세요."}
   });
-  render();connect();
+  render();connect();loadNight();
 }
 
 /* ===== 등록 폼 ===== */
@@ -1545,7 +1566,7 @@ async function repoSync(){
   const ins=await sb.from("entries").insert(add);if(ins.error)return;
   await supaLoad();const st=$("#stats");if(st)st.insertAdjacentHTML("afterbegin",'<span class="hint" style="color:var(--accent)">새로 정리된 '+add.length+'건을 불러왔습니다</span>');return add.length;
 }
-async function syncAll(){if(MODE!=="supa")return;const n=await repoSync().catch(()=>0);if(!n)await supaLoad()}
+async function syncAll(){loadNight();if(MODE!=="supa")return;const n=await repoSync().catch(()=>0);if(!n)await supaLoad()}
 let lastSync=Date.now();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&MODE==="supa"&&Date.now()-lastSync>60000){lastSync=Date.now();syncAll().catch(()=>{})}});
 async function supaLoad(){
