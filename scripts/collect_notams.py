@@ -86,7 +86,30 @@ def entry(x, loc, fir):
     }
 
 
+def probe(loc):
+    """접속 확인용: 한 공항, 한 번만 요청하고 결과만 출력(파일은 안 바꿈)"""
+    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    end = now + timedelta(days=3)
+    form = [("sch_series", ""), ("search_type", "V"), ("sch_snow_series", ""), ("sch_select", ""),
+            ("sch_inorout", "D" if loc.startswith("RK") else "I"),
+            ("sch_from_date", now.strftime("%Y-%m-%d")), ("sch_from_time", now.strftime("%H%M")),
+            ("sch_to_date", end.strftime("%Y-%m-%d")), ("sch_to_time", end.strftime("%H%M")),
+            ("sch_series", ""), ("sch_notam_no", ""), ("sch_elevation_min", ""), ("sch_elevation_max", ""),
+            ("sch_airport", loc), ("sch_full_text", "")]
+    t = time.time()
+    try:
+        req = urllib.request.Request(URL.format(1), data=urllib.parse.urlencode(form).encode(), headers=HEADERS, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as r:
+            j = json.loads(r.read().decode("utf-8", "replace"))
+        print("PROBE OK", loc, "total", j.get("Total"), "rows", len(j.get("DATA") or []), "%.1fs" % (time.time() - t))
+    except Exception as ex:
+        print("PROBE FAIL", loc, str(ex)[:150], "%.1fs" % (time.time() - t))
+        sys.exit(1)
+
+
 def main():
+    if os.environ.get("PROBE"):
+        return probe(os.environ["PROBE"].upper())
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     cfg = json.load(open(LOC_FILE))
     locs, firs = [x.upper().strip() for x in cfg["locations"]], set(cfg.get("firs", []))

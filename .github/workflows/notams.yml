@@ -4,6 +4,11 @@ on:
   # schedule:
   #   - cron: "17 */3 * * *"
   workflow_dispatch:
+    inputs:
+      probe:
+        description: "접속 확인만 할 공항(예: RKPK). 비우면 전체 수집"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency: notams
@@ -17,7 +22,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/collect_notams.py
+        env:
+          PROBE: ${{ github.event.inputs.probe }}
       - name: Commit if changed
+        if: ${{ !github.event.inputs.probe }}
         run: |
           git config user.name "notam-bot"
           git config user.email "notam-bot@users.noreply.github.com"
