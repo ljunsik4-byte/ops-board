@@ -194,6 +194,8 @@ details.ended[open] summary{margin-bottom:10px}
 .tbl .more{border:0;background:none;padding:2px 0 0;color:var(--accent);font-size:12.5px;cursor:pointer}
 .tbl:not(.fpc) .more{display:none}
 .tbl tfoot td{background:var(--sub);color:var(--muted);font-size:12.5px;padding:10px 14px;border-top:1px solid var(--line)}
+.pill.auto{background:rgba(124,58,237,.13);color:#7c3aed}
+.idp.auto{border-color:rgba(124,58,237,.45);color:#7c3aed}
 .idp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--panel)}
 .aptc{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:0 6px;border-radius:5px;background:var(--off-soft);margin:0 4px 2px 0}
 .rowacts{display:flex;gap:2px;white-space:nowrap}
@@ -989,7 +991,9 @@ function cycleStats(c){const rs=RECORDS.filter(r=>c==="all"||r.cycle===c);
 /* ===== 등록 항목 (표) ===== */
 function eText(e){return [TYPES[e.type],e.title,e.body,e.no,(e.apts||[]).join(" "),(e.apts||[]).map(a=>ICAO2IATA[a]||"").join(" "),e.owner,e.from,e.to,e.due,e.date].join(" ").toLowerCase()}
 function eMatch(e,q){const h=eText(e);return tokens(q).every(t=>tokHit(h,t))}
-function entries(type){if(type==="sys")return ENTRIES.filter(e=>e.owner==="__sys__"&&!e.hidden);return ENTRIES.filter(e=>e.type===type&&e.owner!=="__memo__"&&e.owner!=="__sys__")}
+function entries(type){if(type==="sys")return ENTRIES.filter(e=>e.owner==="__sys__"&&!e.hidden);const a=ENTRIES.filter(e=>e.type===type&&e.owner!=="__memo__"&&e.owner!=="__sys__");if(type!=="notam")return a;
+  /* 자동 수집 NOTAM(src "auto")은 메일로 정리한 NOTAM에 같은 번호가 있으면 숨김 */
+  const mail=new Set();a.forEach(e=>{if(e.src!=="auto")String(e.no||"").split(/[\s,]+/).forEach(n=>{if(n)mail.add(n.toUpperCase())})});return a.filter(e=>e.src!=="auto"||!mail.has(String(e.no||"").toUpperCase()))}
 /* System: 시스템 관련 메일. DB에는 type "notice" + owner "__sys__" + no(JPP/FB)로 저장(DB 구조 변경 없음). 대시보드·Flight planning에는 안 나옴 */
 const SYS_CATS=[["JPP","JetPlanner Pro"],["FB","Flight Brief"]];
 function realT(t){return t==="sys"?"notice":t}
@@ -1031,15 +1035,15 @@ const COLS={
   prep:[["예상일"],["남은 기간"],["공항"],["예상 상황·대응 계획"],[""]],
   guide:[["상황"],["공항"],["대응 절차"],[""]]
 };
-function sysRow(e){const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
+function sysRow(e){const by='<div class="hint">'+esc((e.src==="auto"?"자동 수집":who(e.by)))+' · '+esc(kst(e.upd||e.at))+'</div>';
   return '<tr><td><span class="pill soon">'+hl(e.no||"-")+'</span></td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>'}
 function rowHTML(e){
-  const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
+  const by='<div class="hint">'+esc((e.src==="auto"?"자동 수집":who(e.by)))+' · '+esc(kst(e.upd||e.at))+'</div>';
   switch(e.type){
     case "todo":{const d=e.due?dday(e.due):null,late=!e.done&&d!==null&&d<0;
       return '<tr class="'+(late?"late":"")+(e.done?" done":"")+'"><td><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" '+(e.done?"checked":"")+' aria-label="완료"></td><td>'+tb(e)+'</td><td class="nw">'+esc(fmtD(e.due)||"-")+'</td><td>'+ddPill(d,e.done)+'</td><td class="nw">'+hl(e.owner||"-")+'</td><td>'+aptChips(e)+'</td><td>'+acts(e)+'</td></tr>'}
     case "notam":{const st=validStatus(e);
-      return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+String(e.no||"-").split(/\s*,\s*/).map(x=>'<span class="idp">'+hl(x)+'</span>').join('<div style="height:4px"></div>')+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+vzD(e.from,"-")+'<div style="margin-top:4px">~ '+vzD(e.to,"미정")+'</div></td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
+      return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+String(e.no||"-").split(/\s*,\s*/).map(x=>'<span class="idp'+(e.src==="auto"?' auto':'')+'">'+hl(x)+'</span>').join('<div style="height:4px"></div>')+(e.src==="auto"?'<div style="margin-top:4px"><span class="pill auto" title="공개 소스에서 자동 수집한 NOTAM (담당자 공지 아님)">자동</span></div>':'')+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+vzD(e.from,"-")+'<div style="margin-top:4px">~ '+vzD(e.to,"미정")+'</div></td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "notice":{const end=noticeEnded(e);
       return '<tr class="'+(e.ack?"ackd":"")+'"><td>'+tb(e)+by+'</td><td>'+aptChips(e)+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td><span class="pill '+(end?"off":"on")+'">'+(end?"게시 종료":"게시 중")+'</span></td><td>'+acts(e)+'</td></tr>'}
     case "altn":return '<tr><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>';
@@ -1167,7 +1171,7 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
+  const item=(e,box)=>'<div class="witem"><span class="pill '+(e.type==="notam"&&e.src==="auto"?"auto":e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"&&e.src==="auto"?"자동 NOTAM":e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
@@ -1515,7 +1519,9 @@ async function afterLogin(){
 }
 /* 저장소(data/entries.json)에 새로 정리된 항목을 로그인 계정 저장소로 자동 병합. 지운 항목(hidden)과 같은 제목은 건너뜀 */
 async function repoSync(){
-  const r=await fetch("data/entries.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:j.entries;if(!Array.isArray(list))return;
+  const r=await fetch("data/entries.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const list=(Array.isArray(j)?j:j.entries)||[];if(!Array.isArray(list))return;
+  /* 자동 수집 NOTAM(data/auto-notams.json, GitHub Action이 갱신)도 같은 방식으로 병합. src "auto"로 구분 */
+  try{const ra=await fetch("data/auto-notams.json?t="+Date.now(),{cache:"no-store"});if(ra.ok){const ja=await ra.json();(ja.entries||[]).forEach(o=>{if(o&&o.sid&&o.type==="notam")list.push(Object.assign({},o,{src:"auto"}))})}}catch(_){}
   const {data,error}=await sb.from("entries").select("id,type,data,created_at,updated_at");if(error)return;
   /* 저장소에서 고친 항목(같은 sid)은, 사용자가 사이트에서 손대지 않은 경우에만 내용 갱신 */
   const bySid={};list.forEach(o=>{if(o&&o.sid)bySid[o.sid]=o});let nUpd=0;
@@ -1523,9 +1529,9 @@ async function repoSync(){
     const keys=["title","body","no","from","to","date"],diff=keys.some(k=>String(o[k]||"")!==String(d[k]||""))||JSON.stringify(o.apts||[])!==JSON.stringify(d.apts||[]);
     if(!diff)continue;const nd=Object.assign({},d);keys.forEach(k=>{if(o[k]!=null)nd[k]=String(o[k])});nd.apts=Array.isArray(o.apts)?o.apts.map(String):[];
     const u=await sb.from("entries").update({data:nd}).eq("id",x.id);if(!u.error)nUpd++}
-  const sids=new Set(),titles=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""))});
-  const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&!titles.has(o.type+"|"+o.title)).slice(0,200).map(o=>{const c={sid:String(o.sid)};
-    ["title","body","no","from","to","date","due","owner"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
+  const sids=new Set(),titles=new Set(),mailNo=new Set();(data||[]).forEach(x=>{const d=x.data||{};if(d.sid)sids.add(String(d.sid));titles.add(x.type+"|"+(d.title||""));if(x.type==="notam"&&d.src!=="auto")String(d.no||"").split(/[\s,]+/).forEach(n=>{if(n)mailNo.add(n.toUpperCase())})});
+  const add=list.filter(o=>o&&o.sid&&TYPES[o.type]&&typeof o.title==="string"&&!sids.has(String(o.sid))&&!titles.has(o.type+"|"+o.title)&&!(o.src==="auto"&&(mailNo.has(String(o.no||"").toUpperCase())||(o.to&&Date.parse(o.to+(o.to.length>10?":00Z":"T23:59:59Z"))<Date.now())))).slice(0,200).map(o=>{const c={sid:String(o.sid)};
+    ["title","body","no","from","to","date","due","owner","src"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,data:c}});
   if(!add.length){if(nUpd)await supaLoad();return nUpd}
   const ins=await sb.from("entries").insert(add);if(ins.error)return;
   await supaLoad();const st=$("#stats");if(st)st.insertAdjacentHTML("afterbegin",'<span class="hint" style="color:var(--accent)">새로 정리된 '+add.length+'건을 불러왔습니다</span>');return add.length;
