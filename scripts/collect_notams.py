@@ -114,14 +114,13 @@ def main():
         if p["sid"] in got:
             continue
         loc0 = (p.get("apts") or [""])[0]
-        if loc0 not in locs:  # 수집 대상에서 빠진 곳(예: 공역 NOTAM 중단)은 종료 처리 후 3일 뒤 삭제
+        if loc0 not in locs or not impact(clean(p["body"].split("\n\n[자동 수집")[0]), loc0 in firs)[0]:
+            # 수집 대상·기준에서 빠진 것(공역 NOTAM 등)은 종료 처리 → 이미 사이트에 들어간 것도 종료로 바뀜. 3일 뒤 삭제
             if not p.get("to") or p["to"] > nowiso:
                 p = dict(p, to=nowiso, body=p["body"] + "\n(수집 대상에서 제외됨)")
             if p["to"] >= (now - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M"):
                 got[p["sid"]] = p
             continue
-        if not impact(p["body"].split("\n\n[자동 수집")[0], loc0 in firs)[0]:
-            continue  # 수집 기준이 바뀌어 더 이상 대상이 아닌 것은 삭제
         loc = (p.get("apts") or [""])[0]
         if loc not in ok_locs:
             got[p["sid"]] = p  # 조회 실패한 공항은 그대로 유지
