@@ -1228,7 +1228,7 @@ function endedBlock(type,arr){return arr.length?'<details class="ended"><summary
 let AUTO_META=null;
 function autoInfo(list){const n=list.filter(e=>e.src==="auto").length;let h='<span><span class="pill auto">자동</span> <b>'+n+'</b></span>';
   if(AUTO_META){if(AUTO_META.updated)h+='<span class="hint">최근 수집 '+esc(kst(Date.parse(AUTO_META.updated)))+'</span>';
-    const L=new Set(AUTO_META.locations||[]),need=[];ROUTES.filter(r=>!r.off).forEach(r=>[r.dep,r.arr].concat(r.firs||[],r.altns||[]).forEach(c=>{c=toICAO(c||"");if(/^[A-Z]{4}$/.test(c)&&!L.has(c)&&!need.includes(c))need.push(c)}));
+    const L=new Set(AUTO_META.locations||[]),need=[];ROUTES.filter(r=>!r.off).forEach(r=>[r.dep,r.arr].concat(r.altns||[]).forEach(c=>{c=toICAO(c||"");if(/^[A-Z]{4}$/.test(c)&&!L.has(c)&&!need.includes(c))need.push(c)}));
     if(need.length)h+='<span class="hint" style="color:var(--red)">자동 수집 대상 아님: '+esc(need.join(", "))+' (Claude에게 알려 주세요)</span>'}
   return h}
 function renderPlanBody(){

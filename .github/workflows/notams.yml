@@ -9,7 +9,7 @@ concurrency: notams
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,4 +21,4 @@ jobs:
           git config user.name "notam-bot"
           git config user.email "notam-bot@users.noreply.github.com"
           git add data/auto-notams.json
-          git diff --cached --quiet || (git commit -m "Update auto-collected NOTAMs" && git push)
+          git diff --cached --quiet || (git commit -m "Update auto-collected NOTAMs" && git pull --rebase -q && git push)

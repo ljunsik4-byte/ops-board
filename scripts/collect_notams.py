@@ -36,16 +36,16 @@ def fetch(loc, now):
     body = urllib.parse.urlencode(form).encode()
     rows, page = [], 1
     while page <= 20:
-        for attempt in range(3):  # 시간 초과·인증서 체인 오류가 가끔 있어 재시도
+        for attempt in range(2):  # 시간 초과·인증서 체인 오류가 가끔 있어 재시도
             try:
                 req = urllib.request.Request(URL.format(page), data=body, headers=HEADERS, method="POST")
-                with urllib.request.urlopen(req, timeout=60) as r:
+                with urllib.request.urlopen(req, timeout=30) as r:
                     j = json.loads(r.read().decode("utf-8", "replace"))
                 break
             except Exception:
-                if attempt == 2:
+                if attempt == 1:
                     raise
-                time.sleep(8 * (attempt + 1))
+                time.sleep(6)
         data = j.get("DATA") or []
         rows += data
         total = int(j.get("Total") or len(rows))
@@ -89,14 +89,17 @@ def entry(x, loc, fir):
 def main():
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     cfg = json.load(open(LOC_FILE))
-    locs, firs = cfg["locations"], set(cfg.get("firs", []))
+    locs, firs = [x.upper().strip() for x in cfg["locations"]], set(cfg.get("firs", []))
     try:
         prev = json.load(open(OUT_FILE)).get("entries", [])
     except Exception:
         prev = []
     got, ok_locs, fail = {}, set(), []
+    t0 = time.time()
     for loc in locs:
-        loc = loc.upper().strip()
+        if time.time() - t0 > 25 * 60:  # 전체 25분 넘으면 나머지는 이전 데이터 유지
+            fail.append("%s: 시간 부족으로 이번엔 건너뜀" % loc)
+            continue
         try:
             for x in fetch(loc, now):
                 e = entry(x, loc, loc in firs)
@@ -111,6 +114,12 @@ def main():
         if p["sid"] in got:
             continue
         loc0 = (p.get("apts") or [""])[0]
+        if loc0 not in locs:  # 수집 대상에서 빠진 곳(예: 공역 NOTAM 중단)은 종료 처리 후 3일 뒤 삭제
+            if not p.get("to") or p["to"] > nowiso:
+                p = dict(p, to=nowiso, body=p["body"] + "\n(수집 대상에서 제외됨)")
+            if p["to"] >= (now - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M"):
+                got[p["sid"]] = p
+            continue
         if not impact(p["body"].split("\n\n[자동 수집")[0], loc0 in firs)[0]:
             continue  # 수집 기준이 바뀌어 더 이상 대상이 아닌 것은 삭제
         loc = (p.get("apts") or [""])[0]
