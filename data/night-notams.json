@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-15T07:46Z",
+ "updated": "2026-12-15T09:44Z",
  "locations": [
   "RKPK",
   "ZGGG",
@@ -785,30 +785,6 @@
    "d": "",
    "e": "WIP UPGRADING OF E4 AND E5 TWY NEAR RWY.",
    "full": "(A1102/26 NOTAMN\nQ)WBFC/QMRHW/IV/NBO/A/000/999/0457N11456E005\nA)WBSB B)2612051700 C)2702282200\nD)DLY 1700-2200\nE)WIP UPGRADING OF E4 AND E5 TWY NEAR RWY.)",
-   "seen": ""
-  },
-  {
-   "loc": "ZGGG",
-   "no": "G5450/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T01:30",
-   "to": "2026-12-15T08:30",
-   "est": false,
-   "d": "",
-   "e": "RWY19R ILS U/S DUE TO MAINT.",
-   "full": "(G5450/26 NOTAMN\nQ)ZGZU/QICAS/I/NBO/A/000/999/2324N11319E005\nA)ZGGG B)2612150130 C)2612150830\nE) RWY19R ILS U/S DUE TO MAINT.\n)",
-   "seen": ""
-  },
-  {
-   "loc": "ZGGG",
-   "no": "G5451/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T01:30",
-   "to": "2026-12-15T08:30",
-   "est": false,
-   "d": "",
-   "e": "RWY19R DME 'IKU' CH26Y U/S DUE TO MAINT.",
-   "full": "(G5451/26 NOTAMN\nQ)ZGZU/QIDAS/I/NBO/A/000/999/2323N11319E005\nA)ZGGG B)2612150130 C)2612150830\nE) RWY19R DME 'IKU' CH26Y U/S DUE TO MAINT.\n)",
    "seen": ""
   },
   {
