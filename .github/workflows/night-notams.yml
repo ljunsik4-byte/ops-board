@@ -4,9 +4,13 @@ on:
   # 정각은 GitHub 혼잡으로 빠지거나 크게 늦어서 7분에 예약(12/15 11시 정각 예약이 시작되지 않음)
   schedule:
     - cron: "7 20 * * *"
+    - cron: "47 20 * * *"
     - cron: "7 2 * * *"
+    - cron: "47 2 * * *"
     - cron: "7 7 * * *"
+    - cron: "47 7 * * *"
     - cron: "7 12 * * *"
+    - cron: "47 12 * * *"
   workflow_dispatch:
     inputs:
       probe:
@@ -28,6 +32,8 @@ jobs:
       - run: python scripts/collect_night.py
         env:
           PROBE: ${{ github.event.inputs.probe }}
+          # 예약 실행이 빠질 때를 대비한 47분 예비 실행: 최근 90분 안에 이미 수집했으면 건너뜀
+          SKIP_IF_RECENT: ${{ github.event_name == 'schedule' && '90' || '' }}
       - name: Commit if changed
         if: ${{ !github.event.inputs.probe }}
         run: |

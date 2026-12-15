@@ -91,6 +91,14 @@ def main():
         print("PROBE", loc, "rows", len(rows), "special", len([g for g in got if g]))
         return
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    if os.environ.get("SKIP_IF_RECENT"):
+        try:
+            last = datetime.strptime(json.load(open(OUT_FILE)).get("updated", ""), "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+            if now - last < timedelta(minutes=int(os.environ["SKIP_IF_RECENT"])):
+                print("최근 수집(%s)이 있어 건너뜀" % last.isoformat())
+                return
+        except Exception:
+            pass
     locs = [x.upper().strip() for x in json.load(open(LOC_FILE)).get("locations", []) if x.strip()]
     try:
         prev = json.load(open(OUT_FILE))
