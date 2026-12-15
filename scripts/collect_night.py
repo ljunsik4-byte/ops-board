@@ -109,12 +109,16 @@ def main():
         time.sleep(5)
     # 조회 실패한 공항은 이전 결과 유지
     got += [e for e in prev.get("entries", []) if e.get("loc") in locs and e.get("loc") not in ok]
+    nowiso = now.strftime("%Y-%m-%dT%H:%M")
+    # 처음 수집된 시각(seen): 이전에 있던 NOTAM은 그대로, 새로 잡힌 것만 이번 시각 → 사이트가 신규를 위로 올림
+    pm = {e.get("loc", "") + "|" + e.get("no", ""): e for e in prev.get("entries", [])}
     seen, uniq = set(), []
     for e in sorted(got, key=lambda e: (e["loc"], e["no"])):
         k = e["loc"] + "|" + e["no"]
         if k not in seen:
-            seen.add(k); uniq.append(e)
-    nowiso = now.strftime("%Y-%m-%dT%H:%M")
+            seen.add(k)
+            e["seen"] = pm[k].get("seen", "") if k in pm else (nowiso + "Z" if prev.get("entries") is not None else "")
+            uniq.append(e)
     out = {"source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색", "updated": (nowiso + "Z") if ok else prev.get("updated", ""),
            "locations": locs, "ok": ok, "failed": fail, "entries": uniq}
     strip = lambda d: json.dumps({k: v for k, v in d.items() if k != "updated"}, sort_keys=True, ensure_ascii=False)
