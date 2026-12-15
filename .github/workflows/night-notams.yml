@@ -1,12 +1,12 @@
 name: Night route NOTAMs
 on:
   # 2026-12-15 사용자 요청: 야간 노선 출발·도착·교체공항 특이 NOTAM만. 하루 4번 KST 05·11·16·21시(UTC 20·02·07·12시)
-  # GitHub 예약 실행은 몇 분~수십 분 늦게 시작될 수 있음
+  # 정각은 GitHub 혼잡으로 빠지거나 크게 늦어서 7분에 예약(12/15 11시 정각 예약이 시작되지 않음)
   schedule:
-    - cron: "0 20 * * *"
-    - cron: "0 2 * * *"
-    - cron: "0 7 * * *"
-    - cron: "0 12 * * *"
+    - cron: "7 20 * * *"
+    - cron: "7 2 * * *"
+    - cron: "7 7 * * *"
+    - cron: "7 12 * * *"
   workflow_dispatch:
     inputs:
       probe:
