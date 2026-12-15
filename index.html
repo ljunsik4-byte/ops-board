@@ -917,8 +917,14 @@ function nightItems(){const m=nightAirports(),now=nowMs(),out=[],dup=new Set(),m
   /* 2026-12-15: 나중에 처음 수집된 NOTAM(seen)이 위로. 숙지함은 공항+번호 기준이라 다시 수집돼도 유지 */
   return out.map((x,i)=>[x,i]).sort((p,q)=>(q[0].e.seen||"").localeCompare(p[0].e.seen||"")||p[1]-q[1]).map(p=>p[0])}
 function nightNote(){const m=nightAirports(),codes=Object.keys(m);if(!codes.length)return "";const have=new Set(NIGHT.locations||[]),miss=codes.filter(c=>!have.has(c));
-  return '<p class="nnote"><span class="pill auto">자동</span> 야간 노선 특이 NOTAM(활주로 폐쇄·제한, 정밀접근 불가, 활주로 등화·ALS, 운영시간 제한) · 국토부 AIM · '+(NIGHT.updated?"수집 "+esc(fmtD(NIGHT.updated.replace("Z",""))):"아직 수집 전")+
+  return '<p class="nnote"><span class="pill auto">자동</span> 야간 노선 특이 NOTAM(활주로 폐쇄·제한, 정밀접근 불가, 활주로 등화·ALS, 운영시간 제한) · 국토부 AIM · '+nightTimes()+
     (miss.length?' · <b style="color:var(--warn)">수집 대상에 없는 공항: '+esc(miss.map(c=>ICAO2IATA[c]||c).join(" "))+' (Claude에게 알려 주세요)</b>':'')+'</p>'}
+/* 수집 시각 표시: 최근 수집(KST)과 다음 예약(매일 KST 05·11·16·21시 7분경) */
+const NIGHT_SCHED=[5,11,16,21];
+function nightTimes(){const k=ms=>{const d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
+  const last=NIGHT.updated?Date.parse(NIGHT.updated.replace(/Z?$/,"Z")):NaN,now=Date.now(),kd=new Date(now+9*3600e3);let nx=null;
+  for(let day=0;day<2&&nx===null;day++)for(const h of NIGHT_SCHED){const t=Date.UTC(kd.getUTCFullYear(),kd.getUTCMonth(),kd.getUTCDate()+day,h,7)-9*3600e3;if(t>now){nx=t;break}}
+  return '<b style="color:var(--fg)">최근 수집 '+(isNaN(last)?"없음":esc(k(last))+" KST")+'</b> · 다음 수집 '+esc(k(nx))+' KST (매일 05·11·16·21시)'}
 function zoomAuto(id){const e=nightItems().map(x=>x.e).find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
   const meta=["자동 수집(국토부 AIM)",e.cat,e.no,(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"PERM")),e.d&&"D) "+e.d].filter(Boolean);
   const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
