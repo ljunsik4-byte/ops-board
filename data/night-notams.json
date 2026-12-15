@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-15T09:44Z",
+ "updated": "2026-12-15T21:15Z",
  "locations": [
   "RKPK",
   "ZGGG",
@@ -117,18 +117,6 @@
   },
   {
    "loc": "RJBB",
-   "no": "3380/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-15T15:00",
-   "to": "2026-12-29T21:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 06R/24L CLSD DUE TO CONST",
-   "full": "(3380/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612151500 C)2612292130\nD)15-16 18 22-23 25 29 1500/2130\nE)RWY 06R/24L CLSD DUE TO CONST)",
-   "seen": ""
-  },
-  {
-   "loc": "RJBB",
    "no": "3419/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2026-12-17T14:00",
@@ -189,6 +177,18 @@
   },
   {
    "loc": "RJBB",
+   "no": "3441/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-16T15:00",
+   "to": "2026-12-29T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 06R/24L CLSD DUE TO CONST",
+   "full": "(3441/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612161500 C)2612292130\nD)16 18 22-23 25 29 1500/2130\nE)RWY 06R/24L CLSD DUE TO CONST)",
+   "seen": "2026-12-15T21:15Z"
+  },
+  {
+   "loc": "RJBB",
    "no": "B3387/26",
    "cat": "활주로 등화·ALS",
    "from": "2026-12-15T15:00",
@@ -197,18 +197,6 @@
    "d": "",
    "e": "TWY-EDGE-LGT FOR TWY L(BTN E9 AND A14),R(BTN E4 AND E9),U(BTN R AND S1),R(FM SPOT 39 TO SPOT 41),ENGINE RUN UP AREA U/S DUE TO MAINT",
    "full": "(B3387/26 NOTAMN\nQ)RJJJ/QLYAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612151500 C)2612232130\nD)15-16 22-23 1500/2130\nE)TWY-EDGE-LGT FOR TWY L(BTN E9 AND A14),R(BTN E4 AND E9),U(BTN R\nAND S1),R(FM SPOT 39 TO SPOT 41),ENGINE RUN UP AREA U/S\nDUE TO MAINT)",
-   "seen": ""
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3393/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-15T15:00",
-   "to": "2026-12-29T21:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 06R/24L CLSD DUE TO CONST",
-   "full": "(B3393/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612151500 C)2612292130\nD)15-16 18 22-23 25 29 1500/2130\nE)RWY 06R/24L CLSD DUE TO CONST)",
    "seen": ""
   },
   {
@@ -270,6 +258,18 @@
    "e": "STOP-BAR-LGT FOR B1 THRU B14 U/S RMK: REF AIP SUP 247/26 ITEM TWY:2",
    "full": "(B3438/26 NOTAMR B3181/26\nQ)RJJJ/QLRAS/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612150548 C)2612231459\nE)STOP-BAR-LGT FOR B1 THRU B14 U/S\nRMK: REF AIP SUP 247/26 ITEM TWY:2)",
    "seen": "2026-12-15T07:46Z"
+  },
+  {
+   "loc": "RJBB",
+   "no": "B3454/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-16T15:00",
+   "to": "2026-12-29T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 06R/24L CLSD DUE TO CONST",
+   "full": "(B3454/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612161500 C)2612292130\nD)16 18 22-23 25 29 1500/2130\nE)RWY 06R/24L CLSD DUE TO CONST)",
+   "seen": "2026-12-15T21:15Z"
   },
   {
    "loc": "RKPK",
@@ -549,6 +549,18 @@
   },
   {
    "loc": "VTBS",
+   "no": "A5014/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-15T19:10",
+   "to": "2026-12-15T23:30",
+   "est": false,
+   "d": "",
+   "e": "ILS RWY 02R/20L U/S",
+   "full": "(A5014/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612151910 C) 2612152330\nE) ILS RWY 02R/20L U/S)",
+   "seen": "2026-12-15T21:15Z"
+  },
+  {
+   "loc": "VTBS",
    "no": "C6832/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2026-11-23T06:45",
@@ -606,6 +618,18 @@
    "e": "RWY 01/19 CLSD DUE TO WIP",
    "full": "(C7275/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612162030 C) 2612192145\nD) 16 19 2030-2145\nE) RWY 01/19 CLSD DUE TO WIP)",
    "seen": "2026-12-15T07:46Z"
+  },
+  {
+   "loc": "VTBS",
+   "no": "C7293/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-15T19:10",
+   "to": "2026-12-15T23:30",
+   "est": false,
+   "d": "",
+   "e": "ILS RWY 02R/20L U/S",
+   "full": "(C7293/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612151910 C) 2612152330\nE) ILS RWY 02R/20L U/S)",
+   "seen": "2026-12-15T21:15Z"
   },
   {
    "loc": "VTBU",
