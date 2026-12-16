@@ -1,8 +1,10 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-16T20:38Z",
+ "updated": "2026-12-16T21:40Z",
  "locations": [
   "RKPK",
+  "RKTU",
+  "RKSS",
   "ZGGG",
   "ZGSZ",
   "VHHH",
@@ -28,30 +30,8 @@
   "WBSB"
  ],
  "ok": [
-  "RKPK",
-  "ZGGG",
-  "ZGSZ",
-  "VHHH",
-  "VMMC",
-  "VVCR",
-  "VVTS",
-  "VVDN",
-  "VVPB",
-  "VTBS",
-  "VTBD",
-  "VTBU",
-  "VTCC",
-  "VLVT",
-  "RPVM",
-  "RPSP",
-  "WADD",
-  "WADL",
-  "WARR",
-  "PGUM",
-  "PGSN",
-  "RJBB",
-  "WBKK",
-  "WBSB"
+  "RKSS",
+  "RKTU"
  ],
  "failed": [],
  "entries": [
@@ -270,6 +250,54 @@
    "e": "RWY 18L/36R CLSD DUE TO WIP",
    "full": "(A1844/26 NOTAMN\nQ)RKRR/QMRLC/IV/NBO/A/000/999/3511N12856E005\nA)RKPK B)2612171400 C)2612171600\nE)RWY 18L/36R CLSD DUE TO WIP)",
    "seen": ""
+  },
+  {
+   "loc": "RKSS",
+   "no": "A1768/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-03T14:00",
+   "to": "2027-01-16T20:00",
+   "est": false,
+   "d": "",
+   "e": "RWY 14R/32L CLSD DUE TO WIP",
+   "full": "(A1768/26 NOTAMN\nQ)RKRR/QMRLC/IV/NBO/A/000/999/3733N12648E005\nA)RKSS B)2612031400 C)2701162000\nD)1400-2000\nE)RWY 14R/32L CLSD DUE TO WIP)",
+   "seen": "2026-12-16T21:40Z"
+  },
+  {
+   "loc": "RKTU",
+   "no": "A1583/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-10-28T08:00",
+   "to": "2027-01-28T07:59",
+   "est": false,
+   "d": "",
+   "e": "RWY 06R/24L NOT AVBL FOR ACFT ICAO CODE LETTER E AND ABOVE DUE TO TWY PAVEMENT STRENGTH LIMITATION",
+   "full": "(A1583/26 NOTAMN\nQ)RKRR/QMRLH/IV/NBO/A/000/999/3643N12730E005\nA)RKTU B)2610280800 C)2701280759\nE)RWY 06R/24L NOT AVBL FOR ACFT ICAO CODE LETTER E AND ABOVE DUE TO\nTWY PAVEMENT STRENGTH LIMITATION)",
+   "seen": "2026-12-16T21:40Z"
+  },
+  {
+   "loc": "RKTU",
+   "no": "A1839/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-17T00:00",
+   "to": "2026-12-17T00:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 06L/24R CLSD DUE TO WIP",
+   "full": "(A1839/26 NOTAMN\nQ)RKRR/QMRLC/IV/NBO/A/000/999/3643N12730E005\nA)RKTU B)2612170000 C)2612170030\nE)RWY 06L/24R CLSD DUE TO WIP)",
+   "seen": "2026-12-16T21:40Z"
+  },
+  {
+   "loc": "RKTU",
+   "no": "A1840/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-17T00:00",
+   "to": "2026-12-17T00:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 06R/24L CLSD DUE TO WIP",
+   "full": "(A1840/26 NOTAMN\nQ)RKRR/QMRLC/IV/NBO/A/000/999/3643N12730E005\nA)RKTU B)2612170000 C)2612170030\nE)RWY 06R/24L CLSD DUE TO WIP)",
+   "seen": "2026-12-16T21:40Z"
   },
   {
    "loc": "RPSP",
