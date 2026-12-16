@@ -234,6 +234,18 @@
    "title": "CXR 공항 인근 해상 사격 훈련, 일부 공역 통제 (매일 0145-0930·1240-1420Z)",
    "body": "일시: 12/15-16 (NOTAM 매일 0145-0930Z, 1240-1420Z)\n내용: CXR 공항 인근 해상 사격 훈련으로 일부 공역 통제\n영향 노선: 12/16 BX103 (ICN/CXR 0750/1320Z) - ATC 관제 유도에 따라 해당 공역 우회 운항 예정, 별도 스케줄 및 항로 변경 불필요\n\nA4906/26 NOTAMN\nQ) VVHM/QWMLW/IV/BO/W/000/007/1157N10920E006\nA) VVHM B) 2612150145 C) 2612161420\nD) DAILY 0145-0930 1240-1420\nE) FRNG WILL TAKE PLACE WI: 115900N1091600E - 120130N1092400E - 115200N1092400E - 115600N1091600E - 115900N1091600E\nBRG: E NE (60 DEG - 85 DEG)\n- ALL FLIGHTS ARE PROHIBITED WITHIN THIS AREA.\nF) GND G) 700FT AMSL\n-OC CMT: THE AREA IS CENTERED AT VVCR 111/07NM. ATC WILL PROVIDE VECTORS TO AVOID THE AREA.\n(공지: 조X희)",
    "sid": "2612-cxr-a4906"
+  },
+  {
+   "type": "notice",
+   "title": "통합 NDB·Company RTE 변경 (2613 Cycle, 12/24 EFF): CXR/PUS J01R, PUS/CEB J11V 항로 변경, 12/17~23 매뉴얼 입력 주의",
+   "apts": [
+    "VVCR",
+    "RPVM"
+   ],
+   "date": "2026-12-16",
+   "to": "2026-12-31",
+   "body": "1. 적용 일정: 2613 Cycle (EFF '26.12.24)\n\n2. 통합 Company RTE\n- 항로 명칭: 현행 LJ 사용 명칭 적용. 대부분 J01, 일부 구간 별도 명칭\n  · CXR/PUS: J01R\n  · PUS/CEB: J11V\n  · CEB/PUS: J11R\n  (항로 명칭은 추후 3사 재협의 예정)\n- 등재 대상: 3사 정기노선, 노선별 왕복 각 1개 항로\n  ※ BX 미등재 노선: PUS/FSZ, PUS/TAK, PUS/KOJ, PUS/NGS\n- 노선별 주요 사항\n  · CXR/ICN: BX/LJ 출발 시간 차이로 대만 공역 내 항로 상이. 통합 NDB에 LJ 항로 등재로 BX 항로 별도 매뉴얼 입력 필요 (크루월드 공지 예정)\n  · PUS/CEB: LJ 단축 항로 등재 및 BX 항로 변경 예정\n    A582 SABIG B462 IPATA W25 BATAY → A582 POLIO IPATA W25 BATAY\n- 항로 표기: NDB = 구간+항로 명칭 (예: PUSCEBJ11V), 비행계획서 = 항로 명칭만 (예: J11V)\n\n3. 사전 로딩 일정 및 유의사항\n- 통합 NDB 사전 로딩: 12/17~23, 항공기별 순차 로딩\n- 로딩 시 항공기에 2612·2613 Cycle 함께 탑재. 현행 2612 Cycle은 기존 LJ 단독 NDB라 당사 Company Route가 등재되어 있지 않음\n- 따라서 2613 Cycle 발효 전까지 2612 Cycle로 운항하는 전 편은 승무원 항로 매뉴얼 입력 필요\n- 표준평가팀 크루월드 공지 및 비행계획서 HEADER - ADDITIONAL INFO 안내 문구 자동 입력 (12/16 16시부터)\n  * ADDITIONAL INFO\n  [ NDB 2613 (INTEGRATED NDB) PRE-LOAD (17-23 DEC) ]\n  - PRE-LOADING WILL BE CONDUCTED ON AIRCRAFT DURING THIS PERIOD.\n  - WHEN BOTH 2612 AND 2613 CYCLES ARE LOADED, BX COMPANY ROUTES MAY NOT BE AVAILABLE IN CYCLE 2612.\n  - IF BX COMPANY ROUTE IS NOT AVAILABLE, INPUT THE ROUTE MANUALLY.\n  - FOR DETAILS, REFER TO CREWORLD.\n(공지: 조X희)",
+   "sid": "2612-integrated-ndb-2613"
   }
  ]
 }
