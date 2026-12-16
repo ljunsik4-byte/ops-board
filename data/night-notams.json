@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-16T02:47Z",
+ "updated": "2026-12-16T07:56Z",
  "locations": [
   "RKPK",
   "ZGGG",
@@ -317,18 +317,6 @@
    "d": "",
    "e": "AP HR OF OPS CHANGED TO: 2200-1900.",
    "full": "(B5647/26 NOTAMN\nQ) RPHI/QFAAH/IV/BO /A /000/999/0934N12346E005\nA) RPSP B) 2610242200 C) 2701232359\nE) AP HR OF OPS CHANGED TO: 2200-1900.)",
-   "seen": ""
-  },
-  {
-   "loc": "RPSP",
-   "no": "B6574/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-14T05:30",
-   "to": "2026-12-16T07:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 03/21 CLSD DUE TO CONDUCT OF FRICTION TESTING.",
-   "full": "(B6574/26 NOTAMN\nQ) RPHI/QMRLC/IV/NBO/A /000/999/0934N12346E005\nA) RPSP B) 2612140530 C) 2612160730\nD) 0530-0730\nE) RWY 03/21 CLSD DUE TO CONDUCT OF FRICTION TESTING.)",
    "seen": ""
   },
   {
@@ -654,6 +642,18 @@
    "e": "EDGE LGT ON TAXIWAYS E2, E3, E7, G2 U/S.",
    "full": "(A4561/26 NOTAMN\nQ) VVHM/QLYAS/IV/M/A/000/999/1603N10812E005\nA) VVDN B) 2612010000 C) 2612292359 EST\nE) EDGE LGT ON TAXIWAYS E2, E3, E7, G2 U/S.)",
    "seen": ""
+  },
+  {
+   "loc": "VVPB",
+   "no": "A4976/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-16T17:00",
+   "to": "2026-12-24T16:59",
+   "est": false,
+   "d": "",
+   "e": "CLEANING AND FRICTION MEASUREMENT ON RWY 09/27 WHEN THERE ARE NO FLT OPS.",
+   "full": "(A4976/26 NOTAMN\nQ) VVHM/QMRHW/IV/NBO/A/000/999/1624N10742E005\nA) VVPB B) 2612161700 C) 2612241659\nE) CLEANING AND FRICTION MEASUREMENT ON RWY 09/27\nWHEN THERE ARE NO FLT OPS.)",
+   "seen": "2026-12-16T07:56Z"
   },
   {
    "loc": "WADL",
