@@ -13,6 +13,10 @@ on:
     - cron: "47 12 * * *"
   workflow_dispatch:
     inputs:
+      only:
+        description: "이 공항만 수집(쉼표 구분, 예: RKSS,RKTU). 비우면 전체"
+        required: false
+        default: ""
       probe:
         description: "접속 확인만 할 공항(예: RKPK). 비우면 전체 수집"
         required: false
@@ -32,6 +36,7 @@ jobs:
       - run: python scripts/collect_night.py
         env:
           PROBE: ${{ github.event.inputs.probe }}
+          ONLY: ${{ github.event.inputs.only }}
           # 예약 실행이 빠질 때를 대비한 47분 예비 실행: 최근 90분 안에 이미 수집했으면 건너뜀
           SKIP_IF_RECENT: ${{ github.event_name == 'schedule' && '90' || '' }}
       - name: Commit if changed

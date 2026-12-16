@@ -100,12 +100,14 @@ def main():
         except Exception:
             pass
     locs = [x.upper().strip() for x in json.load(open(LOC_FILE)).get("locations", []) if x.strip()]
+    # ONLY: 새로 추가한 공항만 수집(나머지는 이전 결과 유지) → AIM 연속 호출 최소화
+    only = [x.strip().upper() for x in os.environ.get("ONLY", "").split(",") if x.strip()]
     try:
         prev = json.load(open(OUT_FILE))
     except Exception:
         prev = {}
     got, ok, fail, t0 = [], [], [], time.time()
-    for loc in locs:
+    for loc in (only or locs):
         if time.time() - t0 > 20 * 60:
             fail.append("%s: 시간 부족으로 이번엔 건너뜀" % loc)
             continue
