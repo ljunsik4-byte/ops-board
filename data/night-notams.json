@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-15T21:15Z",
+ "updated": "2026-12-16T02:47Z",
  "locations": [
   "RKPK",
   "ZGGG",
@@ -90,18 +90,6 @@
    "e": "GSN NAV ILS RWY 07 U/S",
    "full": "(A0440/26 NOTAMN\nQ) PGZU/QICAS////000/999/1507N14543E005\nA) PGSN\nB) 2612072252\nC) 2612312359\nE) GSN NAV ILS RWY 07 U/S\n)",
    "seen": ""
-  },
-  {
-   "loc": "PGUM",
-   "no": "A1626/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-15T21:00",
-   "to": "2026-12-16T00:01",
-   "est": false,
-   "d": "",
-   "e": "RWY 06R ALS U/S",
-   "full": "(A1626/26 NOTAMN\nQ) PGZU/QMRLC////000/999/1329N14447E005\nA) PGUM\nB) 2612152100\nC) 2612160001\nE) RWY 06R ALS U/S\n)",
-   "seen": "2026-12-15T07:46Z"
   },
   {
    "loc": "RJBB",
@@ -441,18 +429,6 @@
   },
   {
    "loc": "VTBD",
-   "no": "A4919/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-09T16:00",
-   "to": "2026-12-15T22:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 03L/21R CLSD DUE TO WIP",
-   "full": "(A4919/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2612091600 C) 2612152200\nD) 09 10 11 14 15 1600-2200\nE) RWY 03L/21R CLSD DUE TO WIP)",
-   "seen": ""
-  },
-  {
-   "loc": "VTBD",
    "no": "A4998/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2026-12-16T16:00",
@@ -462,18 +438,6 @@
    "e": "RWY 03R/21L CLSD DUE TO WIP",
    "full": "(A4998/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2612161600 C) 2612232200\nD) 16 17 20 22 23 1600-2200\nE) RWY 03R/21L CLSD DUE TO WIP)",
    "seen": "2026-12-15T07:46Z"
-  },
-  {
-   "loc": "VTBD",
-   "no": "C7160/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-09T16:00",
-   "to": "2026-12-15T22:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 03L/21R CLSD DUE TO WIP",
-   "full": "(C7160/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2612091600 C) 2612152200\nD) 09 10 11 14 15 1600-2200\nE) RWY 03L/21R CLSD DUE TO WIP)",
-   "seen": ""
   },
   {
    "loc": "VTBD",
@@ -549,18 +513,6 @@
   },
   {
    "loc": "VTBS",
-   "no": "A5014/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T19:10",
-   "to": "2026-12-15T23:30",
-   "est": false,
-   "d": "",
-   "e": "ILS RWY 02R/20L U/S",
-   "full": "(A5014/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612151910 C) 2612152330\nE) ILS RWY 02R/20L U/S)",
-   "seen": "2026-12-15T21:15Z"
-  },
-  {
-   "loc": "VTBS",
    "no": "C6832/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2026-11-23T06:45",
@@ -618,18 +570,6 @@
    "e": "RWY 01/19 CLSD DUE TO WIP",
    "full": "(C7275/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612162030 C) 2612192145\nD) 16 19 2030-2145\nE) RWY 01/19 CLSD DUE TO WIP)",
    "seen": "2026-12-15T07:46Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "C7293/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T19:10",
-   "to": "2026-12-15T23:30",
-   "est": false,
-   "d": "",
-   "e": "ILS RWY 02R/20L U/S",
-   "full": "(C7293/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612151910 C) 2612152330\nE) ILS RWY 02R/20L U/S)",
-   "seen": "2026-12-15T21:15Z"
   },
   {
    "loc": "VTBU",
@@ -810,54 +750,6 @@
    "e": "WIP UPGRADING OF E4 AND E5 TWY NEAR RWY.",
    "full": "(A1102/26 NOTAMN\nQ)WBFC/QMRHW/IV/NBO/A/000/999/0457N11456E005\nA)WBSB B)2612051700 C)2702282200\nD)DLY 1700-2200\nE)WIP UPGRADING OF E4 AND E5 TWY NEAR RWY.)",
    "seen": ""
-  },
-  {
-   "loc": "ZGGG",
-   "no": "G5530/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T21:00",
-   "to": "2026-12-15T23:59",
-   "est": false,
-   "d": "",
-   "e": "RWY03 ILS U/S DUE TO FLTCK.",
-   "full": "(G5530/26 NOTAMN\nQ)ZGZU/QICCT/I/NBO/A/000/999/2323N11320E005\nA)ZGGG B)2612152100 C)2612152359\nE) RWY03 ILS U/S DUE TO FLTCK.\n)",
-   "seen": "2026-12-15T07:46Z"
-  },
-  {
-   "loc": "ZGGG",
-   "no": "G5531/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T21:00",
-   "to": "2026-12-15T23:59",
-   "est": false,
-   "d": "",
-   "e": "RWY03 DME 'IYW' CH50Y U/S DUE TO FLTCK.",
-   "full": "(G5531/26 NOTAMN\nQ)ZGZU/QIDCT/I/NBO/A/000/999/2324N11319E005\nA)ZGGG B)2612152100 C)2612152359\nE) RWY03 DME 'IYW' CH50Y U/S DUE TO FLTCK.\n)",
-   "seen": "2026-12-15T07:46Z"
-  },
-  {
-   "loc": "ZGGG",
-   "no": "G5532/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T21:00",
-   "to": "2026-12-15T23:59",
-   "est": false,
-   "d": "",
-   "e": "RWY20R ILS U/S DUE TO FLTCK.",
-   "full": "(G5532/26 NOTAMN\nQ)ZGZU/QICCT/I/NBO/A/000/999/2323N11319E005\nA)ZGGG B)2612152100 C)2612152359\nE) RWY20R ILS U/S DUE TO FLTCK.\n)",
-   "seen": "2026-12-15T07:46Z"
-  },
-  {
-   "loc": "ZGGG",
-   "no": "G5533/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-15T21:00",
-   "to": "2026-12-15T23:59",
-   "est": false,
-   "d": "",
-   "e": "RWY20R DME 'IAA' CH44Y U/S DUE TO FLTCK.",
-   "full": "(G5533/26 NOTAMN\nQ)ZGZU/QIDCT/I/NBO/A/000/999/2324N11319E005\nA)ZGGG B)2612152100 C)2612152359\nE) RWY20R DME 'IAA' CH44Y U/S DUE TO FLTCK.\n)",
-   "seen": "2026-12-15T07:46Z"
   },
   {
    "loc": "ZGGG",
