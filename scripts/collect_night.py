@@ -130,7 +130,8 @@ def main():
     out = {"source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색", "updated": (nowiso + "Z") if ok else prev.get("updated", ""),
            "locations": locs, "ok": ok, "failed": fail, "entries": uniq}
     strip = lambda d: json.dumps({k: v for k, v in d.items() if k != "updated"}, sort_keys=True, ensure_ascii=False)
-    if strip(out) != strip(prev) or not os.path.exists(OUT_FILE) or (ok and prev.get("updated", "")[:10] != out["updated"][:10]):
+    # 수집에 성공하면 내용이 같아도 updated(최근 수집 시각)를 갱신 → 대시보드 시각 정확, 47분 예비 실행이 건너뜀(AIM 연속 호출 차단 방지)
+    if strip(out) != strip(prev) or not os.path.exists(OUT_FILE) or (ok and prev.get("updated", "") != out["updated"]):
         json.dump(out, open(OUT_FILE, "w"), ensure_ascii=False, indent=1)
     print("ok", len(ok), "failed", len(fail), "entries", len(uniq))
     for f in fail:
