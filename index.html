@@ -56,6 +56,14 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .nav[aria-current="true"]{background:var(--panel);color:var(--fg);box-shadow:var(--shadow),0 0 0 1px var(--line)}
 .nav .cnt{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--faint)}
 .nav .cnt.red{color:var(--red);font-weight:600}
+.nav.ext{text-decoration:none}.nav.ext .ext-i{margin-left:auto;font-size:12px;color:var(--faint)}
+.snowbox{display:grid;gap:8px;margin-bottom:16px}.snowbox textarea{width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);resize:vertical}
+.snowbtns{display:flex;gap:8px}.snowhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:16px;margin:4px 0 12px}.snowhd span{color:var(--muted);font-size:13.5px}
+.snowwarn{background:var(--red-soft);color:var(--red);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13.5px}
+.snowrw{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--panel)}.snowrt{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.snowrt span{color:var(--muted);font-size:13px}
+.snowtb{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px;table-layout:fixed}.snowtb tr>:first-child{width:110px}.snowtb th,.snowtb td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line-soft);vertical-align:top}.snowtb thead th{color:var(--muted);font-weight:600;font-size:12.5px}.snowtb tbody th{white-space:nowrap;color:var(--muted);font-weight:600}
+.cc{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;font-weight:700;color:#fff;background:#6b7280}.cc6,.cc5{background:#16a34a}.cc4{background:#65a30d}.cc3{background:#ca8a04}.cc2{background:#ea580c}.cc1,.cc0{background:#dc2626}
+.snowsa{display:grid;gap:8px;margin-top:6px}.snowsa h3{margin:6px 0 2px;font-size:14.5px}.snowsa div{display:grid;gap:2px;border-bottom:1px solid var(--line-soft);padding-bottom:6px}.snowsa b{font-size:13px}.snowsa span{font-size:13.5px}
 .side-foot{margin-top:auto;display:grid;gap:10px;padding-top:12px}
 .tipcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
 .tipcard b{display:block;color:var(--fg);font-size:13px;margin-bottom:2px}
@@ -1097,6 +1105,8 @@ const IC={
   aip:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 16h7"/>',
   irreg:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  snow:'<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
+  link:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 2.9 2.5 3.3 5.2"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.7M12 17v.3"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -1106,7 +1116,7 @@ const IC={
 const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const MENU_INFO={
   home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],plan:["Flight planning","Flight planning · NOTAM·공지"],
-  aip:["AIP","AIP · AIRAC 변경사항"],sys:["System","System · 시스템"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
+  aip:["AIP","AIP · AIRAC 변경사항"],sys:["System","System · 시스템"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],snow:["SNOWTAM 디코드","SNOWTAM 디코드 · 일본"],settings:["Settings","Settings"],help:["도움말","도움말"]
 };
 function counts(){
   const todos=entries("todo").filter(e=>!e.done),late=todos.filter(e=>e.due&&dday(e.due)<0).length;
@@ -1124,6 +1134,7 @@ function renderSide(){
     nav("home","Dashboard")+
     '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",c.irrOpen,false)+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
+    '<div class="grp">Tools</div>'+nav("snow","일본 SNOWTAM 디코드")+'<a class="nav ext" href="https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8" target="_blank" rel="noopener" id="trackerlink">'+ic("link")+'<span>인물 트래커</span><span class="ext-i" aria-hidden="true">↗</span></a>'+
     '<div class="side-foot"><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
 }
@@ -1161,6 +1172,8 @@ function renderShell(){
   }else if(m==="memo"){
     h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div>'+
       '<div class="conv"><label>kg<input id="conv-kg" inputmode="decimal" autocomplete="off" placeholder="0"></label><span aria-hidden="true">⇄</span><label>lbs<input id="conv-lb" inputmode="decimal" autocomplete="off" placeholder="0"></label><span class="hint">1 kg = 2.20462 lbs</span></div><div id="body"></div>';
+  }else if(m==="snow"){
+    h='<div class="head"><div><h1>일본 SNOWTAM 디코드</h1><p>일본 공항 SNOWTAM(ICAO GRF 형식) 원문을 붙여 넣으면 활주로별 RWYCC·덮인 비율·깊이·표면 상태와 상황 정보를 한글로 풀어 줍니다. 입력한 원문은 저장하지 않습니다.</p></div></div><div id="body"></div>';
   }else if(m==="settings"){
     h='<div class="head"><div><h1>Settings</h1><p>Flight planning의 노선 필터를 관리합니다.</p></div></div><div id="body"></div>';
   }else{
@@ -1317,6 +1330,46 @@ async function importEntries(list){
   else{add.forEach((a,i)=>ENTRIES.push(Object.assign({},a.o,{id:"e"+Date.now()+"-"+i,type:a.type,by:"local",at:Date.now()})));if(!LS.set("airac-entries",ENTRIES))throw {code:"local"};render()}
   return add.length;
 }
+/* 일본 SNOWTAM 디코드 (ICAO GRF 형식, 2021-11 이후) — 붙여 넣은 원문을 한글로 풀이. 저장하지 않음 */
+const SNOW_EX="SWRJ0123 RJCC 12160530\n(SNOWTAM 0123\nA) RJCC\nB) 12160530 C) 01R D) 3/3/2 E) 100/100/100 F) 03/04/06 G) DRY SNOW ON TOP OF COMPACTED SNOW/DRY SNOW ON TOP OF COMPACTED SNOW/WET SNOW H) 45\nB) 12160530 C) 01L D) 5/5/5 E) 25/25/50 F) NR/NR/NR G) WET/WET/SLUSH H) 60\nI) RWY 01L REDUCED TO 2700\nL) RWY 01R CHEMICALLY TREATED\nM) RWY 01R SNOWBANK L 20 FM CL\nP) TWY B POOR\nR) APRON NORTH POOR\nT) RWY 01R WIDTH CLEARED 45M.)";
+const SNOW_CC={6:["DRY","건조"],5:["GOOD","양호"],4:["GOOD TO MEDIUM","양호~보통"],3:["MEDIUM","보통"],2:["MEDIUM TO POOR","보통~불량"],1:["POOR","불량"],0:["LESS THAN POOR","매우 불량 · 운항 불가 수준"]};
+const SNOW_G={"DRY":"건조","WET":"젖음","STANDING WATER":"고인 물","SLUSH":"슬러시","DRY SNOW":"마른 눈","WET SNOW":"젖은 눈","COMPACTED SNOW":"다져진 눈","ICE":"얼음","WET ICE":"젖은 얼음","FROST":"서리","WATER ON TOP OF COMPACTED SNOW":"다져진 눈 위 물","DRY SNOW ON TOP OF COMPACTED SNOW":"다져진 눈 위 마른 눈","WET SNOW ON TOP OF COMPACTED SNOW":"다져진 눈 위 젖은 눈","DRY SNOW ON TOP OF ICE":"얼음 위 마른 눈","WET SNOW ON TOP OF ICE":"얼음 위 젖은 눈","SPECIALLY PREPARED WINTER RUNWAY":"동계 특수 처리 활주로","NR":"보고 없음"};
+const SNOW_SA={I:"활주로 길이 감소",J:"날리는 눈(DRIFTING SNOW)",K:"모래 살포(LOOSE SAND)",L:"화학 처리(제설제)",M:"활주로 위 눈더미",N:"유도로 위 눈더미",O:"활주로 인접 눈더미",P:"유도로 상태",R:"계류장 상태",S:"측정 마찰계수",T:"평문 비고"};
+const SNOW_W=[[/\bREDUCED TO\b/g,"→ 사용 가능 길이"],[/\bCHEMICALLY TREATED\b/g,"화학 처리됨"],[/\bSNOWBANKS?\b/g,"눈더미"],[/\bFM CL\b/g,"(중심선에서 m)"],[/\bADJ\b/g,"인접"],[/\bPOOR\b/g,"불량"],[/\bTWY\b/g,"유도로"],[/\bAPRON\b/g,"계류장"],[/\bLOOSE SAND\b/g,"모래"],[/\bDRIFTING SNOW\b/g,"날리는 눈"]];
+function snowT(s){/* MMDDHHMM UTC → 12/16 05:30Z (14:30 KST) */const m=String(s||"").match(/^(\d{2})(\d{2})(\d{2})(\d{2})$/);if(!m)return s||"";const y=new Date().getUTCFullYear(),d=new Date(Date.UTC(y,+m[1]-1,+m[2],+m[3],+m[4])),k=new Date(d.getTime()+9*3600e3);
+  return (+m[1])+"/"+(+m[2])+" "+m[3]+":"+m[4]+"Z ("+(k.getUTCMonth()+1!==+m[1]||k.getUTCDate()!==+m[2]?(k.getUTCMonth()+1)+"/"+k.getUTCDate()+" ":"")+String(k.getUTCHours()).padStart(2,"0")+":"+String(k.getUTCMinutes()).padStart(2,"0")+" KST)"}
+function snowParse(raw){
+  const s=String(raw||"").toUpperCase().replace(/\r/g,"").replace(/\(\s*(?=SNOWTAM)/,"").replace(/\)\s*$/,"");const r={no:"",loc:"",rwys:[],sa:[],warn:[]};
+  const h=s.match(/SNOWTAM\s+(\d{1,4})/)||s.match(/\bSW[A-Z]{2}(\d{4})\b/);if(h)r.no=h[1];
+  const toks=[...s.matchAll(/(?:^|[\s\n])([A-T])\)\s*/g)];
+  if(!toks.length){r.warn.push("A) B) C) 같은 항목 기호를 찾지 못했습니다. SNOWTAM 원문을 그대로 붙여 넣어 주세요.");return r}
+  let cur=null;
+  toks.forEach((t,i)=>{const k=t[1],v=s.slice(t.index+t[0].length,i+1<toks.length?toks[i+1].index:s.length).replace(/\s+/g," ").trim();
+    if(k==="A"){r.loc=v.split(" ")[0];return}
+    if(k==="B"){cur={B:v};r.rwys.push(cur);return}
+    if("CDEFGH".includes(k)){if(!cur){cur={};r.rwys.push(cur)}cur[k]=v;return}
+    r.sa.push([k,v])});
+  r.rwys.forEach(w=>{if(!w.D)r.warn.push("RWY "+(w.C||"?")+": D)(RWYCC)가 없습니다.")});
+  return r}
+function snowSplit(v){const p=String(v||"").split("/").map(x=>x.trim());return p.length===3?p:[v||"",v||"",v||""].map(x=>x.trim())}
+function snowHTML(raw){
+  if(!String(raw||"").trim())return '<p class="hint">위 칸에 SNOWTAM 원문을 붙여 넣으면 바로 풀이합니다. "예시 넣기"로 모양을 확인할 수 있습니다.</p>';
+  const r=snowParse(raw),apt=r.loc?(r.loc+(ICAO2IATA[r.loc]?" ("+ICAO2IATA[r.loc]+")":"")):"공항 미상";
+  let h='<div class="snowhd"><b>'+esc(apt)+'</b>'+(r.no?'<span>SNOWTAM '+esc(r.no)+'</span>':'')+(r.loc&&!/^RJ|^RO/.test(r.loc)?'<span class="pill late">일본 공항 아님</span>':'')+'</div>';
+  if(r.warn.length)h+='<div class="snowwarn">'+r.warn.map(esc).join("<br>")+'</div>';
+  r.rwys.forEach(w=>{const D=snowSplit(w.D),E=snowSplit(w.E),F=snowSplit(w.F),G=snowSplit(w.G),min=Math.min(...D.map(x=>/^\d$/.test(x)?+x:9));
+    h+='<div class="snowrw"><div class="snowrt"><b>RWY '+esc(w.C||"?")+'</b><span>관측 '+esc(snowT(w.B))+'</span>'+(w.H?'<span>RWYCC 적용 폭 '+esc(w.H)+' m</span>':'')+(min<=2?'<span class="pill late">RWYCC '+min+' 주의</span>':'')+'</div>'+
+      '<div class="scroll"><table class="snowtb"><thead><tr><th></th><th>첫 1/3</th><th>가운데 1/3</th><th>마지막 1/3</th></tr></thead><tbody>'+
+      '<tr><th>D) RWYCC</th>'+D.map(x=>{const c=SNOW_CC[x];return '<td><span class="cc cc'+(c?x:"n")+'">'+esc(x||"-")+'</span> '+(c?esc(c[1]):"")+'</td>'}).join("")+'</tr>'+
+      '<tr><th>E) 덮인 비율</th>'+E.map(x=>'<td>'+(x==="NR"?"보고 없음(10% 미만 등)":/^\d+$/.test(x)?esc(x)+"%":esc(x||"-"))+'</td>').join("")+'</tr>'+
+      '<tr><th>F) 깊이</th>'+F.map(x=>'<td>'+(x==="NR"?"보고 없음":/^\d+$/.test(x)?(+x)+" mm":esc(x||"-"))+'</td>').join("")+'</tr>'+
+      '<tr><th>G) 표면 상태</th>'+G.map(x=>'<td>'+esc(SNOW_G[x]||x||"-")+(SNOW_G[x]&&x!=="NR"?'<br><span class="hint">'+esc(x)+'</span>':'')+'</td>').join("")+'</tr>'+
+      '</tbody></table></div></div>'});
+  if(r.rwys.length)h+='<p class="hint">1/3 구간은 C)에 적힌 활주로 시단부터 순서입니다. 반대 방향으로 쓰면 거꾸로 읽습니다.</p>';
+  if(r.sa.length)h+='<div class="snowsa"><h3>상황 정보</h3>'+r.sa.map(([k,v])=>{let ko=v;SNOW_W.forEach(([a,b])=>{ko=ko.replace(a,b)});return '<div><b>'+k+') '+esc(SNOW_SA[k]||"")+'</b><span>'+esc(v)+'</span>'+(ko!==v?'<span class="hint">'+esc(ko)+'</span>':'')+'</div>'}).join("")+'</div>';
+  return h}
+function renderSnowBody(){const b=$("#body");if(!b)return;if(!$("#snowin")){b.innerHTML='<div class="snowbox"><textarea id="snowin" rows="9" spellcheck="false" placeholder="SNOWTAM 원문 붙여 넣기 (예: SWRJ0123 RJCC … A) RJCC B) … C) 01R D) 5/5/5 …)">'+esc(state.snowRaw||"")+'</textarea><div class="snowbtns"><button class="btn ghost" type="button" id="snowex">예시 넣기</button><button class="btn ghost" type="button" id="snowclr">지우기</button></div></div><div id="snowout"></div>'}
+  $("#snowout").innerHTML=snowHTML(state.snowRaw||"")}
 function renderHelp(){
   $("#body").innerHTML='<div class="help"><h3>로직 규칙</h3><p>이 사이트가 항목을 어떻게 분류하고 대시보드에 보여 주는지 정리한 문서입니다. 로직이 바뀔 때마다 갱신합니다. <a href="https://github.com/ljunsik4-byte/ops-board/blob/main/LOGIC_RULES.md" target="_blank" rel="noopener">로직 규칙 문서 열기</a></p><h3>메뉴</h3><p>Do list는 마감 업무, Flight planning은 메일로 받은 NOTAM·공지사항·교체공항(검색 시 세 가지 모두에서 찾음), AIP는 AIRAC 변경사항, Abnormal은 비정상 운항 기록과 대응 절차입니다. 표의 줄을 더블 클릭하면 내용을 크게 봅니다.</p>'+
     '<h3>다음 AIRAC 차수 추가</h3><p>결재문서 "AIRAC YYMM CYCLE 국내외 변경사항"의 표를 캡처해 AIP 관리 프로젝트에 올리고 "2701 추가해줘"처럼 말씀해 주세요. 1건 단위로 정리해 AIP에 새 차수로 추가합니다. 빨간 "판독 확인"은 캡처 화질 때문에 추정한 부분입니다.</p>'+
@@ -1332,7 +1385,7 @@ function render(){
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
   const m=state.menu;
   if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
-  else if(m==="irreg")renderIrregBody();else if(m==="sys")renderSysBody();else if(m==="memo")renderMemoBody();else if(m==="settings")renderSettings();else renderHelp();
+  else if(m==="irreg")renderIrregBody();else if(m==="sys")renderSysBody();else if(m==="memo")renderMemoBody();else if(m==="settings")renderSettings();else if(m==="snow")renderSnowBody();else renderHelp();
 }
 function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
   const meta=[e.owner==="__sys__"?"System":TYPES[e.type],e.no,e.date&&fmtD(e.date),(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"")),e.due&&"마감 "+fmtD(e.due),e.owner].filter(Boolean);
@@ -1348,7 +1401,7 @@ function keep(fn){
 }
 
 /* ===== 이벤트 ===== */
-const MENU_IDS=["home","todo","plan","aip","sys","irreg","settings","help"];
+const MENU_IDS=["home","todo","plan","aip","sys","irreg","settings","help","snow"];
 /* 화면 이동마다 브라우저 기록에 남겨 뒤로 가기·Backspace로 이전 화면(메뉴·탭·검색어)으로 돌아감 */
 function snap(){return {menu:state.menu,sysView:state.sysView,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
 function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}}
@@ -1368,6 +1421,7 @@ function init(){
   $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
   $("#view").addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#rtbl"))RT_DIRTY=true;
     if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
+    if(e.target.id==="snowin"){state.snowRaw=e.target.value;const o=$("#snowout");if(o)o.innerHTML=snowHTML(state.snowRaw);return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
@@ -1427,6 +1481,7 @@ function init(){
     if(t.dataset.anew){const rec="new:"+t.dataset.anew;t.disabled=true;
       try{if(!(COMMENTS[rec]||[]).length){if(MODE==="supa")await supaComment(rec,"신규 확인");else if(MODE==="local"){COMMENTS[rec]=[{id:"c"+Date.now(),text:"신규 확인",uid:"local",at:Date.now()}];LS.set("airac-comments",COMMENTS)}else if(db)await db.collection("comments").add({rec,text:"신규 확인",uid:myId||"",at:Date.now()})}}
       catch(err){}render();return}
+    if(t.id==="snowex"||t.id==="snowclr"){state.snowRaw=t.id==="snowex"?SNOW_EX:"";const i=$("#snowin");if(i)i.value=state.snowRaw;$("#snowout").innerHTML=snowHTML(state.snowRaw);return}
     if(t.dataset.aack){const rec="ack:"+t.dataset.aack,cur=COMMENTS[rec]||[];t.disabled=true;
       try{if(cur.length){for(const c of cur){if(MODE==="supa")await supaCommentDel(c.id);else if(MODE==="local"){delete COMMENTS[rec];LS.set("airac-comments",COMMENTS)}else if(db)await db.doc("comments/"+c.id).delete()}}
         else{if(MODE==="supa")await supaComment(rec,"숙지함");else if(MODE==="local"){COMMENTS[rec]=[{id:"c"+Date.now(),text:"숙지함",uid:"local",at:Date.now()}];LS.set("airac-comments",COMMENTS)}else if(db)await db.collection("comments").add({rec,text:"숙지함",uid:myId||"",at:Date.now()})}}
