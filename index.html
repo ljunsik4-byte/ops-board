@@ -896,6 +896,8 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
       Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
   const nseen=new Set();nightItems().forEach(x=>{const k=x.box+"|"+x.e.id;if(nseen.has(k))return;nseen.add(k);(A[x.box]=A[x.box]||[]).push(x.e)});
+  /* 2026-12-17 사용자 요청: 교체공항 관련(교체공항 칸에서 온 항목, 교체공항 탭 항목)은 칸 맨 아래로. 나머지 순서는 그대로 */
+  const isAlt=e=>!!e._via||e.type==="altn";Object.keys(A).forEach(b=>{A[b]=A[b].filter(e=>!isAlt(e)).concat(A[b].filter(isAlt))});
   const order=c=>(BS.has(c)?BASES.indexOf(c):onA.has(c)?5:9);
   const apts=Object.keys(A).sort((a,b)=>order(a)-order(b)||(ICAO2IATA[a]||a).localeCompare(ICAO2IATA[b]||b)).map(c=>{const a=(typeof APT!=="undefined"&&APT[c])||{};
     const rs=on.filter(r=>r.dep===c||r.arr===c).map(r=>r.name);
