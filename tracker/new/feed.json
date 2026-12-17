@@ -1,0 +1,144 @@
+{
+ "updated": "2026-12-18T08:00:00+09:00",
+ "runs": [
+  {
+   "date": "2026-12-18",
+   "at": "2026-12-18T08:00:00+09:00",
+   "note": "아침 정기 확인은 웹 검색만 했고, 이어서 PC에서 유튜브 채널 4곳을 확인했어요. 식스시그마와 비즈까페는 이미 넣은 것 말고 새 영상이 없어요. 아비트라리는 영상이 많아 12/16 오후 이전 것까지는 보이지 않았어요.",
+   "sources": [
+    "아비트라리",
+    "식스시그마",
+    "동인도회사",
+    "비즈까페",
+    "웹 검색"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "3i_5kCL7l0g",
+   "found": "2026-12-18",
+   "person": "일론 머스크",
+   "title": "세상이 게임이면 여기가 꿀잼",
+   "channel": "아비트라리",
+   "published": "2026-12-17",
+   "kind": "클립",
+   "url": "https://youtu.be/3i_5kCL7l0g",
+   "status": "added"
+  },
+  {
+   "id": "JsDKqmR9Ons",
+   "found": "2026-12-18",
+   "person": "일론 머스크",
+   "title": "니 뇌는 이미 통 속에 있음",
+   "channel": "아비트라리",
+   "published": "2026-12-17",
+   "kind": "클립",
+   "url": "https://youtu.be/JsDKqmR9Ons",
+   "status": "added"
+  },
+  {
+   "id": "FFv5lfuYVAc",
+   "found": "2026-12-18",
+   "person": "일론 머스크",
+   "title": "AI를 신으로 모시는 종교",
+   "channel": "아비트라리",
+   "published": "2026-12-16",
+   "kind": "클립",
+   "url": "https://youtu.be/FFv5lfuYVAc",
+   "status": "added"
+  },
+  {
+   "id": "fFOCNJQ6HU8",
+   "found": "2026-12-18",
+   "person": "다리오 아모데이",
+   "title": "적이랑도 손잡는 이유",
+   "channel": "아비트라리",
+   "published": "2026-12-16",
+   "kind": "클립",
+   "url": "https://youtu.be/fFOCNJQ6HU8",
+   "status": "skip",
+   "gist": "12월 13일 아모데이 인터뷰와 같은 발언이라 건너뜀"
+  },
+  {
+   "id": "-mqOSch84V8",
+   "found": "2026-12-18",
+   "person": "다리오 아모데이",
+   "title": "나락가는 회사 보고 배운 것",
+   "channel": "아비트라리",
+   "published": "2026-12-16",
+   "kind": "클립",
+   "url": "https://youtu.be/-mqOSch84V8",
+   "status": "skip",
+   "gist": "12월 13일 아모데이 인터뷰와 같은 발언이라 건너뜀"
+  },
+  {
+   "id": "yNg3fPifjZ0",
+   "found": "2026-12-18",
+   "person": "샘 올트먼",
+   "title": "일자리 하락은 언젠가 온다",
+   "channel": "동인도회사",
+   "published": "2026-12-16",
+   "kind": "영상",
+   "url": "https://youtu.be/yNg3fPifjZ0",
+   "status": "added"
+  },
+  {
+   "id": "GvMZMPfSYKM",
+   "found": "2026-12-18",
+   "person": "일론 머스크",
+   "title": "내년 지구 어디서나 비감독 FSD 장담",
+   "channel": "동인도회사",
+   "published": "2026-12-15",
+   "kind": "영상",
+   "url": "https://youtu.be/GvMZMPfSYKM",
+   "status": "added"
+  },
+  {
+   "id": "Pfy9EA_66xo",
+   "found": "2026-12-18",
+   "person": "젠슨 황",
+   "title": "엔비디아 칩 임대 전환… 청문회에서 꺼낸 계산",
+   "channel": "동인도회사",
+   "published": "2026-12-15",
+   "kind": "영상",
+   "url": "https://youtu.be/Pfy9EA_66xo",
+   "status": "skip",
+   "gist": "젠슨 황 본인 발언 없이 기자·애널리스트 해설만 있어 건너뜀"
+  },
+  {
+   "id": "NWcEuR354sY",
+   "found": "2026-12-18",
+   "person": "다리오 아모데이",
+   "title": "정말 믿을 수 없는 상대도 있다",
+   "channel": "동인도회사",
+   "published": "2026-12-15",
+   "kind": "영상",
+   "url": "https://youtu.be/NWcEuR354sY",
+   "status": "skip",
+   "gist": "12월 13일 아모데이 인터뷰(TIME)와 같은 영상이라 건너뜀"
+  },
+  {
+   "id": "altman-a16z-1206",
+   "found": "2026-12-18",
+   "person": "샘 올트먼",
+   "title": "a16z 팟캐스트 \"특이점 전야\"",
+   "channel": "a16z 팟캐스트",
+   "published": "2026-12-06",
+   "kind": "팟캐스트",
+   "url": "https://podcasts.apple.com/us/podcast/sam-altman-were-on-the-eve-of-the-singularity/id842818711?i=1000805992589",
+   "status": "added"
+  },
+  {
+   "id": "kaifulee-euronews-1212",
+   "found": "2026-12-18",
+   "person": "카이푸 리",
+   "title": "Euronews 인터뷰: 두 AI 강대국에만 집착하지 말라",
+   "channel": "Euronews",
+   "published": "2026-12-12",
+   "kind": "기사",
+   "url": "https://www.euronews.com/2026/12/12/stop-being-obsessed-with-the-two-ai-superpowers-says-former-google-china-president",
+   "status": "added"
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새 인터뷰 알림</title>
+<meta name="claude:search" content="팔로업하는 인물들의 새 인터뷰와 영상을 매일 아침 모아 보여 주는 어두운 화면의 알림 목록입니다. 확인한 날짜별로 영상 제목, 인물, 채널, 공개일과 링크를 보고, 인물과 상태로 걸러 보며, 트래커에 넣을 것을 골라 링크를 복사합니다. 받은편지함이나 새 글 피드와 비슷한 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--panel:#161b23;--card:#1b212b;--ink:#e9edf3;--soft:#98a2b1;--dim:#6b7584;--line:#262d38;--blue:#4c8dff;--acc:#ff8f7e;--ok:#4ade80;--warn:#ffb400;--sans:"Inter","Pretendard Variable",Pretendard,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f7f9;--panel:#fff;--card:#eef1f5;--ink:#111827;--soft:#4b5563;--dim:#8a93a0;--line:#dde1e7;--acc:#d9543f;--ok:#15803d;--warn:#b45309}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 420px at 50% -160px,rgba(123,92,255,.45),rgba(214,91,209,.16) 45%,transparent 75%) no-repeat,var(--bg);color:var(--ink);font:16px/1.6 var(--sans);letter-spacing:-.005em;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{max-width:1100px;margin:0 auto;padding:10px clamp(16px,3vw,32px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px var(--sans)}
+.brand i{width:36px;height:36px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:17px}
+.top .sp{flex:1}
+.pill-link{min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:99px;border:1.5px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}
+main{max-width:1100px;margin:0 auto;padding:30px clamp(16px,3vw,32px) 80px}
+h1{font:700 clamp(30px,4.2vw,44px)/1.1 var(--sans);margin:0 0 10px;letter-spacing:-.025em}
+.lead{font-size:17px;color:var(--soft);margin:0;max-width:70ch}
+.lead b{color:var(--ink)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:24px 0 6px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--soft);cursor:pointer;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{font-weight:500;opacity:.7}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.day{margin-top:30px}
+.dayh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.dayh h2{font:700 21px/1.3 var(--sans);margin:0}
+.dayh span{color:var(--soft);font-size:14px}
+.note{color:var(--soft);font-size:14px;margin:10px 0 4px;max-width:80ch}
+.row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 10px;border-bottom:1px solid var(--line);border-radius:10px}
+.row:hover{background:var(--card)}
+.row.done{opacity:.55}
+.ck{width:22px;height:22px;accent-color:var(--acc);cursor:pointer}
+.av{--s:52px;width:var(--s);height:var(--s);border-radius:10px;flex:none;display:grid;place-items:center;background:var(--c);color:#0e1116;font:800 20px var(--sans);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.row h3{font:600 18px/1.35 var(--sans);margin:0 0 3px}
+.row h3 a{text-decoration:none}
+.row h3 a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--soft);align-items:center}
+.meta b{color:var(--ink);font-weight:600}
+.tag{font-size:13px;background:var(--card);border:1px solid var(--line);padding:0 8px;border-radius:5px}
+.st{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.st.new{color:var(--acc)}.st.adding{color:var(--warn)}.st.added{color:var(--ok)}.st.skip{color:var(--dim)}
+.open{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.open:hover{border-color:var(--ink)}
+.right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tray{position:sticky;bottom:12px;margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tray p{margin:0;flex:1;font-size:15px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#1a0f0d;font-weight:700;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.empty{padding:40px 16px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:12px;margin-top:24px}
+details.how{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--soft);font-size:15px}
+details.how summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+details.how ol{padding-left:20px;max-width:75ch}
+@media(max-width:640px){.row{grid-template-columns:auto auto minmax(0,1fr)}.right{grid-column:3;justify-content:flex-start}.av{--s:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><i>N</i>새 인터뷰 알림</div>
+  <span class="sp"></span>
+  <a class="pill-link" href="../">인물 트래커 열기</a>
+</div></header>
+<main>
+  <h1>오늘 찾은 새 인터뷰</h1>
+  <p class="lead" id="lead">불러오는 중…</p>
+  <div class="bar" id="bar" role="group" aria-label="걸러 보기"></div>
+  <div id="list"></div>
+  <div class="tray" id="tray" hidden>
+    <p id="trayt"></p>
+    <button class="btn ghost" type="button" id="clear">선택 해제</button>
+    <button class="btn" type="button" id="copy">링크 복사</button>
+  </div>
+  <details class="how">
+    <summary>이 페이지는 어떻게 갱신되나요</summary>
+    <ol>
+      <li>매일 아침 8시쯤 정기 확인이 유튜브 채널 4곳(아비트라리, 식스시그마, 동인도회사, 비즈까페)과 인물 이름 검색으로 새 영상을 찾습니다.</li>
+      <li>찾은 목록이 이 페이지 맨 위에 그날 날짜로 쌓이고, 채팅에도 같은 목록이 옵니다.</li>
+      <li>넣고 싶은 것에 체크하고 "링크 복사"를 누른 뒤 채팅에 붙여 넣으면 트래커에 추가합니다. 추가한 것은 "추가됨"으로 바뀝니다.</li>
+    </ol>
+    <p>체크 표시는 이 브라우저에만 기억됩니다.</p>
+  </details>
+</main>
+<script>
+{
+const PHOTO={'윤지호':'photos/yoon.jpg','일론 머스크':'photos/musk.jpg','다리오 아모데이':'photos/dario.jpg','오건영':'photos/oh.jpg','데미스 허사비스':'photos/demis.jpg','빌 애크먼':'photos/ackman.jpg'};
+const COL={'일론 머스크':'#ff6b6b','다리오 아모데이':'#4c8dff','윤지호':'#ffb400','샘 올트먼':'#9ad0c2','젠슨 황':'#76b900','카이푸 리':'#f2a6c8','데미스 허사비스':'#7ea8ff','오건영':'#ffcf70','빌 애크먼':'#c9b8ff'};
+const ST={new:'새로 찾음',adding:'추가 중',added:'추가됨',skip:'건너뜀'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=d=>{const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})/);return m?(+m[1])+'/'+(+m[2]):''};
+const wk=d=>'일월화수목금토'[new Date(d+'T12:00:00').getDay()];
+let FEED={runs:[],items:[]},fP='all',fS='open',sel=new Set();
+try{sel=new Set(JSON.parse(localStorage.getItem('ni-sel')||'[]'))}catch(e){}
+const saveSel=()=>{try{localStorage.setItem('ni-sel',JSON.stringify([...sel]))}catch(e){}};
+const av=p=>`<span class="av" style="--c:${COL[p]||'#98a2b1'}" aria-hidden="true">${PHOTO[p]?`<img src="${PHOTO[p]}" alt="">`:esc(p[0])}</span>`;
+function bar(){
+  const it=FEED.items,people=[...new Set(it.map(x=>x.person))];
+  const c=(k,v,l,n)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${(k==='p'?fP:fS)===v}">${esc(l)}<span class="n">${n}</span></button>`;
+  $('#bar').innerHTML=c('s','open','안 고른 것',it.filter(x=>x.status==='new'||x.status==='adding').length)+c('s','all','전체',it.length)+c('s','added','추가됨',it.filter(x=>x.status==='added').length)+
+    '<span class="sep"></span>'+c('p','all','모든 인물',it.length)+people.map(p=>c('p',p,p,it.filter(x=>x.person===p).length)).join('');
+}
+function list(){
+  const it=FEED.items.filter(x=>(fP==='all'||x.person===fP)&&(fS==='all'||(fS==='open'?x.status==='new'||x.status==='adding':x.status===fS)));
+  const days=[...new Set(FEED.items.map(x=>x.found))].sort().reverse();
+  const html=days.map(d=>{const rows=it.filter(x=>x.found===d).sort((a,b)=>b.published.localeCompare(a.published));if(!rows.length)return '';
+    const run=FEED.runs.find(r=>r.date===d)||{};
+    return `<section class="day"><div class="dayh"><h2>${md(d)} (${wk(d)}) 확인</h2><span>${rows.length}건${run.sources?' · '+esc(run.sources.join(', ')):''}</span></div>${run.note?`<p class="note">${esc(run.note)}</p>`:''}`+
+      rows.map(x=>`<div class="row${x.status==='added'||x.status==='skip'?' done':''}">
+        <input type="checkbox" class="ck" data-id="${esc(x.id)}" aria-label="${esc(x.title)} 고르기" ${sel.has(x.id)?'checked':''}${x.status==='added'?' disabled':''}>
+        ${av(x.person)}
+        <div><h3><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+          <div class="meta"><b>${esc(x.person)}</b><span>${esc(x.channel)}</span><span>${md(x.published)} 공개</span><span class="tag">${esc(x.kind)}</span>${x.gist?`<span>${esc(x.gist)}</span>`:''}</div></div>
+        <div class="right"><span class="st ${esc(x.status)}">${ST[x.status]||esc(x.status)}</span><a class="open" href="${esc(x.url)}" target="_blank" rel="noopener">${/youtu/.test(x.url)?'유튜브':'열기'}</a></div>
+      </div>`).join('')+'</section>'}).join('');
+  $('#list').innerHTML=html||'<div class="empty">조건에 맞는 인터뷰가 없어요.</div>';
+  tray();
+}
+function tray(){const ids=[...sel].filter(id=>FEED.items.some(x=>x.id===id));$('#tray').hidden=!ids.length;$('#trayt').textContent=ids.length+'개 골랐어요. 링크를 복사해 채팅에 붙여 넣으면 트래커에 추가해요.'}
+function lead(){const r=FEED.runs.slice().sort((a,b)=>b.date.localeCompare(a.date))[0],n=FEED.items.filter(x=>x.status==='new').length;
+  const t=FEED.updated?new Date(FEED.updated):null;
+  $('#lead').innerHTML=(t?`마지막 확인 <b>${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</b>. `:'')+`아직 고르지 않은 새 영상 <b>${n}개</b>. 넣고 싶은 것을 체크해 링크를 복사하세요.`;}
+function render(){bar();list();lead()}
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){if(b.dataset.k==='p')fP=b.dataset.v;else fS=b.dataset.v;render();return}
+  if(e.target.id==='clear'){sel.clear();saveSel();list();return}
+  if(e.target.id==='copy'){const t=FEED.items.filter(x=>sel.has(x.id)).map(x=>`${x.person} · ${x.title} ${x.url}`).join('\n');
+    navigator.clipboard.writeText('이거 트래커에 넣어줘\n'+t).then(()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='링크 복사',1800)}).catch(()=>{$('#trayt').textContent='복사하지 못했어요. 링크를 직접 골라 복사해 주세요.'})}});
+document.addEventListener('change',e=>{const c=e.target.closest('.ck');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);saveSel();tray()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',FEED.items.map(x=>({'확인일':x.found,'인물':x.person,'제목':x.title,'채널':x.channel,'공개일':x.published,'종류':x.kind,'상태':ST[x.status]||x.status,'링크':x.url}))));
+fetch('feed.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{FEED=j;render()}).catch(()=>{$('#lead').textContent='목록을 불러오지 못했어요. 새로고침해 주세요.'});
+}
+</script>
+</body>
+</html>

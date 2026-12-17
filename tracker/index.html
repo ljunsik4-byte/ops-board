@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인물 트래커</title>
+<meta name="claude:search" content="팔로업하는 인물들의 인터뷰를 모아 읽는 어두운 화면의 리더 앱입니다. 인터뷰 목록에서 큰 제목과 요약을 훑고, 들어가면 요약과 전문을 함께 읽으며 검색하고 하이라이트합니다. Leader 메뉴에서는 사람별 인터뷰와 관점 변화 타임라인, 예측을 대시보드로 봅니다. 읽기 앱이나 인터뷰 라이브러리와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--panel:#161b23;--card:#1b212b;--ink:#e9edf3;--soft:#98a2b1;--dim:#6b7584;--line:#262d38;--blue:#4c8dff;--amber:#ffb400;--hl:rgba(255,200,40,.28);--hlb:#e8b520;--mark:rgba(76,141,255,.45);--sans:"Inter","Pretendard Variable",Pretendard,system-ui,sans-serif;--serif:var(--sans);--acc:#ff8f7e;--grad:linear-gradient(90deg,#7b5cff,#d65bd1,#ff8f7e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 420px at 50% -160px,rgba(123,92,255,.5),rgba(214,91,209,.18) 45%,transparent 75%) no-repeat,var(--bg);letter-spacing:-.005em;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+.scroll{overflow-x:auto}
+html{scroll-padding-top:80px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.72);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:0 auto;padding:10px clamp(16px,3vw,32px);display:flex;align-items:center;gap:clamp(10px,2.4vw,28px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px var(--sans)}
+.brand i{width:36px;height:36px;border-radius:9px;background:#fff;color:var(--bg);display:grid;place-items:center;font:800 17px var(--sans);font-style:normal}
+.menu{display:flex;gap:4px;flex:1}
+.menu a{text-decoration:none;font:600 17px var(--sans);color:var(--soft);padding:0 12px;min-height:44px;display:flex;align-items:center;border-radius:9px}
+.menu a:hover{color:var(--ink)}
+.menu a[aria-current]{color:var(--acc)}
+.nav-cta{min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:99px;border:1.5px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:600}
+#gsearch input{width:min(260px,100%);height:44px;border:1px solid var(--line);border-radius:99px;padding:0 16px;background:var(--panel);font-size:16px}
+main{max-width:1240px;margin:0 auto;padding:30px clamp(16px,3vw,32px) 80px}
+h1{font:700 clamp(30px,4.2vw,44px)/1.1 var(--sans);margin:0 0 12px;letter-spacing:-.025em}
+h2{font:700 21px/1.3 var(--sans);margin:44px 0 14px}
+h3{font:700 17px/1.35 var(--sans);margin:0 0 6px}
+.lead{font-size:18px;color:var(--soft);max-width:70ch;margin:0}
+.tiny{font-size:13px;color:var(--soft)}
+.muted{color:var(--soft)}
+.av{--s:64px;width:var(--s);height:var(--s);border-radius:12px;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));color:#0e1116;font:800 calc(var(--s)*.4) var(--sans);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.libbar{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);margin:22px 0 4px;flex-wrap:wrap}
+.libbar button{background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);font:600 14px var(--sans);min-height:44px;padding:0 2px;cursor:pointer}
+.libbar button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:start;padding:18px 14px 20px;border-bottom:1px solid var(--line);text-decoration:none;border-radius:10px;position:relative}
+.row:hover{background:var(--card)}
+.row::before{content:"";position:absolute;left:-2px;top:20px;bottom:20px;width:3px;border-radius:2px;background:var(--c);opacity:0}
+.row:hover::before{opacity:1}
+.row .av{--s:72px;border-radius:8px}
+.row .pg{position:absolute;left:104px;right:14px;bottom:8px;height:2px;border-radius:1px;background:var(--line)}
+.row .pg i{display:block;height:100%;background:var(--grad);border-radius:1px}
+.row .dotn{position:absolute;left:8px;top:14px;width:7px;height:7px;border-radius:50%;background:#7ea8ff}
+.row h3{font:600 clamp(18px,1.9vw,21px)/1.3 var(--sans);margin:0 0 4px}
+.row .sum{margin:0 0 8px;color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;max-width:80ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--soft)}
+.meta .sep{color:var(--dim)}
+.tag{font-size:13px;background:#232a35;padding:1px 8px;border-radius:5px;color:#c9d1dc}
+.row .date{font-size:14px;color:var(--soft);white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px;margin-top:22px}
+.pcard{background:var(--panel);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;border:1px solid var(--line)}
+.pcard:hover{border-color:var(--c)}
+.pcard .av{width:100%;height:auto;aspect-ratio:1;border-radius:0;font-size:80px}
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.pcard div.b{padding:14px 16px 18px}
+.pcard p{margin:6px 0 0;font-size:15px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.phead{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.phead .av{--s:120px;border-radius:20px}
+.now{font:400 18px/1.7 var(--sans);color:#cfd6df;max-width:64ch;margin:6px 0 0}
+.line{position:relative;padding-left:46px}
+.line::before{content:"";position:absolute;left:13px;top:8px;bottom:30px;width:8px;border-radius:4px;background:var(--c)}
+.stop{position:relative;padding:0 0 26px}
+.stop::before{content:"";position:absolute;left:-46px;top:2px;width:34px;height:34px;border-radius:50%;border:7px solid var(--c);background:var(--bg);box-sizing:border-box}
+.stop.future::before{border-style:dashed;border-color:var(--dim)}
+.stop .date{font:700 15px var(--sans)}
+.stop .core{font:600 19px/1.5 var(--sans);margin:6px 0 10px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.matrix td:first-child{font-weight:700;white-space:nowrap;padding-right:18px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--card);white-space:nowrap}
+.pill.go{background:rgba(255,180,0,.18);color:#ffd36a}
+.pill.hit{background:rgba(0,160,90,.25)}
+.pill.miss{background:rgba(240,69,62,.25)}
+.yaxis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;margin-left:min(38%,320px)}
+.frow{display:grid;grid-template-columns:min(38%,320px) minmax(0,1fr);align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.frow .t{font-size:15px;padding-right:14px}
+.frow .bar{position:relative;height:22px}
+.frow .bar span{position:absolute;top:3px;height:16px;border-radius:8px;background:var(--c);min-width:16px}
+.reader{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:34px;align-items:start}
+.rhead{display:flex;gap:20px;align-items:flex-start;margin-bottom:18px}
+.rhead .av{--s:72px}
+.tools{position:sticky;top:65px;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tools input{flex:1 1 200px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--panel)}
+.tools .n{font-size:14px;color:var(--soft);min-width:5em;text-align:center}
+.tools button{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.chap{font:700 18px/1.35 var(--sans);margin:34px 0 10px;padding-left:12px;border-left:5px solid var(--c)}
+.para{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;margin:0 0 16px}
+.para .ts{font:500 13px/2 var(--sans);color:var(--dim);text-align:right;padding-top:2px;font-variant-numeric:tabular-nums}
+.para p{margin:0;font:17px/1.85 var(--sans);max-width:70ch;color:#cfd6df}
+.seg{cursor:pointer;border-radius:3px}
+.seg:hover{background:var(--card)}
+.seg.on{background:var(--hl);color:#fff;text-decoration:underline;text-decoration-color:var(--hlb);text-underline-offset:4px}
+.seg.flash{outline:2px solid var(--blue)}
+mark{background:var(--mark);color:#fff;border-radius:2px}
+mark.cur{outline:2px solid var(--amber)}
+aside.nb{position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 18px 18px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:14px;position:sticky;top:0;background:var(--panel);padding-top:6px}
+.tabs button{min-height:44px;border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;font-weight:600;color:var(--soft);white-space:nowrap;padding:0 2px;font-size:15px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.tabs .c{font-size:12px;background:var(--card);border-radius:99px;padding:1px 7px;margin-left:5px}
+.nb .lbl{font-size:13px;color:var(--soft);font-weight:600;margin:16px 0 6px}
+.nb ul{padding-left:18px;margin:4px 0}
+.nb li{margin-bottom:7px;font-size:15px}
+.toc a{display:block;padding:7px 8px;border-radius:8px;text-decoration:none;font-size:15px}
+.toc a:hover{background:var(--card)}
+.hli{padding:6px 0 14px;margin-bottom:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.hli span.q{font:15px/1.8 var(--serif);background:var(--hl);text-decoration:underline;text-decoration-color:var(--hlb);text-underline-offset:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.res{padding:14px 0;border-bottom:1px solid var(--line)}
+.res a{text-decoration:none}
+.res p{margin:4px 0 0;font:16px/1.7 var(--serif)}
+.note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+@media(max-width:900px){
+ .reader{grid-template-columns:minmax(0,1fr)}
+ aside.nb{position:static;max-height:52vh;order:-1}
+ .tools{top:0;position:relative}
+ #gsearch{flex:1 1 100%;order:3}#gsearch input{width:100%}
+}
+@media(max-width:600px){
+ .row{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px 4px}.row .av{--s:56px}.row .date{display:none}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}
+ .para{grid-template-columns:minmax(0,1fr)}.para .ts{text-align:left;line-height:1.2}
+ .frow{grid-template-columns:minmax(0,1fr)}.yaxis{margin-left:0}
+ .menu a{padding:0 8px;font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="topin">
+ <a class="brand" href="#home"><i>T</i>Tracker</a>
+ <nav class="menu" id="menu" aria-label="메뉴"></nav>
+ <form id="gsearch" role="search"><input id="q" type="search" placeholder="Search all interviews" aria-label="전체 인터뷰에서 검색"></form>
+</div></header>
+<main id="view"><p class="muted">인터뷰 자료를 불러오는 중…</p></main>
+<script>
+{
+const C={'윤지호':'#ffb400','다리오 아모데이':'#4c8dff','일론 머스크':'#f0453e'};
+const PHOTO={'윤지호':'photos/yoon.jpg','일론 머스크':'photos/musk.jpg','다리오 아모데이':'photos/dario.jpg','오건영':'photos/oh.jpg','데미스 허사비스':'photos/demis.jpg','빌 애크먼':'photos/ackman.jpg'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const dur=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h}시간 ${m}분`:`${m}분`};
+const ko=d=>{const [y,m,dd]=d.split('-');return `${y}년 ${+m}월 ${+dd}일`};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const V=document.getElementById('view');
+let D,predFilter='All',libFilter='All',searchQ='',lastQ='';
+const PAL=['#2ec4a6','#a77bff','#ff7ab8','#4fd1ff','#9bd65a','#ff9f43','#6c8cff','#e6c84f','#ff6b6b','#5ee0c0'];
+const col=n=>C[n]||PAL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+const pIdx=n=>D.people.findIndex(p=>p.name===n);
+const av=(p,st='')=>`<span class="av" style="--c:${col(p.name)};${st}" aria-hidden="true">${PHOTO[p.name]?`<img src="${PHOTO[p.name]}" alt="">`:esc(p.name[0])}</span>`;
+const pill=r=>`<span class="pill ${r==='적중'?'hit':r==='빗나감'?'miss':r==='진행 중'?'go':''}">${esc(r)}</span>`;
+const allIv=()=>D.people.flatMap((p,pi)=>p.interviews.map((v,ii)=>({p,v,pi,ii}))).sort((a,b)=>b.v.date.localeCompare(a.v.date));
+const filt=(cur,key)=>['All',...D.people.filter(p=>p.interviews.length).map(p=>p.name)].map(n=>`<button data-${key}="${esc(n)}" aria-pressed="${n===cur}">${esc(n==='All'?'전체':n)}</button>`).join('');
+
+function menu(){
+ const h=location.hash.slice(1)||'home';
+ const on=k=>k==='home'?(h==='home'||h.startsWith('read-')):k==='leader'?(h==='leader'||h.startsWith('person-')):h===k;
+ document.getElementById('menu').innerHTML=[['home','Interviews'],['leader','Leader'],['predictions','Predictions']].map(([k,l])=>`<a href="#${k}" ${on(k)?'aria-current="page"':''}>${l}</a>`).join('');
+}
+
+function row({p,v,pi,ii}){
+ const len=v.transcript?.segs.at(-1)?.[0]||0;
+ return `<a class="row" href="#read-${pi}-${ii}" style="--c:${col(p.name)}">${av(p)}
+ <div><h3>${esc(v.title)}</h3><p class="sum">${esc(v.core)}</p>
+ <div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span><span>${esc(v.source)}</span><span class="sep">•</span><span>${v.transcript?dur(len):'요약만'}</span>${v.claims.slice(0,3).map(c=>`<span class="tag">${esc(c.topic)}</span>`).join('')}</div></div>
+ <span class="date">${esc(ko(v.date))}</span>${(()=>{const g=store.get('pg:'+v.id,0);return g?`<span class="pg" aria-label="읽은 정도 ${Math.round(g*100)}%"><i style="width:${Math.round(g*100)}%"></i></span>`:'<span class="dotn" title="아직 안 읽음"></span>'})()}</a>`;
+}
+
+function home(){
+ const list=allIv().filter(x=>libFilter==='All'||x.p.name===libFilter);
+ V.innerHTML=`<h1>Interviews</h1><p class="lead">팔로업하는 인물들의 인터뷰입니다. 제목을 누르면 요약과 전문을 함께 볼 수 있어요.</p>
+ <div class="libbar">${filt(libFilter,'f')}<span class="tiny" style="margin-left:auto">최신순 · ${list.length}건</span></div>
+ ${list.map(row).join('')}
+ <h2>업데이트 로그</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>기록일</th><th>인물</th><th>인터뷰</th><th>변화</th></tr></thead><tbody>${D.log.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
+ V.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{libFilter=b.dataset.f;home()});
+}
+
+function leaders(){
+ const card=(p,i)=>`<a class="pcard" href="#person-${i}" style="--c:${col(p.name)}">${av(p)}<div class="b"><h3>${esc(p.name)}</h3><span class="tiny">${esc(p.role)} · ${p.interviews.length?`인터뷰 ${p.interviews.length}건`:'인터뷰 대기'}</span><p>${p.current?esc(p.current):'아직 기록한 인터뷰가 없어요.'}</p></div></a>`;
+ const ix=D.people.map((p,i)=>[p,i]);
+ const groups=[...new Set(ix.filter(([p])=>!p.interviews.length).map(([p])=>p.group||'기타'))];
+ V.innerHTML=`<h1>Leader</h1><p class="lead">${esc(D.compare[0]||'')}</p>
+ <h2>팔로업 중</h2><div class="pgrid">${ix.filter(([p])=>p.interviews.length).map(([p,i])=>card(p,i)).join('')}</div>
+ ${groups.map(g=>`<h2>${esc(g)} <span class="tiny">인터뷰 대기</span></h2><div class="pgrid">${ix.filter(([p])=>!p.interviews.length&&(p.group||'기타')===g).map(([p,i])=>card(p,i)).join('')}</div>`).join('')}`;
+}
+
+function predTable(list,showPerson=true){
+ return `<div class="scroll"><table class="stack"><thead><tr><th>기록일</th>${showPerson?'<th>인물</th>':''}<th>예측</th><th>확인 시점</th><th>결과</th></tr></thead><tbody>${list.map(p=>`<tr><td>${esc(p.date)}</td>${showPerson?`<td><a href="#person-${pIdx(p.person)}">${esc(p.person)}</a></td>`:''}<td>${esc(p.text)}</td><td>${esc(p.due)}</td><td>${pill(p.result)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function yearChart(list){
+ const ys=list.map(p=>{const m=p.due.match(/\d{4}/g)||[];return m.length?[+m[0],+(m.at(-1))]:null});
+ const lo=2027,hi=Math.max(2032,...ys.filter(Boolean).map(y=>y[1]))+1,pct=y=>(y-lo)/(hi-lo)*100;
+ return `<div>${list.map((p,i)=>{const y=ys[i];if(!y)return'';return `<div class="frow" style="--c:${col(p.person)}"><div class="t">${esc(p.text)} <span class="tiny">${esc(p.person)}</span></div><div class="bar"><span style="left:${pct(y[0])}%;width:${Math.max(pct(y[1]+1)-pct(y[0]),2)}%" title="${esc(p.due)}"></span></div></div>`}).join('')}
+ <div class="yaxis">${[lo,Math.round((lo+hi)/2),hi].map(y=>`<span>${y}</span>`).join('')}</div></div>`;
+}
+function preds(){
+ const list=D.predictions.filter(p=>predFilter==='All'||p.person===predFilter);
+ V.innerHTML=`<h1>Predictions</h1><p class="lead">인터뷰에서 나온 숫자·시점이 있는 예측입니다. 확인 시점이 지나면 적중, 부분 적중, 빗나감으로 표시합니다.</p>
+ <div class="libbar">${filt(predFilter,'f')}</div>
+ <h2>확인 시점</h2>${yearChart(list)}<h2>예측 목록</h2>${predTable(list)}`;
+ V.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{predFilter=b.dataset.f;preds()});
+}
+
+function person(i){
+ const p=D.people[i];if(!p)return leaders();
+ if(!p.interviews.length){V.style.setProperty('--c',col(p.name));V.innerHTML=`<p class="tiny"><a href="#leader">Leader</a> / ${esc(p.name)}</p>
+ <div class="phead">${av(p)}<div style="flex:1 1 320px"><h1 style="margin-bottom:4px">${esc(p.name)}</h1><span class="tiny">${esc(p.role)}${p.group?' · '+esc(p.group):''} · 인터뷰 대기</span><p class="now">아직 기록한 인터뷰가 없어요. 유튜브 링크나 스크립트를 주시면 요약과 전문, 관점 변화 타임라인이 여기에 쌓여요.</p></div></div>`;return}
+ const topics=[...new Set(p.interviews.flatMap(v=>v.claims.map(c=>c.topic)))];
+ const ivs=[...p.interviews].reverse();
+ V.style.setProperty('--c',col(p.name));
+ V.innerHTML=`<p class="tiny"><a href="#leader">Leader</a> / ${esc(p.name)}</p>
+ <div class="phead">${av(p)}<div style="flex:1 1 320px"><h1 style="margin-bottom:4px">${esc(p.name)}</h1><span class="tiny">${esc(p.role)} · 인터뷰 ${p.interviews.length}건</span><p class="now">${esc(p.current)}</p></div></div>
+ <h2>인터뷰</h2>${p.interviews.map((v,k)=>row({p,v,pi:i,ii:k})).join('')}
+ <h2>관점 변화 타임라인</h2>
+ <div class="line">${p.interviews.map(v=>`<div class="stop"><div class="date">${esc(ko(v.date))} · ${esc(v.source)}</div><div class="core">${esc(v.core)}</div><p class="tiny" style="margin:0 0 10px">지난번 대비 변화: <b style="color:var(--ink)">${chg(v.change)}</b></p></div>`).join('')}
+ <div class="stop future"><div class="date muted">다음 인터뷰</div><p class="tiny" style="margin:4px 0 0">새 인터뷰가 추가되면 이 노선에 이어지고, 강화·철회·신규 주장이 표시됩니다.</p></div></div>
+ <h2>주제별 주장 비교</h2>
+ <div class="scroll"><table class="matrix"><thead><tr><th>주제</th>${ivs.map(v=>`<th>${esc(v.date)}<br>${esc(v.source)}</th>`).join('')}</tr></thead><tbody>${topics.map(t=>`<tr><td>${esc(t||'기타')}</td>${ivs.map(v=>`<td>${esc(v.claims.filter(c=>c.topic===t).map(c=>c.text).join(' ')||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <h2>이 사람의 예측</h2>${yearChart(D.predictions.filter(x=>x.person===p.name))}
+ <div style="margin-top:20px">${predTable(D.predictions.filter(x=>x.person===p.name),false)}</div>`;
+}
+
+function paras(t){
+ const out=[];let cur=null;const starts=new Map(t.chapters.map(c=>[c.seg,c]));
+ t.segs.forEach((s,i)=>{
+  if(starts.has(i)){out.push({chap:starts.get(i)});cur=null}
+  if(!cur||cur.segs.length>=9||(cur.segs.length>=4&&/[.?!다요]\s*$/.test(t.segs[i-1][1]))){cur={t:s[0],segs:[]};out.push(cur)}
+  cur.segs.push(i);
+ });return out;
+}
+
+let R=null;
+function reader(pi,ii){
+ const p=D.people[pi],v=p?.interviews[ii];if(!v)return home();
+ const t=v.transcript||{chapters:[],segs:[],none:true},key='hl:'+v.id;
+ R={p,v,t,key,hl:new Set(store.get(key,[])),hits:[],at:-1,tab:'sum'};
+ V.style.setProperty('--c',col(p.name));
+ V.innerHTML=`<p class="tiny"><a href="#home">Interviews</a> / <a href="#person-${pi}">${esc(p.name)}</a></p>
+ <div class="rhead">${av(p)}<div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.title)}</h1><div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span>${esc(v.source)}<span class="sep">•</span>${esc(ko(v.date))}<span class="sep">•</span>${t.none?'전문 없음':dur(t.segs.at(-1)[0])}</div></div></div>
+ <div class="reader"><section aria-label="인터뷰 전문">
+  <div class="tools"><input id="tq" type="search" placeholder="이 인터뷰에서 찾기" aria-label="이 인터뷰에서 찾기"><span class="n" id="tn"></span><button id="tp" aria-label="이전 결과">↑</button><button id="tx" aria-label="다음 결과">↓</button></div>
+  ${t.none?'':'<p class="tiny">문장을 누르면 하이라이트됩니다. 자동 자막 원문 그대로이며 화자 구분은 없습니다.</p>'}
+  <div id="tx-body"></div></section>
+  <aside class="nb" id="side" aria-label="노트북"></aside></div>`;
+ drawText();drawSide();
+ const q=document.getElementById('tq');
+ q.oninput=()=>{R.q=q.value.trim();drawText();findHits();step(1)};
+ q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}};
+ document.getElementById('tp').onclick=()=>step(-1);
+ document.getElementById('tx').onclick=()=>step(1);
+ document.getElementById('tx-body').onclick=e=>{const s=e.target.closest('.seg');if(!s)return;const i=+s.dataset.i;R.hl.has(i)?R.hl.delete(i):R.hl.add(i);s.classList.toggle('on');store.set(R.key,[...R.hl]);drawSide()};
+ if(searchQ){q.value=searchQ;q.oninput();searchQ=''}
+}
+addEventListener('scroll',()=>{if(!R||!location.hash.startsWith('#read-'))return;const b=document.getElementById('tx-body');if(!b)return;const r=b.getBoundingClientRect(),g=Math.min(1,Math.max(0,(innerHeight-r.top)/r.height)),k='pg:'+R.v.id;if(g>store.get(k,0)+.01)store.set(k,+g.toFixed(3))},{passive:true});
+function hlText(s){
+ if(!R.q)return esc(s);
+ const re=new RegExp(R.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');let o='',l=0,m;
+ while((m=re.exec(s))){o+=esc(s.slice(l,m.index))+`<mark>${esc(m[0])}</mark>`;l=m.index+m[0].length;if(!m[0])break}
+ return o+esc(s.slice(l));
+}
+function drawText(){
+ const t=R.t;
+ if(t.none){document.getElementById('tx-body').innerHTML='<p class="muted">이 인터뷰는 공개된 전문(영상·자막)이 없어 기사에 실린 발언을 바탕으로 한 요약만 있습니다. 원문 링크는 오른쪽 Summary 아래 참고에 있어요.</p>';return}
+ document.getElementById('tx-body').innerHTML=paras(t).map(x=>x.chap?`<h3 class="chap" id="ch-${x.chap.n}">${x.chap.n}. ${esc(x.chap.title)}</h3>`:`<div class="para"><span class="ts">${fmt(x.t)}</span><p>${x.segs.map(i=>`<span class="seg${R.hl.has(i)?' on':''}" data-i="${i}" id="s-${i}" title="${fmt(t.segs[i][0])}">${hlText(t.segs[i][1])}</span>`).join(' ')}</p></div>`).join('');
+}
+function findHits(){R.hits=[...document.querySelectorAll('#tx-body mark')];R.at=-1}
+function step(d){
+ const n=document.getElementById('tn');
+ if(!R.hits.length){n.textContent=R.q?'0건':'';return}
+ R.hits[R.at]?.classList.remove('cur');
+ R.at=(R.at+d+R.hits.length)%R.hits.length;
+ const m=R.hits[R.at];m.classList.add('cur');m.scrollIntoView({block:'center',behavior:'smooth'});
+ n.textContent=`${R.at+1} / ${R.hits.length}`;
+}
+function jump(i){const s=document.getElementById('s-'+i);if(!s)return;s.scrollIntoView({block:'center',behavior:'smooth'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1600)}
+function drawSide(){
+ const v=R.v,t=R.t,el=document.getElementById('side');
+ const tabs=[['sum','Summary',''],['toc','Contents',''],['hl','Highlights',R.hl.size]];
+ let body='';
+ if(R.tab==='sum')body=`<div class="lbl">핵심 메시지</div><p style="margin:0;font:600 17px/1.6 var(--sans)">${esc(v.core)}</p>
+  <div class="lbl">주요 주장</div><ul>${v.claims.map(c=>`<li>${c.topic?`<b>${esc(c.topic)}</b> `:''}${esc(c.text)}</li>`).join('')}</ul>
+  <div class="lbl">구체적 전망</div><ul>${v.forecasts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+  <div class="lbl">지난번 대비 변화</div><p style="margin:0">${chg(v.change)}</p>
+  <p class="note">${esc(v.note)}</p>`;
+ else if(R.tab==='toc')body=t.chapters.length?`<div class="toc">${t.chapters.map(c=>`<a href="#" data-ch="${c.n}">${c.n}. ${esc(c.title)} <span class="tiny">${fmt(t.segs[c.seg]?.[0]||0)}</span></a>`).join('')}</div>`:`<div class="toc">${t.segs.filter((s,i)=>i%60===0).map((s,k)=>`<a href="#" data-seg="${k*60}">${fmt(s[0])} <span class="tiny">${esc(s[1].slice(0,40))}…</span></a>`).join('')}</div><p class="note">이 인터뷰는 챕터가 없어 시간 순으로 나눴습니다.</p>`;
+ else{const l=[...R.hl].sort((a,b)=>a-b);body=l.length?`${l.map(i=>`<div class="hli" data-seg="${i}"><div class="tiny">${fmt(t.segs[i][0])}</div><span class="q">${esc(t.segs[i][1])}</span></div>`).join('')}<button class="btn ghost" id="cp">하이라이트 복사</button><span class="tiny" id="cpm"></span><p class="note">하이라이트는 이 브라우저에만 저장됩니다.</p>`:`<p class="muted">전문에서 중요한 문장을 누르면 여기에 모입니다.</p>`}
+ el.innerHTML=`<div class="tabs" role="tablist">${tabs.map(([k,l,c])=>`<button role="tab" data-tab="${k}" aria-selected="${R.tab===k}">${l}${c!==''?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>${body}`;
+ el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.tab;drawSide()});
+ el.querySelectorAll('[data-seg]').forEach(a=>a.onclick=e=>{e.preventDefault();jump(+a.dataset.seg)});
+ el.querySelectorAll('[data-ch]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('ch-'+a.dataset.ch).scrollIntoView({behavior:'smooth'})});
+ const cp=el.querySelector('#cp');
+ if(cp)cp.onclick=async()=>{const txt=`${R.p.name} · ${v.date} · ${v.source}\n\n`+[...R.hl].sort((a,b)=>a-b).map(i=>`[${fmt(t.segs[i][0])}] ${t.segs[i][1]}`).join('\n');try{await navigator.clipboard.writeText(txt);el.querySelector('#cpm').textContent=' 복사했어요'}catch{el.querySelector('#cpm').textContent=' 복사가 막혔어요'}};
+}
+
+function search(q){
+ const re=q.toLowerCase(),res=[];
+ D.people.forEach((p,pi)=>p.interviews.forEach((v,ii)=>{
+  const hits=[];v.transcript.segs.forEach((s,i)=>{if(s[1].toLowerCase().includes(re))hits.push(i)});
+  const sumHit=[v.core,...v.claims.map(c=>c.topic+' '+c.text),...v.forecasts].filter(x=>x.toLowerCase().includes(re));
+  if(hits.length||sumHit.length)res.push({p,v,pi,ii,hits,sumHit});
+ }));
+ const mk=s=>{const i=s.toLowerCase().indexOf(re);return i<0?esc(s):esc(s.slice(0,i))+`<mark>${esc(s.slice(i,i+q.length))}</mark>`+esc(s.slice(i+q.length))};
+ V.innerHTML=`<h1>“${esc(q)}”</h1><p class="lead">${res.reduce((a,r)=>a+r.hits.length,0)}개 문장, ${res.length}개 인터뷰</p>
+ ${res.map(r=>`<h2 style="display:flex;gap:12px;align-items:center">${av(r.p,'--s:40px;border-radius:9px')}${esc(r.p.name)} · ${esc(r.v.title)}</h2>
+  ${r.sumHit.map(s=>`<div class="res"><span class="pill">요약</span><p>${mk(s)}</p></div>`).join('')}
+  ${r.hits.slice(0,30).map(i=>`<div class="res"><a href="#read-${r.pi}-${r.ii}" data-q="${esc(q)}"><span class="tiny">${fmt(r.v.transcript.segs[i][0])}</span><p>${mk(r.v.transcript.segs[i][1])}</p></a></div>`).join('')}
+  ${r.hits.length>30?`<p class="tiny">외 ${r.hits.length-30}건은 전문에서 찾기로 볼 수 있어요.</p>`:''}`).join('')||'<p class="muted">찾는 말이 없어요.</p>'}`;
+ V.querySelectorAll('[data-q]').forEach(a=>a.onclick=()=>{searchQ=a.dataset.q});
+}
+
+function route(){
+ const h=location.hash.slice(1)||'home';V.style.removeProperty('--c');let m;
+ if(h==='predictions')preds();
+ else if(h==='leader')leaders();
+ else if((m=h.match(/^person-(\d+)$/)))person(+m[1]);
+ else if((m=h.match(/^read-(\d+)-(\d+)$/)))reader(+m[1],+m[2]);
+ else if(h==='search'&&lastQ)search(lastQ);
+ else home();
+ menu();scrollTo(0,0);
+}
+document.getElementById('gsearch').onsubmit=e=>{e.preventDefault();const q=document.getElementById('q').value.trim();if(!q)return;lastQ=q;if(location.hash==='#search')route();else location.hash='search'};
+function chg(t){return esc(t||'').replace(/^\s*- /,'').replace(/\n\s*- /g,'<br>')}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;route();addEventListener('hashchange',route)}).catch(()=>{V.innerHTML='<p>인터뷰 자료를 불러오지 못했어요. 새로고침해 주세요.</p>'});
+}
+</script>
+</body>
+</html>
