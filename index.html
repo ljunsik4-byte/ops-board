@@ -1149,7 +1149,7 @@ function renderSide(){
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
     '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("snow","SNOWTAM")+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",c.irrOpen,false)+
-    '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+'<a class="nav" href="tracker/new/" target="_blank" rel="noopener" title="인물 트래커: 매일 찾은 새 인터뷰 목록">'+ic("memo")+'<span>새 인터뷰 알림</span><span class="cnt">↗</span></a>'+
+    '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot"><a class="nav" href="tracker/" target="_blank" rel="noopener" title="인물 트래커 열기" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>인물 트래커</span><span class="cnt">↗</span></a><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
 }
@@ -1585,8 +1585,21 @@ function jpdCard(x){const c=x.apt,a=APT[c]||{},iata=ICAO2IATA[c]||a.iata||"",nam
     '<div class="tblwrap"><table class="snow-t"><thead><tr><th>항목</th>'+JPD_AREA.map(([,l])=>'<th>'+esc(l)+'</th>').join("")+'</tr></thead><tbody>'+
     [["평균 깊이",0,JPD_DEP],["눈 종류",1,JPD_CLS],["제동 (측정)",2,JPD_BRK],["덮인 비율",3,JPD_COV]].map(([lab,i,arr])=>'<tr><th>'+lab+'</th>'+JPD_AREA.map(([k])=>'<td>'+cell(arr,x.codes[k[i]])+'</td>').join("")+'</tr>').join("")+
     '</tbody></table></div>'+(hasI?'<p class="hint" style="margin:0">3구간(I~L) 풀이는 해석표에 없어 1·2구간과 같은 규칙으로 추정했습니다.</p>':'')+'</div></article>'}
+/* NOTAM 안에 든 GRF SNOWTAM (2026-12-18, 일본 실제 전문): E)SNOWTAM 다음 줄마다 "관측MMDDhhmm RWY RWYCC×3 비율×3 깊이×3 상태×3 [폭]" */
+function grfLineParse(raw){
+  const T=String(raw||"").toUpperCase().replace(/\r/g,""),re=/(?:^|\n|\s)(\d{8})\s+(\d{2}[LRC]?)\s+([0-6]|NR)\/([0-6]|NR)\/([0-6]|NR)\s+(\S+\/\S+\/\S+)\s+(\S+\/\S+\/\S+)\s+([^\n]*)/g,rw=[];let m,lastEnd=0;
+  while((m=re.exec(T))){let g=m[8].replace(/\)?\s*(ETX|NNNN)?\s*$/,"").replace(/\)\s*$/,"").trim(),h="";const w=g.match(/\s(\d{2,3})$/);if(w){h=w[1];g=g.slice(0,w.index).trim()}
+    rw.push({B:m[1],C:m[2],D:m[3]+"/"+m[4]+"/"+m[5],E:m[6],F:m[7],G:g,H:h});lastEnd=re.lastIndex}
+  if(!rw.length)return [];
+  const apt=(T.match(/\bA\)\s*([A-Z]{4})\b/)||T.match(/\b(RJ[A-Z]{2}|RO[A-Z]{2})\b/)||["",""])[1];
+  const nt=T.match(/\b([A-Z]?\d{3,4}\/\d{2})\s+NOTAM([NRC])(?:\s+([A-Z]?\d{3,4}\/\d{2}))?/),vb=T.match(/\bB\)\s*(\d{10})/),vc=T.match(/\bC\)\s*(\d{10}|PERM)/);
+  const z=s=>s&&s.length===10?s.slice(2,4)+"/"+s.slice(4,6)+" "+s.slice(6)+"Z":s||"";
+  const series=[nt?"NOTAM "+nt[1]+(nt[2]==="R"&&nt[3]?" ("+nt[3]+" 대체)":nt[2]==="C"?" (취소)":""):"",vb?"유효 "+z(vb[1])+" ~ "+z(vc&&vc[1]):""].filter(Boolean).join(" · ");
+  const rest=T.slice(lastEnd).replace(/\)?\s*(ETX|NNNN)\s*$/,"").replace(/^\s*\)?\s*$/,"").split("\n").map(x=>x.replace(/\)\s*$/,"").trim()).filter(x=>x&&!/^(ETX|NNNN)$/.test(x));
+  return [{apt,no:"",series,rwys:rw,sit:rest.map(x=>["T",x]),raw:String(raw).trim()}]}
 function renderSnowBody(){const b=$("#body");if(!b)return;const txt=String(state.snowText||"");
   if(!txt.trim()){b.innerHTML='<div class="empty">위 칸에 SNOWTAM 원문을 붙여 넣으세요. "예시 넣기"로 형식을 볼 수 있습니다.</div>';return}
+  const GL=grfLineParse(txt);if(GL.length){b.innerHTML=GL.map(snowCard).join("")+'<p class="hint" style="margin:0">NOTAM으로 받은 SNOWTAM(GRF 형식)으로 풀었습니다. 풀이는 참고용이며 운항 판단은 원문과 회사 절차로 확인하세요.</p>';return}
   const JP=jpdParse(txt);if(JP.length){b.innerHTML=JP.map(jpdCard).join("")+'<div class="snow-card"><div class="snow-sec"><details class="snow-raw"><summary>원문 보기</summary><pre>'+esc(txt)+'</pre></details></div></div><p class="hint" style="margin:0">일본 국내 NOTAM 눈·얼음 코드(A~L+숫자)로 풀었습니다. 풀이는 참고용이며 운항 판단은 원문과 회사 절차로 확인하세요.</p>';return}
   const L=snowParse(txt);
   b.innerHTML=L.length?L.map(snowCard).join("")+'<p class="hint" style="margin:0">풀이는 참고용입니다. 이착륙 성능 계산과 운항 판단은 원문과 회사 절차로 확인하세요.</p>'
