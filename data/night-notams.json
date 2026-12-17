@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-17T12:51Z",
+ "updated": "2026-12-17T20:42Z",
  "locations": [
   "RKPK",
   "RKTU",
@@ -288,18 +288,6 @@
    "seen": ""
   },
   {
-   "loc": "RKPK",
-   "no": "A1844/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-17T14:00",
-   "to": "2026-12-17T16:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 18L/36R CLSD DUE TO WIP",
-   "full": "(A1844/26 NOTAMN\nQ)RKRR/QMRLC/IV/NBO/A/000/999/3511N12856E005\nA)RKPK B)2612171400 C)2612171600\nE)RWY 18L/36R CLSD DUE TO WIP)",
-   "seen": ""
-  },
-  {
    "loc": "RKSS",
    "no": "A1768/26",
    "cat": "활주로 폐쇄·제한",
@@ -565,6 +553,18 @@
   },
   {
    "loc": "VTBS",
+   "no": "A5055/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-17T19:08",
+   "to": "2026-12-17T23:30",
+   "est": false,
+   "d": "",
+   "e": "ILS RWY 01/19 U/S",
+   "full": "(A5055/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612171908 C) 2612172330\nE) ILS RWY 01/19 U/S)",
+   "seen": "2026-12-17T20:42Z"
+  },
+  {
+   "loc": "VTBS",
    "no": "C6832/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2026-11-23T06:45",
@@ -622,6 +622,18 @@
    "e": "RWY 01/19 CLSD DUE TO WIP",
    "full": "(C7275/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612162030 C) 2612192145\nD) 16 19 2030-2145\nE) RWY 01/19 CLSD DUE TO WIP)",
    "seen": "2026-12-15T07:46Z"
+  },
+  {
+   "loc": "VTBS",
+   "no": "C7346/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-17T19:08",
+   "to": "2026-12-17T23:30",
+   "est": false,
+   "d": "",
+   "e": "ILS RWY 01/19 U/S",
+   "full": "(C7346/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612171908 C) 2612172330\nE) ILS RWY 01/19 U/S)",
+   "seen": "2026-12-17T20:42Z"
   },
   {
    "loc": "VTBU",
@@ -826,6 +838,18 @@
    "e": "RWY16L/34R CLSD DUE TO MAINT.",
    "full": "(G5466/26 NOTAMN\nQ)ZGZU/QMRLC/IV/NBO/A/000/999/2238N11349E005\nA)ZGSZ B)2612151800 C)2612192200\nD)1800-2200 ON DEC 15 19\nE) RWY16L/34R CLSD DUE TO MAINT.\n)",
    "seen": ""
+  },
+  {
+   "loc": "ZGSZ",
+   "no": "G5591/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-20T18:00",
+   "to": "2026-12-24T22:00",
+   "est": false,
+   "d": "",
+   "e": "RWY15/33 CLSD DUE TO MAINT, AVBL FOR CROSSING.",
+   "full": "(G5591/26 NOTAMN\nQ)ZGZU/QMRLC/IV/NBO/A/000/999/2238N11349E005\nA)ZGSZ B)2612201800 C)2612242200\nD)1800-2200 ON DEC 20 24\nE) RWY15/33 CLSD DUE TO MAINT, AVBL FOR CROSSING.\n)",
+   "seen": "2026-12-17T20:42Z"
   }
  ]
 }
