@@ -1328,7 +1328,7 @@ async function backupRoutes(old){if(!Array.isArray(old)||!old.length)return;cons
     const {data}=await sb.from("entries").select("id,data,created_at").eq("type","todo").order("created_at",{ascending:false});const olds=(data||[]).filter(x=>(x.data||{}).owner==="__routes__").slice(10);
     for(const x of olds)await sb.from("entries").delete().eq("id",x.id);return}
   const l=LS.get("airac-routes-bak",[])||[];l.unshift(b);LS.set("airac-routes-bak",l.slice(0,10))}
-function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked,night:!!(tr.querySelector(".r-night")||{}).checked})).filter(r=>r.name.trim()||r.dep.trim()).slice(0,40)}
+function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked,night:!!(tr.querySelector(".r-night")||{}).checked})).filter(r=>r.name.trim()||r.dep.trim())}
 function renderSettings(){
   const sig=JSON.stringify(ROUTES);if($("#rtbl")&&(RT_DIRTY||RT_SIG===sig))return;RT_SIG=sig;RT_DIRTY=false;RT_CONFIRM="";RT_BAKI=-1;
   $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다. "야간"은 야간에 운항하는 노선 표시입니다(지금은 표시만 저장, 이후 야간 노선 특이 NOTAM 확인에 쓸 예정).</p>'+
@@ -1428,6 +1428,7 @@ function init(){
     if(t.classList&&t.classList.contains("r-del")){RT_DIRTY=true;t.closest("tr").remove();$("#rmsg").textContent="'노선 저장'을 눌러야 적용됩니다.";return}
     if(t.dataset.ack){const x=ENTRIES.find(y=>y.id===t.dataset.ack);if(x)patchEntry(x.id,{ack:!x.ack}).catch(()=>{});return}
     if(t.id==="rsave"){const list=readRoutes();
+      if(list.length>200){$("#rmsg").textContent="노선은 200개까지 저장할 수 있습니다. 지금 "+list.length+"개입니다.";return}
       const bad=[...new Set(list.flatMap(r=>r.firs||[]).filter(x=>!/^[A-Z]{4}$/.test(x)&&x!=="ENR-CN"))];
       if(bad.length){$("#rmsg").textContent="경유 FIR은 4레터(ICAO)로만 입력해 주세요: "+bad.join(", ");return}
       const nn=new Set(normRoutes(list).map(r=>r.name)),gone=ROUTES.map(r=>r.name).filter(n=>!nn.has(n)),gk=gone.join(",");
