@@ -1,0 +1,83 @@
+제목: Kaifu Lee at Doha Forum
+채널: Center for China and Globalization
+게시일: 2026-12-15
+링크: https://www.youtube.com/watch?v=KNCJbqobl5E
+자막 언어: English (auto-generated) (자동 생성)
+
+[00:00:00] China does not perceive there's a
+[00:00:02] US-China winner-take-all competition.
+[00:00:05] Only US does. China is making open
+[00:00:07] source models, we're sharing with
+[00:00:09] everyone. No one from China has ever
+[00:00:11] asserted you should use the Chinese
+[00:00:13] stack.
+[00:00:14] So that's this closed stack solution. Of
+[00:00:16] course it works better, okay? Uh for
+[00:00:18] some disciplines, maybe you need that
+[00:00:21] additional performance. The Chinese
+[00:00:24] approach, it's not even the Chinese
+[00:00:25] government approach. The Chinese
+[00:00:27] companies have got together and said,
+[00:00:29] okay, none of us are going to beat
+[00:00:30] Anthropic or OpenAI. So why don't we
+[00:00:32] build something that's practical, cheap,
+[00:00:35] and pretty good, almost as good. And
+[00:00:37] that's what the world needs. So the
+[00:00:39] approach is taken, the American approach
+[00:00:42] is a winner-take-all approach. The
+[00:00:43] Chinese approach is making AI accessible
+[00:00:46] approach. And all these open models, you
+[00:00:49] take it, it's free. Put it on your
+[00:00:50] server. China has no access to any data.
+[00:00:53] It's completely sovereign, completely
+[00:00:55] yours, completely local. On top of that,
+[00:00:57] you can put American apps, Chinese apps,
+[00:00:59] but most importantly, put your own apps.
+[00:01:02] We just go to each country, humbly find
+[00:01:05] out, what is it that you want? And what
+[00:01:07] we hear consistently and and
+[00:01:11] compellingly is that we just want to use
+[00:01:14] this technology.
+[00:01:15] You guys are much better at it. We're
+[00:01:18] not going to beat you. We want to be the
+[00:01:20] best users of the technology so we don't
+[00:01:22] get left behind. We want everything to
+[00:01:25] stay on our soil.
+[00:01:27] We want to control our models. We want
+[00:01:29] control of our destiny. We only we know
+[00:01:32] how to build the apps. We may not know
+[00:01:34] how to do that. Who will teach us? So
+[00:01:37] the imperative for us as 01.ai is, well,
+[00:01:41] we our company mission is make AI not
+[00:01:45] just beneficial, but accessible to all.
+[00:01:48] So we go to each country and we offer
+[00:01:51] what they need. And what they generally
+[00:01:53] need is training. Not just training on
+[00:01:56] prompting, but training on how to build
+[00:01:58] the best agentic apps that they can,
+[00:02:00] right? They don't need to own the models
+[00:02:02] or the chips. And once they have that,
+[00:02:04] they own the control of their destiny.
+[00:02:07] If you think about every historical
+[00:02:08] revolution, PC, internet, mobile, uh it
+[00:02:11] always begins with semiconductor, then
+[00:02:14] the platform. But ultimately, it's the
+[00:02:16] applications that make all the
+[00:02:18] difference, right? Um if you look at the
+[00:02:20] aggregate of all the applications on
+[00:02:22] mobile, right? TikTok, Instagram, uh
+[00:02:26] eBay, Uber, Didi, and add it all up
+[00:02:29] together, that's where the value is.
+[00:02:31] So maybe your country can no longer
+[00:02:33] build the best foundation model, but at
+[00:02:35] the end of the day, you need to build
+[00:02:38] the apps for your country. And these
+[00:02:39] apps are both B2C and B2B.
+[00:02:42] So helping you to do that is our
+[00:02:45] imperative. And we believe open source
+[00:02:47] model is for most cases the right way to
+[00:02:50] go because you have control of your
+[00:02:51] destiny.
+[00:02:52] And we support it not with the Chinese
+[00:02:54] stack. Every single customer we work
+[00:02:56] with, it's always a hybrid stack.

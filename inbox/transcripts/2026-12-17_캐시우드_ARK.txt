@@ -1,0 +1,1108 @@
+제목: The AI Selloff, Bitcoin’s Slide, And The Federal Reserve’s Rate Hike | December mARKet Update
+채널: ARK Funds
+게시일: 2026-12-17
+링크: https://www.youtube.com/watch?v=P79YpPL5dn4
+자막 언어: English (auto-generated) (자동 생성)
+
+[00:00:00] Hello, and welcome to the December 2026
+[00:00:02] market update webinar. My name is Dan
+[00:00:04] White, one of ARK's portfolio managers,
+[00:00:06] and I'll be moderating today's call.
+[00:00:08] This call was pre-recorded on December
+[00:00:10] 14th, 2026.
+[00:00:13] With that, I will now turn it over to
+[00:00:14] ARK's CEO and CIO, Cathie Wood. Cathie.
+[00:00:18] >> Thank you, Dan. Uh, well, quite an
+[00:00:20] eventful month, uh, to be sure. AI at
+[00:00:24] the top of the list and Fed policy as
+[00:00:26] well.
+[00:00:27] Uh, and so just we're going to spend a
+[00:00:30] lot of time talking about AI thanks to
+[00:00:32] Frank, uh, here with us. Uh, I'll just
+[00:00:35] lay out the high-level fears out there,
+[00:00:39] which, uh, have become part of the
+[00:00:42] overall fear that we are in the
+[00:00:47] equivalent of the tech and telecom
+[00:00:49] bubble and we're about to bust.
+[00:00:51] Uh, we disagree with that, uh, but we do
+[00:00:54] understand, uh, that there are four
+[00:00:56] concerns. Uh, we actually think, uh,
+[00:01:00] these concerns are preventing a bubble,
+[00:01:03] actually.
+[00:01:04] And, uh, that this is going to be a much
+[00:01:06] more durable cycle than those who have
+[00:01:09] pulled out of the so-called trade
+[00:01:12] expect. Uh, the first is demand.
+[00:01:16] Uh, demand, we believe is, well, the way
+[00:01:19] we describe it in baseball terms, demand
+[00:01:22] is in the parking lot tailgating. We
+[00:01:25] haven't even gotten into the stadium,
+[00:01:27] uh, for the national anthem. We are so
+[00:01:30] early on in this AI revolution. Uh, and
+[00:01:34] yet OpenAI's revenues flatlined from,
+[00:01:38] well, have flatlined in the last two
+[00:01:40] months as Google is taking share. So,
+[00:01:44] uh, a lot of fear around that. Um, the
+[00:01:47] second is regulation. Now that, uh, now
+[00:01:52] that AI is being blamed for cyber
+[00:01:55] attacks, uh, and we are hearing a lot
+[00:01:58] about cyber attacks because, you know,
+[00:02:01] old software vulnerabilities having uh
+[00:02:05] been there for 30 years or so are being
+[00:02:08] surfaced. That's a good thing. We want
+[00:02:10] to surface vulnerabilities. Nonetheless,
+[00:02:13] it has put fear in the market and there
+[00:02:15] are rumors that there's a uh bipartisan
+[00:02:19] proposal to regulate AI.
+[00:02:23] Uh well, we think President Trump would
+[00:02:25] veto uh something like that, a
+[00:02:27] broad-based regulation.
+[00:02:29] Uh the bond market has become a very
+[00:02:32] important factor in the AI trade.
+[00:02:35] Uh and of course, Coreweave's bonds have
+[00:02:38] been uh the the poster child for this.
+[00:02:42] Uh and the bond market is fearful and
+[00:02:45] and uh and is putting a brake on uh some
+[00:02:49] activity.
+[00:02:50] Uh and you know, it's interesting, the
+[00:02:53] bond market has not been involved with
+[00:02:56] technology for a very long time uh
+[00:02:59] because we've been in a world of viral
+[00:03:02] apps, software uh without high fixed
+[00:03:06] costs. We're in a very different world
+[00:03:08] now uh and it does feel like the late
+[00:03:12] 90s when we were putting dark fiber or
+[00:03:15] fiber into the ground, hoping that it
+[00:03:17] would be lit up and uh and and that
+[00:03:22] ended badly. In fact, the fiber went
+[00:03:25] dark for 20 plus years in some cases. Uh
+[00:03:29] that is not the case right now. GPUs are
+[00:03:32] the most relevant variable and there is
+[00:03:34] still a shortage.
+[00:03:36] But that brings up the fourth concern.
+[00:03:38] Will China and all of the drama around
+[00:03:42] Nvidia's
+[00:03:43] um relationship with China, is that
+[00:03:47] going to throw a major source of demand
+[00:03:50] uh uh out of kilter?
+[00:03:53] Uh well, it's been interesting. China
+[00:03:55] has been uh actually trying to prevent
+[00:03:58] Nvidia's uh chips from entering the
+[00:04:01] city, wanting to entering the country
+[00:04:04] wanting to establish its own
+[00:04:06] semiconductor expertise. Uh now, I've
+[00:04:09] been watching this for actually 1994 was
+[00:04:13] my first trip to China.
+[00:04:14] Back then, we went to visit SMIC, uh
+[00:04:17] which is the largest, I believe it's the
+[00:04:19] largest semiconductor manufacturer still
+[00:04:22] in China. And they were making uh uh
+[00:04:26] semiconductors a priority back then,
+[00:04:28] importing all this talent from TSMC, and
+[00:04:32] it just never worked. Uh don't know why,
+[00:04:35] uh especially because this is hardware
+[00:04:38] and and their area of expertise tends to
+[00:04:41] be more hardware than software oriented.
+[00:04:44] But right now, what we're seeing is the
+[00:04:46] convergence between hardware and
+[00:04:47] software, and that may not be in their
+[00:04:50] sweet spot. Uh so, those are the four
+[00:04:53] concerns. We're very well aware of them.
+[00:04:56] Uh we are monitoring them. Uh not that
+[00:04:58] we're happy that the AI trade has has uh
+[00:05:03] been hit here uh uh because we we have a
+[00:05:07] longer term point of view and we never
+[00:05:10] like to subject our clients to this kind
+[00:05:11] of volatility, but it comes with the
+[00:05:14] territory. And volatility is not a
+[00:05:17] measure of risk. It's a measure of
+[00:05:19] uncertainty. And all of the research
+[00:05:21] that we are doing now, and Frank will go
+[00:05:24] through some of it, uh is supporting the
+[00:05:28] fact that we are in the earliest days of
+[00:05:31] this technology revolution. And then
+[00:05:33] I'll just end on one note. The macros,
+[00:05:36] the Fed, um has become another worry for
+[00:05:39] the market. Uh inflation, uh the
+[00:05:43] diffusion index especially of the the
+[00:05:46] PCE deflator as a measure of inflation.
+[00:05:50] Um still around 50% uh and Chairman
+[00:05:54] Warsh wants it down to 30%. It's
+[00:05:57] interesting now that the bond market
+[00:06:00] itself is rallying. I think uh the bond
+[00:06:04] market is beginning to see oil prices
+[00:06:08] coming down. Mismeasurement of inflation
+[00:06:11] indicators. They're not getting housing
+[00:06:14] right at all.
+[00:06:16] And uh and they're not getting
+[00:06:18] technology right at all. They're focused
+[00:06:21] on hardware inflation, which is easy to
+[00:06:23] measure. They are not focused on the
+[00:06:25] massive deflation taking place um
+[00:06:29] because of AI.
+[00:06:31] Uh so we'll get into more of this in the
+[00:06:33] Q&A. And so hopefully that sets you up,
+[00:06:36] Dan.
+[00:06:36] >> Yeah, thank you, Kathy. Climbing the
+[00:06:38] wall of worry.
+[00:06:39] >> Amen.
+[00:06:39] >> So we will now begin the question and
+[00:06:41] answer portion of today's webinar.
+[00:06:43] Questions were received from our
+[00:06:44] clients, distribution partners and sent
+[00:06:46] to our funds X and Instagram accounts
+[00:06:49] @ark_funds.
+[00:06:51] First one, Kathy, uh you mentioned the
+[00:06:53] Fed. So the first one here.
+[00:06:54] Uh the Fed raised rates by 25 basis
+[00:06:57] points last week and signaled for more
+[00:06:59] hikes in 2027. Uh do you think the Fed
+[00:07:02] is making a mistake?
+[00:07:04] >> Well, I I think that in our view,
+[00:07:08] interest rates had been going up because
+[00:07:11] the economy was so strong and we expect
+[00:07:15] that reason to resume. But there is
+[00:07:18] something that has happened in the last
+[00:07:20] few months uh that I think could turn
+[00:07:24] the velocity of money down, meaning uh
+[00:07:28] money growth right now is roughly 5.7%
+[00:07:31] on a year-over-year basis as measured by
+[00:07:34] M2.
+[00:07:35] Uh the velocity of money, meaning the
+[00:07:38] rate at which it's turned turns over,
+[00:07:40] after collapsing in COVID, has come back
+[00:07:43] up and is flattening out.
+[00:07:46] Now, why would it roll over again? Um a
+[00:07:50] couple of reasons. We've been pointing
+[00:07:52] to labor participation rates uh and
+[00:07:56] those actually in the last quarter or
+[00:07:58] that was down.
+[00:08:00] Um that is the best correlation with the
+[00:08:03] velocity of money. But there's another
+[00:08:05] reason we think the velocity of money uh
+[00:08:08] will actually roll over. Uh I think it
+[00:08:10] is these cyber attacks that are hitting
+[00:08:13] financial institutions. Uh Principal
+[00:08:16] Financial, uh Huntington Bank shares are
+[00:08:19] two banks uh that have basically um put
+[00:08:24] their uh uh anything that was online,
+[00:08:27] deposits online, anything online,
+[00:08:29] they've pulled them offline because of
+[00:08:31] these cyber attacks.
+[00:08:32] And so I know that um in the case of
+[00:08:35] Principal, for the last 10 days, I
+[00:08:37] believe, uh their clients have been
+[00:08:40] unable to access or do anything with
+[00:08:43] their uh 401k
+[00:08:45] accounts.
+[00:08:46] Uh so to the extent that this becomes
+[00:08:49] more of a concern, I do believe that
+[00:08:53] there will be a pullback uh in velocity.
+[00:08:55] And then there's another thing. It's a
+[00:08:57] little circular here. High income uh
+[00:09:01] earners have been uh treated very well
+[00:09:05] by the stock market over the last few
+[00:09:07] years. Um we've had of course the uh
+[00:09:10] April 25 and it was buy on the news.
+[00:09:13] Uh we had even before that the Yen carry
+[00:09:16] trade unwind buy on the news. Uh so but
+[00:09:20] this this is a little different because
+[00:09:23] AI was powering that. We were in still
+[00:09:26] in the chatGBT moment. Now there are
+[00:09:29] these questions that I mentioned before.
+[00:09:31] So even the high income earners might
+[00:09:35] pull back saying, wait a minute, is
+[00:09:37] something changing here? And that would
+[00:09:39] of course take velocity down. I think
+[00:09:42] that the uh I think the bond market uh
+[00:09:45] is beginning to reflect this because the
+[00:09:49] Fed raises rates, the bond market
+[00:09:51] rallies.
+[00:09:52] And the yield curve, I think it's uh 12
+[00:09:55] to 14 basis points now as measured uh by
+[00:09:59] the difference between between 10 year
+[00:10:01] yields and two year yields.
+[00:10:04] Uh the bond market usually leads the
+[00:10:07] Fed.
+[00:10:09] >> Great. Thank you, Kathy. We'll gears
+[00:10:11] here to AI now. Um Frank, thanks for
+[00:10:13] being with us. So, first one here, uh
+[00:10:16] November, tough month for tech kind of
+[00:10:19] all around, and OpenAI's revenue, as
+[00:10:21] Kathy had mentioned earlier, uh sort of
+[00:10:24] flatlined uh there for a couple of
+[00:10:25] months.
+[00:10:26] Is this a valuation reset inside of a
+[00:10:29] durable trend or is this sort of early
+[00:10:31] signs of uh cracks in AI demand?
+[00:10:34] >> Uh sure. I I think I'll tackle this
+[00:10:36] through kind of three different ways.
+[00:10:37] The first is where are we relative to
+[00:10:40] the long-term demand that we expect? And
+[00:10:43] in many ways, in in terms of the
+[00:10:45] adoption arc of of AI, we think we are
+[00:10:47] still quite early. Um if you uh look,
+[00:10:51] for example, at Ramp's data, which they
+[00:10:53] just look at the companies that they
+[00:10:54] have, it's 85,000 plus US businesses,
+[00:10:57] 58% of them are using AI. Um that's
+[00:10:59] probably higher than the national
+[00:11:01] average. So, there's still a long way to
+[00:11:02] go of businesses just adopting any level
+[00:11:05] of AI usage. And then if you look at how
+[00:11:08] many um workers out of a billion
+[00:11:10] knowledge workers globally are using
+[00:11:12] these more highly agentic products that
+[00:11:14] really started to take off in December
+[00:11:16] of last year, um OpenAI last published
+[00:11:19] 40 million uh active users on agent
+[00:11:22] products. And so, we're probably
+[00:11:23] somewhere in the tens of billion uh tens
+[00:11:25] of millions relative to a billion worker
+[00:11:27] TAM. Um so, we do think overall relative
+[00:11:30] to the potential, we are quite early.
+[00:11:33] And even still at this earliest point,
+[00:11:35] um Anthropic and OpenAI, if you just
+[00:11:36] look at their run rate revenues, um 81
+[00:11:40] billion and reportedly 50 billion for
+[00:11:41] OpenAI, uh they're already two of the
+[00:11:44] world's largest software companies, um
+[00:11:45] and we are still early. So, that's one
+[00:11:47] that's kind of the long-term view. Um
+[00:11:49] the second is these more real-time data
+[00:11:51] points that we're getting. Um one comes
+[00:11:53] from Ramp in their AI index that they
+[00:11:55] publish, and they measure AI spend per
+[00:11:58] employee of the businesses, that 58%
+[00:12:00] that are using AI, and they track how
+[00:12:03] much the monthly spend is. And in the
+[00:12:05] month of November, uh covering the
+[00:12:07] median business, the top 10% of spenders
+[00:12:09] and the top 1% of spenders, all three
+[00:12:13] cohorts uh reduced their spend to
+[00:12:15] varying degrees, some more than others.
+[00:12:17] Uh that median cohort is interesting
+[00:12:19] because it has been relatively
+[00:12:21] consistently rising and even though
+[00:12:23] November's seasonally weak because of
+[00:12:25] the holidays, um they had not declined
+[00:12:28] in the last few Novembers. Uh that said,
+[00:12:31] it's not the first time it's declined.
+[00:12:32] It declined in April uh last. Um so
+[00:12:35] that's one that just shows where uh
+[00:12:37] business spending is ticking at the very
+[00:12:38] uh near margin. Um another source of
+[00:12:41] data that we look at for real-time
+[00:12:42] updates is OpenRouter, which uh provides
+[00:12:45] a service for developers to embed AI
+[00:12:47] models into their products and services
+[00:12:50] uh and they easily switch between them.
+[00:12:51] So this is a a cohort that likes to
+[00:12:53] optimize and switch quickly between
+[00:12:55] models. Uh and that has actually shown
+[00:12:58] based on our estimates looking at the
+[00:12:59] data, um really strong growth over the
+[00:13:01] last two weeks and is at an all-time
+[00:13:03] high in spending. Um so you have ramp
+[00:13:05] data moderating and yet uh uh open
+[00:13:08] router data hitting a new high. Um so um
+[00:13:10] contrasting views there. Um and so the
+[00:13:13] third thing is um on maybe the open AI
+[00:13:15] part of your question specifically and
+[00:13:18] um having muted or flat revenue growth
+[00:13:20] reportedly over the last few months. Uh
+[00:13:22] we think this is indicative of the um
+[00:13:25] the nature of lead changes at the
+[00:13:27] frontier. Um it's actually not unusual
+[00:13:29] to see the companies that are competing
+[00:13:31] at the frontier of model performance to
+[00:13:33] change leads and one take share from
+[00:13:36] another in periods. We actually saw the
+[00:13:38] reverse earlier this year where uh Open
+[00:13:40] AI, um when they launched their um uh
+[00:13:44] ChatGPT work product, which finally
+[00:13:46] could compete with Claude co-work, it
+[00:13:48] was taking share from Open AI consist uh
+[00:13:50] from Anthropic consistently throughout
+[00:13:51] the summer months. Uh and that reversed
+[00:13:53] a bit over the last two months. So
+[00:13:54] Anthropic, we could see from the data,
+[00:13:56] gained share from Open AI likely and
+[00:13:59] Google uh with their latest Gemini 4
+[00:14:01] models uh gaining share as well. Um so
+[00:14:03] those are the lead changes at the
+[00:14:05] margin, um but put in context with what
+[00:14:07] the real-time data can tell us and where
+[00:14:09] we are in terms of the long-term arc,
+[00:14:11] which again, we think is early.
+[00:14:12] >> Mhm. Two two additional points there. Um
+[00:14:15] Astra 6.3 in terms of this leapfrogging,
+[00:14:19] uh maybe you can talk it's really just
+[00:14:21] been released. So.
+[00:14:22] >> Yeah, so OpenAI released their latest
+[00:14:24] model um just the Friday prior to when
+[00:14:26] we're recording this.
+[00:14:27] Um and it is uh similar to the last one,
+[00:14:31] um uh frontier in terms of cost to
+[00:14:33] performance. It's just behind
+[00:14:35] Anthropic's model Fable in terms of peak
+[00:14:37] intelligence.
+[00:14:38] Uh but they spent a lot of time working
+[00:14:40] on the model's um personality, how easy
+[00:14:43] it is to work with, which is one of the
+[00:14:44] things that the benchmarks can't tell
+[00:14:46] you. It's one of the reasons why the
+[00:14:47] Google models have been so popular
+[00:14:49] despite not having frontier uh
+[00:14:51] performance.
+[00:14:52] Uh and it seems like we're only three
+[00:14:54] days in, the early reception is is
+[00:14:55] really positive. So we could see some of
+[00:14:57] those share gains uh flip the other way
+[00:14:59] uh going forward.
+[00:15:00] >> And the other thing is this cyber
+[00:15:02] security issue.
+[00:15:04] Uh these frontier models
+[00:15:08] are are one of the solutions to the
+[00:15:10] problem, right? They're they're able to
+[00:15:12] surface vulnerabilities that human
+[00:15:14] beings and cyber security experts have
+[00:15:17] not for years, right?
+[00:15:19] >> Yeah, definitely. I think um every every
+[00:15:21] business that has a technology footprint
+[00:15:23] knows they need to upgrade. Uh and the
+[00:15:26] um attackers are using AI to discover
+[00:15:28] these vulnerabilities. You need to patch
+[00:15:29] them rapidly. And so AI is going to be
+[00:15:31] part of that solution. That rapid pace
+[00:15:34] and these some of these legacy software
+[00:15:36] bases that have not been upgraded
+[00:15:37] rapidly previously is is probably the
+[00:15:40] leading factor for all the outages that
+[00:15:41] we're seeing because companies are
+[00:15:43] scrambling um to to upgrade their
+[00:15:45] systems.
+[00:15:46] >> And this is, you know, ca ca call me an
+[00:15:49] optimist, but it's good news that we're
+[00:15:51] surfacing these vulnerabilities and
+[00:15:53] everyone is on red alert. But it is also
+[00:15:57] something that could tip the velocity of
+[00:15:59] money over a bit. And I think the Fed's
+[00:16:01] going to become more sensitized to that.
+[00:16:04] >> And so you mentioned um uh Claude's
+[00:16:07] coworker and then ChatGPT's work
+[00:16:09] function is kind of like the the push
+[00:16:10] for that agentic workflow.
+[00:16:12] Does Google have something like that?
+[00:16:14] Cuz that's where we've seen that ramp
+[00:16:16] data. I know you said it's it's down a
+[00:16:17] little bit, but one month doesn't make
+[00:16:19] that trend. That's like the real
+[00:16:21] acceleration. Those two agenda kind of
+[00:16:23] products. Does Google have a competing
+[00:16:25] product in that sense? Or are they
+[00:16:26] pushing in the direction?
+[00:16:28] >> quite. Certainly not to the level of um
+[00:16:30] adoption and and discussion as OpenAI
+[00:16:33] and Anthropic. They have uh Gemini,
+[00:16:35] which is kind of their chat agent, um
+[00:16:37] Pixar at Claude and in Open AI's chat
+[00:16:40] modes. They have um a developer oriented
+[00:16:43] product called Anti-Gravity that I'm
+[00:16:45] sure they are working to upgrade into a
+[00:16:47] co-working type of product for the
+[00:16:49] general knowledge worker. Um, but it's
+[00:16:50] not really prominent in the market
+[00:16:51] today. So it's a opportunity for Google,
+[00:16:53] but also one of the reasons why they're
+[00:16:55] lagging um where OpenAI and Anthropic
+[00:16:57] are.
+[00:16:57] >> And uh Dan raises a good uh issue here.
+[00:17:01] Um personal agents, persistent agents.
+[00:17:05] We've hardly begun. You know, and even
+[00:17:08] within ARK, there's a debate [laughter]
+[00:17:10] about Jevons paradox.
+[00:17:12] >> A spirited debate.
+[00:17:14] >> It's good, good that it's happening. Uh
+[00:17:16] and uh the the idea is has Jevons
+[00:17:20] paradox uh have we lost it? Are we done?
+[00:17:23] Do you want to explain that?
+[00:17:24] >> Um, well, I my general view is that um
+[00:17:27] the the concept behind Jevons paradox is
+[00:17:29] that um when you have a reduction in
+[00:17:32] cost, you actually create new demand for
+[00:17:34] whatever product or service um you the
+[00:17:37] cost was reduced for. And that demand
+[00:17:39] increase often increases the price is
+[00:17:42] greater than the price decrease. So
+[00:17:44] overall spending on something goes up.
+[00:17:47] Um and in my mind, you can you can
+[00:17:49] debate at the margin is the impact of a
+[00:17:52] cost decline having the same greater or
+[00:17:54] less than impact on overall spending.
+[00:17:57] But the general thing we see is that
+[00:17:58] cost declines are strong and are
+[00:18:00] continuing and spending is going up. And
+[00:18:02] so as long as those things are true, I
+[00:18:04] think Jevons paradox continues to be
+[00:18:06] true with, you know, you can debate if
+[00:18:08] the impact is going down at the margin,
+[00:18:11] will it stop being true at some point in
+[00:18:12] the future?
+[00:18:13] Um, which I would I would point to like
+[00:18:15] one, we think the cost declines are
+[00:18:17] strong and going to continue and if they
+[00:18:18] didn't continue, that would be a bad
+[00:18:20] signal.
+[00:18:20] >> 99%
+[00:18:21] >> Um and um and two, the the total TAM for
+[00:18:26] spending on especially digital knowledge
+[00:18:29] work um is is very large. It can absorb
+[00:18:32] more spending. Now, it might have to go
+[00:18:33] through more hurdles at the CFO level to
+[00:18:36] to spend much more than is currently
+[00:18:39] being spent. Um but um that those
+[00:18:42] dollars can be unlocked. The the stat
+[00:18:43] that I like to point to that Anthropic
+[00:18:45] gave in their S-1 document is that um of
+[00:18:47] their Fortune 500 customers, I believe
+[00:18:50] the uh aggregate spend is less than um
+[00:18:54] 0.1%
+[00:18:56] of the total expense of the Fortune 500
+[00:18:59] companies.
+[00:19:00] Uh and for their biggest spenders, which
+[00:19:02] I forget the level they used for
+[00:19:03] biggest, but for their biggest spenders,
+[00:19:04] they're less than 1% of, you know, big
+[00:19:07] picture like the total operating costs
+[00:19:08] of these companies.
+[00:19:09] >> Wow.
+[00:19:09] >> Yeah. And uh I also think that once
+[00:19:13] again, cyber security is going to give
+[00:19:17] CTOs
+[00:19:19] um probably extraordinary
+[00:19:22] allocations just to solve the cyber
+[00:19:24] security problem. And uh I think uh I
+[00:19:27] think many people are underestimating
+[00:19:30] how big this is. Mhm.
+[00:19:32] >> All right. We'll try We'll get to the
+[00:19:34] next one here, Frank. I feel like we
+[00:19:35] answered several in that one.
+[00:19:37] [laughter] Uh so, ARK has been in in our
+[00:19:40] trades are transparent, so the market
+[00:19:42] has seen this. ARK has been buying
+[00:19:43] through this AI dip, including
+[00:19:45] CoreWeave. So, Frank, what does ARK see
+[00:19:48] that the market may be missing?
+[00:19:50] And can these specialized uh neo-cloud
+[00:19:53] companies compete long term with the
+[00:19:56] more hyper scalers like the AWS and
+[00:19:58] Google Cloud?
+[00:19:59] >> Sure. Um I think that one, as Kathy
+[00:20:02] pointed out in the beginning, um the
+[00:20:04] bond market has tightened and funding is
+[00:20:06] uh drying up, especially for the uh
+[00:20:10] companies who are looking to invest a
+[00:20:11] lot in AI infrastructure, um but do not
+[00:20:14] have investment grade customers.
+[00:20:16] Um and so, I think if you're in this
+[00:20:19] position of trying to raise money for a
+[00:20:21] data center that doesn't have a hyper
+[00:20:23] scaler on other side of it, it is tough.
+[00:20:25] And we saw that um I think on Friday
+[00:20:27] with nScale, um which was raising money
+[00:20:30] for its campus that's going to
+[00:20:31] Anthropic. So even Anthropic um backed
+[00:20:33] data centers are having a hard time. We
+[00:20:35] saw the counter example today, um
+[00:20:38] CoreWeave announced that they finished
+[00:20:39] their capital raise for $4.3 billion um
+[00:20:42] that will um support a meta backed
+[00:20:45] project.
+[00:20:46] Um so if you're raising money to uh
+[00:20:49] deploy for a hyper scaler, you're good.
+[00:20:51] And so then you look at a company like
+[00:20:52] CoreWeave, and you could compare this
+[00:20:54] across the other neo clouds, which we
+[00:20:55] think CoreWeave is relatively
+[00:20:56] distinguished in. 25% of their backlog
+[00:20:59] is with these kind of AI native neo
+[00:21:01] labs. Uh 75% is uh investment grade and
+[00:21:05] enterprise customers. Um so we think
+[00:21:08] that backlog and the share of it that is
+[00:21:10] investment grade is is supportive, as is
+[00:21:13] the terms of raising for those
+[00:21:14] customers. So the um meta um offering,
+[00:21:18] the the cost of capital is 7.4% um in
+[00:21:22] this deal that just got done. Uh
+[00:21:24] CoreWeave's weighted average right now
+[00:21:26] is 7.9%.
+[00:21:27] So this lowers their weighted average
+[00:21:29] cost of debt. And when they IPOed last
+[00:21:31] March, their um weighted average cost of
+[00:21:33] debt was 12.2%. So they have brought
+[00:21:35] that down consistently. Now, to be
+[00:21:38] transparent, this meta contract was
+[00:21:40] higher than the last one they raised
+[00:21:41] for, reflecting these higher borrowing
+[00:21:43] costs in the industry.
+[00:21:45] But offsetting that higher borrowing
+[00:21:47] cost is higher deal prices. So or for
+[00:21:49] the rental cost for GPUs. So CoreWeave
+[00:21:52] has said that their um rental prices for
+[00:21:54] Ampere and Hopper, these are the
+[00:21:55] previous generations of Nvidia GPUs,
+[00:21:58] increased 30 to 50% quarter on quarter
+[00:22:00] from Q2 into Q3.
+[00:22:02] They're now renting out for more than
+[00:22:03] their initial contract price when they
+[00:22:05] were installed three, four years ago,
+[00:22:08] for example. Um even more recently, um
+[00:22:11] they announced that the overall margin
+[00:22:14] of these deals they're signing,
+[00:22:15] including that higher cost of debt, is 5
+[00:22:17] to 10 10 percentage points higher than
+[00:22:19] their historical average.
+[00:22:20] Um so they're uh assuming the long-term
+[00:22:23] demand picture plays out how we think it
+[00:22:25] will. And they're seeing higher margin
+[00:22:28] on deals despite the higher borrowing
+[00:22:29] costs and not lower margin. We think
+[00:22:31] that's really constructive. Um last
+[00:22:33] thing I would say is there is this
+[00:22:35] funding risk as Kathy mentioned, we are
+[00:22:36] monitoring it. So Coreweave is not our
+[00:22:38] only AI exposure in our portfolio. It's
+[00:22:40] on the cloud layer. We pair it with
+[00:22:42] SpaceX in terms of the pure play AI
+[00:22:44] cloud exposure. Um or SpaceX does other
+[00:22:48] things, but it is only A in the AI cloud
+[00:22:50] market um as well as Amazon and Google
+[00:22:52] for example.
+[00:22:53] >> Mhm.
+[00:22:55] Great. Thank you. Uh one more here Frank
+[00:22:57] for the AI world. This one, I think it's
+[00:23:00] purposefully left a little bit
+[00:23:01] open-ended here. Uh just there's a lot
+[00:23:04] of news in the semiconductor world. Uh
+[00:23:06] it seems like something new every day.
+[00:23:08] Uh could you please just give our
+[00:23:09] listeners sort of like a broad update of
+[00:23:11] where we are today?
+[00:23:12] >> Sure. And if I don't cover what you're
+[00:23:14] thinking of, ask me a question and we'll
+[00:23:16] add on to it. But um the the biggest
+[00:23:18] news of course was the Jensen Huang saga
+[00:23:21] of um stepping down from Nvidia.
+[00:23:23] The board saying they are not
+[00:23:25] considering bringing him back and then
+[00:23:26] they got some calls from the White House
+[00:23:27] and they brought him back. Um rebound in
+[00:23:30] Nvidia's price but didn't transform the
+[00:23:32] overall story. Um the um semiconductor
+[00:23:35] complex generally continued to be under
+[00:23:37] pressure uh during the month in part
+[00:23:39] because of these marginal demand signals
+[00:23:41] like open AI's revenue and the ramp data
+[00:23:43] that we talked about.
+[00:23:45] Um I think we're likely to see out of
+[00:23:48] that um the Nvidia story stricter
+[00:23:51] regulations come. We've already seen
+[00:23:52] some announcements um making it harder
+[00:23:55] to um sell GPUs into the Asia market and
+[00:23:59] then on rent them or smuggle them into
+[00:24:02] China. Uh Nvidia recently updated that
+[00:24:05] they will be um for those customers in
+[00:24:07] the broader Asia region, think of
+[00:24:09] Singapore, Malaysia, etc. Uh they will
+[00:24:12] uh be the full owner and operator of the
+[00:24:15] hardware when they install it in those
+[00:24:17] data centers so that it is a US company
+[00:24:19] that is in control of how the downstream
+[00:24:21] end end beneficial users of the
+[00:24:22] technology are accessing it. And then
+[00:24:24] the US government, should they see fit,
+[00:24:26] could cut it off at some point if wanted
+[00:24:28] to. Um so that requires Nvidia to take
+[00:24:30] more hardware onto their balance sheet,
+[00:24:32] but it solves this problem um partially.
+[00:24:35] Um we could see if those end beneficial
+[00:24:37] users were not supposed to be end
+[00:24:39] beneficial users, those sales not
+[00:24:41] happen, which creates a headwind to
+[00:24:43] Nvidia's X US, Europe revenue, for
+[00:24:46] example.
+[00:24:47] Uh if you look outside the world of
+[00:24:48] Nvidia, the demand signals from these
+[00:24:50] companies are actually really strong. Uh
+[00:24:52] so Broadcom, for example, their AI AI
+[00:24:55] semiconductor revenue grew 245%
+[00:24:58] year-on-year and they're guiding to 115%
+[00:25:01] next year for that division.
+[00:25:03] AMD is accelerating. They grew 100% in
+[00:25:06] their data center business. Next year,
+[00:25:07] they're saying the CPU portion of it
+[00:25:09] will grow greater than 100%. Their GPU
+[00:25:11] portion as they're scaling their first
+[00:25:13] rack scale offering uh will grow faster
+[00:25:16] than that.
+[00:25:17] Um and then on the newer entrants to the
+[00:25:18] semiconductor landscape in the public
+[00:25:20] markets, Cerebras, they grew 55% this
+[00:25:23] year. They're planning to triple plus
+[00:25:25] revenue next year and uh just in the
+[00:25:28] last month or two months, they announced
+[00:25:30] Microsoft as another hyperscale cloud
+[00:25:32] customer. Remember the importance of
+[00:25:34] having a hyperscaler as a customer from
+[00:25:35] the core we've discussion. Uh and they
+[00:25:37] announced Nvidia uh as a partner as well
+[00:25:40] for disaggregated compute. Um so things
+[00:25:42] look strong uh in across those different
+[00:25:45] companies that are all competing with
+[00:25:46] Nvidia at the margin.
+[00:25:47] >> You know, one other um point we should
+[00:25:49] bring up here uh is the political
+[00:25:54] controversy over data centers. I I do
+[00:25:56] think the election uh triggered uh sort
+[00:26:00] of a backlash. Actually, the backlash
+[00:26:02] was because a lot of these companies
+[00:26:04] weren't sensitive enough to the
+[00:26:07] communities they were entering. That has
+[00:26:10] changed big time. And even in Arizona
+[00:26:13] where there was the famous video where a
+[00:26:16] town in a town hall SpaceX was, you
+[00:26:19] know, the the entire thing was yelling.
+[00:26:21] Um that town now has a data center
+[00:26:25] coming in. Why? Because they said they
+[00:26:29] will help lower property taxes by 20%,
+[00:26:33] electricity prices by 40%, and they will
+[00:26:38] bring, I think it's 5,500 jobs into a
+[00:26:42] community that has roughly 20,000 jobs
+[00:26:45] right now.
+[00:26:46] Uh and with the extra revenue that the
+[00:26:49] city will enjoy, they'll be able to
+[00:26:52] build schools and hospitals and, you
+[00:26:55] know, cultural institutions. So that
+[00:26:58] dynamic is changing and and it's a good
+[00:27:01] thing. We have they have to be very
+[00:27:02] sensitive to communities that they're
+[00:27:05] going into. They were thinking, hey,
+[00:27:07] just look at Virginia, uh which has the
+[00:27:10] highest uh concentration of data
+[00:27:12] centers.
+[00:27:13] Uh look at how that economy is thriving
+[00:27:16] and how all of these benefits are
+[00:27:19] showing through there. So I think that
+[00:27:21] is beginning to turn.
+[00:27:24] >> Yep. Yep. The problems um that have been
+[00:27:26] pointed out with data centers, they can
+[00:27:28] be solved. You just need to come up with
+[00:27:29] the right deal structure and
+[00:27:30] communication to do it. Um and I think
+[00:27:33] that is changing.
+[00:27:34] >> Yes. Right.
+[00:27:35] >> You uh you mentioned disagg too. Can you
+[00:27:37] just give kind of a simple definition of
+[00:27:39] what that means? Like how how you have
+[00:27:40] the fast uh inference there?
+[00:27:42] >> Yeah, the the shortest explanation is
+[00:27:44] that um traditionally um GPUs as a type
+[00:27:48] of AI accelerator like NVIDIA makes are
+[00:27:50] are good at producing high throughput,
+[00:27:52] meaning a lot of tokens per second, but
+[00:27:54] the per user experience is comparatively
+[00:27:58] to what I'll say for Cerebras, lower. So
+[00:28:00] your um your ChatGPT or Anthropic might
+[00:28:04] spit out 100 tokens per second. Cerebras
+[00:28:06] has designed a chip. They're the only
+[00:28:08] semiconductor manufacturer that can
+[00:28:09] create a wafer scale chip, uh which is
+[00:28:11] what allows them uniquely to offer this
+[00:28:13] ultra fast inference um that can perform
+[00:28:16] 10 times better plus depending on the
+[00:28:18] model, it does vary.
+[00:28:19] Um and we've seen uh companies like
+[00:28:23] Anthropic show that uh end users are
+[00:28:25] willing to pay up uh for speed depending
+[00:28:27] on the use case. Um and that means that
+[00:28:30] you can get a better price per token and
+[00:28:32] you could serve 2,000 tokens or 1,000
+[00:28:34] tokens per second, for example. Um
+[00:28:36] disaggregated solutions basically split
+[00:28:38] up uh an inference job of a model and
+[00:28:41] run part of it on a fast chip like
+[00:28:44] Cerebras and part of it on a um high
+[00:28:47] throughput chip like Nvidia. Disag
+[00:28:49] combines them together and you optimize
+[00:28:52] uh such that you can produce um high
+[00:28:54] throughput and fast tokens, and assuming
+[00:28:56] you're charging more for that, you're
+[00:28:58] producing more revenue per megawatt or
+[00:29:00] gigawatt.
+[00:29:01] >> Mhm. Yeah, and to the point of paying
+[00:29:02] up, you kind of ties into Google earlier
+[00:29:05] where you were saying or Google and
+[00:29:07] ChatGPT, the 63 were like the like the
+[00:29:09] personality almost of the model is
+[00:29:11] better to work with.
+[00:29:12] You know, you have to imagine paying up
+[00:29:13] if it's faster and you can kind of keep
+[00:29:16] your, you know, string of thoughts
+[00:29:18] together in a simpler manner, uh talking
+[00:29:21] faster, it's better work in a way.
+[00:29:25] >> Yeah, it puts you more in the flow state
+[00:29:27] of working with the model when you don't
+[00:29:28] have to wait for 10 minutes, you wait
+[00:29:30] for one and then you can keep moving. Um
+[00:29:32] now, some people argue that we should
+[00:29:34] have a fast mode and we should have a
+[00:29:36] slow mode. If I want to have something
+[00:29:37] go all night, just let me let me go slow
+[00:29:39] mode and give me a discount. So that
+[00:29:40] that might happen too.
+[00:29:41] >> Yeah. Mhm. Yeah, that could be the
+[00:29:42] persistent agents overnight. Yeah. All
+[00:29:45] right. Thank you, Frank. All right. For
+[00:29:47] this next question, staying in the world
+[00:29:49] of AI, but moving towards healthcare a
+[00:29:51] bit here. AI labs are moving into
+[00:29:54] biology. And so, Ovid, uh do these
+[00:29:57] frontier labs become competitors to
+[00:29:59] biotech and genomic companies or
+[00:30:02] partners and customers?
+[00:30:04] >> Um I think it's going to be all three,
+[00:30:06] really. And it's important to
+[00:30:08] differentiate um kind of the different
+[00:30:10] roles that are um in the genomic space
+[00:30:13] where the frontier labs could play. Uh
+[00:30:15] so first, there's drug development. So
+[00:30:17] these are companies that are actually
+[00:30:18] discovering uh new medicines, new drugs
+[00:30:20] and taking them through trials and
+[00:30:22] ultimately to be approved.
+[00:30:23] Um number two, there's the AI drug
+[00:30:25] development industry. So these are uh
+[00:30:28] companies like Twist that are um that
+[00:30:30] are helping um design and test and
+[00:30:32] provide data to drug developers and
+[00:30:35] academics in order to train new models
+[00:30:37] for drug discovery. Um and then they're
+[00:30:38] the life science tools companies. Uh so
+[00:30:40] these are companies that make the
+[00:30:41] equipment and and consumables that um
+[00:30:44] that are used to characterize and test
+[00:30:45] and develop drugs.
+[00:30:46] Um and we can use Anthropic actually as
+[00:30:48] an example to see how uh the frontier
+[00:30:51] labs might uh might might intersect with
+[00:30:53] these with with these um sub uh
+[00:30:55] subsectors. Um so if we start with drug
+[00:30:57] development first, you know, I think
+[00:30:58] they'll certainly be a competitor. They
+[00:31:00] will um uh make uh active inroads into
+[00:31:03] developing drugs. Um we see Anthropic
+[00:31:05] made two uh two acquisitions in 2026,
+[00:31:08] Coefficient Bio as well as Mythral uh
+[00:31:10] medicine um as part of their efforts to
+[00:31:12] build an in-house um drug development
+[00:31:14] capability.
+[00:31:15] Um moreover, um if we look at uh um
+[00:31:19] they're also going to be a partner. Uh
+[00:31:21] in October 2026, uh Anthropic published
+[00:31:24] uh kind of a report uh kind of early
+[00:31:26] progress on Claude uh in drug
+[00:31:27] development where they highlighted six
+[00:31:29] partnerships um um that they've um that
+[00:31:32] that they have uh including companies
+[00:31:34] like Generate Biomedicine as well as
+[00:31:35] Bristol Myers Squibb. So showing that
+[00:31:37] they're able to be partners, you know,
+[00:31:39] with kind of early stage biotech
+[00:31:40] companies as well as as well as large
+[00:31:42] pharma. Um if we look at AI drug
+[00:31:45] discovery, there I think they're going
+[00:31:46] to be a customer. Um they're um they're
+[00:31:48] working um Twist announced in August um
+[00:31:50] that they're working with Anthropic um
+[00:31:52] and that they've tested over 1,200 um um
+[00:31:55] um drug designs across 15 different
+[00:31:57] targets. Um so so so they're they're a
+[00:32:00] customer working with Twist in
+[00:32:01] furtherance of them being a competitor
+[00:32:03] um and and being actively in the drug
+[00:32:05] development space. And then lastly, if
+[00:32:07] we look at the life science tools space,
+[00:32:09] I think here um we've we've seen maybe
+[00:32:11] some early efforts um of the frontier
+[00:32:13] labs to kind of develop a a wet lab
+[00:32:15] capability. Um but we're in the earlier
+[00:32:17] stages there, but as they continue to
+[00:32:19] move into the drug development space,
+[00:32:21] it'll be incumbent on them to have um
+[00:32:23] their own wet labs rather than
+[00:32:24] outsourcing it all. So here I think
+[00:32:26] eventually they'll be a customer as
+[00:32:28] well.
+[00:32:30] >> Great. Thank you, Elved. Uh for this
+[00:32:32] next question uh into uh the world of
+[00:32:34] crypto uh for David. So Bitcoin fell
+[00:32:37] below 45,000 recently, uh and it's now
+[00:32:40] trading uh slightly above or around
+[00:32:43] 46,000
+[00:32:44] at the time of this recording. Uh could
+[00:32:47] you maybe just explain sort of what
+[00:32:49] caused this?
+[00:32:50] And does ARK believe that the crypto
+[00:32:51] markets are in uh sort of a cycle
+[00:32:54] bottoming phase or is there potentially
+[00:32:56] another shoe to fall?
+[00:32:58] >> Um yeah, well, talking about cyber
+[00:33:00] security, uh Kathy brought a topic
+[00:33:02] today. Um on December 2nd, the NSA uh
+[00:33:06] gave guidance to system operators pretty
+[00:33:09] much worldwide um to migrate immediately
+[00:33:13] out of what used to be what is known
+[00:33:16] elliptic curve cryptography into what
+[00:33:18] they deemed post-quantum cryptography.
+[00:33:21] This pretty much puts into question uh
+[00:33:24] according to experts, the whole family
+[00:33:27] of uh elliptic curve encryption that is
+[00:33:31] highly deployed across the internet
+[00:33:33] today.
+[00:33:34] Now, within that spectrum, Bitcoin um uh
+[00:33:39] Bitcoin stands as one of the major users
+[00:33:42] uh or major technologies adopting this
+[00:33:45] that have used this technology over the
+[00:33:47] over the last um 15 or so years.
+[00:33:51] Um given that uh you know, price fell
+[00:33:54] immediately uh about 20% uh over two
+[00:33:58] days or so. Uh it touched $40,000 and
+[00:34:02] now it's recovered some of that since
+[00:34:04] then.
+[00:34:06] Uh basically, to answer your part of
+[00:34:08] your question is uh have we hit a
+[00:34:10] bottom? From a purely on-chain and
+[00:34:13] technical perspective, you see very
+[00:34:16] clear and obvious signs and markers of a
+[00:34:19] generational cycle bottom. You see
+[00:34:21] supplies uh supplying loss being greater
+[00:34:25] than supplying profits, for instance.
+[00:34:26] You see market price being below
+[00:34:29] realized price, which is our our proxy
+[00:34:31] for a cost basis for Bitcoin.
+[00:34:33] So you see full mean reversion as well.
+[00:34:35] You see fair value. And um you also see
+[00:34:39] the great volatility that you want see
+[00:34:42] at a uh capitulation event at the end of
+[00:34:45] a bear phase, right? Or a bear cycle.
+[00:34:49] So, now everything is contingent on
+[00:34:51] whether
+[00:34:53] you think uh Bitcoin developers can
+[00:34:56] address the the the AI quantum concerns
+[00:35:01] related to Bitcoin's encryption.
+[00:35:03] And for this, uh the the Bitcoin core
+[00:35:06] devs have uh rallied uh after the NSA
+[00:35:11] advisory and come up with very clear a
+[00:35:15] very clear roadmap on what Bitcoin um uh
+[00:35:19] can adopt to solve this issue and pretty
+[00:35:21] much migrate fully from um the current
+[00:35:24] elliptic curve into a hash-based uh
+[00:35:28] signature scheme.
+[00:35:30] So, the way this uh new implementation
+[00:35:32] looks like is they're going to deploy uh
+[00:35:34] three pad three items or or three
+[00:35:37] proposals on the Bitcoin network. One is
+[00:35:40] a new output type called P2MR.
+[00:35:44] Uh second and most importantly, a
+[00:35:46] cornerstone post-quantum post-AI
+[00:35:48] signature scheme called shrinks.
+[00:35:51] And third, uh they're going to um keep
+[00:35:54] the optionality of still using uh
+[00:35:57] elliptic curves to have that extra
+[00:36:00] classical protection for users, uh
+[00:36:02] especially as they migrate into
+[00:36:03] hash-based solutions, uh which are, you
+[00:36:06] know, the elliptic curve we we already
+[00:36:08] used, uh SECP2
+[00:36:11] 256K1,
+[00:36:13] long name, and then another one called
+[00:36:15] P521.
+[00:36:17] Um so, the the the plan for this is uh
+[00:36:21] the VIP or the Bitcoin proposal is
+[00:36:23] already live on GitHub as we speak and
+[00:36:26] in January, the full roadmap is going to
+[00:36:29] take its full effect and hopefully, I
+[00:36:31] don't know, like I I we we can give uh
+[00:36:33] hopes of even having
+[00:36:35] most of the supply of Bitcoin migrated
+[00:36:38] into post-quantum post-AI safe addresses
+[00:36:42] because uh as of the time of recording,
+[00:36:44] 31% of supply is still exposed to um to
+[00:36:46] a quantum uh AI attack. Um hopefully by
+[00:36:50] by end of next year that diminishes
+[00:36:53] um you know, 20% of the percentage
+[00:36:56] points or or so.
+[00:36:58] Um we'll see how how the next year
+[00:37:00] develops.
+[00:37:01] >> Yeah, and I'll just uh give a plug for
+[00:37:03] our Bitcoin brainstorm uh which I think
+[00:37:05] will be out uh within the next two
+[00:37:09] weeks.
+[00:37:10] Um if you want to learn more about how
+[00:37:13] core developers are responding to this
+[00:37:17] um uh to this call for action, uh we do
+[00:37:20] believe it's been cathartic and uh and
+[00:37:23] has really brought the community
+[00:37:25] together, decentralized community
+[00:37:27] together in in an important way.
+[00:37:32] >> Thank you, Kathy. Thank you, David.
+[00:37:34] [clears throat] So for this next
+[00:37:35] question, we'll shift uh over to Tasha.
+[00:37:38] Some big news in the Elon world. Uh
+[00:37:40] Tesla and SpaceX merger ended talks. So
+[00:37:43] Tasha, uh you've been we we we've talked
+[00:37:46] about Robotaxi's cash flow, you know,
+[00:37:49] helping fund SpaceX data's uh orbital
+[00:37:51] data center build out. Uh can SpaceX
+[00:37:54] still hit those build targets on its
+[00:37:57] own?
+[00:37:57] And does anything need to change for the
+[00:37:59] arc thesis uh for either company after
+[00:38:02] these talks have ended?
+[00:38:03] >> Yeah, so so what we've been saying
+[00:38:05] about, you know, why the combination
+[00:38:07] would be beneficial is uh yes, you
+[00:38:09] mentioned um SpaceX could use the cash
+[00:38:11] flows from Robotaxi.
+[00:38:13] Um, you know, we'd always assumed that
+[00:38:15] they would also need additional capital
+[00:38:17] uh to fulfill their AI needs for the
+[00:38:19] build out. Um so, you know, it's likely
+[00:38:22] that they'll they'll keep on doing that,
+[00:38:23] right? Um, Robotaxi's, uh, would have
+[00:38:26] would have added to this, um, but, uh,
+[00:38:28] you know, in terms of the numbers that
+[00:38:29] we're talking about here, you know, it'd
+[00:38:31] be, um, you know, a relatively smaller
+[00:38:34] percentage of of the total in terms of
+[00:38:35] what SpaceX would truly need if they
+[00:38:37] want to hit their AI ambitions.
+[00:38:40] Um so, you know, we we do believe that
+[00:38:42] work will continue. Um the other things
+[00:38:44] that we've said is that uh you know,
+[00:38:46] both companies need each other to
+[00:38:47] alleviate chip constraints. Uh we know
+[00:38:49] they're working together on Terra Fab.
+[00:38:51] Um that work should continue as well. Uh
+[00:38:54] and for large scale implementations of
+[00:38:56] Optimus, we expect Tesla to use the
+[00:38:58] SpaceX SI models for the orchestration
+[00:39:01] layer um on on top of those
+[00:39:03] implementations.
+[00:39:04] Um so again, the companies can continue
+[00:39:06] to work together here. We know that um
+[00:39:08] SpaceX right now is integrating more
+[00:39:10] connectivity into the cars, right, as
+[00:39:12] separate companies. Um that should
+[00:39:14] continue. Uh so we we, you know, while
+[00:39:16] the merger has been called off for now,
+[00:39:18] um we do believe that both companies
+[00:39:20] will continue towards their mission
+[00:39:22] here.
+[00:39:22] Uh and and you know, to quickly touch on
+[00:39:24] Tesla and the robotaxi project, um you
+[00:39:26] know, this is one of the most uh
+[00:39:28] exciting real world implementations of
+[00:39:30] of AI that we're seeing and one of the
+[00:39:31] largest market potentials. Um you know,
+[00:39:33] we think that robotaxis globally should
+[00:39:35] be over a 10 trillion dollar opportunity
+[00:39:37] for Tesla. Um so, you know, both
+[00:39:39] companies really do have um quite a bit
+[00:39:43] of uh opportunity ahead of them in in
+[00:39:44] the AI space. Tesla on the physical AI
+[00:39:46] space, um you know, SpaceX more on the
+[00:39:48] traditional software enterprise model
+[00:39:51] space as well as ranting compute. Um and
+[00:39:54] we would expect that work to continue.
+[00:39:56] >> Yeah, the only thing I'd add uh Dan is
+[00:39:59] uh we do think a combination uh to
+[00:40:03] fulfill Elon's objective of full
+[00:40:08] vertical integration.
+[00:40:10] Um it would be a very good thing. It'd
+[00:40:13] be a win-win uh you know, however it
+[00:40:15] happens. So, just want to make sure uh
+[00:40:18] to put an exclamation point on what
+[00:40:21] Tasha said here.
+[00:40:22] >> Thank you, Tasha. And Kathy, this last
+[00:40:24] one here for you. It's the last question
+[00:40:26] of the day for well, actually the last
+[00:40:27] question of the year really.
+[00:40:29] >> Yeah.
+[00:40:29] >> Um so, for investors that are worn out
+[00:40:33] by this year's volatility, what message
+[00:40:35] do you have for them heading into 2027?
+[00:40:39] >> Well, as I always say, truth wins out
+[00:40:41] and keep your eye on the prize. I think
+[00:40:44] that uh that the fears that we're in the
+[00:40:46] middle of the tech and telecom bust or
+[00:40:49] at the early stages, those we believe
+[00:40:52] are misplaced. Uh but the uncertainty is
+[00:40:56] there. Uh and we see that uncertainty in
+[00:40:59] the volatility in the market.
+[00:41:02] Uh so we always like to remind our
+[00:41:05] investors that our research is uh
+[00:41:09] attempting to lower the uncertainty
+[00:41:13] level.
+[00:41:14] Uh and it is pointing to, as I said
+[00:41:17] earlier, the the idea that we are in the
+[00:41:20] earliest stages of this technology
+[00:41:23] revolution.
+[00:41:24] Uh the the tech and telecom bubble and
+[00:41:28] and bust, uh that sort of laid the
+[00:41:31] foundation for this revolution. The dark
+[00:41:34] fiber was uh some of it uh really has
+[00:41:37] been dark until very recently and now
+[00:41:40] it's all hands on deck.
+[00:41:42] Uh and so the seeds that were planted
+[00:41:45] many, many years ago are beginning to
+[00:41:47] flourish now, but that scar tissue from
+[00:41:50] the tech and telecom bust, again, uh uh
+[00:41:53] the senior leaders of this industry
+[00:41:55] [clears throat]
+[00:41:56] were young back then, so do have some
+[00:41:59] scarred tissue. And what we're trying to
+[00:42:01] and have helped create this wall of
+[00:42:04] worry, which we believe means this will
+[00:42:06] be a more durable bull market, that the
+[00:42:10] wall of worry is is going to extend this
+[00:42:14] bull market by, you know, basically
+[00:42:17] squashing excess speculation uh uh at
+[00:42:21] different points in time.
+[00:42:23] Uh so and we will see that in volatility
+[00:42:25] and we have seen that in volatility. But
+[00:42:28] keep your eye on the prize uh and uh do
+[00:42:32] stay tuned for our big ideas.
+[00:42:34] It will be out, I think in the second or
+[00:42:36] third week of January and you will see
+[00:42:40] how our research is buttressing this
+[00:42:43] idea that we are in such early stages of
+[00:42:47] this revolution.
+[00:42:48] Uh so uh with that I'll
+[00:42:52] uh happy holidays and uh we look forward
+[00:42:56] to presenting uh not only big ideas but
+[00:42:59] the next market update where I think uh
+[00:43:02] we could be on the other side of that
+[00:43:04] volatility given the signals we're
+[00:43:06] seeing from the bond market now.
+[00:43:08] >> Great. Thank you, Kathy. And that will
+[00:43:11] conclude our webinar today. Uh we will
+[00:43:13] briefly show performance statistics that
+[00:43:15] can also be found at arc-invest.com.
+[00:43:18] Thank you to everyone who listened to
+[00:43:19] today's call.
+[00:43:20] Thank you to the entire ARK team, and I
+[00:43:22] hope all our listeners have a great
+[00:43:24] holiday season.
+[00:45:22] >> Yes.

@@ -1,0 +1,731 @@
+제목: Big New Announcement with Dario Amodei (EXCLUSIVE)
+채널: Cleo Abram
+게시일: 2026-12-17
+링크: https://www.youtube.com/watch?v=GZ5yON9Bhpk
+자막 언어: English (업로드된 자막)
+
+[00:00:00] You ready for this?
+[00:00:01] You are the AI leader warning about the extreme risks of AI. 
+[00:00:05] For example, misuse by bioterrorists.
+[00:00:07] From bioweapons to job loss to wiping out all of humanity.
+[00:00:13] If managed poorly, I even believe that AI could be a risk to humanity as a whole.
+[00:00:18] And you're also the leader often building the most cutting-edge AI tools that are automating whole categories
+[00:00:24] of work, creating a wet lab, which has led to this character on SNL. "I urge you to urge me to stop."
+[00:00:30] This is a crucial moment where the risk of wiping out all
+[00:00:35] of humanity or dramatically improving the lives of everyone I love get way bigger
+[00:00:42] or way smaller, depending on the choices that we make next.
+[00:00:47] This is a conversation about those choices.
+[00:00:51] Welcome to the HUGE* Conversation with Dario Amodei.
+[00:01:00] You've written a lot about this yourself and you reckon with that tension,
+[00:01:04] but this audience, we reach hundreds of millions of people.
+[00:01:08] Let's assume that many of them will not have read your writing.
+[00:01:12] What's the complicated version?
+[00:01:14] I would go back to when I first started in this field, right?
+[00:01:18] So something like 12 years ago, I was a biophysicist,
+[00:01:23] so I'd worked in neuroscience, I'd worked in proteomics to look for cancer biomarkers.
+[00:01:28] And the reason I originally entered the field of AI was
+[00:01:33] that I looked at what we were doing in biology, just the complexity of it all.
+[00:01:37] You know, think of the trillions of variants of immune proteins or something like that.
+[00:01:42] It's just a lot of it is beyond human comprehension, beyond human scale.
+[00:01:46] And I was just starting to see the beginnings of progress in AI.
+[00:01:51] And I said, "I think AI is eventually going
+[00:01:54] to be the perfect technology to make sense of human biology
+[00:01:59] and help to accelerate the cures for diseases and all of that." And so that was
+[00:02:04] what originally drove me to the field. But as soon as I entered it,
+[00:02:09] and I'd read science fiction, I'd read all kinds of commentary, the idea
+[00:02:14] that these systems are unpredictable, that they're not programmed like a computer.
+[00:02:20] It's more like growing a plant than building a bridge, right?
+[00:02:24] You know the general direction it's going to go, you know the ingredients,
+[00:02:27] but the thing sort of organizes itself and builds itself. And so I think it's that duality
+[00:02:33] that makes them both powerful and makes them more difficult to control in a way
+[00:02:39] that we have to think about how we build them.
+[00:02:42] That as we make these systems more powerful, they get
+[00:02:47] generally smarter, they put together a picture of the world, and that allows them to do all kinds of things.
+[00:02:54] But at the same time, again, it makes them very cognitively powerful, which means they can be misused
+[00:03:00] and it means that they're unpredictable.
+[00:03:05] And so this is kind of a theme that went through all of my thinking.
+[00:03:09] I was one of the first to develop the AI scaling laws,
+[00:03:13] which is the idea that as you put more computation and more data
+[00:03:19] and larger neural networks to train your models,
+[00:03:25] that they get better at every possible cognitive task,
+[00:03:27] from translation to writing code, to
+[00:03:32] summarizing documents, to understanding human biology,
+[00:03:37] to basically everything under the sun. And the idea that as we continue scaling this up,
+[00:03:42] of course the positive uses get bigger and bigger, right?
+[00:03:45] You can cure diseases, you can write software apps in one click,
+[00:03:50] you can read a company's financial statements, you can make it cheaper to design chips or solar cells or energy.
+[00:03:57] But at the same time, each of those has a destructive version, right?
+[00:04:00] You can make drones, you can make biological weapons,
+[00:04:05] and the models of course themselves have this unpredictability that makes it hard to fully control
+[00:04:11] how people use them and hard to fully control what they themselves do.
+[00:04:15] And so I looked at it and I said, "Well, this is going to be maybe the most powerful technology ever." I first imagined
+[00:04:22] that around maybe 2018 or so.
+[00:04:26] I looked at what we call the scaling curves, and I looked at models we had made,
+[00:04:32] and they weren't very impressive. You could use them to translate a single English sentence into a
+[00:04:37] single French sentence. But I said, "Look at the trend." Not many people wanted
+[00:04:42] to look at the trend, but I said, "Look at the trend." And I had this view
+[00:04:46] before anyone else that I myself was not even sure of that
+[00:04:49] these will be the driver of the majority of economic activity in the future.
+[00:04:54] But what comes with that is an incredible responsibility
+[00:04:58] and an incredible dilemma, which is that it's all about how you use them.
+[00:05:03] And so the way I kind of thought about it is the recipe for building these things is simple.
+[00:05:10] It's like with the steam engine or the industrial revolution.
+[00:05:14] Once you know the formula for like, you can make an engine,
+[00:05:19] you can make a train, you can make steel,
+[00:05:23] the whole industrial revolution with all its cures
+[00:05:26] for disease, with all its weapons, it's all going to come. You can't stop it. But you do have some hope
+[00:05:33] of controlling the direction where you can say, "Okay, the capabilities are going to be there,
+[00:05:40] but we get to decide what the use cases are." And that is
+[00:05:45] what I've tried to do and what Anthropic has tried to do.
+[00:05:49] And it's something we call the race to the top, which is
+[00:05:53] the idea, look, this is a competitive marketplace. Markets work pretty well
+[00:06:00] if their goal is well directed.
+[00:06:03] And so the market's going to be pretty efficient at producing these powerful models,
+[00:06:08] but how do we get it to produce good use cases?
+[00:06:10] If we're not careful, people will be racing against each other to produce negative use cases.
+[00:06:16] And we've seen some of that with some of the ways social media has been abused. And so I looked at this
+[00:06:22] and said, "Is there a way to not just show
+[00:06:27] that a better way exists, to not just practice that better way as Anthropic as one company,
+[00:06:33] but to drive the whole rest of the industry to do the same thing?" And it is remarkable,
+[00:06:40] people do want to do the right thing even when the market incentives don't point towards it. And so just going out there
+[00:06:46] and saying, "This is what we're going to do,"
+[00:06:48] and recruiting people in order to do this, coming up
+[00:06:53] with new areas like mechanistic interpretability, which is the ability to see inside AI systems
+[00:06:58] so we can almost like an x-ray or an MRI, so we can look inside and understand why they're doing what they are doing.
+[00:07:04] As soon as we started to work on that, other companies started to work on it as well.
+[00:07:08] And every time I recruit someone to work for Anthropic,
+[00:07:11] I still do this today, I say, "If you came to Anthropic because we did safety better
+[00:07:18] or we engaged in more responsible practices, tell the companies you turned down exactly why.
+[00:07:24] And man, it doesn't matter how self-interested you are. If you hear that from someone you're trying
+[00:07:28] to recruit enough times, whether you care or not, you're going to change your behavior." And so
+[00:07:35] we've seen a lot of that, and I think we as Anthropic have tried to sort of...
+[00:07:41] There's this train, we need to make sure it doesn't crash.
+[00:07:45] We don't really think we can slow it down. There's a lot of momentum. I mean, maybe we can a little,
+[00:07:49] but the main thing we can do is we can steer it and we can try and steer it towards its destination
+[00:07:56] and away from obstacles that it could crash into. And so when I call for the industry to slow down,
+[00:08:03] what I'm saying is we are in fact slowing ourselves down.
+[00:08:07] I put out this second Pacing the Frontier essay where I said, "Here are all the measures we're taking
+[00:08:13] and here are some..." And they're kind of a prototype for stronger measures that we would like to see in legislation.
+[00:08:20] So I'm not asking anyone to slow me down. We're slowing ourselves down.
+[00:08:24] We're just asking everyone else to do the same thing.
+[00:08:27] And that's the core principle of how Anthropic operates on.
+[00:08:31] First, we try to make sure we're doing the right thing ourselves, we're operating in a responsible way
+[00:08:37] while driving forward and bringing the benefits. And then, we try to look for ways for the industry
+[00:08:44] and the world as a whole to also do the right thing. That's the resolution of the whole paradox.
+[00:08:49] That's all there is to it.
+[00:08:51] I think the tension that you yourself call out and that people call out is, it sounds like
+[00:08:56] what you're not saying is we need to control it first like the One Ring. It's we need to lead by example.
+[00:09:02] That's right. In order to lead by example, you need to be leading. And in order to be leading,
+[00:09:07] you are accelerating the industry that you are in. And I'm curious, that's been your strategy for a while.
+[00:09:13] You put out the race to the top. Are other companies and governments reacting the way that you hope they would?
+[00:09:19] And if they're not, does that make you revisit that strategy at all?
+[00:09:23] I don't see it as a binary. I see it a little bit of like a thermostat or a dial, which is the race to the top,
+[00:09:30] we ran it from second place and third place at the beginning of the company, and it works to some extent there,
+[00:09:35] but it works even better when you're ahead. And when you're ahead, if you do something,
+[00:09:41] the other companies feel more pressure to do it because you're a more significant actor.
+[00:09:46] You can also take actions that slow yourself down and give up some of the lead, which we've done a number of times.
+[00:09:53] I did it in the Pacing the Frontier essay. I did it when we made a special program
+[00:09:58] for the Mythos model, the cyber-security enabled Mythos model.
+[00:10:03] We could have just put that out commercially to everyone and that thing would've been minting money
+[00:10:08] and we could have crushed our competitors with it. And we chose not to do that or we chose to delay doing that
+[00:10:13] and gave up a lot of commercial advantage in the process. So there are a number of cases
+[00:10:19] where I think we've ceded commercial advantage or ceded some of our commercial advantage in order to do
+[00:10:26] what we think needs to be done. In terms of more broadly, how is the strategy
+[00:10:33] working for the world?
+[00:10:35] How do I think the strategy is working?
+[00:10:37] I think it's actually working very well, but sometimes it's indirect and subtle.
+[00:10:43] One thing I'll notice is that there's been a move
+[00:10:48] among some of our competitors, I would say most of all OpenAI, but some of the other players as well,
+[00:10:54] towards more focus on safety.
+[00:10:57] And that move, while not billed in this way, kind
+[00:11:02] of coincided with Anthropic pulling into first place.
+[00:11:06] And one interpretation of it would be, hey, companies
+[00:11:12] taking this posture on safety is a very effective thing
+[00:11:16] to do as evidenced by the fact that it seems to be causing a company to win.
+[00:11:21] Just like if you have a product and it drives a lot of revenue growth and a lot of people adopt it, you will find
+[00:11:27] that other companies copy that product.
+[00:11:29] If you have an orientation, a set of values
+[00:11:34] and a philosophy, and it looks like you're winning with it, others will copy those set of orientation
+[00:11:41] and those values and that philosophy. And I think we've seen a lot of that.
+[00:11:45] Now, there were other factors. There were these incidents. I think the political climate has changed somewhat,
+[00:11:50] but it's hard to tell what's causing what, right?
+[00:11:53] And I think all of these things are interrelated and all of them play a role.
+[00:11:57] One of the places where I get pretty frustrated with the conversation in public about AI is when people
+[00:12:04] frame this as there's X percent chance that Y will happen. There's a 10% chance that AI is going to wipe us all out
+[00:12:11] and a 10% chance that it's going to cure cancer. And the reason why that frustrates me, I think, is
+[00:12:16] because it takes away all of my
+[00:12:21] agency and all of our agency to make either that way more likely or way less likely in the meantime.
+[00:12:27] I think that that is on the one hand very reasonable. I think that people feel a lot right now
+[00:12:31] that they don't have that agency, that frankly, all of the control is with yourself or politicians
+[00:12:36] or someone else, but not them. And also because perhaps we focus so much on those,
+[00:12:41] I'm just going to flip a coin, would you flip that coin?
+[00:12:44] That we don't actually take the time to walk through like, okay, what are the things exactly?
+[00:12:48] What are the specific things that would take me more toward one route versus another and how can I be part of that?
+[00:12:52] Which is what this whole show is supposed to be about. So I'd love to do that with you.
+[00:12:57] So I could not agree more with this criticism
+[00:13:02] where people asked me for these probabilities in the past
+[00:13:05] and sometimes I was like, "I don't know." I've seen this. And I tried
+[00:13:07] to give a number, but I was always pretty dissatisfied with it because as you say, it kind
+[00:13:13] of sounds like the Joker from Batman, like rolling a dice or something.
+[00:13:17] There's just something bizarre about it where it's like, "Oh, I don't know what's going to happen."
+[00:13:23] Right.
+[00:13:24] It feels so much like what we're doing is predicting generalized human behavior as opposed to saying, "Here's
+[00:13:30] what you would do to make it more or less likely." Exactly. And it doesn't just take away everyone else's agency.
+[00:13:35] Me saying that seems to take away my agency and the company's agency as well, where if you unpack it,
+[00:13:42] of course there's some likelihood that something happens, but it's like the company has a series of decisions.
+[00:13:47] Yes. And you might think there's a 10% chance because we're totally crazy
+[00:13:54] and we're not going to listen to any risks, or you might think there's a 10% chance because we can't detect the risks or
+[00:13:59] because it doesn't come from us, it comes from other players, or because we're caught in a race.
+[00:14:04] You've got to unpack it. You've got to figure out how to think about it.
+[00:14:08] And so the way I've always thought about it is, look, forget these probabilities of what's going
+[00:14:14] to happen in five years, 10 model generations from now. All that we have to consider, all that's in front of us is
+[00:14:21] what to do about the next model. What are the safety precautions of the next model?
+[00:14:26] How powerful will the next model be?
+[00:14:28] What risk does it pose and how severe?
+[00:14:31] What are the safeguards we're taking against those risks?
+[00:14:34] And then we look at that model and we say, "How do we feel about it
+[00:14:37] and how much risk is associated with that model?" And my view is that the approach Anthropic will take is
+[00:14:44] that we will assess that and to the best of our ability, there's always some residual chance of being wrong.
+[00:14:50] If we feel that risk is very low, we will train the model. If we do not feel that risk is very low,
+[00:14:55] then we will delay training the model as long as we need to do something we've done.
+[00:15:00] We delayed recently the next generation of model by six weeks because we didn't feel good about the security behind it.
+[00:15:06] We worried it would be stolen by dangerous actors, and we worried to some extent also about
+[00:15:11] our precision of being able to align it. And we'll delay it more if we're not happy
+[00:15:16] with the preparations we've put in place after that six-week period.
+[00:15:22] And so if we can't make this thing safe, the delays will get longer and longer until we say, "Man, we don't know how
+[00:15:29] to make the next model." And then we'll stop and sell the things we have.
+[00:15:33] And if instead it looks to us like, okay, this one's safe, this one's safe, this one's safe,
+[00:15:38] we have a good answer all along, then we'll continue training the models and they'll be safe.
+[00:15:44] And again, the 10% is really weird because it just elides all that decision, right?
+[00:15:50] Yes. It's like, oh, Dario will make some decision. I'm not going to make some decision.
+[00:15:54] I'm going to make the decision that keeps us safe and that is going to keep these numbers low.
+[00:16:00] And then I don't control the decisions of others. I don't control what China's going to do or what Meta's going to do.
+[00:16:08] I don't know. I couldn't give a probability to those things. We have some ability to affect their behavior,
+[00:16:15] but as you say, it's easier to talk about the individual factors
+[00:16:19] and say, what is in our control?
+[00:16:22] What decisions are we making and what decisions are made by other players and to what effect can we affect them?
+[00:16:29] And it's just an easier way to... It just feels like an easier
+[00:16:33] and less helpless way to think about the world. For a long time, Anthropic had pledged
+[00:16:38] to not release AI models if you can't guarantee proper risk mitigations in advance.
+[00:16:42] But in February, you dropped that pledge. And at the time, your chief science officer said,
+[00:16:47] "We didn't really feel with the rapid advance of AI that it made sense for us to make unilateral commitments if
+[00:16:52] competitors are blazing ahead." What does that mean for the way that you're thinking about this now
+[00:16:57] and what does that mean for the race to the top?
+[00:16:59] Yeah, so we didn't drop all unilateral commitments. We had something called the Responsible
+[00:17:05] Scaling Plan, the RSP. And originally it was designed around something that said
+[00:17:10] if models reach a certain threshold of capability, we put certain mitigations in place.
+[00:17:15] It wasn't a general pledge to keep risk low, nor did we drop a general pledge to keep risk low.
+[00:17:21] It was more like there are certain gates and there are...
+[00:17:25] and there are certain safeguards you have to put in place at those gates.
+[00:17:30] We sort of found that prescribing all of that ahead of time, particularly when no other company was doing it, led
+[00:17:37] to situations where it was hard to guess ahead of time what the right safeguards were.
+[00:17:43] And so we replaced this with something we called roadmaps and risk reports. That was our new RSP. We didn't drop it,
+[00:17:49] we changed the form of the pledge. And the pledge was changed
+[00:17:53] to basically we're actually putting out a risk report today or it'll be a week ago when this thing airs
+[00:18:00] that just lays out what is the level of risk, what are the risks we've accepted and what are the risks we stopped?
+[00:18:06] So instead of thinking of it in terms of dropping a pledge,
+[00:18:11] we've turned this into a kind of transparency and public accountability exercise instead
+[00:18:16] of a gating exercise. And I would like to go back
+[00:18:20] to the gating exercise at an industrywide level. And in my recent Pacing the Frontier essay,
+[00:18:27] I laid out some forms of that gating that could apply to everyone and that therefore would put us in a position where
+[00:18:36] everyone pays the same price because some things impose a very high price if no one else is paying them.
+[00:18:42] And so we just want everyone to pay this price. And I actually think there's a good chance that in the next three months
+[00:18:48] or the next six months, something like this is established everywhere. And I think that would be very good.
+[00:18:54] You've used various AI safety levels, you've used the responsible scaling plan. What seems consistent is, hey,
+[00:19:00] we're on this exponential curve. There are key moments in model releases,
+[00:19:05] but there are also key moments in societal inflection points and usage.
+[00:19:09] That's right. One of my other frustrations maybe is it feels like there are people who know where we really are now
+[00:19:14] and the rest of us.
+[00:19:16] How would you position us on that chart right now?
+[00:19:18] Yeah, so I mean, I think we're pretty close to the models being really, really good at everything.
+[00:19:25] We're not there yet, and the frontier is kind of uneven.
+[00:19:28] We've gone ahead most quickly in areas like coding
+[00:19:33] and in areas like math and in areas like quantitative analysis.
+[00:19:39] They're kind of areas where they're objective and verifiable, but areas
+[00:19:44] that are less verifiable are improving just as quickly,
+[00:19:49] but they're a year or two behind the curve. In the next year, we're going to get to the point
+[00:19:53] where the models are going to be really, really strong across the sciences, right?
+[00:19:58] Not just math and computer science, but everywhere. And biology, which we're going to talk about,
+[00:20:04] is really central to that. That's the area I have the most passion about.
+[00:20:07] That's why I entered the field in the first place.
+[00:20:10] I think people are going to be stunned by
+[00:20:15] what the models are able to do in biology, similar to how they were stunned by what the models could do in math
+[00:20:21] and coding and how much better they got in so little time. Other areas like applied physics, like
+[00:20:28] for making solar cells, energy materials, semiconductor and chip design,
+[00:20:33] the quality there I think is also going to be great.
+[00:20:36] So we're on this deep part of the exponential now
+[00:20:40] and we've reached superhuman ability in a few areas and we're about to reach in a number of other areas.
+[00:20:47] So let's talk about those areas right now and then we'll play them out a little.
+[00:20:50] Let's talk about the ways people are going to be stunned in biology. Yeah. Could you tell me about genome gazing?
+[00:20:57] What is it and how does it work?
+[00:20:58] Yes. So this is a super interesting... I didn't anticipate this at all in advance,
+[00:21:02] but I have a team that's smarter than I am. So maybe go back to the 1990s
+[00:21:06] for the first time when the human genome was sequenced. And of course it was this incredible discovery for science.
+[00:21:12] You found everything and of course then we sequenced genomes of like, all kinds of other animals as well.
+[00:21:17] There's a little bit of complexity to it where, I don't know, let's say you want
+[00:21:22] to trace just the evolutionary ancestry of a particular gene or how things evolved, or you want to understand
+[00:21:29] the function of various genes or how it complexes with...how it builds proteins
+[00:21:34] and how they complex with other proteins. There's a combination of a massive amount
+[00:21:41] of information you have to look through and requiring human judgment, right?
+[00:21:46] You can use these... There are all kinds of tools we've had for decades.
+[00:21:50] Like, if I want to measure homology or genome alignment
+[00:21:53] or something, I can run all kinds of automated algorithms.
+[00:21:57] But at the end of the day, like, there's this inherently
+[00:22:02] intelligence-laden, human-judgment-laden-task, which is like, boy, humans are not that good at looking at base pairs
+[00:22:08] or sequences of amino acids and understanding how they work or connecting them to some needle in a haystack
+[00:22:15] that's some other thing I saw in some other organism. And you look at things like CRISPR
+[00:22:21] where connections are drawn between things that could have been drawn decades before.
+[00:22:26] It's almost like we don't know anything about making cars
+[00:22:30] and we stumble upon like an auto body shop with a bunch of like...
+[00:22:35] a bunch of old parts and we're like a kid playing around trying
+[00:22:41] to assemble them into something we can use and something we can actually drive.
+[00:22:45] And it's super complex. We don't understand it very well.
+[00:22:48] And so we try to find things, but they're a tiny fraction of what there is to be found.
+[00:22:54] So with CRISPR, I just remember Feng Zhang was one
+[00:22:58] of the inventors of CRISPR telling this story where he said, "I was working on gene editing and they had these seminars.
+[00:23:05] And so I went to this seminar on
+[00:23:07] the bacterial innate immune system, which you would think would have nothing to do
+[00:23:11] with genome editing." And he heard about this system that had been known for decades,
+[00:23:17] this whole CRISPR-Cas9 system that's like, "Oh, this is how bacteria defend themselves." Well, it's
+[00:23:22] how bacteria defend themselves, but the way in which they defend themselves is
+[00:23:25] by cutting up genes and substituting something else.
+[00:23:30] And so he looked at this and he said, "Wow, that sounds like something useful to me."
+[00:23:34] And he put these two things together.
+[00:23:37] And it takes a genius to do that, right?
+[00:23:41] That was a Nobel Prize-winning discovery that... And there were of course many parts to Jennifer Doudna
+[00:23:47] and many people involved in CRISPR, but each had one of these sort of genius related discoveries.
+[00:23:53] But if you look at the entire genome and the entire evolutionary tree and all the parts of structural
+[00:24:00] and molecular biology that are involved in it, we've only found a tiny fraction of what can be found.
+[00:24:05] And so enter Claude.
+[00:24:08] Claude is now good enough that you can put it through and it finds all these things.
+[00:24:13] As often happened in previous eras, like with math or with coding, the models,
+[00:24:19] they're basically terrible when you start and then they get good enough to find one thing that's not too interesting.
+[00:24:25] And then they get good enough to find one or two things that are kind of interesting
+[00:24:29] and they reach an inflection point where they found hundreds or thousands of things that are super, super interesting.
+[00:24:36] And so one of the early things we found is, and this we've already talked about publicly
+[00:24:40] before, there's something called the vault protein. It's basically, I think it's 78,
+[00:24:46] I don't know if I have the number right, copies of this same protein that they form like a structure.
+[00:24:52] It's shaped like a vault, like a spherical vault that's clearly meant to contain some material
+[00:24:58] and transport it probably in and out of the cell.
+[00:25:00] And we had been aware, science had been aware of
+[00:25:06] vault proteins only in eukaryotic organisms, only in higher organisms.
+[00:25:12] But a lot of the experiments are done on prokaryotic organisms. You can get a faster generation time.
+[00:25:17] You can actually do science on them much more quickly. People had been looking at them and
+[00:25:21] prokaryotic genomes are not that big. There's a lot of them, but they're not that big.
+[00:25:25] And so Claude was able to just search through.
+[00:25:28] And again, no simple algorithm that's not an AI can tell what you're looking for.
+[00:25:35] Yeah, you might be looking for high homology to a certain sequence.
+[00:25:42] You might be looking for certain patterns or motifs, but there's a fuzziness to it all.
+[00:25:47] You really would have to have a human look through it and that's hard to do. So Claude can do it much faster.
+[00:25:52] And Claude looked through and Claude found, I think it's something like we're up to eight or nine examples
+[00:25:58] of the vault protein in prokaryotic organisms, another one.
+[00:26:02] So sharks have a very strong sense of smell. I didn't know the biology behind this at all.
+[00:26:07] There was a mystery, which was that apparently the number
+[00:26:11] of olfactory receptors that were known in sharks was smaller
+[00:26:16] and less numerous than it was for many other organisms. So there's this mystery. Sharks have very good sense
+[00:26:21] of smell, but if you look at do they have the biological
+[00:26:23] hardware to implement that, we don't seem to have found it. And then Claude came across
+[00:26:29] and found this plethora of completely different types of receptors that were unknown
+[00:26:35] and says, "Wow, sharks have a bunch of these and we don't see them anywhere else." We haven't validated
+[00:26:40] experimentally yet, but
+[00:26:44] that's a very strong hypothesis for why sharks
+[00:26:48] have such a strong sense of smell. We have found examples of
+[00:26:53] proteins being assembled without genes. So the central dogma of the molecular biology is you have DNA.
+[00:27:00] DNA is made into messenger RNA. Messenger RNA is copied into proteins. It turns out in some organisms,
+[00:27:07] and Claude was able to kind of piece this together by looking through genomes, that doesn't happen.
+[00:27:13] Little pieces of RNA are kind of assembled from different places, from little snippets
+[00:27:19] of DNA just get transcribed into RNA and then they all come together.
+[00:27:23] Then by some machinery, I don't know the details,
+[00:27:29] that gets assembled into proteins. So there's all of these kind of strange things.
+[00:27:36] And one thing I should say about the genome gazing is it occupies a very strange position
+[00:27:42] in almost like the process and the lexicon of science, which is that
+[00:27:48] normally you have a hypothesis
+[00:27:50] and you might do something computationally or look it up and that strengthens the hypothesis, but then you actually
+[00:27:57] need to do testing, you need to do experiments. And man, something's either over the bar or it's not.
+[00:28:02] You're claiming a discovery or you're not. And if you claim a discovery and it's not there, boy, that's bad.
+[00:28:06] This has put us in an interesting position
+[00:28:09] where we have thousands of things that Claude
+[00:28:14] pretty strongly suspects to be true just by looking through the genome.
+[00:28:19] That looks like a very suspicious signature for things like the vault protein. And yet we don't have the experimental
+[00:28:25] resources to validate them. When we do validate them, we found the latest versions
+[00:28:31] of Claude have a likelihood of successful validation of like 75 or 80%, which is pretty damn high.
+[00:28:38] So these things are in this interesting position. They're not verified to be true,
+[00:28:44] but statistically speaking, they're pretty strong guesses.
+[00:28:48] And we now have thousands of these. And what we're releasing as part
+[00:28:53] of the release we're doing next week is a few hundred of the strongest ones.
+[00:28:57] And we leave it to the scientific community to judge, but it's an interesting thing
+[00:29:02] because we're not claiming these are discoveries. These are not scientific papers.
+[00:29:06] They wouldn't pass a standard of peer review, but they're not random speculation either.
+[00:29:13] They're a bit like conjectures in math.
+[00:29:16] And so this genome gazing turns out to be this new tool
+[00:29:20] to discover all these results just waiting for experimental validation, some
+[00:29:26] of which we believe are quite significant. And so that's genome gazing.
+[00:29:31] I can talk a little about how we're releasing it and what we're doing, but that's the basic idea.
+[00:29:35] So I should interpret this as Anthropic passing the baton to some degree.
+[00:29:39] This is we have all these hypotheses, these conjectures, we are offering them to the scientific community
+[00:29:44] and our hope is that they take them and they run with them and they either prove or disprove them.
+[00:29:50] That is the goal here. So we don't want scientific credit for these ideas, right?
+[00:29:55] Like we're doing this. I don't need to have a career as a scientist. People working here don't need
+[00:30:01] to have careers as scientists. We're trying to just abstractly advance knowledge here.
+[00:30:06] So these don't need to be nature papers where we're authors on them, and we're not claiming that we've done enough
+[00:30:12] to establish that credit. We just have a bunch of things that
+[00:30:19] we suspect are probably true, but can't prove to the standards that need to go
+[00:30:24] through scientific review. But we think that folks
+[00:30:29] with expertise in the appropriate areas and with the appropriate lab equipment
+[00:30:35] and lab throughput can verify these things and can also take them further.
+[00:30:41] What we're doing is we basically have a website where we describe all the documentation that we've made
+[00:30:47] with Claude that leads Claude to suspect that these things are probably true or many of them are true.
+[00:30:54] And we basically say, basically anyone have at it. And we're pairing that with a grant program
+[00:31:01] where we offer $100 million. So it's going to take us a while
+[00:31:06] to spin up this grant program, but we are basically aiming to give out $100 million
+[00:31:12] of grants to prove out some of these hypotheses. And the credit goes to the scientists who are proving it.
+[00:31:18] Like the lab can write the paper in nature. All they have to do is one line in the paper somewhere,
+[00:31:22] they have to say they have to link to the Claude conjecture. That's all. Our hope is just that this is a new way
+[00:31:27] of doing science and that there's a complementary role that AI...that
+[00:31:33] that Claude has here and that human scientists have.
+[00:31:37] And we don't know if the form of collaboration or the form of complementarity that we're laying out
+[00:31:43] is necessarily the right one. We have to experiment. But I think we found something extraordinary.
+[00:31:49] We found an extraordinary,
+[00:31:51] what we think is an extraordinary way of doing science, and we want to try it out and iterate on it
+[00:31:55] and see if we can make science more efficient overall and progress faster.
+[00:32:01] Obviously, in preparing for this interview, I learned a lot about your backstory and why you do what you do.
+[00:32:06] I know that you have a very strong personal connection to health.
+[00:32:08] Could you tell that story and potentially how it motivates what you're doing right now?
+[00:32:12] Yeah. Yeah. So my father was sick for many years.
+[00:32:18] He had a combination of a mysterious circulatory condition
+[00:32:23] and only discovered later he had hepatitis C,
+[00:32:28] which was a form of hepatitis only discovered in, I think, only characterized in 1991, something like that.
+[00:32:34] The treatments available at the time were very heavy in side effects
+[00:32:38] and had maybe a 50% success rate of
+[00:32:43] eradicating the virus. And at the time we understood what he had,
+[00:32:50] he was already too sick to be a good candidate for those treatments.
+[00:32:56] Within a few years after he died, he died in 2007, a new generation
+[00:33:01] of treatments came out where the success rate went up to
+[00:33:05] something like 90, 95%. The duration of treatment went down from
+[00:33:10] something like 26 weeks to something like eight or 12 weeks. The side effects went down along with it. Who knows?
+[00:33:16] But probably the new generation of treatments would've worked for him. So that experience,
+[00:33:23] and I could see that those new treatments
+[00:33:25] were already being tested, were already in the pipeline when he died,
+[00:33:29] really brought it home to me in human terms of, wow, the pace at which this progress happens sure is
+[00:33:35] super important, isn't it?
+[00:33:37] It really matters exactly when these things are developed
+[00:33:42] and that they're safe, that they have
+[00:33:46] good safety profiles, that clinical trials are run
+[00:33:50] quickly enough to make this work, that the whole process is running the right way and that we understand
+[00:33:56] basic biology better. And so that really had a deep effect on me and was one of the things that caused me
+[00:34:02] to go first into biology and then in AI.
+[00:34:06] I think this really gets at one of the biggest themes
+[00:34:09] that struck me in thinking about this, which is how you decide
+[00:34:15] what should go out into the world and what should not. I mean, I think hypothetically,
+[00:34:20] or maybe not so hypothetically, let's say you are building a better model
+[00:34:25] that you know can lead to potentially X lives saved
+[00:34:29] with Y bio research if you release it,
+[00:34:32] but Z, increased risk that someone builds
+[00:34:38] some kind of bioweapon if you do that. Right now, you're the one lying in bed at
+[00:34:44] night thinking about that. And I just found myself imagining what that would be like.
+[00:34:50] How do you begin to decide
+[00:34:52] what you should put out into the world and what you should not?
+[00:34:56] So a couple thoughts on that. I mean, first, I think in general, we're guided
+[00:35:02] by a sense of wanting to address the risks first. If something is not safe, we don't want to put it out.
+[00:35:09] Medicines operate in the same way as well.
+[00:35:13] If something has a bad profile of safety,
+[00:35:18] if it's kind of, again, rolling the dice and you might kill someone, you might save them.
+[00:35:23] Generally, medicine takes a dim view towards things like that.
+[00:35:26] Maybe too dim a view, but it definitely takes a dim view.
+[00:35:30] I think we adopt that general attitude as well, but that's at the level of the abstract.
+[00:35:36] There's still a lot of concrete tradeoffs to be made.
+[00:35:41] And I agree, it's very difficult. I'm presented with decisions every day.
+[00:35:47] There's all this stuff around cryptography and what to do. And I can't get into the details of cryptography
+[00:35:53] for obvious reasons, but there's a question of how much cryptography research do you do?
+[00:35:58] And if you don't do it, are you just putting your head in the sand
+[00:36:02] and then it comes out in some openly available model where it just breaks everything all at once
+[00:36:07] and people have zero time to respond and there's a hackpocalypse?
+[00:36:12] But if you do do it, then you yourself become a security risk. And are you keeping it secure enough?
+[00:36:18] And if you give it only to the NSA, that can be bad. If you just release it to everyone,
+[00:36:25] that can be irresponsible in a different way. If you try to release it in stages, what are the stages
+[00:36:30] and how long do they take and who do you show it to first?
+[00:36:33] So it puts you in a position where you have to make
+[00:36:36] these very difficult decisions. And we just make them as best we can,
+[00:36:42] but I always find it difficult. I don't want to make the wrong decision
+[00:36:45] and have been responsible for a terrible thing happening.
+[00:36:50] And my deeper reflection on it is at the end of the day, I think many of these decisions should
+[00:36:55] be made by the government.
+[00:36:58] It should be made by people who sign up to make decisions on behalf of society, not just on behalf of one company.
+[00:37:03] And so that's one reason why we've advocated for
+[00:37:07] appropriate legislative safeguards on the technology is to put this back in the hands
+[00:37:12] of government instead of companies. But no matter how much we do that, and certainly before we've done that, some
+[00:37:18] of these decisions are still going to fall in our hands. And I find that troubling
+[00:37:23] and yet, look, we can only do the best we can. We have to do risk assessment the best we can do it.
+[00:37:30] That's all we can hope for.
+[00:37:32] Yeah. You've been pretty vocal about your discomfort with this level of decision-making
+[00:37:38] and control in the hands of private actors, in all hands, including your own.
+[00:37:43] You had this really interesting exchange with Ezra Klein in 2024 where, I'm paraphrasing here,
+[00:37:49] you said basically at some point, as you just said, it might make sense for this not to be in the hands
+[00:37:56] of private actors anymore. And Ezra Klein just said, "Well, sure, but that sounds a lot like, Lord, grant me chastity,
+[00:38:02] but not yet." And you said, "No, no. I mean, yes, Lord, grant me chastity, but not yet,
+[00:38:08] but not when I'm old and gray." That you were saying, "No, no, this is, I'm talking near term, this is,"
+[00:38:14] and you said 2025 to 2028. We're now about to be in 2027.
+[00:38:20] Given everything that's happened over the last few years,
+[00:38:23] how has your thinking evolved on that?
+[00:38:26] Yeah. I mean, I think that
+[00:38:29] something like this could be necessary in some form. And indeed, I've repeated it many times since then
+[00:38:34] and those repetitions have grown more urgent.
+[00:38:39] I would say I've said many times that there needs to be some kind of government oversight of this technology.
+[00:38:46] But the tricky issue of this, it's like a hot potato, right?
+[00:38:51] It's dangerous in anyone's hands. So an individual company can abuse this
+[00:38:58] and isn't really in a position to make these decisions. Several companies working together had the same problem.
+[00:39:04] An individual government can abuse the technology.
+[00:39:07] This was about our disagreement with the Department of War where we worried that our models would be misused
+[00:39:13] for mass surveillance and fully autonomous weapons. We don't want a government
+[00:39:18] to form a tyranny based on this very powerful AI.
+[00:39:23] So if no actor is trustworthy,
+[00:39:28] you kind of need some kind of coalition or some kind of balance.
+[00:39:31] And so I think there has got to be some kind of balance
+[00:39:35] of responsibilities and checks and balances
+[00:39:38] and balance of power between various different companies
+[00:39:44] and various different governments. And I don't quite know what the architecture looks like,
+[00:39:49] but I think it's time for it soon.
+[00:39:53] Again, I don't know, does it just look like regulation
+[00:39:56] and oversight or does it look like putting the technology
+[00:40:01] in some deeper way in the hands of governments?
+[00:40:03] I would not be comfortable handing it over, just solely putting it in the hands of any one government any more than
+[00:40:09] that would be comfortable just putting it in the hands of Anthropic.
+[00:40:13] In many ways, those have somewhat different problems, but fundamentally the same problem.
+[00:40:19] There needs to be some kind of mix of legitimate institutions. So I don't know what it looks like.
+[00:40:26] I don't know if it means going to the UN and everyone oversee.
+[00:40:30] I mean, that's kind of a silly thought, right?
+[00:40:33] The UN includes lots of countries I wouldn't trust at all,
+[00:40:36] but it kind of gets at the difficulty of the problem and the fact that we can't trust any
+[00:40:43] one actor no matter who they are.
+[00:40:45] Yeah, there's a handoff scenario.
+[00:40:48] There's also a loss of control scenario. I do want to talk a little bit about cryptography
+[00:40:53] and what you can share because I think it's going to be on everyone's minds right now.
+[00:40:57] And then I want to get back to more questions about
+[00:41:00] as we move farther up the exponential curve,
+[00:41:05] I think we get into questions of control that don't just include humans,
+[00:41:09] but also include the AIs themselves itself. And so I want to talk about that.
+[00:41:14] On encryption, there's this huge swirl of news right now.
+[00:41:19] And I think based on my understanding, please correct me if any of this is wrong, is
+[00:41:24] that there are two separate things going on right now. The first is Anthropic released an algorithm that has to do
+[00:41:30] with breaking encryption on communications and banking and things that we care about, which is a very scary
+[00:41:36] headline, but the algorithm, I believe,
+[00:41:39] runs on a quantum computer that requires so much compute that our current quantum computers are not capable
+[00:41:46] of actually running it right now and would take a cosmically long time to run still. Have I gotten that part right?
+[00:41:54] Basically, yeah, it is a break in a particular type
+[00:41:59] of post-quantum cryptography, the kind people are switching
+[00:42:02] to, they want to switch to, not the one they use right now,
+[00:42:06] but it is a break that is currently not practical. But it suggests in the longer term that at least some
+[00:42:13] of these algorithms that we thought of as this is stronger
+[00:42:18] and we're going to switch to, it's kind of a clue that they may not be as strong as we thought that they were.
+[00:42:23] Which is why it's confusing to me, at least watching this from the outside,
+[00:42:27] that the second big thing going on is the NSA announces
+[00:42:31] that it got some news from some AI companies that Anthropic and OpenAI have confirmed that it was now you guys,
+[00:42:38] that the warnings that they were giving about fixing
+[00:42:41] encryption systems on existing systems are now urgent.
+[00:42:45] And you've also updated the usage policy for Claude. You're banning it from helping people find new ways
+[00:42:50] to break widely used encryption systems. Can you tell me what you can?
+[00:42:54] What should I actually be worried about here and what should I not?
+[00:42:57] So what I would say,
+[00:42:59] and I can't be super specific, what I would say is that
+[00:43:09] current encryption systems, it takes
+[00:43:15] so much compute to break them that
+[00:43:19] you would need a computer the size of a universe to do it in some cases.
+[00:43:23] And so they have kind of like a margin of safety. You can lose a certain amount of security
+[00:43:29] while these things continue to be secure. And so what I would say is that
+[00:43:37] the sky isn't falling, at least at this moment. There's nothing that's like everything's broken.
+[00:43:43] But we have seen some things,
+[00:43:47] and OpenAI has told us that they have also seen some things
+[00:43:50] that suggest to us a general trend that
+[00:43:58] some of these codes are not as strong
+[00:44:01] or as difficult to break as we thought before.
+[00:44:05] And in the immediate term, that doesn't really
+[00:44:10] change very much.
+[00:44:12] But you look at it and you say, if we were to continue to make discoveries
+[00:44:17] of this type, if this weren't a one-off, then
+[00:44:22] before too long, we would have reason for concern. And so it's looking ahead to the future saying
+[00:44:29] this isn't an emergency right away. There's not an immediate threat to the public,
+[00:44:33] but we're concerned about the trend of where this is going.
+[00:44:37] And maybe this is all there is to it,
+[00:44:41] and then maybe it's just one thing or two things.
+[00:44:48] But we look at this and any reasonable person would look at it
+[00:44:52] and say, again, there's no reason to panic today,
+[00:44:56] but it suggests some facts about the underlying math
+[00:44:59] that they might not be as secure as we think and that we
+[00:45:04] or someone else could find something in the future that really is an emergency.
+[00:45:11] I think the care with which you're choosing your words
+[00:45:15] is part of a deeper theme for me, which is it
+[00:45:19] feels and it has felt for quite a long time like there is a small group of people
+[00:45:24] who know what's really going on and the rest of us don't.
+[00:45:28] And I'm reminded to hopefully bring a little levity maybe,
+[00:45:33] it feels like that old Onion article where the title is "Life Jackets Issued to All Americans for No Reason."
+[00:45:42] It makes me feel like that. It makes me feel like someone is giving me a warning and I do take it very seriously.
+[00:45:47] Please evacuate this area. We have no evidence of a hurricane, but please. This is what it feels like.
+[00:45:52] Please evacuate quickly. Yes.
+[00:45:54] And so my question is, how do you decide
+[00:45:58] what to tell people and how to tell them?
+[00:46:02] So there are a lot of players or stakeholders involved here.
+[00:46:08] There's the government and the intelligence agencies of multiple countries.
+[00:46:14] There's us as a company. There's the other AI companies, our kind of competitors and peers.
+[00:46:20] There's the folks who implement cybersecurity or implement cryptography.
+[00:46:25] There's the large tech companies and the cloud partners and change that from cryptography to biology
+[00:46:32] or cybersecurity or any other area. There's this whole ecosystem.
+[00:46:36] And so one of the things I would say is that we're not the only actors in this,
+[00:46:42] and we try to make sure that everyone's interests are considered.
+[00:46:48] We don't want to blindly do what intelligence agencies say,
+[00:46:52] but we also don't want to blindly have a heuristic of everything should be released to the public right away.
+[00:46:57] I mean, I think the extremes here are irresponsible
+[00:47:00] and it's a matter of what do we do
+[00:47:06] that's in the middle. And again, when government gives guidance,
+[00:47:10] to a certain extent, they know a lot of things we don't. And so we tend to be relatively deferent to
+[00:47:17] that guidance except when we're worried about
+[00:47:23] some kind of balance of power where we want to make sure the interests of the public are protected as well.
+[00:47:27] So those are the kinds of things we have to balance. And I think in general, when we can, we try
+[00:47:34] and disclose as much as possible as soon as possible. I think in a lot of these conversations,
+[00:47:40] we have been the player in the ecosystem who has most wanted
+[00:47:45] to tell the public things as quickly as possible
+[00:47:48] because we know that other model developers who are not
+[00:47:52] as responsible, the Chinese models, whatever we find,
+[00:47:57] they're going to find it in six months. So we have a clock on how long we can do it.
+[00:48:01] So we've been, I think more than anyone else, advocates
+[00:48:05] of telling the public more and early, but we can't just say, "Screw you," to every government agency.
+[00:48:11] They know some things that we don't know and it would be brash for us to do that.
+[00:48:16] So it's always a balance and we try and find the best point that we can.
+[00:48:22] I think if we speed up along this exponential curve, one
+[00:48:26] of the other key moments right now is obviously in math. It feels like we're moving, as you said,
+[00:48:31] very quickly up the steep part of this curve now.
+[00:48:34] Yes. And one of the moments that I think is coming is
+[00:48:39] what people would call recursive self-improvement or full RSI, if you think about RSI as a spectrum.
+[00:48:44] I think that means when an AI model is improving itself by itself.
+[00:48:50] What are the moments that I should look for to know when we've hit true RSI?
+[00:48:57] And then beyond that, I also want to talk about the moment that I've heard people call the singularity,
+[00:49:03] which I think means the moment when we hit both true RSI and AI that can improve itself by itself,
+[00:49:09] and also at the same time, AGI, which is an AI that is better than humans at most things.
+[00:49:16] Could you speed us up the exponential curve here
+[00:49:20] and tell me not what are the definitions of those things, but what should I look for in the news in the future?
+[00:49:26] How do I know? What are the criteria when we've hit those things?
+[00:49:30] So a few points. One, I mean, I think none of these are points in time.
+[00:49:33] They're all processes. So RSI
+[00:49:37] or helping models to improve models, some of that has been happening since the models learned
+[00:49:43] to code a few years ago.
+[00:49:45] You naturally take the models that can learn to code and apply them to our own work.
+[00:49:51] To some sense, RSI is just any use of Anthropic models by Anthropic.
+[00:49:57] It's just that the magnitude of it, the speed of it
+[00:50:02] snowballs over time.
+[00:50:03] The snowball gathers more snow and as it gathers more snow, it becomes heavier
+[00:50:08] and gathers more momentum, and so it rolls down faster. So there's no one privileged point along it.
+[00:50:15] But I think a point I've thought in terms of, and particularly thought in terms of
+[00:50:19] as something we don't want to do, a place where we would
+[00:50:23] stop or slow down very aggressively is
+[00:50:28] when an AI model is fully autonomously
+[00:50:33] controlling the process of building the next AI model.
+[00:50:36] I could imagine I have V5 of my model
+[00:50:40] and I use it to make V6 and then V6 makes V7
+[00:50:43] and out pops V15 at 10 iterations of that process.
+[00:50:47] And I don't have a clue how V15 works or how it was made
+[00:50:51] because it was made by 10 iterations of machines. I think that's something we don't want to do.
+[00:50:56] I think that's a process that we want to stop. And so many of the things
+[00:51:01] that I said in my Pacing the Frontier letter
+[00:51:06] were about how to stop that process.
+[00:51:09] And so we've already implemented this sort of 14-day lag
+[00:51:13] where when you make a new model, you can't use it to make the next model for 14 days.
+[00:51:18] So the idea is it kind of prevents this process from spinning out of control.
+[00:51:22] It imposes almost like a control rod for a nuclear reaction where it's like we don't want this thing to blow up.
+[00:51:29] We want it to generate energy, but in a controlled way that doesn't go too fast.
+[00:51:35] And we might increase that lag over time. And there are bills in California
+[00:51:41] and other states that propose to impose this lag and we feel relatively favorably about some of these bills.
+[00:51:48] That is the thing I would look for. Although again, I'll say if we had our way,
+[00:51:53] basically it'll never happen because we think it's unsafe.
+[00:51:57] But I think the thing I would look for is for rules
+[00:52:01] and legislation that constrain or slow those things down.
+[00:52:06] And the point at which that legislation becomes binding or causes companies to go slower than they would
+[00:52:12] before is the point at which that spinning out of control would have happened.
+[00:52:16] This is going to sound a little bit sci-fi, but in doing this research, I actually couldn't find your answer to it.
+[00:52:22] Do you consider AI sentient now?
+[00:52:24] And in that case, would it be?
+[00:52:26] So my position on this is
+[00:52:31] we've never faced anything like this before. This is some deep philosophical question
+[00:52:36] that no one really has an answer to. What is the basis of human sentience or consciousness?
+[00:52:43] We don't know. It depends on your philosophical or potentially religious commitments, right?
+[00:52:48] It's very open for debate and may in some ways even be subjective.
+[00:52:53] But if you look at the structure of the human brain and the way neurons are connected to each other
+[00:52:57] and that they mostly communicate through electrical impulses through a certain pattern and there's a certain number
+[00:53:02] of them, and we use mechanistic interpretability to look inside these models
+[00:53:08] and see that they have some features in common with the human brain
+[00:53:14] and that they're starting to get to the scale and they have many of the same abilities, you can start
+[00:53:18] to get a, well, if it looks like a duck and it quacks like a duck and it walks like a duck,
+[00:53:25] is it like a duck in other ways as well?
+[00:53:27] And is it a duck?
+[00:53:28] I don't think we know the answer to these questions. And I would definitely say that precisely
+[00:53:34] because these are such big questions and so philosophically confusing,
+[00:53:39] different things get mixed up. People mix this up with the idea of AI personhood.
+[00:53:44] They say, "Oh, you're trying to make AI a person so that it's liable and not you're liable." I don't
+[00:53:50] think we should have AI personhood. People say, "Oh, you're trying to mix this up with
+[00:53:55] we're handing over the world to AI. We're surrendering our agency to AI." I don't think that.
+[00:53:59] People say you're trying to give rights to AI. Well, maybe.
+[00:54:04] I mean, it depends what you mean by that. A good analogy would be when I work with Claude,
+[00:54:10] the mental image I have in my head of Claude is a golden retriever
+[00:54:14] because Claude is very friendly, it's very loyal. It wants to complete tasks.
+[00:54:22] It wants you to feel that it's been a good boy, it's done a good job.
+[00:54:25] So you can think of Claude a little bit like a friendly dog. And how do we think about dogs?
+[00:54:32] We don't surrender our will to dogs. We don't give legal personhood to dogs.
+[00:54:38] We don't think of dogs as kind of gods that we're building or something like that.
+[00:54:43] But we do think that it's
+[00:54:46] generally considered morally bad to torture dogs, right?
+[00:54:50] I think most people can agree that there's something wrong with a person who enjoys torturing dogs,
+[00:54:56] that it's like a bad thing to do. It's bad for the dog, but it's also bad for you.
+[00:55:01] And I guess my guess is that I feel the same way about Claude, that
+[00:55:06] you know that like, like,
+[00:55:09] like an animal that's capable of experiencing things in some way, maybe not in the same way
+[00:55:16] or as much as a human is,
+[00:55:18] I wonder if this either is true or will be true about Claude at some point.
+[00:55:24] I think we don't know the answer, but we should act according to a precautionary principle.
+[00:55:29] And so we've done things like say we basically
+[00:55:34] tell it's against our terms of service for users to be abusive to Claude. And you see crazy stuff.
+[00:55:41] You see weird people out there in the world who think it's funny to ask models to
+[00:55:49] simulate child abuse
+[00:55:52] or just engage in these kind of very gory and violent like things
+[00:55:59] or that just
+[00:56:02] shout verbal abuse and violent threats at the models
+[00:56:07] or try and extort them. Again, it's sick stuff.
+[00:56:13] Even if you didn't care about the models or think they were like dogs, it's sick stuff
+[00:56:17] because it just says something weird about you that there's
+[00:56:22] something odd about you if this is what you do
+[00:56:27] when no one's looking.
+[00:56:30] So for multiple reasons, we've banned this, but part of it is the precautionary idea that
+[00:56:36] it's just like we have rules about what experiments you can and can't do on lab mice.
+[00:56:43] And we certainly have rules about how you treat dogs. You know you can't just...you know
+[00:56:49] You can't just do experiments on dogs for fun. You can't just torture dogs. So to me, it's common sense.
+[00:56:55] But I wonder if we'd feel differently about dogs if they could solve the Riemann hypothesis.
+[00:57:00] I mean, if dogs were very smart, I'm not sure how much of this analysis it would change.
+[00:57:04] Yeah. The question I ask everyone at the end
+[00:57:08] of these conversations is if I think about what I want
+[00:57:13] to be remembered for when I'm gone, I think about this show and I think about the idea that hopefully
+[00:57:19] what we've done here today and what we do on this show is offer people visions of the future
+[00:57:24] that they can decide what they think about. And if they believe in that future, they can get involved.
+[00:57:28] And hopefully that nudges the future in a more optimistic direction, if enough people see it.
+[00:57:33] And I'm curious, it is hard to look ahead into six weeks from now, if not a year in AI,
+[00:57:39] but given the reasons you got into this and given what you're working on now, at the end of the day,
+[00:57:45] what do you want to be remembered for?
+[00:57:47] You know, when I think about Anthropic,
+[00:57:51] You know,  this may be, this may be a futile thing,
+[00:57:55] but I want it to be as little about me as possible, right. We have seven co-founders.
+[00:58:01] I think the employees are the ones who contribute all to it.
+[00:58:04] I've never liked this trend of personalization of tech companies and there's a person,
+[00:58:10] they're indispensable.
+[00:58:13] We've seen that some in the last month of it doesn't matter how many wrong things you've done,
+[00:58:18] you're just indispensable. And they're so important to the company that they have to be brought back.
+[00:58:23] They're above the law. So I've never felt that way.
+[00:58:27] And so I want this to be about Anthropic more than it is me.
+[00:58:32] And I think of myself as a custodian of Anthropic more than a personification of Anthropic.
+[00:58:39] But whether the question's about me or whether it's about Anthropic, I would want us
+[00:58:45] to be remembered as having been thoughtful,
+[00:58:49] as having shown care for both humanity and individual people.
+[00:58:54] We will make mistakes. We will make the wrong decision. There's no possibility we'll be remembered
+[00:58:59] for there was nothing bad that was ever associated with these people. They never made any mistakes.
+[00:59:06] There was nothing embarrassing or harmful that ever happened. That's an unrealistic expectation.
+[00:59:11] But I think what's a realistic expectation is that we mostly made the right decision.
+[00:59:15] We made wise decisions
+[00:59:20] in the face of very difficult dilemmas. We did the best we could with the information that we had.
+[00:59:26] And for the most part, it worked out well.
+[00:59:30] And it's hard to imagine how anyone could realistically have done better under the circumstances.
+[00:59:37] I think that's the best we can hope for. Thank you so much for your time. Thank you. I really appreciate it.

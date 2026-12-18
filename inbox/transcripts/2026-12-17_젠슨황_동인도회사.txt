@@ -1,0 +1,341 @@
+제목: 젠슨 황 "누구도 대체 불가능하지 않다" 사임 열하루 만에 돌아온 엔비디아 CEO의 답
+채널: 동인도회사
+게시일: 2026-12-17
+링크: https://www.youtube.com/watch?v=yMCHpWdpX9A
+자막 언어: English (auto-generated) (자동 생성)
+
+[00:00:00] Did you ever think that maybe you were
+[00:00:02] the right CEO a few years ago, but not
+[00:00:04] the right CEO now? Do you think you're
+[00:00:06] irreplaceable, Mr. Wong? I do not. I'm
+[00:00:09] very proud of the organization that we
+[00:00:10] have built.
+[00:00:12] I fell short of the standards expected
+[00:00:14] of everyone at NVIDIA. I take full
+[00:00:16] responsibility for these mistakes, and
+[00:00:19] I'm deeply sorry. I violated the code of
+[00:00:22] conduct. I took it very seriously. I
+[00:00:23] submitted my resignation. The board did
+[00:00:26] not ask me to leave. I submitted my
+[00:00:28] resignation because of that.
+[00:00:29] >> Yes. Now, let me ask.
+[00:00:30] >> NVIDIA’s Jensen Huang bowed his head at
+[00:00:32] a U.S. Senate hearing, admitting to a
+[00:00:33] violation of the code of conduct.
+[00:00:35] Lawmakers pressed him on his successor
+[00:00:36] and national security, following his
+[00:00:37] resignation and subsequent return.
+[00:00:40] It is another key issue that had been
+[00:00:41] overshadowed by the personal controversy
+[00:00:43] .
+[00:00:45] >> For over 30 years, I focused NVIDIA on
+[00:00:46] moving technology forward and growing
+[00:00:48] the company.
+[00:00:49] I've been devoted to engineering and
+[00:00:51] building a world leading technology
+[00:00:53] business and did not see clearly enough
+[00:00:55] until recently NVIDIA's place in
+[00:00:57] geopolitics.
+[00:00:58] The company and I see it more clearly
+[00:01:01] now. The methods China and others might
+[00:01:04] employ to obtain restricted technology.
+[00:01:06] We're taking steps to strengthen our
+[00:01:08] preparedness to address this dynamic.
+[00:01:11] I'm elevating my chief security officer
+[00:01:13] to report directly to me. We will
+[00:01:15] strengthen our physical and cyber
+[00:01:17] security policies, procedures, teams,
+[00:01:18] and training.
+[00:01:20] We will take necessary steps to help
+[00:01:22] ensure that national security is
+[00:01:24] paramount throughout our organization.
+[00:01:27] >> NVIDIA’s workforce has grown by about
+[00:01:28] 10,000 in just two years.
+[00:01:31] The company, which started as a graphics
+[00:01:33] chip maker in 1993, now stands at the
+[00:01:36] center of U.S. export controls.
+[00:01:39] >> Jensen Wong, you gave her unsupervised
+[00:01:42] access to your phone and to your
+[00:01:44] computer, didn't you?
+[00:01:47] >> I did not, sir. However, I needed to be
+[00:01:50] more careful. And it is the exact reason
+[00:01:52] >> You think?
+[00:01:53] >> it is the reason why
+[00:01:54] >> What was the first clue, Sherlock? I
+[00:01:58] don't mean any disrespect, but I find
+[00:02:00] this hard to believe. You're brilliant.
+[00:02:03] How could you possibly not suspect? I've
+[00:02:06] been going to China for 25 years.
+[00:02:09] I should have changed my habits over the
+[00:02:12] years.
+[00:02:12] >> What's the timeline?
+[00:02:13] >> 6 minutes and 30 seconds.
+[00:02:14] >> Thank you, Madam Chair.
+[00:02:15] >> I'm sorry. I'm sorry. I apologize, sir.
+[00:02:18] >> Jensen Huang admitted that he had
+[00:02:19] committed a serious personal mistake.
+[00:02:22] Lawmakers claimed that one of his
+[00:02:24] associates, Alice Wong of NVIDIA
+[00:02:25] customer MegaSpeed, is suspected of
+[00:02:27] being a Chinese intelligence asset.
+[00:02:29] Jensen Huang countered that he never
+[00:02:31] shared sensitive information and did not
+[00:02:33] believe she was a spy.
+[00:02:34] MegaSpeed is the company identified by
+[00:02:36] lawmakers as having acquired at least $
+[00:02:38] 4.2 billion worth of NVIDIA hardware.
+[00:02:40] Lawmakers claim that the company grew
+[00:02:41] rapidly after the U.S. tightened export
+[00:02:43] restrictions on China in 2023.
+[00:02:46] Senator Kennedy pressed the point that
+[00:02:49] Nvidia makes a 75%margin on the chips
+[00:02:51] Mega Speed purchases. Since the
+[00:02:53] company's overall gross profit margin in
+[00:02:55] its disclosures is also around 75%, it
+[00:02:56] means each chip is a highly profitable
+[00:02:58] business.
+[00:03:01] >> No one is irreplaceable, but we are a
+[00:03:03] fantastic team together, sir.
+[00:03:05] >> Okay, Black. I agree with that. What
+[00:03:06] what if what if they had a romantic
+[00:03:08] relationship with a Chinese spy? If they
+[00:03:11] had romantic relationships with
+[00:03:12] employees they supervised, would you
+[00:03:14] fire that person?
+[00:03:16] >> It would be a violation of code of
+[00:03:17] conduct. In my case, I took it so
+[00:03:19] seriously, I resigned from the company.
+[00:03:21] It took me 33 years to build.
+[00:03:23] >> And
+[00:03:24] >> And in their case, um I would consider
+[00:03:26] it an extreme violation of conduct and
+[00:03:28] we would take that into consideration.
+[00:03:30] We would talk to them, we would
+[00:03:32] investigate it, and then we would
+[00:03:33] consider all the facts and context to
+[00:03:35] determine what to do.
+[00:03:37] >> When asked why he returned, Jensen Huang
+[00:03:39] replied that it was because his
+[00:03:40] employees, partners, and the industry
+[00:03:41] supported his return. According to
+[00:03:43] Senator Warner, the period during which
+[00:03:45] Jensen Huang was not CEO was about ten
+[00:03:46] days. Jensen Huang replied that the
+[00:03:48] President called twice during that time
+[00:03:49] , leading some lawmakers to suspect the
+[00:03:51] White House intervened in his return.
+[00:03:53] Jensen Huang denied that there was any
+[00:03:54] deal regarding his reinstatement.
+[00:03:56] Nvidia’s $ 25 million donation to the
+[00:03:57] annual White House construction project
+[00:03:59] also came under fire. Jensen Huang
+[00:04:01] replied that it was a donation for the
+[00:04:02] United States, not for the President
+[00:04:04] personally.
+[00:04:04] >> Impunity.
+[00:04:07] So that even when you sleep with a spy,
+[00:04:09] even when you endanger our national
+[00:04:10] security and our national economy, we
+[00:04:11] have to have you back.
+[00:04:13] We have to save the billionaire in order
+[00:04:16] to save the country. I I reject that
+[00:04:20] basic assumption. That that for me is
+[00:04:23] trickle-down economics on steroids, that
+[00:04:26] somehow we have to save the billionaires
+[00:04:28] .
+[00:04:30] I I think that leadership for you in
+[00:04:32] this moment would look like resigning
+[00:04:34] for
+[00:04:34] >> Senator Warner's demand is clear. He
+[00:04:36] argues that if one has admitted to a
+[00:04:38] wrongdoing, resigning completely from
+[00:04:39] the position is taking responsibility.
+[00:04:40] Conversely, employees and partners
+[00:04:41] called him back.
+[00:04:43] It is a scene where accountability and
+[00:04:44] the continuity of management clash
+[00:04:46] head-on in a company where the founder
+[00:04:47] holds the reins of the firm's
+[00:04:48] technological direction. One lawmaker
+[00:04:49] cited a Pew Research survey stating that
+[00:04:51] 74%of Americans do not trust leaders of
+[00:04:53] companies developing CEO-level
+[00:04:54] superintelligence.
+[00:04:56] The lawmaker also presented findings
+[00:04:58] that those who are concerned outnumber
+[00:04:59] those who are optimistic by six times.
+[00:05:02] >> In doing so, I can ensure this company
+[00:05:05] has leadership development and
+[00:05:07] leadership continuity.
+[00:05:09] Instead of instead of instead of instead
+[00:05:11] of assigning an heir apparent, because
+[00:05:13] the technology is changing so fast, if I
+[00:05:16] would have assigned an heir apparent 10
+[00:05:18] years ago, it would be precisely. the
+[00:05:20] wrong person today. And so our vision is
+[00:05:22] to create the conditions by which our
+[00:05:24] board
+[00:05:25] >> team approach that you just described,
+[00:05:26] if you could.
+[00:05:27] >> So we create the conditions where the
+[00:05:29] board has a deep bench of world-class
+[00:05:32] leaders that have the ability to work
+[00:05:34] largely autonomously.
+[00:05:36] >> What kind of succession plan was in
+[00:05:38] place? And what kind of succession plan
+[00:05:40] do they have? I would give the board of
+[00:05:42] directors of Nvidia an F on corporate
+[00:05:43] governance in this regard.
+[00:05:45] >> I would give them a grade that is simply
+[00:05:47] recognizing Nvidia was built differently
+[00:05:49] .
+[00:05:50] The reason why Nvidia is able to achieve
+[00:05:52] different and achieve extraordinary is
+[00:05:54] because we were built different. If we
+[00:05:56] build our company like every other
+[00:05:58] company, we would achieve the same thing
+[00:05:59] as. Every other company. It makes
+[00:06:01] fundamental sense that the systems we
+[00:06:04] create are complicated.
+[00:06:06] >> When a lawmaker suggested the market
+[00:06:07] does not recognize that approach, Jensen
+[00:06:09] Huang countered that the market clearly
+[00:06:11] understands it.
+[00:06:12] One lawmaker pointed out the high risk
+[00:06:13] of depending on one key figure at Nvidia
+[00:06:15] .
+[00:06:17] According to lawmakers, there are over
+[00:06:18] sixty executives who report directly to
+[00:06:20] him.
+[00:06:21] Jensen Huang explained that not naming a
+[00:06:23] successor is also part of this flat
+[00:06:24] organization. There are companies that
+[00:06:26] have taken a different path.
+[00:06:27] Apple handed over the position to Tim
+[00:06:29] Cook, whom they had groomed for a long
+[00:06:31] time, when Steve Jobs stepped down in
+[00:06:33] 2011. No such name has ever been made
+[00:06:35] public at Nvidia. This recent hearing
+[00:06:36] effectively revealed that void for the
+[00:06:38] first time.
+[00:06:39] >> Mr. Huang, did you ever provide false or
+[00:06:41] misleading information to Nvidia's board
+[00:06:43] about your romantic relationships? Yes
+[00:06:45] or no?
+[00:06:46] >> I did not volunteer my affairs to the
+[00:06:48] board of directors or the company.
+[00:06:52] >> So did the board ask you directly and
+[00:06:54] you told them nothing, you told them no
+[00:06:56] , you were not?
+[00:06:58] >> Uh, the board did not ask me directly
+[00:07:00] until recently and I did not volunteer
+[00:07:03] it before that.
+[00:07:05] >> Very good. Um, you said that, um, you
+[00:07:09] resigned. Did the board ask for your
+[00:07:12] resignation?
+[00:07:12] >> No, I resigned.
+[00:07:13] >> So the board did not ask you for your
+[00:07:15] resignation.
+[00:07:15] >> Upon hearing the answer, the lawmaker
+[00:07:17] immediately requested the chairperson to
+[00:07:19] summon the board members to testify on
+[00:07:21] what they knew. Whether the resignation
+[00:07:23] was a voluntary decision and what the
+[00:07:24] board knew and when they knew it are the
+[00:07:26] next points of contention.
+[00:07:30] >> But I have come to recognize that no
+[00:07:34] company alone can stop smuggling. It is
+[00:07:38] too complex. This effort requires
+[00:07:40] industry and government working in
+[00:07:42] partnership.
+[00:07:45] >> In his opening remarks, Jensen Huang
+[00:07:47] stated that they have newly created
+[00:07:48] positions for a Chief Compliance Officer
+[00:07:49] and a Vice President of Global
+[00:07:51] Government Affairs. He mentioned that a
+[00:07:52] committee has been established within
+[00:07:54] the board of directors to oversee
+[00:07:55] national security and export controls.
+[00:07:57] He also made a commitment to share
+[00:07:59] information with the U.S. government.
+[00:08:00] However, there are no confirmed figures
+[00:08:02] yet on whether these measures have
+[00:08:04] actually reduced smuggling.
+[00:08:05] >> to the United States as a condition of
+[00:08:08] its acquisition of Mellanox.
+[00:08:10] What does that mean?
+[00:08:12] >> It wasn't a secret. It's a non-public um
+[00:08:15] agreement.
+[00:08:17] The Mellanox is a company based in
+[00:08:19] Israel, and their engineers were Based
+[00:08:22] in Israel. Um we, wanted When we
+[00:08:24] purchased Mellanox, we wanted to, uh,
+[00:08:26] keep the engineers in Israel. We now
+[00:08:29] have Some 70 When we purchased Mellanox
+[00:08:31] , we had 2,500 people. We now have about
+[00:08:34] 7,000 employees in in Israel. And
+[00:08:36] they're excellent engineers. They're
+[00:08:37] really good at at networking. They're
+[00:08:39] really good at cyber security, and we
+[00:08:41] want to build that site there.
+[00:08:42] >> Nvidia announced its $ 6.9 billion
+[00:08:44] acquisition of network chip firm
+[00:08:45] Mellanox in 2019 and completed the deal
+[00:08:47] the following year after receiving
+[00:08:48] conditional approval from Chinese
+[00:08:50] authorities.
+[00:08:51] Jensen Huang explained that the
+[00:08:53] condition was to keep the engineers in
+[00:08:54] Israel. Mellanox creates network
+[00:08:56] technology that bundles thousands of
+[00:08:58] graphics chips to act as a single
+[00:08:59] computer. It is currently one of the
+[00:09:01] pillars supporting Nvidia's data center
+[00:09:02] business.
+[00:09:03] This means lawmakers have begun to view
+[00:09:05] even the location of key personnel and
+[00:09:07] the conditions of acquisitions as
+[00:09:09] security issues.
+[00:09:10] >> That there should be no restrictions on
+[00:09:12] Nvidia selling your best chips to China
+[00:09:14] . Is that correct?
+[00:09:15] >> I disagree, sir.
+[00:09:17] >> You disagree. You made that very You
+[00:09:19] said that You even said that today. You
+[00:09:20] You
+[00:09:21] >> I I disagree, sir.
+[00:09:22] I I believe the policy should be:
+[00:09:24] America should have the most advanced
+[00:09:26] first.
+[00:09:27] And most. However, when we have, the
+[00:09:29] technology is changing so fast, it's
+[00:09:31] advancing every single year.
+[00:09:34] When the new new generation of
+[00:09:35] technology comes, we should make that
+[00:09:37] available to United States companies.
+[00:09:39] However, the older generations, we
+[00:09:41] should let American companies go around
+[00:09:43] the world to compete and win the
+[00:09:46] >> Representative Thanedar followed up by
+[00:09:47] citing reports that Nvidia spent $ 5
+[00:09:49] million on lobbying to block legislation
+[00:09:50] requiring companies to sell to U.S.
+[00:09:52] customers first. The point is that
+[00:09:53] Jensen Huang's words and the company's
+[00:09:54] lobbying efforts contradict each other.
+[00:09:55] How Nvidia will respond to this report
+[00:09:57] has not yet been disclosed.
+[00:09:59] First, the hearing for Secretary of
+[00:10:01] Commerce nominee Lutnick scheduled for
+[00:10:02] December 17th.
+[00:10:07] Whether the demand to summon the board
+[00:10:08] of directors leads to an actual
+[00:10:09] investigation. Third, whether Nvidia
+[00:10:11] publicly changes its succession plan.
+[00:10:13] The founder returned after 33 years; is
+[00:10:15] it right to hand the reins back to them
+[00:10:17] ? Should they rush to find a successor?
+[00:10:19] Please share your thoughts in the
+[00:10:21] comments. You can find the rest of the
+[00:10:22] story in the playlist at the end of the
+[00:10:23] video.

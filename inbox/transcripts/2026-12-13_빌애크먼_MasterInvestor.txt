@@ -1,0 +1,1866 @@
+제목: Bill Ackman: The Biggest Risk Facing Investors Has Changed
+채널: The Master Investor Podcast with Wilfred Frost
+게시일: 2026-12-13
+링크: https://www.youtube.com/watch?v=DDNt5vKpK9Y
+자막 언어: English (auto-generated) (자동 생성)
+
+[00:00:00] The biggest risk to an investor,
+[00:00:01] long-term investor, is that the company
+[00:00:03] they own will be disrupted by a
+[00:00:05] competitor. You have to be very
+[00:00:06] concerned about AI related disruption.
+[00:00:09] >> Is it now the first thing you think
+[00:00:10] about?
+[00:00:11] >> It's so It's all we talk about, I would
+[00:00:13] say. You used to live in a world where
+[00:00:14] intelligence was a huge competitive
+[00:00:16] advantage. I would say today,
+[00:00:17] intelligence [music] is becoming not a
+[00:00:19] competitive advantage. You have to look
+[00:00:21] for other sources of of competitive
+[00:00:22] advantage because, you know,
+[00:00:23] intelligence in some sense becomes a
+[00:00:25] commodity. So what gives one business an
+[00:00:28] edge, you know, versus another? It's a
+[00:00:30] it's a very [music] important and
+[00:00:32] complicated question.
+[00:00:33] >> And how many of the S&P 500 do you think
+[00:00:36] are [music] great businesses? And are
+[00:00:37] they all great investments?
+[00:00:38] >> Truly great, probably 15%. [music]
+[00:00:42] >> And some of them are too expensive?
+[00:00:45] >> I actually think what's interesting is,
+[00:00:47] more so than any time I can remember
+[00:00:49] (other than the kind of very brief
+[00:00:51] moment in March of 2020 when stocks
+[00:00:53] [music] got ridiculously cheap), you
+[00:00:55] know, we are seeing some of the best
+[00:00:56] businesses we own trading at prices, in
+[00:00:59] our view, that are materially below what
+[00:01:00] the businesses are worth.
+[00:01:02] We were concerned about credit
+[00:01:03] pre-financial crisis. We were concerned
+[00:01:04] about COVID pre-COVID. We were concerned
+[00:01:06] about interest rates. I would say today
+[00:01:08] we're concerned about cyber risk. You
+[00:01:09] know, it's [music] just a more
+[00:01:10] complicated thing to hedge.
+[00:01:12] >> Are you hedging it at the moment?
+[00:01:13] >> We're working on it.
+[00:01:14] >> Nvidia, great business, great moats,
+[00:01:16] etc, etc. Suddenly has fallen back in
+[00:01:19] price. Have you Have you been tempted to
+[00:01:20] buy it?
+[00:01:21] >> Uh the team has looked at the company,
+[00:01:22] um but it really doesn't fit our
+[00:01:24] criteria for predictability. Like
+[00:01:26] Jensen, done a remarkable job with this
+[00:01:28] company. But predicting the gross margin
+[00:01:33] of Nvidia over the next five years, I
+[00:01:34] think [music] it's a challenging thing
+[00:01:35] to do. Understanding the competitive
+[00:01:37] dynamic and the risk of of new entrants
+[00:01:40] and market position [music] they're
+[00:01:41] going to take, you know, I think that's
+[00:01:43] that's a challenge.
+[00:01:44] >> And so do you think that this PE
+[00:01:45] multiple, much lower as it is now, is a
+[00:01:47] warning sign rather than an opportunity?
+[00:01:49] >> It could be.
+[00:01:50] Could be.
+[00:01:53] [music]
+[00:01:55] >> Welcome to the Master Investor podcast
+[00:01:57] with me, Wilfred Frost, where we
+[00:01:58] celebrate and learn from the greatest
+[00:02:00] investors and business leaders in the
+[00:02:02] world, giving you, our listeners, the
+[00:02:04] edge. The Master Investor podcast is
+[00:02:06] sponsored by Interactive Brokers, the
+[00:02:09] World Gold Council, BMY Investments, and
+[00:02:12] LSEG.
+[00:02:13] Please do remember, the views expressed
+[00:02:16] in this podcast are for general
+[00:02:18] information purposes only. Nothing in
+[00:02:20] the podcast constitutes a financial
+[00:02:22] promotion, investment advice, or a
+[00:02:25] personal recommendation.
+[00:02:26] More on that in the show notes. My guest
+[00:02:29] today is the founder and CEO of Pershing
+[00:02:32] Square Capital Management, Bill Ackman.
+[00:02:35] He manages $33 billion uh across his
+[00:02:39] different Pershing Square funds and
+[00:02:41] Howard Hughes, of which 23 billion is
+[00:02:44] fee-paying AUM. And he does so in a
+[00:02:47] bold, concentrated portfolio that he is
+[00:02:50] uh willing often to be very upfront
+[00:02:52] about uh his positions, both the
+[00:02:54] successes and failures. And it is uh
+[00:02:57] with that reason I am delighted to
+[00:02:59] welcome him to the Master Investor
+[00:03:01] podcast. Bill, it's an absolute pleasure
+[00:03:03] to have you on the podcast. And thank
+[00:03:04] you so much for having me to this
+[00:03:07] amazing office. We we've watched the
+[00:03:09] sunset and the team have done a
+[00:03:11] fantastic uh job to adjust to the light.
+[00:03:13] What a what a great view you have here.
+[00:03:14] >> Yeah, we love it here. And I we're sort
+[00:03:16] of off-piste here, which is nice.
+[00:03:18] >> Well, it's it's really a treat to be
+[00:03:19] here and thank you so much for for
+[00:03:20] joining joining me on the podcast. I was
+[00:03:23] reviewing the performance as well over
+[00:03:25] the long term. And if we look at PSH,
+[00:03:27] we'll get into some of the different
+[00:03:29] structures later, you know, 17% per
+[00:03:31] annum over the last 10 years, so 364%
+[00:03:35] uh return. And the return improves even
+[00:03:38] more so from the start of 2018, which
+[00:03:40] you kind of frame as the start of your
+[00:03:42] permanent capital era.
+[00:03:43] >> Mhm.
+[00:03:43] >> The last year, which maybe we'll get
+[00:03:45] into, has has detracted a little bit
+[00:03:47] from that uh relative performance, which
+[00:03:49] again makes the longer term performance
+[00:03:51] all the more impressive.
+[00:03:52] Um can we start with your take on on the
+[00:03:55] current markets?
+[00:03:57] >> Sure. So, I so interesting time and I
+[00:03:59] feel like we've been in markets are
+[00:04:01] changing in in pretty profound ways. Uh
+[00:04:03] and I I think this is due to really the
+[00:04:06] growth of indexation, which has been
+[00:04:07] going on for really decades, but it's
+[00:04:11] it's become an even more significant
+[00:04:13] force. And and the effect of that is to
+[00:04:15] reduce the effective public float of
+[00:04:17] companies. [snorts] I would say the rise
+[00:04:19] of the short-term trader to a greater
+[00:04:21] extent than ever before. Short-term
+[00:04:23] traders that have control of huge
+[00:04:25] amounts of capital. You know, think
+[00:04:26] firms like Millennial, Citadel, they
+[00:04:28] have all these individual pods, highly
+[00:04:30] compensated, compensated based on
+[00:04:32] short-term performance, highly leveraged
+[00:04:33] strategies, very little tolerance for
+[00:04:36] any kind of volatility. And and the
+[00:04:37] impact of these two forces uh is a lot
+[00:04:39] more stock price volatility uh and the
+[00:04:41] various themes and and uh that that, you
+[00:04:44] know, have a huge impact on markets in
+[00:04:46] the short term.
+[00:04:47] [snorts] And so I that's sort of I would
+[00:04:49] describe the backdrop uh and it leads
+[00:04:51] to, I think, pretty significant
+[00:04:54] opportunities if you can hold on to a
+[00:04:56] stock for for more than a few months.
+[00:04:58] >> And the Nasdaq, you know, currently down
+[00:05:01] 15, 16% from its October high, we've
+[00:05:04] obviously entered a little bit of a
+[00:05:05] drawdown. What would you think the
+[00:05:07] triggers, the reasons for the the most
+[00:05:09] recent drawdown have been?
+[00:05:11] >> I think, you know, obviously the the
+[00:05:13] fear that the well, again, capital flows
+[00:05:15] in and out of trades. The trade was the
+[00:05:17] AI infrastructure trade in some sense.
+[00:05:21] And now it's feared that, you know, the
+[00:05:23] AI ambitions are not going to be
+[00:05:25] achieved or maybe not to the same
+[00:05:27] extent, right? You're seeing uh some,
+[00:05:30] you know, political uh shutdowns of some
+[00:05:33] data centers. You're seeing cost of
+[00:05:34] capital going up very meaningfully,
+[00:05:36] particularly for neo-cloud companies. Uh
+[00:05:38] and, you know, will the buildout um the
+[00:05:41] expected, you know, buildout, you know,
+[00:05:43] take place to the same degree? Of
+[00:05:45] course, Nvidia, you know, uh Jensen, you
+[00:05:48] know, these uh creating some sort of
+[00:05:50] unsettling moments for what looked like
+[00:05:52] a clear line of sight, you know, off
+[00:05:54] into the off until up into the right.
+[00:05:57] And I think, you know, as as some of the
+[00:05:58] froth of that has come off, you know, a
+[00:06:00] big decline.
+[00:06:01] >> You you're someone who kind of welcomed
+[00:06:03] Jensen back to Nvidia. Um the share
+[00:06:06] price now is back to roughly where it
+[00:06:08] was before he returned.
+[00:06:10] >> Mhm.
+[00:06:10] >> As we sit here today, do you think that
+[00:06:13] he will definitely be the CEO for the
+[00:06:15] the next 12 months?
+[00:06:17] And what's the market repricing there,
+[00:06:20] even though he's back and we've given up
+[00:06:21] those gains?
+[00:06:23] >> So, actually what I said was I felt the
+[00:06:25] board mishandled the situation. I
+[00:06:27] thought they made an abrupt decision
+[00:06:28] without the benefit of full information.
+[00:06:30] And I said at a minimum, uh in light of
+[00:06:33] how important he is to the company,
+[00:06:35] dismissing him or allowing him to resign
+[00:06:37] while there was uncertainty whether
+[00:06:39] you'd fundamentally done anything
+[00:06:41] materially wrong, I thought was really
+[00:06:43] the wrong decision. And he's been, you
+[00:06:45] know, an epic and important leader. You
+[00:06:47] know, and I um and so I thought he
+[00:06:49] deserved uh better. Uh what is the
+[00:06:51] market responding to? There's still a
+[00:06:53] lot of uncertainty around Nvidia. You
+[00:06:54] know, questions raised about what
+[00:06:56] percentage of their GPUs are being
+[00:06:58] directly or indirectly going to China
+[00:07:01] or, you know, just a more more general
+[00:07:03] crackdown being imposed by the
+[00:07:05] administration uh and what are the
+[00:07:07] implications of that, you know, for
+[00:07:08] their business. And I think no one likes
+[00:07:11] to be beholden to a near monopoly and
+[00:07:14] for some time uh Nvidia has had a very
+[00:07:16] powerful market position in GPUs and you
+[00:07:19] see Amazon, you see uh you know, Google
+[00:07:22] uh and others and then a number of
+[00:07:24] actually well-funded startups that are
+[00:07:27] designing their own chips.
+[00:07:28] Uh so I think the space will become more
+[00:07:30] competitive over time. So I think, you
+[00:07:31] know, a combination of all these
+[00:07:32] factors, plus the kind of, you know, the
+[00:07:35] impact on, you know, will there be a
+[00:07:37] slowing of construction because, for
+[00:07:38] example, you know, the blue wave, for
+[00:07:40] example, or Texas, uh, being a little
+[00:07:42] less friendly to, you know,
+[00:07:44] [clears throat] data center
+[00:07:45] construction.
+[00:07:45] >> And snapshot for us in your outlook for
+[00:07:48] US GDP the next 1 to 3 years. If there
+[00:07:51] is a little bit of a slowdown on AI
+[00:07:53] related CAPEX, how will that be offset
+[00:07:56] by the productivity gains of AI? You're
+[00:07:58] you're you're very constructive on the
+[00:07:59] latter, right?
+[00:08:00] >> Yes, I think AI is going to have a huge
+[00:08:02] productivity effect. Um but I think it's
+[00:08:05] very difficult to predict the economy in
+[00:08:06] the next 1 to 3 years. do think the
+[00:08:08] Federal Reserve, I've been public about
+[00:08:09] this, is is, you know, too uh I thought
+[00:08:12] the quarter point, you know, rise made
+[00:08:15] sense, but they're telegraphing more
+[00:08:17] increases, I think maybe a mistake. I I
+[00:08:19] think you've seen a very material
+[00:08:20] increase [snorts] in the cost of both
+[00:08:22] equity and and debt capital. You know,
+[00:08:23] financial conditions are definitively uh
+[00:08:26] tightening. Uh and, you know, the market
+[00:08:28] is already slowing the economy and I
+[00:08:31] think we are at risk of being tipped
+[00:08:33] into a recession if the Fed actually
+[00:08:34] does what it says it's going to do.
+[00:08:36] >> What what kind of chance do you put on
+[00:08:38] that? I mean, if the S&P 500 is at 20
+[00:08:40] times or so, it's below where it's been
+[00:08:42] of of recent years.
+[00:08:43] >> I don't think it's 20 times.
+[00:08:44] >> Where do you put it?
+[00:08:46] >> Uh, you know, I'd rather actually do the
+[00:08:48] calculation on forward earnings. I think
+[00:08:49] we're more like
+[00:08:51] 17 [snorts] times or less.
+[00:08:52] >> And and if there was a recession, you
+[00:08:54] think that would come down?
+[00:08:57] >> Uh, you know, I actually think what's
+[00:08:59] interesting is, more so than any time I
+[00:09:02] can remember other than the kind of very
+[00:09:04] brief moment in March of 2020 when
+[00:09:06] stocks got ridiculously cheap, you know,
+[00:09:08] we are seeing some of the best
+[00:09:09] businesses we own trading at prices, in
+[00:09:12] our view, that are materially below what
+[00:09:14] the businesses are worth.
+[00:09:15] >> Mhm.
+[00:09:15] >> because of what I would describe as
+[00:09:16] narratives or thesis, the thesis of kind
+[00:09:19] of shorter-term investors who have a
+[00:09:20] very negative view on Uber being perhaps
+[00:09:23] the uh what Jim Cramer might call a
+[00:09:25] battleground uh stock, right? Um and at
+[00:09:28] this point, you know, the the people
+[00:09:31] bearish on Uber are outweighing the the
+[00:09:33] people who have a a more constructive
+[00:09:34] view of the company.
+[00:09:35] >> I I want to get in in depth into how you
+[00:09:38] pick a business and some of those picks
+[00:09:40] in a moment, but just just kind of
+[00:09:42] rounding off the
+[00:09:43] introductory macro kind of things. I I
+[00:09:46] want to reflect on some of the big macro
+[00:09:48] trades you did in 2020, but um
+[00:09:50] >> Mhm.
+[00:09:51] >> before I do that, I I was in some of my
+[00:09:53] research for this, I found a a great
+[00:09:55] comment of yours. You were talking about
+[00:09:56] your assessment of human psychology as
+[00:09:59] it relates to to the markets and how we
+[00:10:01] often move as a herd.
+[00:10:03] Just explain your thinking on on that
+[00:10:05] cuz I think it sort of gets to to what
+[00:10:07] you're talking about about people
+[00:10:08] investing in the market, not in
+[00:10:09] companies.
+[00:10:10] >> Yeah. Yeah,
+[00:10:10] >> the point I was making is that uh you
+[00:10:12] know, we're we're creatures I, you know,
+[00:10:14] I think Darwin was right. Uh you know,
+[00:10:16] this evolution thing, I'm kind of a
+[00:10:18] believer in it. And you know, what uh
+[00:10:20] you know, the survivors, if you go back
+[00:10:23] way in time, right? When the whole
+[00:10:25] village was running in a certain
+[00:10:27] direction, it meant danger was coming.
+[00:10:29] And you better, you know, get online and
+[00:10:32] start running in the same direction.
+[00:10:34] It's kind of counterintuitive,
+[00:10:36] you know, almost biologically or
+[00:10:38] imprinted in uh in our instinct to go
+[00:10:41] against the herd, so to speak. Um but in
+[00:10:44] financial markets, if everyone's running
+[00:10:46] in a certain direction, it means that
+[00:10:49] you know, I.E. if everyone's buying X,
+[00:10:51] means that X, the price of X is going to
+[00:10:53] go up meaningfully.
+[00:10:54] And very often, some of the best
+[00:10:55] opportunities are where, you know, sort
+[00:10:57] of the counterpoint. Um but that's not
+[00:10:58] inherent to I think our our psychology.
+[00:11:00] That's one of the challenges of you
+[00:11:02] know, Buffett called it uh you know,
+[00:11:04] having the right temperament.
+[00:11:06] Right sort of attitude to the volatility
+[00:11:08] of markets or when a trade goes against
+[00:11:10] you.
+[00:11:10] >> Mhm. And and for the most part, you back
+[00:11:13] small your individual business choices,
+[00:11:16] but you do make some macro bets too. And
+[00:11:18] I I guess the best embodiment of of all
+[00:11:20] of that that you just touched on was was
+[00:11:22] in 2020, both
+[00:11:23] >> Mhm.
+[00:11:24] >> predicting the downside and and the
+[00:11:26] inflationary bounce on on the other
+[00:11:28] side.
+[00:11:29] >> Yes, that was our sort of best macro uh
+[00:11:31] 10 month moment, yes.
+[00:11:33] >> So so how did you spot that? Talk us
+[00:11:34] through that that trade.
+[00:11:36] >> Uh so basically, uh I very focused on
+[00:11:39] health.
+[00:11:40] Uh so it's like one of my almost sort of
+[00:11:42] hobbies. And so I pay attention to uh
+[00:11:46] health longevity. Pretty active on
+[00:11:48] Twitter. I use that as a good source of
+[00:11:49] information. At some point, I started
+[00:11:51] noticing [snorts] you know, this virus
+[00:11:54] uh emerging in China.
+[00:11:56] And got sort of went down the rabbit
+[00:11:57] hole. At some point, I started following
+[00:11:58] a bunch of epidemiologists, virologists,
+[00:12:01] you know, people like this. And I
+[00:12:02] started thinking this could be, you
+[00:12:04] know, become a global pandemic. And then
+[00:12:06] it started to escalate and then Wuhan
+[00:12:08] shut down. [snorts] And then I started
+[00:12:09] thinking first about family, right? You
+[00:12:12] know, father had some comorbidities that
+[00:12:15] made him vulnerable. So that may be a
+[00:12:17] little elevated concern. And then I'm
+[00:12:20] like, you know what? We should shut the
+[00:12:22] office. And then of course, I'm thinking
+[00:12:24] about the economic effects of COVID. And
+[00:12:27] uh when Wuhan shut down, I because the
+[00:12:30] hospitals were going to be over overrun.
+[00:12:32] I said, look, we're going to have to do
+[00:12:32] this globally. We're going to have a
+[00:12:34] global economic shutdown.
+[00:12:36] When you know more than the world, the
+[00:12:39] financial market a few weeks in advance,
+[00:12:41] you can you can make a literal fortune.
+[00:12:43] And the the bet we made is that we're
+[00:12:44] going to have a global economic
+[00:12:45] shutdown. [snorts] And and the way to
+[00:12:47] hedge that is to, you know, bet that the
+[00:12:50] credit markets will risk premium our
+[00:12:53] risk premium will rise. And so basically
+[00:12:55] we bought credit protection on
+[00:12:57] investment grade companies expecting the
+[00:13:00] spreads would widen and that's what
+[00:13:01] happened. Now, after that took place,
+[00:13:05] uh I actually went on CNBC.
+[00:13:07] Uh and because my concern was the
+[00:13:09] administration was doing nothing and I'm
+[00:13:11] like, we it's time for us to go on a uh
+[00:13:13] one month holiday. And I said, look,
+[00:13:15] we're buying stocks today um because we
+[00:13:18] believe these prices uh will look very
+[00:13:21] cheap as long as we manage the uh COVID
+[00:13:24] intelligently. And that means we got to
+[00:13:26] do what Wuhan done. We we need a a
+[00:13:28] shutdown in the US to stop the, you
+[00:13:31] know, the acceleration, the compounding
+[00:13:33] of the virus and that a careful
+[00:13:35] reopening where we wear masks.
+[00:13:37] Uh and if we do so, buying stocks
+[00:13:39] today's prices look looks really
+[00:13:41] compelling. And this was my speech on
+[00:13:43] [snorts] on uh on CNBC. And so we put on
+[00:13:46] the the COVID hedge.
+[00:13:48] We made a pile of money and then we
+[00:13:51] reinvested the capital once we sold the
+[00:13:53] hedge, we bought stocks because stocks
+[00:13:55] were about [snorts] 30 plus to 50%
+[00:13:57] cheaper.
+[00:13:58] And then about uh 10 months later, nine
+[00:14:00] months later, you know, we started
+[00:14:02] getting concerned about the potential
+[00:14:03] for inflation because we had, you know,
+[00:14:05] persistent 0% Fed policy. We had the
+[00:14:07] president spending $7 trillion on
+[00:14:09] keeping the the country, the economy
+[00:14:12] going.
+[00:14:12] And then of course, we had the vaccine
+[00:14:14] and the world was going to reopen.
+[00:14:16] Everyone's going to want to start
+[00:14:17] spending again, living again, and that
+[00:14:19] would lead to a massive demand shock
+[00:14:21] [snorts] at a time where supply chains
+[00:14:22] were disrupted because of COVID. And so
+[00:14:24] we thought,
+[00:14:26] supply limited, demands shock, we're
+[00:14:29] going to have massive inflation. And
+[00:14:31] just to double check, I called my friend
+[00:14:33] who was chairman of the economics
+[00:14:34] department at Harvard, and I kind of
+[00:14:36] laid out my case. I said, how does this
+[00:14:37] not lead to massive inflation? And he's
+[00:14:39] like, you're totally right. And then we
+[00:14:41] put on put on an an interest rate hedge.
+[00:14:48] >> This episode is brought to you by LSEG,
+[00:14:51] the leading global financial markets
+[00:14:54] infrastructure, data and analytics
+[00:14:56] provider.
+[00:14:58] To learn more about how LSEG connects
+[00:15:00] businesses, investors, and markets
+[00:15:02] worldwide, visit lseg.com.
+[00:15:08] This episode of the Master Investor
+[00:15:09] podcast with Wolf Richter Frost is
+[00:15:11] sponsored by BNY Investments, a trusted
+[00:15:14] partner for many delivering financial
+[00:15:17] solutions to investors and institutions
+[00:15:19] worldwide.
+[00:15:21] This sponsorship does not constitute
+[00:15:23] financial advice.
+[00:15:29] >> So that was some of the most successful
+[00:15:31] macro trades you've done of of late, but
+[00:15:33] clearly your bread and butter is is uh
+[00:15:36] finding great businesses and having
+[00:15:37] quite a concentrated portfolio. Just
+[00:15:39] just frame for us what what is a great
+[00:15:43] business in your eyes?
+[00:15:45] >> A great business is one that can
+[00:15:46] withstand the test of time; a business
+[00:15:48] that you'd feel comfortable owning if
+[00:15:49] the stock market were to shot for a
+[00:15:51] decade or more, where you'd have the
+[00:15:53] confidence that one, the business would
+[00:15:55] only be materially more valuable 5, 10,
+[00:15:57] 15, 20 years from now.
+[00:15:58] [snorts] Where you can have a very high
+[00:16:00] degree of confidence that the risk of
+[00:16:01] disruption, you know, the the two
+[00:16:04] Stanford students who leave freshman
+[00:16:06] year and and and build a uh [snorts] you
+[00:16:09] know, a company out of a garage, so to
+[00:16:10] speak, are not going to displace uh the
+[00:16:12] business. That the business is not going
+[00:16:13] to have to rely on constant access to
+[00:16:16] capital, that it's not going to be if
+[00:16:17] there's a pandemic, it won't have a
+[00:16:19] material long-term impact on the
+[00:16:21] business. That the business will can
+[00:16:22] withstand, you know, all of the various
+[00:16:24] forces, whether it's interest rates or
+[00:16:26] pandemic risk, uh commodity price risk,
+[00:16:29] uh and but it will persistently grow and
+[00:16:32] over time expand its profitability.
+[00:16:34] That's a great business.
+[00:16:35] >> And how many of the S&P 500 do you think
+[00:16:39] are great businesses? And are they all
+[00:16:40] great investments?
+[00:16:41] >> Truly great, probably 15%.
+[00:16:46] 15 to maybe 20% but for us maybe more
+[00:16:49] like 15. Yeah.
+[00:16:51] >> And and some of them are too expensive?
+[00:16:54] >> Well, they often these characteristics
+[00:16:56] are recognized by investors and stocks
+[00:16:58] trade at prices that um reflect, you
+[00:17:02] know, the these great attributes.
+[00:17:04] What I mentioned sort of the opening uh
+[00:17:07] remarks is that the huge amount of
+[00:17:09] volatility that we're experiencing with
+[00:17:11] even the largest companies occasionally
+[00:17:13] makes some of the great businesses
+[00:17:15] available at what we believe to be
+[00:17:18] prices that make no sense. Not on the
+[00:17:20] basis of a three-month hold because
+[00:17:21] stocks can trade anywhere for the, you
+[00:17:23] know, who knows where some company stock
+[00:17:25] price will be in the next few months.
+[00:17:26] But on a three, five-year basis. And so
+[00:17:29] there, you know, when you're
+[00:17:30] concentrated and you're taking a
+[00:17:31] long-term approach, there are going to
+[00:17:33] be meaningful periods of time where we
+[00:17:35] underperform the market, this being one
+[00:17:36] of them.
+[00:17:37] But you know, in our experience, when
+[00:17:39] we've had a period of underperformance,
+[00:17:41] it means that we're likely to have a
+[00:17:43] period of outperformance and maybe even
+[00:17:45] have it, you know, some kind of bullish
+[00:17:47] for Persian Square on 2027 because our
+[00:17:49] company's earnings are compounding at a
+[00:17:51] very rapid rate.
+[00:17:52] >> Mhm.
+[00:17:52] >> So what looked cheap to us, you know, we
+[00:17:54] bought Uber for example at 24 times
+[00:17:56] earnings a little over a year ago. Today
+[00:17:58] the stock's less than 16 times earnings.
+[00:18:00] And the stock is not down much, not down
+[00:18:03] meaningfully where we where we bought it
+[00:18:05] before. Uh and a year from now earnings
+[00:18:07] will be we think 30, 35% higher than
+[00:18:10] where they are. So either the stock
+[00:18:11] price has to go up or the multiples got
+[00:18:13] to go from 16 times earnings to 12 times
+[00:18:15] earnings, which we think is is a very
+[00:18:16] remote unlikely possibility. So the sort
+[00:18:19] of the the earnings are compounding for
+[00:18:22] all the businesses we own. I would say
+[00:18:23] this has been a very good year for us in
+[00:18:25] terms of the underlying financial
+[00:18:26] performance of the companies we own.
+[00:18:28] It's been a less good year for our
+[00:18:30] overall performance.
+[00:18:31] Although, you know, the biggest negative
+[00:18:33] driver this year is we've got a big
+[00:18:35] position in Fannie Mae and Freddie Mac.
+[00:18:36] >> Mhm.
+[00:18:37] >> And those have been, you know, probably
+[00:18:38] nine percentage points of cost to us in
+[00:18:42] terms of this year. That's that's a big
+[00:18:43] headwind to have to overcome.
+[00:18:44] >> Yeah, it's a it's a sizable special
+[00:18:47] situation that hasn't worked in in your
+[00:18:48] favor yet, one could say, or or this
+[00:18:51] year. Just in terms of the assessment of
+[00:18:53] the companies, like you you ultimately
+[00:18:55] value them on a on a DCF?
+[00:18:58] >> Fundamentally, yes.
+[00:18:58] >> Yeah, which is getting increasingly
+[00:19:01] rare, isn't it, in the marketplace?
+[00:19:03] >> I think most investors, it seems like,
+[00:19:06] at least the investors buying and
+[00:19:07] selling stocks every day are buying or
+[00:19:10] selling on the basis of an event that
+[00:19:12] they anticipate that's in the very near
+[00:19:14] term.
+[00:19:15] That the market will respond to X that
+[00:19:17] will cause people to sell this stock and
+[00:19:20] therefore I want to be short this stock
+[00:19:21] going into the quarter. Regardless of
+[00:19:24] what the business is fundamentally worth
+[00:19:25] on a DCF basis, but the news flow
+[00:19:28] >> Mhm.
+[00:19:28] >> or they're going to miss or they're
+[00:19:31] going to have to adjust guidance or
+[00:19:32] whatever the factor is, and that's going
+[00:19:35] to cause the stock to move down, you
+[00:19:38] know, when they announce. So I'm going
+[00:19:39] to be short going into the quarter. This
+[00:19:41] is we don't do this. Okay? We say, okay,
+[00:19:43] the stock is X. You know, we spent time
+[00:19:46] understanding the fundamentals. We think
+[00:19:47] the earnings are going to be, you know,
+[00:19:49] the cash flows will be this over time.
+[00:19:50] We value the business. There's a huge
+[00:19:52] disparity. And we make the presumption
+[00:19:54] that that disparity will narrow over
+[00:19:55] time. We can't pick the day.
+[00:19:57] >> And your portfolio is pretty
+[00:19:59] concentrated, typically, at the moment,
+[00:20:01] 12
+[00:20:02] main positions.
+[00:20:03] >> 14 14 names total.
+[00:20:05] >> 14 names total in in the portfolio.
+[00:20:07] >> Yeah.
+[00:20:08] >> How do you settle on that number? Is it
+[00:20:10] because there are only 14 companies that
+[00:20:12] are great businesses at a reasonable
+[00:20:14] price, and ideally you'd have 20 to 25?
+[00:20:17] Or is 15 or so companies what you think
+[00:20:19] is is the optimum for for the way you
+[00:20:22] invest?
+[00:20:22] >> It's a
+[00:20:23] >> dozen or so is how I would describe it.
+[00:20:26] Um you know, the the answer is that we
+[00:20:29] can find enough to fill a dozen to 15
+[00:20:32] stock portfolio uh of the businesses our
+[00:20:34] meet a very high uh criteria uh for
+[00:20:38] quality and for growth.
+[00:20:40] Um we probably couldn't find 50. And
+[00:20:43] it's also, you know, the benefit of
+[00:20:45] owning a fewer, you know, smaller number
+[00:20:47] of companies is that one, we we you can
+[00:20:51] know them better, right? Cuz you're not
+[00:20:52] spreading out your knowledge among, you
+[00:20:54] know, every quarter you're not having to
+[00:20:56] catch up on, you know, 40 earnings
+[00:20:58] reports. So you can respond more quickly
+[00:21:00] to information. It's easier to pay
+[00:21:01] attention. You get closer, we become a
+[00:21:03] more significant owner, which is
+[00:21:04] relevant for us.
+[00:21:06] We're often one of the largest
+[00:21:07] shareholders of the company, which gives
+[00:21:08] us more influence, which is which is
+[00:21:11] helpful. And why dilute what you think
+[00:21:14] of as the best performing ideas with
+[00:21:16] ones that aren't as good?
+[00:21:18] >> You mentioned you get closer to the
+[00:21:19] companies.
+[00:21:21] Do you think it's harder then to
+[00:21:23] reassess when to cut your losses in in
+[00:21:25] an investment or not?
+[00:21:27] >> No.
+[00:21:28] No, I think we we are more knowledgeable
+[00:21:30] about the businesses we own because we
+[00:21:32] own fewer companies. It gives us more
+[00:21:34] time to spend with management teams. It
+[00:21:36] gives more time to follow the news, the
+[00:21:37] information, the the changes in the
+[00:21:39] marketplace.
+[00:21:41] Uh and and we we try, you know, we do
+[00:21:43] our best to be purely economically
+[00:21:45] rational. We we, you know, look, we we
+[00:21:46] sold uh a stake in a company we, you
+[00:21:49] know, run by a CEO I we enormously
+[00:21:51] admire, you know, Chris Nesser of
+[00:21:53] Hilton. A business has continued to
+[00:21:55] perform well and and that was our
+[00:21:56] expectation. But it got to a price where
+[00:21:58] we felt the go forward return uh was
+[00:22:01] lower than alternatives.
+[00:22:03] >> Mhm.
+[00:22:03] >> And so we sold. Didn't didn't harm our
+[00:22:06] relationship with Chris. I still have
+[00:22:07] the same uh degree of respect for him
+[00:22:09] and I would wouldn't think twice about
+[00:22:11] buying Hilton back if it got to a price
+[00:22:13] that was uh offered the kinds of returns
+[00:22:15] we're looking for.
+[00:22:16] >> Um just finally in terms of how you pick
+[00:22:19] your businesses, I was reading your your
+[00:22:21] last three or four shareholder letters,
+[00:22:23] and your target is 20% return per annum.
+[00:22:26] >> It I would say at least.
+[00:22:27] >> At least in every investment. And again,
+[00:22:30] in in other different parts of those
+[00:22:32] letters, you you target 20% earnings
+[00:22:35] growth per annum.
+[00:22:36] >> Mhm.
+[00:22:36] >> So these are very much the underlying
+[00:22:38] businesses you want to be able to leave
+[00:22:40] and let deliver you the returns
+[00:22:42] themselves.
+[00:22:42] >> Mhm.
+[00:22:43] >> Price matters, the multiple matters, as
+[00:22:45] highlighted by exiting Hilton when it
+[00:22:47] does well. But it really is a secondary
+[00:22:50] factor to you.
+[00:22:52] >> Price?
+[00:22:52] >> Then yeah, compared to the underlying
+[00:22:54] compounding effect of the earnings of
+[00:22:55] the business.
+[00:22:56] >> Yes, long term you can actually on the
+[00:22:59] margin overpay for a company and you can
+[00:23:01] still do very well if you're right on
+[00:23:02] the long term growth of the business.
+[00:23:04] >> Mhm.
+[00:23:04] >> Now, ideally we want to buy a business
+[00:23:06] at a really attractive price that also
+[00:23:08] has, you know, high growth and you know,
+[00:23:10] attractive business potential.
+[00:23:13] >> And then how often, we talked about it
+[00:23:16] for 2020, do you throw in big macro
+[00:23:18] positions on top of those?
+[00:23:21] What what's a trigger for you to decide,
+[00:23:23] do you know what, this is worth us
+[00:23:24] doing?
+[00:23:25] >> A trigger for us is something that we're
+[00:23:27] concerned about. You know, it was we
+[00:23:29] were concerned about credit
+[00:23:30] pre-financial crisis. We were concerned
+[00:23:32] about COVID pre-COVID. We were concerned
+[00:23:33] about interest rates. I would say today
+[00:23:36] we're concerned about cyber risk. You
+[00:23:38] know, it's just a more complicated thing
+[00:23:39] to hedge.
+[00:23:40] >> Are you hedging it at the moment?
+[00:23:42] >> We're working on it, actually.
+[00:23:43] >> So so no positions yet, but you're
+[00:23:44] you're formulating.
+[00:23:45] >> No, we actually have a small cyber
+[00:23:48] related hedge.
+[00:23:49] >> How how have you positioned that?
+[00:23:50] >> That we can't share.
+[00:23:51] >> You can't share until the next
+[00:23:52] shareholder letter. Well, there we go. I
+[00:23:53] look forward to to reading it and and
+[00:23:55] coming around with that position.
+[00:23:57] >> Hi guys, it's Wealth. I hope you're
+[00:23:59] enjoying this episode. Just a quick
+[00:24:01] reminder to please hit follow or
+[00:24:03] subscribe on your podcast or video app
+[00:24:06] so that you never miss an episode. And
+[00:24:08] if you've got time, please do give us a
+[00:24:10] five star rating and leave us a comment.
+[00:24:13] It really helps other people find the
+[00:24:15] podcast too. Now, back to the episode.
+[00:24:18] >> Talk to me about AI on the businesses
+[00:24:22] you have in the portfolio and and
+[00:24:24] obviously the ones that that you'll be
+[00:24:26] um be assessing in the future.
+[00:24:28] How how big a change does it make to the
+[00:24:30] assessments you have to make as to
+[00:24:32] whether they're good investments or not?
+[00:24:33] >> It's had a huge impact. Uh you know, the
+[00:24:36] the biggest risk to an investor, a
+[00:24:38] long-term investor, is that the company
+[00:24:40] they own will be disrupted by a
+[00:24:41] competitor.
+[00:24:43] Uh and I think AI, you you've seen the
+[00:24:46] the massive potential. You see company,
+[00:24:48] you know, Anthropic is a relatively
+[00:24:50] young company. It's one of the most
+[00:24:51] valuable businesses in the world, and
+[00:24:52] that happened in an incredibly short
+[00:24:53] period of time.
+[00:24:54] There are other Anthropics on the way.
+[00:24:56] >> Mhm.
+[00:24:57] >> And they're smaller. You don't have to
+[00:24:58] be an Anthropic to disrupt a comp a $100
+[00:25:01] billion market cap company because, you
+[00:25:03] know, the
+[00:25:04] the AI native company can build itself,
+[00:25:08] you know, to be more competitive than a
+[00:25:10] company that's done business a certain
+[00:25:11] way over a long period of time. So this
+[00:25:13] is this is a world in which uh you have
+[00:25:16] to be very concerned about uh sort of AI
+[00:25:19] related disruption.
+[00:25:20] >> Is it now the first thing you think
+[00:25:21] about?
+[00:25:22] >> It's some it's all we talk about, I
+[00:25:24] would say. And and I mean, it's a it it
+[00:25:26] takes up a huge amount of mindshare. And
+[00:25:28] because the the progress of AI is so
+[00:25:30] rapid, it's something that you need to
+[00:25:32] be spending a lot of time thinking
+[00:25:33] about.
+[00:25:34] >> But talk to me about the difference you
+[00:25:35] see between intelligence and creativity.
+[00:25:39] >> Yeah, so I think at this point AI has
+[00:25:43] proven itself in terms of intelligence.
+[00:25:45] Uh you know, as I track my uh daughter's
+[00:25:48] progress and look for solutions to help
+[00:25:50] her, you know, we we talk get the advice
+[00:25:52] from the doctors and then we get advice
+[00:25:54] from the the AI doctor, if you will. But
+[00:25:56] we check everything and the doctors are
+[00:25:59] doing the same. Uh so it's a so
+[00:26:01] incredible source of knowledge. Uh but
+[00:26:05] you know, the whole, you know, models
+[00:26:07] are trained effectively on the past,
+[00:26:10] right? They're trained on everything
+[00:26:11] that's come before.
+[00:26:13] Uh as far as I can tell, they've yet to
+[00:26:17] come up with a creative idea, right?
+[00:26:20] Einstein came up with E equals MC
+[00:26:23] squared and other, you know, uh thoughts
+[00:26:25] on relativity and and time and space.
+[00:26:28] Well, these were completely novel ideas.
+[00:26:31] There was nothing in the that an LLM
+[00:26:33] could have trade, you know, trained on
+[00:26:35] pre, you know, that uh theory that would
+[00:26:38] have, I think, the AI, if AI had existed
+[00:26:41] at the time, I it wouldn't. So that
+[00:26:43] that's sort of the human element. The
+[00:26:45] question is, do do did the models become
+[00:26:47] creative at some point? Not hallucinate,
+[00:26:50] but rather they come up with innovative
+[00:26:53] ideas. Uh I think that's still what's
+[00:26:56] left for for humanity.
+[00:26:57] >> And in terms of what most businesses
+[00:27:01] rely on as their protective moat, um and
+[00:27:05] essentially the, you know,
+[00:27:06] protectiveness of of their earnings, is
+[00:27:09] are many businesses reliant on on
+[00:27:12] intelligence and under threat or or most
+[00:27:15] also reliant on their own creativity and
+[00:27:17] should be all right?
+[00:27:19] >> Businesses, there are lots of different
+[00:27:21] things that give a business a moat. In
+[00:27:23] part, you know, just the fact that
+[00:27:24] they've got a whole bunch of customers
+[00:27:26] that have done business with them over a
+[00:27:27] longer period of time.
+[00:27:27] >> Mhm.
+[00:27:28] >> But customers are willing to switch uh
+[00:27:31] if, you know, [snorts] a better product
+[00:27:32] service at a lower cost um becomes
+[00:27:34] available.
+[00:27:35] Um so you can't really, you know, every
+[00:27:37] business has to be a bit paranoid. Uh
+[00:27:40] you can't rely on just your your
+[00:27:42] long-term history of serving customers.
+[00:27:44] >> And what about every investor? Do you
+[00:27:46] need to be paranoid in terms of just
+[00:27:47] what's going to happen to markets? Will
+[00:27:49] they become
+[00:27:50] >> I think you have to be very thoughtful
+[00:27:53] about considering the risks very simply
+[00:27:55] described as disruption or competition.
+[00:27:58] Uh everyone is getting access to
+[00:28:01] intelligence defined by models at and if
+[00:28:05] you use the Chinese models, you know,
+[00:28:06] very, very low cost, very high level of
+[00:28:10] intelligence.
+[00:28:11] So that's not, you know, I would say you
+[00:28:13] still live in a world where intelligence
+[00:28:14] was a huge competitive advantage. I
+[00:28:16] would say today intelligence is becoming
+[00:28:19] not a competitive advantage. You have to
+[00:28:20] look for other sources of of competitive
+[00:28:22] advantage because, you know,
+[00:28:23] intelligence in some sense becomes a
+[00:28:24] commodity. Now, again, there's the
+[00:28:25] frontier. [snorts] There's the frontier
+[00:28:27] models that will, you know, there will
+[00:28:29] always be a frontier model company
+[00:28:30] perhaps that is at the cutting edge.
+[00:28:32] But, you know, at a price, people can
+[00:28:34] access, you know, that that
+[00:28:37] intelligence. So, what gives one
+[00:28:39] business an edge, you know, versus
+[00:28:41] another? It's a it's a very important
+[00:28:43] and complicated question.
+[00:28:45] >> You do a bit of VC investing as well as
+[00:28:47] public market investing and there might
+[00:28:49] be more of that to come with with new
+[00:28:51] Pershing Square um funds in the in the
+[00:28:53] future. Um how differently do you have
+[00:28:56] to assess venture businesses to mature
+[00:28:59] listed businesses?
+[00:29:01] >> Uh it's a different proposition that has
+[00:29:02] some similarities. I would say uh the
+[00:29:06] great public company, you know, large
+[00:29:09] cap business, uh of course it matters
+[00:29:11] who's running the company.
+[00:29:13] Uh so, you know, obviously management
+[00:29:15] matters enormously. But if the company
+[00:29:17] doesn't have the best management team,
+[00:29:19] you can find one to to fix it.
+[00:29:21] >> Mhm.
+[00:29:22] >> You know, we believe in the private
+[00:29:24] space founder matters enormously and you
+[00:29:27] can't you can't just say, okay, well, if
+[00:29:28] he's not the right guy to run the
+[00:29:29] company, we can just find someone else.
+[00:29:30] You know, these are So, I would say
+[00:29:32] founder plays an enormous, enormous role
+[00:29:35] when you're investing in businesses kind
+[00:29:37] of, you know, certainly pre-revenue, but
+[00:29:38] even, you know, pre-profit.
+[00:29:41] Um, you know, once a company's really
+[00:29:42] established, has huge market share, you
+[00:29:44] know, uh dominant market position,
+[00:29:46] [snorts] still management matters, but
+[00:29:48] not nearly as much as much. So I think
+[00:29:51] one, uh you know, very, very important,
+[00:29:54] more so than any public company, you
+[00:29:57] know, the founder is enormously
+[00:29:58] important.
+[00:29:59] [snorts] And then two, you're generally
+[00:30:00] investing in a business that is burning
+[00:30:02] cash, uh that uh will consume cash over
+[00:30:05] an extended period of time before it
+[00:30:06] becomes profitable and and you have to
+[00:30:08] make an assessment, you know, when do
+[00:30:09] the lines cross?
+[00:30:10] When do they get to a positive, you
+[00:30:12] know, sort of operating margin? [snorts]
+[00:30:14] Um, will they be able to access access
+[00:30:17] capital and at what price? So there is a
+[00:30:19] kind of a capital markets dependency to
+[00:30:22] a much greater extent
+[00:30:23] >> Mhm.
+[00:30:24] >> uh than a a private company. There, you
+[00:30:25] know, lots more risks and, you know,
+[00:30:27] often these are new business models that
+[00:30:29] you have to assess. So there are a bunch
+[00:30:31] of other factors you have to think
+[00:30:32] about.
+[00:30:32] >> Is it unhealthy that we see
+[00:30:35] companies of the size of OpenAI and
+[00:30:37] Anthropic
+[00:30:39] come public so late. And I guess that
+[00:30:41] point that you're you're finishing on,
+[00:30:43] OpenAI is a great example. It It is
+[00:30:45] still burning cash.
+[00:30:46] >> Yeah.
+[00:30:46] >> And yet it's not public yet.
+[00:30:48] >> Mhm.
+[00:30:48] >> But it's the size that it is. Is that a
+[00:30:51] warning sign in any way or is it just a
+[00:30:53] sign of the extraordinary innovation in
+[00:30:54] America right now?
+[00:30:55] >> I think it's a risk factor, right? We've
+[00:30:58] been in an incredibly benign environment
+[00:31:00] uh where there's unbelievable access to
+[00:31:02] capital for private enterprise to a much
+[00:31:04] greater extent than ever before. But the
+[00:31:06] OpenAIs of the world have to raise tens
+[00:31:08] of billions of dollars to implement a
+[00:31:10] business plan. And that's a major risk
+[00:31:12] factor for being a an investor in
+[00:31:14] OpenAI. I think Anthropic was smart to
+[00:31:16] go public first and also to get to a
+[00:31:20] kind of near cash flow. You know, they
+[00:31:22] can I think toggle their business back
+[00:31:25] if the capital markets shut to some
+[00:31:26] degree, not completely shut, but where
+[00:31:28] they don't have to constantly raise
+[00:31:29] equity capital to to [snorts] implement
+[00:31:32] their business plan. I think the sooner
+[00:31:33] [clears throat and cough] private
+[00:31:34] companies can get to a self-sustaining
+[00:31:36] mode, they don't need to be profitable,
+[00:31:38] but they can cover their investments and
+[00:31:40] expenses with with the cash they
+[00:31:42] generate, they're they're in a much
+[00:31:43] safer position. Companies are vulnerable
+[00:31:46] when they rely on, you know, they need
+[00:31:48] to do another round and particularly if
+[00:31:50] the dollars are large, you're beholden
+[00:31:52] to investors. And and down it it it's
+[00:31:56] going to be a challenging thing for one
+[00:31:58] of the leading companies to do a down
+[00:32:00] round because that it's uh it sort of
+[00:32:03] sends this very negative message. So I
+[00:32:04] you know, you sort of constantly need to
+[00:32:06] show material progress.
+[00:32:08] And then you [snorts] have to hope that
+[00:32:09] the capital's there.
+[00:32:11] >> SpaceX, OpenAI, Anthropic, which is the
+[00:32:14] best business?
+[00:32:16] >> Um so I think Anthropic is clearly the
+[00:32:18] leader in terms of uh you know, leading
+[00:32:21] model, you know, company.
+[00:32:23] I think SpaceX is interesting because of
+[00:32:25] its unique, you know, access to space at
+[00:32:28] the lowest cost. Uh you know, they're
+[00:32:31] building a kind of a terrestrial
+[00:32:32] communication business, also, you know,
+[00:32:34] satellite business, um which is an
+[00:32:37] amazing, if you've used Starlink kind of
+[00:32:38] the airplanes, you know, it's
+[00:32:39] incredible.
+[00:32:40] >> Yeah. Um, well, ultimately as an
+[00:32:42] employee of Comcast as well, I'm feel a
+[00:32:44] little threatened by all of this, but
+[00:32:45] yeah.
+[00:32:56] >> Yeah. It's a it's a meaningful threat if
+[00:32:56] you think about internet access. You
+[00:32:56] know, a lot of people are dumping their,
+[00:32:56] you know, wireline to to put up a little
+[00:32:57] SpaceX antenna.
+[00:32:57] Uh, and that that product's just getting
+[00:32:59] better and better. Um, so, you know, and
+[00:33:01] then they have their own uh, you know,
+[00:33:04] model, um, you know, their own uh
+[00:33:07] [snorts] foundation model that they're
+[00:33:08] that they're building and I I wouldn't
+[00:33:10] bet against Elon on any aspect of his
+[00:33:12] business.
+[00:33:13] So which is the best business? I would
+[00:33:15] say SpaceX is the most differentiated
+[00:33:18] uh of the others. And I think there's,
+[00:33:19] you know, you see the model, you know,
+[00:33:21] Google comes out with a new model.
+[00:33:23] Microsoft came out with one this
+[00:33:24] morning, an open wave model.
+[00:33:26] Um, you know, can the anthropics of the
+[00:33:28] world stay clearly in the lead on a
+[00:33:30] persistent basis? I think it's a hard
+[00:33:31] question to answer.
+[00:33:32] >> Let's dive into a couple of your current
+[00:33:35] core portfolio picks. I I wanted to
+[00:33:36] start with Microsoft. Wanted to start
+[00:33:38] with Microsoft because this was a a
+[00:33:40] business you liked for a very long time.
+[00:33:42] >> Mhm.
+[00:33:43] >> And you were eluding earlier how the
+[00:33:45] volatility this year has provided you
+[00:33:46] the opportunities.
+[00:33:48] It was that market pullback earlier this
+[00:33:50] year that just allowed you to buy it?
+[00:33:53] >> Sure. Yes.
+[00:33:54] >> So so talk us through how long how long
+[00:33:56] did you think this is something I want
+[00:33:58] in my portfolio?
+[00:34:00] >> Uh, it's a company we followed, um, but
+[00:34:03] it was the when the price got to, you
+[00:34:06] know, we we follow was probably 300 plus
+[00:34:09] companies that we think likely to meet
+[00:34:11] our standards.
+[00:34:12] And uh stock drops meaningfully and the
+[00:34:16] company gets to a valuation that look
+[00:34:17] from outside looks attractive, you know,
+[00:34:20] we jumped on it right away.
+[00:34:21] And then it's often a couple weeks work
+[00:34:23] to update the model, understand the
+[00:34:26] facts, consider the negative narrative
+[00:34:28] and how, you know, is this really a has
+[00:34:30] this caused the business to lose a third
+[00:34:32] of its value [snorts] or is this an
+[00:34:33] opportunity?
+[00:34:34] That's how it emerged.
+[00:34:35] >> And the core thesis behind why this is a
+[00:34:37] great long-term pick is what?
+[00:34:39] >> Um, I would say, you know, two big
+[00:34:41] components of Microsoft business.
+[00:34:43] There's the cloud business. We're kind
+[00:34:44] of big believer that being long compute,
+[00:34:47] uh there's going to be more and more
+[00:34:49] demand for compute over time.
+[00:34:51] Microsoft's cloud business is extremely
+[00:34:52] well positioned.
+[00:34:54] And [snorts] it's not just access to
+[00:34:56] GPUs. It's, you know, it's their kind of
+[00:34:58] layers of software and services that
+[00:34:59] they provide on top of the access. Uh
+[00:35:02] and then of course, the kind of the core
+[00:35:04] Microsoft 365 suite is you kind of a
+[00:35:08] table stakes for almost every business
+[00:35:09] in the world.
+[00:35:10] A very modest per seat charge, an
+[00:35:12] incredible access to, you know, millions
+[00:35:16] of of desktops and and both on the
+[00:35:18] consumer side and on the business side.
+[00:35:20] Uh and people trust Microsoft and they
+[00:35:23] trust that, you know, they're not going
+[00:35:24] to, you know, Microsoft has been very
+[00:35:26] smart and very judicious in raising
+[00:35:28] prices over time. So they're the
+[00:35:30] Microsoft 365 suite is cheaper than any
+[00:35:33] assembled combination of those
+[00:35:35] components and it comes with security
+[00:35:37] and and as they layer on AI
+[00:35:40] capabilities, they do it in a way that a
+[00:35:42] enterprise, you know, feels comfortable.
+[00:35:44] One of the biggest issues today is, you
+[00:35:46] know, the uh token maxing. You know, the
+[00:35:49] the uh Anthropic, if you notice, uh when
+[00:35:52] you go to Claude, it tends to default
+[00:35:54] you to one of their higher power models
+[00:35:56] and you might look up, you know,
+[00:35:58] >> Yeah.
+[00:35:58] >> um
+[00:35:59] >> And you have to add more money, yeah.
+[00:36:00] >> a dinner reservation. Uh you know, where
+[00:36:02] should I go tonight? And you're asking,
+[00:36:04] you know, whatever, Fable 5 or whatever
+[00:36:06] the the, you know, one of their most
+[00:36:08] powerful models to answer the question.
+[00:36:10] Well, they make a fortune doing that.
+[00:36:12] Having Microsoft help the enterprise
+[00:36:14] make sure that their underlying, um, you
+[00:36:17] know, employees are are using models in
+[00:36:19] the most efficient manner and they're
+[00:36:20] having access to a broad array of open
+[00:36:22] weight
+[00:36:22] >> Mhm.
+[00:36:23] >> and frontier models. So there are lots
+[00:36:25] of services they can layer on top and.
+[00:36:27] And um, if you read the Anthropic
+[00:36:29] prospectus which I did not, but I got a
+[00:36:31] summary from the team approaching half
+[00:36:33] of their revenue come from, you know,
+[00:36:36] kind of the the Microsofts of the world,
+[00:36:38] uh where, you know, they're they're one
+[00:36:41] of the models offered, you know, with
+[00:36:43] the Microsoft sort of harness.
+[00:36:44] >> Mhm.
+[00:36:45] >> uh protecting the business from
+[00:36:47] overspending and, you know, making sure
+[00:36:49] that uh you know, people's AI usage is
+[00:36:52] allocated intelligently. We think that's
+[00:36:54] a very important kind of place to be in
+[00:36:56] the ecosystem and they just uh
+[00:36:58] apparently launched a very powerful uh
+[00:37:00] OpenAI model uh just I think this
+[00:37:03] morning.
+[00:37:04] >> Clearly the neo clouds have been the
+[00:37:06] most in the eye of the storm for for
+[00:37:08] obvious reasons, but the the
+[00:37:09] hyperscalers have been punished at
+[00:37:11] different moments in the last year or so
+[00:37:13] for for going cash flow negative or at
+[00:37:15] least much less free cash flow positive
+[00:37:19] than they were.
+[00:37:20] That's obviously not a positive
+[00:37:22] development, but where do you stand on
+[00:37:25] how the market looks at whether it's a
+[00:37:27] worthwhile short-term tradeoff?
+[00:37:29] >> And I'm not sure what what you say is
+[00:37:31] not a positive development.
+[00:37:33] >> Being less free cash flow positive.
+[00:37:35] >> Uh actually, I don't know if I would
+[00:37:37] agree with that. I mean, if you would go
+[00:37:38] to Warren Buffett and you would say to
+[00:37:40] him, "You know, Warren, I have the
+[00:37:41] opportunity for you to invest a couple
+[00:37:43] hundred billion dollars at very high
+[00:37:45] rates of return in all of your companies
+[00:37:46] and, but it's going to make, you know,
+[00:37:48] Berkshire cash flow negative for the
+[00:37:50] next three years." Warren were here, he
+[00:37:51] would be skipping to work as he would
+[00:37:54] say, on the opportunity to deploy that
+[00:37:56] capital. And I I think that's the right
+[00:37:57] way to think about it. So, you know,
+[00:37:59] Microsoft more so than others, Amazon,
+[00:38:03] they understand the demand for compute.
+[00:38:04] They're, you know, they're in touch with
+[00:38:06] every major enterprise in the world in
+[00:38:07] their cloud business. And so when their
+[00:38:08] customers are saying, look, we need
+[00:38:11] massive more access to compute, they're
+[00:38:14] just serving their customer. And the
+[00:38:16] fact that they a AAA rated company with
+[00:38:19] effectively debt-free enterprise like
+[00:38:21] Microsoft has the opportunity to invest
+[00:38:24] in building out, you know,
+[00:38:26] you know, gigawatts of of data center
+[00:38:28] capacity to meet massive demand from the
+[00:38:31] customers is a hugely favorable thing.
+[00:38:34] Now, you know, they'll be cash flow
+[00:38:35] negative or cash flow break even over
+[00:38:38] the next year or or whatever the
+[00:38:40] relative period of time is, but it
+[00:38:42] should lead to a relative, you know,
+[00:38:44] pretty large increase in the their
+[00:38:46] revenue growth rate and their ultimate
+[00:38:47] earnings.
+[00:38:48] >> And I mean, I I guess in the same way
+[00:38:51] that but but without I I I hope we all
+[00:38:54] hope the the same pain that happened in
+[00:38:56] the meantime, but in the same way that
+[00:38:57] the financial crisis kind of helped
+[00:38:59] JPMorgan long term.
+[00:39:00] >> Mhm.
+[00:39:01] >> Um the the the struggles of the neo
+[00:39:04] clouds, if the AI trade rolls over more
+[00:39:06] in the short term, would Microsoft be a
+[00:39:09] long actually a long-term beneficiary of
+[00:39:10] that?
+[00:39:11] >> Yeah, I think the first of all, if
+[00:39:12] you're an enterprise today and you want
+[00:39:14] to buy access to compute, you're going
+[00:39:18] to buy from Microsoft or Amazon as
+[00:39:20] opposed to an entrepreneur which is what
+[00:39:22] many of the new clouds effectively are
+[00:39:25] using a lot of financial leverage and in
+[00:39:28] a much more concentrated fashion, you
+[00:39:30] know, uh, you know, trying to build out
+[00:39:32] politically or otherwise. You know, with
+[00:39:34] the challenges of, you know, some of the
+[00:39:36] anti-data center activity, you know,
+[00:39:38] it's hard to rely on a neo cloud. You
+[00:39:40] know, will they get access to capital?
+[00:39:41] Will they be able to get access to
+[00:39:43] capital at a price that makes sense?
+[00:39:44] >> Mhm.
+[00:39:44] >> And will they, you know, if they hit a
+[00:39:46] bump in the road, are they a viable
+[00:39:47] business? So you could see neo clouds if
+[00:39:50] they enter distress, real distress, get
+[00:39:54] acquired, you know, by companies that
+[00:39:56] want access to that compute.
+[00:39:57] >> Um final question on Microsoft. You you
+[00:39:59] spoke about watching it for a long time,
+[00:40:02] waiting for the right moment to buy.
+[00:40:05] Soon after you bought earlier this year,
+[00:40:06] it rallied hard up until, you know,
+[00:40:09] October period at least.
+[00:40:10] I think you bought in at around 19
+[00:40:12] times. It got up to 25 times quite
+[00:40:15] quickly.
+[00:40:15] >> Mhm.
+[00:40:16] >> But you don't in the same way think
+[00:40:18] about then selling it as quickly as you
+[00:40:19] did to buy it. Is that Is that fair?
+[00:40:21] Like talk talk me through how it could
+[00:40:23] suddenly hit your price target very
+[00:40:25] quickly, but you still stick with it for
+[00:40:27] the long term.
+[00:40:27] >> Because we think Microsoft at 24ish
+[00:40:30] times earnings, we think in light of how
+[00:40:32] quickly the earnings we believe will
+[00:40:34] grow is a very fair price for a business
+[00:40:36] like that.
+[00:40:37] >> Mhm.
+[00:40:37] >> So we're not we're not I'm not looking
+[00:40:39] for the the, you know, had it gone to 32
+[00:40:42] times earnings, we would probably have,
+[00:40:44] you know, trim pretty meaningfully.
+[00:40:45] >> Right. Yeah. Um before I move on to
+[00:40:48] Netflix, which I want to talk to you
+[00:40:50] about, talking to you about this about
+[00:40:52] Microsoft, I just wonder the extent to
+[00:40:54] which Nvidia might have fallen into the
+[00:40:57] same category for you. Great business,
+[00:41:00] great moats, etc., etc.
+[00:41:02] Suddenly has fallen back in price. Have
+[00:41:03] you have you been tempted to buy it?
+[00:41:06] >> You know, we've uh the team has looked
+[00:41:08] at the company, um but it really doesn't
+[00:41:10] fit our criteria. You know, the it it's
+[00:41:14] for predictability.
+[00:41:15] You know, like Jensen,
+[00:41:17] you know, done a remarkable job with
+[00:41:19] this company. But uh predicting the
+[00:41:23] gross margin of Nvidia over the next
+[00:41:26] five years, I think it's a challenging
+[00:41:27] thing to do. Understanding the
+[00:41:28] competitive dynamic and the risk of of
+[00:41:31] new entrants and the market position
+[00:41:33] they're going to take. Um you know, I
+[00:41:36] think that's that's a challenge,
+[00:41:37] whereas, you know, the Amazon,
+[00:41:38] Microsofts, Netflix of the world, we
+[00:41:40] think are much more predictable
+[00:41:42] uh businesses.
+[00:41:44] We can predict their revenues, their
+[00:41:46] earnings, their operating margins, their
+[00:41:48] cash flows with much higher degree of
+[00:41:49] confidence. And and we're kind of
+[00:41:51] investing in think of these as we're
+[00:41:54] looking for bond-like cash flows in that
+[00:41:57] sense that we can predict them, but
+[00:41:59] where the the coupon
+[00:42:01] is not fixed. Where the coupon, the
+[00:42:03] earnings are going to grow at a a very
+[00:42:05] nice rate over time.
+[00:42:06] >> Mhm. And so do you think there's a
+[00:42:07] chance Nvidia's
+[00:42:09] earnings can really come back? That this
+[00:42:11] PE multiple much lower as it is now is a
+[00:42:14] warning sign rather than an opportunity?
+[00:42:16] >> Uh it could be.
+[00:42:18] Could be. You know, the market's saying
+[00:42:20] we have un we're starting to develop
+[00:42:22] some uncertainty about the company's
+[00:42:23] future revenue growth rate,
+[00:42:25] profitability margins, perhaps some
+[00:42:28] political risk.
+[00:42:30] >> That'll be an interesting one to watch.
+[00:42:30] >> regulatory risk.
+[00:42:37] >> This episode is sponsored by the World
+[00:42:39] Gold Council, the global experts on
+[00:42:41] gold. They champion gold as a trusted
+[00:42:43] strategic asset, provided market-leading
+[00:42:46] research to help investors understand
+[00:42:48] gold's role and modernize how gold is
+[00:42:51] owned,
+[00:42:52] and used, developing industry standards
+[00:42:54] and market infrastructure. Learn more at
+[00:42:57] goldhub.com.
+[00:43:01] This episode is sponsored by Interactive
+[00:43:04] Brokers. Building wealth starts with the
+[00:43:07] right broker, and Interactive Brokers
+[00:43:09] helps you reach your goals with powerful
+[00:43:11] tools, global market access, low costs,
+[00:43:14] and unmatched financial strength. That's
+[00:43:16] why the best informed investors choose
+[00:43:19] IBKR. Learn more at
+[00:43:21] ibkr.com/masterinvestor.
+[00:43:31] >> Let's talk about uh Netflix, cuz this is
+[00:43:33] a going back to your point uh my
+[00:43:35] question earlier about how you know when
+[00:43:36] to cut your losses with something. You
+[00:43:38] bought it
+[00:43:39] >> Mhm.
+[00:43:39] >> quite quickly, sold it again, and now
+[00:43:41] have recently rebought it.
+[00:43:42] >> Mhm. Although some years went by.
+[00:43:45] >> Some years went by in between.
+[00:43:46] >> Yeah. Mhm.
+[00:43:47] >> Um why is it a great buy now? Apart from
+[00:43:50] just securing the World Cup rights.
+[00:43:51] >> Um we put together a probably 100 page
+[00:43:54] PowerPoint deck on Netflix when we first
+[00:43:56] bought the stock.
+[00:43:57] Um actually presented that deck to
+[00:43:59] management. Uh and they, you know, a lot
+[00:44:01] of nodding around the table. They
+[00:44:02] thought we had a very good assessment of
+[00:44:04] the business. And then a few weeks
+[00:44:05] later, they really surprised us with an
+[00:44:07] earnings announcement that caused us to
+[00:44:08] to question
+[00:44:10] um you know, I it it's the way we
+[00:44:12] described it is that the the uh
+[00:44:15] disparity, the dispersion of outcomes uh
+[00:44:18] had had gotten quite wide. And as I
+[00:44:19] mentioned before, why why we we don't
+[00:44:22] own, you know, Nvidia is that the
+[00:44:25] dispersion of outcomes is wide. We we
+[00:44:26] look for a narrow set, if you will, of
+[00:44:30] of a future of the future outcomes.
+[00:44:32] We'll take upside outcomes, but we want
+[00:44:33] the downside to be, you know, pretty
+[00:44:36] high return, you know, sort of good
+[00:44:38] outcome. And um you know, Netflix was
+[00:44:40] not able to explain away their
+[00:44:43] subscriber declines. They talked about
+[00:44:45] changing their business model in a
+[00:44:46] meaningful way, i.e. introducing
+[00:44:47] advertising when they had been totally
+[00:44:49] opposed to it in the past. And we said,
+[00:44:51] look, the dispersion of outcomes has
+[00:44:52] become too wide. And oh, by the way,
+[00:44:54] there's this thing called Google or
+[00:44:56] Alphabet that was available at a very
+[00:44:57] cheap price. You know, shortly after
+[00:44:59] that that uh that exit, so we just, you
+[00:45:02] know, the beauty of our business is we
+[00:45:04] could find a better place to put the
+[00:45:05] capital and actually there's some tax
+[00:45:06] advantages to selling a loss and
+[00:45:08] redeploying it in something else. The
+[00:45:10] Google investment did quite well. It was
+[00:45:11] almost a 4X uh over the same uh maybe
+[00:45:15] three and a half X over the same uh
+[00:45:17] period of time. Now, Netflix stock did
+[00:45:20] incredibly well, so, you know, you
+[00:45:21] suffer a bit of uh FOMO, so to speak.
+[00:45:25] Uh
+[00:45:25] >> We all did.
+[00:45:26] >> but then it practically collapsed. It's
+[00:45:27] down about 60% from the from the highs.
+[00:45:30] On concerns of uh, you know, customer
+[00:45:34] engagement.
+[00:45:35] Are people watching, you know, customer
+[00:45:37] uh time spent on Netflix coming down? We
+[00:45:39] think that's a function of a few things.
+[00:45:41] One, uh there's more sports on the
+[00:45:43] platform. Um, you know, people binge
+[00:45:47] watching episodes, which is kind of this
+[00:45:50] historic Netflix customer is a different
+[00:45:52] customer than someone who comes on just
+[00:45:53] for the game.
+[00:45:54] Uh that's reducing time, engagement time
+[00:45:58] that's in the mix of customers. But we
+[00:46:00] don't think that's a negative. You know,
+[00:46:02] we think, you know, very sticky customer
+[00:46:03] who's going to come back for, you know,
+[00:46:06] the next game and and uh we think the
+[00:46:08] metric that that matters most is our
+[00:46:10] customers, you know, are they canceling
+[00:46:13] or is the renewal rate continuing to be
+[00:46:15] very high?
+[00:46:16] And the answer is renewal rates continue
+[00:46:17] to be very high. And also, you know, the
+[00:46:19] other thing that's going on, the mix is
+[00:46:20] changing as they grow internationally
+[00:46:22] and there are different habits in
+[00:46:23] different countries in terms of how much
+[00:46:24] time people spend on Netflix.
+[00:46:26] Um so we think that's actually one of
+[00:46:28] the cheapest stocks we own.
+[00:46:29] >> And would you be worried if and when
+[00:46:32] there is an economic slowdown that it
+[00:46:34] would be very cyclical? Because it
+[00:46:36] hasn't really had a prolonged recession
+[00:46:38] in its in its lifetime. I mean, it's out
+[00:46:40] of lifetime.
+[00:46:40] >> No, but I I think it remains an
+[00:46:42] incredibly cheap form of our
+[00:46:44] entertainment, right? For you you can,
+[00:46:47] you know, for a non-advertising
+[00:46:49] subscription, you pay about $20 a month,
+[00:46:52] which is less than the price of going to
+[00:46:53] a move one movie today.
+[00:46:55] >> Yeah.
+[00:46:55] >> And you get access to, you know,
+[00:46:57] millions of hours probably of content or
+[00:46:59] some massive, massive number,
+[00:47:01] incalculable numbers of very high
+[00:47:02] quality content. All the new stuff
+[00:47:04] they're bringing out plus, you know, a
+[00:47:07] long history of amazing
+[00:47:10] uh shows. So I think you you probably
+[00:47:13] cancel Netflix after you turn off the
+[00:47:14] lights. I think it's probably the last
+[00:47:15] thing you turn off.
+[00:47:16] >> Yeah, I think there's probably other
+[00:47:17] things.
+[00:47:18] >> You'll still you'll still watch on your
+[00:47:19] phone even if you took you if you're
+[00:47:20] sleeping in your car, unfortunately.
+[00:47:22] >> Yeah.
+[00:47:22] >> You probably keep your Netflix
+[00:47:23] subscription.
+[00:47:24] >> Um let's touch on Restaurant Brands. I'm
+[00:47:27] really interested to talk to this one
+[00:47:28] about you cuz Chipotle was was a great
+[00:47:30] investment of yours.
+[00:47:32] Um and uh obviously you've you've moved
+[00:47:35] on from that. Uh Brian Niccol did a
+[00:47:37] great job there. I'm actually
+[00:47:38] interested, maybe we'll come to this,
+[00:47:39] you didn't follow him into Starbucks,
+[00:47:41] but talk tell me first of all about the
+[00:47:43] the the the overall pitch for Restaurant
+[00:47:44] Brands.
+[00:47:45] >> So Restaurant Brands uh started at uh we
+[00:47:48] took Burger King public by merging it
+[00:47:51] with a SPAC that we controlled. Um this
+[00:47:53] was in 2000 I think May of 2012.
+[00:47:57] And uh what we liked is we liked the
+[00:48:00] guys at 3G and they were Burger King was
+[00:48:02] a turnaround and they were doing all the
+[00:48:04] right things and making significant
+[00:48:05] progress. So first the story was Burger
+[00:48:07] King.
+[00:48:08] And the model they chose was one that we
+[00:48:09] had advocated for publicly with
+[00:48:11] McDonald's, which is, you know, instead
+[00:48:14] of being partially franchised and
+[00:48:17] partially owned, being a pure franchisor
+[00:48:20] of restaurant companies is one of the
+[00:48:21] best businesses in the world, owning a
+[00:48:22] 5% of revenue royalty on sales of a
+[00:48:26] hamburger, Coke, and fries, for example,
+[00:48:28] in Burger King.
+[00:48:29] Uh it's it's an inflation protected
+[00:48:32] royalty like uh stream of income that
+[00:48:34] grows every time same store sales grow
+[00:48:36] and every time you add a new box to the
+[00:48:38] system. So we like the model. We liked
+[00:48:40] the controlling shareholder. Uh and that
+[00:48:43] was what led us in uh to the company
+[00:48:45] initially. And then, over time, they've
+[00:48:46] acquired some other concepts, and now it
+[00:48:48] becomes a, you know, sort of a small
+[00:48:50] portfolio of restaurant concepts where,
+[00:48:53] in the bulk of the cases, the, you know,
+[00:48:55] substantial majority of the stores are
+[00:48:57] owned by entrepreneurs who can earn
+[00:48:58] attractive returns, and parent company
+[00:49:01] owns the royalties. We like these
+[00:49:02] royalty collecting kind of businesses.
+[00:49:05] The negative, what's held the stock back
+[00:49:07] a bit is they've had several different
+[00:49:09] concepts, and there's usually one that's
+[00:49:10] underperforming, and that's the one the
+[00:49:12] Wall Street tends to focus on.
+[00:49:13] Um they've brought in some new
+[00:49:15] management um with a lot of Patrick
+[00:49:17] Doyle with really a tremendous track
+[00:49:19] record in the restaurant space, and
+[00:49:22] since his involvement, they've really
+[00:49:23] made a lot of uh progress.
+[00:49:26] >> And and where's the valuation and
+[00:49:30] why is it so much cheaper than other
+[00:49:31] things?
+[00:49:32] >> I mean, you you it's trading around 15
+[00:49:34] times earnings today. Uh you're
+[00:49:37] receiving approaching almost a 4%, I'd
+[00:49:39] have to check, but about a 4% dividend
+[00:49:41] >> Mhm.
+[00:49:42] >> while you wait, and earnings are
+[00:49:44] growing, you know, in the double digits,
+[00:49:46] you know, comfortably into the double
+[00:49:47] digits. Um and uh I don't think their
+[00:49:51] business is at risk of disruption from
+[00:49:53] AI.
+[00:49:53] >> Mhm.
+[00:49:53] >> You know, AI is only going to be, I
+[00:49:55] think, enhancement.
+[00:49:56] >> Yeah.
+[00:49:57] >> Uh both increasing the speed of the
+[00:49:59] drive-through, also, you know, making,
+[00:50:01] you know, keeping overhead low and
+[00:50:03] enabling the company to be more
+[00:50:05] productive. I'm sure there'll be some
+[00:50:06] other interesting use cases for AI. And
+[00:50:08] it's, you know, they're at a lower price
+[00:50:10] point, you know, so as uh they tend to
+[00:50:12] do pretty well when the economy weakens.
+[00:50:14] >> Why yes to that, yes to Chipotle, not to
+[00:50:18] Starbucks?
+[00:50:19] >> So we were disappointed when Brian
+[00:50:20] Niccol left Chipotle. That was a
+[00:50:22] surprise and a disappointment. We
+[00:50:23] certainly spoke to him. Afterwards, we
+[00:50:25] took a look at Starbucks.
+[00:50:27] >> Mhm.
+[00:50:27] >> But we we thought Starbucks was a was a
+[00:50:30] major challenge.
+[00:50:31] Um and uh you know, the the price at
+[00:50:35] which you could buy Starbucks the day
+[00:50:38] after Brian Niccol joined wasn't so
+[00:50:40] cheap uh because the market sort of
+[00:50:42] immediately recognized the value that he
+[00:50:44] would bring.
+[00:50:45] And I think Starbucks has has a lot of
+[00:50:46] work to do. You know, and you know,
+[00:50:48] they've taken a lot of price over time.
+[00:50:50] Uh I I don't I don't actually drink
+[00:50:51] Starbucks today, but
+[00:50:53] >> Mhm.
+[00:50:53] >> you know, these these, you know, cup of
+[00:50:55] coffee for $5, $6
+[00:50:57] is is a lot of money. Um and so it's uh
+[00:51:00] >> Yeah.
+[00:51:00] >> you know, not a lot of room on price. I
+[00:51:02] think the stores had, you know, kind of
+[00:51:04] lost some of their um you know, the
+[00:51:06] relationship between the customer and
+[00:51:08] the barista as the kind of internet
+[00:51:10] ordering had has expanded.
+[00:51:13] You know, it it's uh it's not what it
+[00:51:16] once was. So I thought, you know, we
+[00:51:17] thought kind of put it in the too hard
+[00:51:18] pile. But we have a lot of respect for
+[00:51:20] Brian and it appears he's doing a very
+[00:51:21] good job.
+[00:51:22] >> Um Warren Buffett, obviously someone you
+[00:51:25] uh had in awe of, I think it's fair to
+[00:51:27] say, and we're we're very close to
+[00:51:30] obviously passed away recently and um
+[00:51:32] I've seen you speak about it. You spoke
+[00:51:34] in in awe of him before he died and
+[00:51:36] we've covered a lot of things uh on the
+[00:51:39] podcast and on Sky News about about why
+[00:51:41] he was so great.
+[00:51:42] >> Mhm.
+[00:51:45] >> Patience is often cited as one of them.
+[00:51:47] >> Mhm.
+[00:51:47] >> And that takes personal patience, but it
+[00:51:51] also you need to be afforded patience by
+[00:51:54] your clients.
+[00:51:55] >> Correct.
+[00:51:56] >> Talk to me about the importance of that
+[00:51:58] and and I guess quite a long considered
+[00:52:01] journey you've had
+[00:52:02] you've had to be on to get to the point
+[00:52:04] of both strategically being clever
+[00:52:07] enough to seek permanent capital, but
+[00:52:08] but it it's a luxury I guess to have
+[00:52:10] permanent capital, isn't it?
+[00:52:11] >> It's an enormous luxury and something
+[00:52:12] that we uh are very grateful for and we
+[00:52:15] do our best to take advantage of it for
+[00:52:17] our investors, for our shareholders. So,
+[00:52:20] [snorts] you know, uh Warren Buffett's
+[00:52:22] probably the the person in the world
+[00:52:24] I've studied the most, probably fair to
+[00:52:26] say. And he started out not dissimilar
+[00:52:29] to me at kind of a similar age and he
+[00:52:32] started a hedge fund.
+[00:52:33] Uh they didn't call it hedge funds back
+[00:52:35] then, but it was a private partnership.
+[00:52:37] He went long. He actually went short. He
+[00:52:39] doesn't talk He never really talked
+[00:52:41] about his publicly about stocks that he
+[00:52:43] shorted over time.
+[00:52:44] He managed a concentrated portfolio. He
+[00:52:46] was pretty activist in what he did. And
+[00:52:49] then 15 years in, he kind of folded the
+[00:52:52] folded the towel, so to speak, and left
+[00:52:54] the field. Um at least that's how he
+[00:52:57] presented it to his clients in 1969 when
+[00:52:59] he returned the capital. Um but he had
+[00:53:01] been building up a control position in
+[00:53:04] Berkshire Hathaway.
+[00:53:05] And left running a hedge fund where he
+[00:53:06] got 25% of the profits each year, uh
+[00:53:10] managing 100 million, which was a fair
+[00:53:11] bit of money in 1969 to go run some $40
+[00:53:14] million market cap company in a really
+[00:53:17] bad industry that he a stock that he got
+[00:53:19] into by accident. Uh so he took on all
+[00:53:21] of these disadvantages. The only thing
+[00:53:23] he really got was permanency. Uh but
+[00:53:26] that was enormously valuable to him. And
+[00:53:28] he's taken better advantage of the, so
+[00:53:31] to speak, permanent capital than anyone
+[00:53:32] else.
+[00:53:33] So our ambition was to get there as kind
+[00:53:35] of promptly as possible when we launched
+[00:53:37] Pershing Square. And to your point, you
+[00:53:39] can only be a long-term investor if your
+[00:53:42] investors allow you to be one. You know,
+[00:53:44] investors are pretty demanding. They
+[00:53:46] feel particularly the most demanding
+[00:53:48] investors are institutions who are
+[00:53:50] managing money for others because they
+[00:53:51] feel an obligation to come in on a
+[00:53:52] regular basis. They want you to see
+[00:53:54] them,
+[00:53:55] which is fair, but every one of those
+[00:53:57] meetings kind of breaks up the flow in
+[00:53:59] terms of, you know, the work you really
+[00:54:00] need to be doing in terms of managing
+[00:54:02] assets.
+[00:54:03] >> If um patience was one of Warren
+[00:54:06] Buffett's greatest strengths when it
+[00:54:08] came to investing, I think another one
+[00:54:10] was he wasn't emotional.
+[00:54:11] Um
+[00:54:11] >> Yeah.
+[00:54:12] >> you know, greedy when others are
+[00:54:14] fearful, fearful when others are greedy
+[00:54:15] is a famous phrase, but almost better
+[00:54:18] summed up, and it's funny because you
+[00:54:19] used this term earlier, in a joking way,
+[00:54:21] I think you were using it. But Becky
+[00:54:23] Quick talking to me about Warren Buffett
+[00:54:25] said, he doesn't get FOMO. He he never
+[00:54:28] never gets that and that allows him to,
+[00:54:31] you know, not get drawn in as it were or
+[00:54:33] take profits too so too soon as it were.
+[00:54:37] Do you think that you have a similar
+[00:54:39] ability to not be emotional when it
+[00:54:41] comes to investing? And is it something
+[00:54:42] you've had to evolve with? Do you think
+[00:54:44] you were a bit more emotional with your
+[00:54:46] investing earlier on when you were
+[00:54:48] shorting more, where you might have had
+[00:54:49] clashes with individuals more than now?
+[00:54:52] >> I think over time, it's something that
+[00:54:54] you can improve upon, the, you know, the
+[00:54:56] temperament. But I figured out pretty
+[00:54:58] early on not to be emotional uh about
+[00:55:01] investments. Uh and that's been very
+[00:55:03] helpful.
+[00:55:04] >> Even even with the the Herbalife?
+[00:55:06] >> I wasn't emotional.
+[00:55:09] >> Actually, if you go back and watch the
+[00:55:10] famous uh CNBC segment,
+[00:55:12] >> You weren't emotional.
+[00:55:13] >> Carl seemed pretty emotional.
+[00:55:14] >> Yeah.
+[00:55:15] >> I was actually, you know, quite calm in
+[00:55:18] my uh interactions while he was, you
+[00:55:20] know, pretty ad hominem.
+[00:55:22] >> There's been a lot of coverage about his
+[00:55:25] still absurd amounts of money, of
+[00:55:27] course, but slide from his peak. Do you
+[00:55:30] smile when you see that?
+[00:55:31] >> Look, you you don't wish someone else
+[00:55:33] misfortune, but in his case, you know,
+[00:55:36] this he's a, you know, he's getting
+[00:55:38] older at this point. You rather not
+[00:55:41] criticize the elderly, but very
+[00:55:43] difficult guy. Uh not a guy with a good
+[00:55:46] reputation. Not a guy that kept his
+[00:55:48] word. Um and someone who really tried to
+[00:55:51] take advantage of people he could take
+[00:55:52] advantage of. And and so it, you know,
+[00:55:54] it doesn't bother me that karma uh has
+[00:55:58] kind of I think his last meaningful
+[00:55:59] profitable investment was probably the
+[00:56:00] Herbalife short. Like if you look back
+[00:56:02] in time, that was the that was his peak
+[00:56:05] uh probably wealth if you if you follow
+[00:56:07] the Forbes stuff.
+[00:56:09] And uh you know, so it I guess it uh I
+[00:56:13] don't smile, but it doesn't bother me
+[00:56:15] that a person who behaved the way he did
+[00:56:18] has lost 95% of his assets.
+[00:56:21] >> Um we're nearly out of time. I have
+[00:56:22] three final questions.
+[00:56:23] >> Please.
+[00:56:24] >> Um and the the first comes back to this
+[00:56:28] evolution of your your investment style
+[00:56:30] a little bit. But is is there something
+[00:56:32] that you believed firmly about investing
+[00:56:36] a decade or two decades ago that you
+[00:56:38] don't believe today?
+[00:56:44] >> Not really. I think there are things
+[00:56:46] that I believe to a greater extent
+[00:56:48] today. Uh you know, I was less focused,
+[00:56:51] for example, on growth and business
+[00:56:54] quality earlier in my career.
+[00:56:56] Uh and over time, it became more and
+[00:56:58] more important. Um I never liked short
+[00:57:01] selling. I and it was my mistake for
+[00:57:04] allowing it briefly to creep into the
+[00:57:06] portfolio.
+[00:57:07] So I think the most important thing we
+[00:57:10] did kind of recover from a challenging
+[00:57:12] period is actually a little tombstone in
+[00:57:14] the back that has a back of the room
+[00:57:16] that has our kind of key investment
+[00:57:18] principles. Actually just the
+[00:57:20] principles, you know, I came up with
+[00:57:22] years ago and printing them on a little
+[00:57:25] stone tablet and making sure we follow
+[00:57:27] them, you know. So it's more about
+[00:57:29] reinforcing things I believe for a very
+[00:57:30] long time as opposed to dramatically
+[00:57:32] [snorts] learning new lessons.
+[00:57:34] >> If you uh had to buy one asset today to
+[00:57:37] hold for the next decade, stock specific
+[00:57:40] or asset more broadly, what would it be?
+[00:57:41] >> I'd buy Pershing Square.
+[00:57:43] >> Thought [laughter] you might say that.
+[00:57:45] >> There are a couple different versions of
+[00:57:46] it, but uh I'd probably buy uh Pershing
+[00:57:48] the ticker symbol PS. That's kind of the
+[00:57:51] parent uh alternative asset manager. I
+[00:57:53] think it's going to be a very good
+[00:57:54] investment over time and it happens to
+[00:57:56] be cheap at the moment.
+[00:57:58] Uh it was more fairly priced uh about a
+[00:58:01] month and a half ago and uh the stock's
+[00:58:03] gotten really cheap. It's actually I
+[00:58:05] think at the end of the day today, it
+[00:58:06] was added to the Russell Index, which
+[00:58:08] should give uh to my point about
+[00:58:09] indexation, indexation is becoming
+[00:58:11] increasingly important.
+[00:58:13] And that uh index buying should help uh
+[00:58:15] be a long-term support for the stock.
+[00:58:16] >> Just to go off on a quick tangent, so
+[00:58:17] you obviously got PSH in London, PSUS
+[00:58:20] here, PS and Howard Hughes.
+[00:58:23] Like Warren, do you want to have one
+[00:58:25] that represents you over the long term
+[00:58:27] or or is multiple different things?
+[00:58:28] >> You know, I really I really like all of
+[00:58:30] the Pershing Square companies. Um I
+[00:58:32] think Howard Hughes is also, just let me
+[00:58:33] spend a minute on it. I mean, we really
+[00:58:35] are
+[00:58:35] >> Yeah.
+[00:58:36] >> building uh what we call a modern day
+[00:58:37] Berkshire Hathaway. We've made huge
+[00:58:39] progress in the last few months
+[00:58:41] acquiring an insurance company,
+[00:58:43] recruiting what we believe to be the
+[00:58:45] best management team, getting that
+[00:58:46] management team seated and executing.
+[00:58:49] We have a Friday call at 9:00. We had
+[00:58:51] one this morning. The amount of progress
+[00:58:53] these guys are making in a short period
+[00:58:54] of time um you know, it's it's the
+[00:58:58] Michael Jordan, Scotty Pippen kind of
+[00:59:00] dream team.
+[00:59:02] Uh and uh I think that's going to be an
+[00:59:04] amazing company.
+[00:59:05] >> And then we always ask uh all of our
+[00:59:08] guests this um and and it can be on
+[00:59:10] investment or on life advice more
+[00:59:12] broadly, but what is your overriding
+[00:59:14] advice for our listeners?
+[00:59:17] >> Well, for investors or for
+[00:59:19] >> Whichever takes your fancy. Some people
+[00:59:21] do a bit of life advice and a bit of
+[00:59:22] investment advice.
+[00:59:24] >> My advice is that um take care of your
+[00:59:27] health number one, because you have
+[00:59:29] nothing without it. Uh this was a year
+[00:59:31] where, you know, had a child go through
+[00:59:33] uh you know, a near death medical event
+[00:59:37] and it it's a reminder of uh and for no
+[00:59:40] fault of her own, you know, she lived a
+[00:59:41] perfectly healthy life. It was a it was
+[00:59:43] a congenital weakness. Um but, you know,
+[00:59:46] when you come that close to, you know,
+[00:59:49] someone that close to you comes that
+[00:59:50] close to death, reminds you a bit about
+[00:59:52] the fragility of life. So, that one, it
+[00:59:54] makes you focus on health. Two, it makes
+[00:59:55] you, you know, it makes sure you're
+[00:59:57] doing what you want every day and you
+[00:59:59] limit the amount of time doing things
+[01:00:00] you don't want to do. And um you know,
+[01:00:03] I'm having more and more flexibility
+[01:00:04] with that over time. Well, you know, and
+[01:00:06] then, you know, turning 60, you're
+[01:00:08] reminded of uh I just went to see a
+[01:00:10] mentor, a guy named Marty Peretz, first
+[01:00:12] investor in my first fund, introduced me
+[01:00:14] to my wife, professor of mine at
+[01:00:17] college. And he's sadly kind of near the
+[01:00:19] end. You're given this finite period of
+[01:00:21] time, just maximize every aspect
+[01:00:24] [snorts] of it. And I think that that
+[01:00:25] would be my advice.
+[01:00:26] >> Well, look, what a a wonderful note uh
+[01:00:29] Bill to
+[01:00:30] to leave it on. Um it's been a real
+[01:00:31] pleasure catching up with you today.
+[01:00:33] Thanks so much for having me and thank
+[01:00:34] you for joining the Master Investor
+[01:00:35] podcast.
+[01:00:36] >> Yeah, really enjoyed it. Thank you.
+[01:00:37] >> Bill Ackman uh with us here on the
+[01:00:38] Master Investor podcast. Uh coming up
+[01:00:41] next, in just a couple of days, we'll be
+[01:00:42] dropping the other episode we recorded
+[01:00:44] here uh today in New York with Jim
+[01:00:47] Cramer of CNBC. So, please hit follow or
+[01:00:50] subscribe to get that in the next few
+[01:00:52] days. [music]
+[01:00:53] Uh but for now, thanks so much for
+[01:00:54] watching. The Master Investor podcast is
+[01:00:57] sponsored by Interactive Brokers, the
+[01:00:59] World Gold Council, BNY Investments, and
+[01:01:03] LSEG.
+[01:01:04] Please do remember, the views expressed
+[01:01:06] in this podcast are for general
+[01:01:08] information purposes only. Nothing in
+[01:01:11] the podcast constitutes a financial
+[01:01:13] promotion, investment advice, or a
+[01:01:16] recommendation. More on that in the show
+[01:01:18] notes.
+[01:01:20] This podcast is produced by Paradigm
+[01:01:22] Productions and Master Investor Limited
+[01:01:24] in association with Bird Lime Media.
+[01:01:27] If you've enjoyed the show, please do
+[01:01:29] subscribe on YouTube or click follow on
+[01:01:32] your podcast platform and you'll be
+[01:01:34] automatically notified each time a new
+[01:01:36] episode drops.
