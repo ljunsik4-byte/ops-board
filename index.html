@@ -1509,12 +1509,12 @@ const SNOW_COND={"DRY":"건조","WET":"젖음","STANDING WATER":"고인 물","SL
   "DRY SNOW ON TOP OF COMPACTED SNOW":"다져진 눈 위 마른 눈","WET SNOW ON TOP OF COMPACTED SNOW":"다져진 눈 위 젖은 눈","WATER ON TOP OF COMPACTED SNOW":"다져진 눈 위 물","DRY SNOW ON TOP OF ICE":"얼음 위 마른 눈","WET SNOW ON TOP OF ICE":"얼음 위 젖은 눈","SPECIALLY PREPARED WINTER RUNWAY":"특수 처리된 겨울 활주로","SLIPPERY WET":"미끄러운 젖은 활주로"};
 const SNOW_ITEMS={I:"활주로 길이 단축",J:"날린 눈",K:"활주로 위 모래",L:"화학 처리",M:"활주로 위 눈더미",N:"유도로 위 눈더미",O:"활주로 인접 눈더미",P:"유도로 상태",R:"계류장 상태",S:"측정 마찰계수",T:"평문 비고"};
 const SNOW_APT={RJCC:"신치토세(삿포로)",RJCH:"하코다테",RJEC:"아사히카와",RJCK:"구시로",RJCB:"오비히로",RJCM:"메만베쓰",RJCN:"나카시베쓰",RJCW:"왓카나이",RJEB:"몬베쓰",RJER:"리시리",RJCO:"삿포로 오카다마",RJSA:"아오모리",RJSM:"미사와",RJSK:"아키타",RJSR:"오다테노시로",RJSI:"하나마키",RJSC:"야마가타",RJSY:"쇼나이",RJSS:"센다이",RJSF:"후쿠시마",RJSN:"니가타",RJNT:"도야마",RJNK:"고마쓰",RJNW:"노토",RJAF:"마쓰모토",RJTT:"하네다",RJAA:"나리타",RJGG:"주부(나고야)",RJBB:"간사이(오사카)",RJOO:"이타미(오사카)",RJOH:"요나고",RJOR:"돗토리",RJOC:"이즈모",RJOA:"히로시마",RJOT:"다카마쓰",RJOM:"마쓰야마",RJFF:"후쿠오카",RJDC:"야마구치 우베",RJFK:"가고시마"};
-const SNOW_GL=Object.keys(SNOW_COND).sort((a,b)=>b.length-a.length).map(k=>[new RegExp("\\b"+k+"\\b","g"),SNOW_COND[k]]).concat([
+const SNOW_GL=[[/\b(\d{2})\/(\d{2})\/(\d{2})\s+((?:SURFACE FRICTION TESTER|BOWMONK|AFM ?2|GRIP ?TESTER)[A-Z0-9 ]*)/g,(m,a,b,c,d)=>"마찰계수 μ "+[a,b,c].map(v=>v==="95"?"0.40 이상":"0."+v).join(" / ")+" (측정기 "+d.trim()+", 95=0.40 이상)"]].concat(Object.keys(SNOW_COND).sort((a,b)=>b.length-a.length).map(k=>[new RegExp("\\b"+k+"\\b","g"),SNOW_COND[k]]).concat([
   [/\bCHEMICALLY TREATED\b/g,"화학 처리됨"],[/\bLOOSE SAND\b/g,"모래 있음"],[/\bDRIFTING SNOW\b/g,"날린 눈"],[/\bREDUCED TO (\d+)\b/g,"가용 길이 $1m로 단축"],
   [/\bADJ SNOW ?BANKS?\b/g,"인접 눈더미"],[/\bSNOW ?BANKS?\b/g,"눈더미"],[/\bLR(\d+)\b/g,"좌우 $1m"],[/\bL(\d+)\b/g,"좌측 $1m"],[/\bR(\d+)\b/g,"우측 $1m"],[/\bFM CL\b/g,"(중심선 기준)"],
   [/\bALL TWYS?\b/g,"전 유도로"],[/\bTWYS?\b/g,"유도로"],[/\bALL APRONS?\b/g,"전 계류장"],[/\bAPRONS?\b|\bAPN\b/g,"계류장"],[/\bRWY\b/g,"활주로"],[/\bPOOR\b/g,"불량"],[/\bGOOD\b/g,"양호"],[/\bMEDIUM\b/g,"보통"],
   [/\bHGT\b/g,"높이"],[/\bCLSD\b/g,"폐쇄"],[/\bSNOW REMOVAL\b/g,"제설 작업"],[/\bIN PROGRESS\b/g,"진행 중"],[/\bNEXT OBS(ERVATION)?\b/g,"다음 관측"],[/\bCOMPLETED?\b/g,"완료"],
-  [/\bSANDED\b/g,"모래 살포"],[/\bDE-?ICED\b/g,"제빙 처리"],[/\bTHIN\b/g,"얇은"],[/\bPATCHES\b/g,"부분적"],[/\bCLEARED\b/g,"제설됨"],[/\bWIDTH\b/g,"폭"],[/\bNR\b/g,"보고 없음"]]);
+  [/\bSANDED\b/g,"모래 살포"],[/\bDE-?ICED\b/g,"제빙 처리"],[/\bTHIN\b/g,"얇은"],[/\bPATCHES\b/g,"부분적"],[/\bCLEARED\b/g,"제설됨"],[/\bWIDTH\b/g,"폭"],[/\bRMK\/?\s*/g,"비고: "],[/\bDOWNGRADED\b/g,"하향 조정"],[/\bUPGRADED\b/g,"상향 조정"],[/\bFIRST PART\b/g,"1구간"],[/\bSECOND PART\b/g,"2구간"],[/\bTHIRD PART\b/g,"3구간"],[/\bCHEM(ICAL)? (TREATMENT|TREATED)\b/g,"화학 처리"],[/\bTWYCC\b/g,"유도로 상태"],[/\bFOR JSDF ONLY\b/g,"자위대 전용"],[/\bASSESSMENT WILL BE ENDED\b/g,"평가 종료 예정"],[/\bALL TAXIWAYS\b/g,"전 유도로"],[/\bNR\b/g,"보고 없음"]]));
 function snowGloss(v){return SNOW_GL.reduce((s,[re,k])=>s.replace(re,k),String(v||""))}
 function snowParse(raw){
   const T=String(raw||"").toUpperCase().replace(/\r/g,""),re=/(^|[\s(])([A-T])\)/g,mk=[];let m;
@@ -1583,16 +1583,16 @@ const JPD_ETC={P:["눈더미 높이",["","눈더미 없음","0.5m 미만","1.0m 
 function jpdParse(raw){const T=String(raw||"").toUpperCase().replace(/\r/g,""),out=[],re=/(?:(?<![A-Z])[A-W][1-7](?![0-9])[\s,]*){4,}/g;let m;
   while((m=re.exec(T))){const run=m[0],codes={};[...run.matchAll(/([A-W])([1-7])/g)].forEach(x=>{(codes[x[1]]=codes[x[1]]||[]).includes(+x[2])||codes[x[1]].push(+x[2])});
     if(!("A" in codes||"E" in codes||"I" in codes))continue;
-    const before=T.slice(0,m.index),rw=[...before.matchAll(/\bRWY\s*(\d{2}[LRC]?(?:\s*\/\s*\d{2}[LRC]?)?)/g)].pop(),ap=[...before.matchAll(/\bA\)\s*([A-Z]{4})\b|\b(RJ[A-Z]{2}|RO[A-Z]{2})\b/g)].pop();
+    const before=T.slice(0,m.index),rw=[...before.matchAll(/\b(?:RWY|RUNWAY)\s*(\d{2}[LRC]?(?:\s*\/\s*\d{2}[LRC]?)?)/g)].pop(),ob=before.match(/\bAS OF\s+(\d{10})\b/),ap=[...before.matchAll(/\bA\)\s*([A-Z]{4})\b|\b(RJ[A-Z]{2}|RO[A-Z]{2})\b/g)].pop();
     const after=T.slice(m.index+run.length),rk=after.match(/\bRMKS?\b[:.\s]*([\s\S]*?)(?=\n\s*\n|\bRWY\s*\d{2}|$)/);
-    out.push({rwy:rw?rw[1].replace(/\s/g,""):"",apt:ap?(ap[1]||ap[2]):"",codes,run:run.trim(),rmk:rk?rk[1].replace(/[()]/g," ").replace(/\s+/g," ").trim():""})}
+    out.push({obs:ob?ob[1]:"",rwy:rw?rw[1].replace(/\s/g,""):"",apt:ap?(ap[1]||ap[2]):"",codes,run:run.trim(),rmk:rk?rk[1].replace(/[()]/g," ").replace(/\s+/g," ").trim():""})}
   return out}
 function jpdCard(x){const c=x.apt,a=APT[c]||{},iata=ICAO2IATA[c]||a.iata||"",name=a.name||SNOW_APT[c]||"",one=k=>(x.codes[k]||[])[0];
   const brks=JPD_AREA.map(([k])=>one(k[2])).filter(Boolean),worst=brks.length?Math.max.apply(null,brks):0;
   const cell=(arr,v)=>v?'<b>'+esc(String(v))+'</b> '+esc(arr[v]||"(표에 없는 값)"):'<span class="hint">-</span>';
   const etc=Object.keys(JPD_ETC).filter(k=>x.codes[k]).map(k=>'<dt>'+k+' '+esc(JPD_ETC[k][0])+'</dt><dd>'+x.codes[k].map(v=>'<b>'+k+v+'</b> '+esc(JPD_ETC[k][1][v]||"(표에 없는 값)")).join("<br>")+'</dd>').join("");
   return '<article class="snow-card"><div class="snow-h"><span class="icao">'+esc(c||"공항 미상")+'</span>'+(iata?'<span class="iata">'+esc(iata)+'</span>':'')+(name?'<span class="aname">'+esc(name)+'</span>':'')+
-    '<span class="pill soon">국내 NOTAM 눈·얼음 코드</span>'+(worst?'<span class="pill '+(worst>=5?"imp":worst>=3?"chk":"on")+'">최저 제동 '+esc(JPD_BRK[worst].split(" ·")[0])+'</span>':'')+
+    '<span class="pill soon">국내 NOTAM 눈·얼음 코드</span>'+(x.obs?'<span class="hint">관측 '+esc(x.obs.slice(2,4)+"/"+x.obs.slice(4,6)+" "+x.obs.slice(6)+"Z")+'</span>':'')+(worst?'<span class="pill '+(worst>=5?"imp":worst>=3?"chk":"on")+'">최저 제동 '+esc(JPD_BRK[worst].split(" ·")[0])+'</span>':'')+
     (one("W")?'<span class="pill '+(one("W")>=6?"imp":one("W")>=4?"chk":"on")+'">3시간 후 '+esc(JPD_ETC.W[1][one("W")].split(" (")[0])+'</span>':'')+'</div>'+
     '<div class="snow-sec"><div class="snow-rh"><b style="font-size:15px">RWY '+esc(x.rwy||"?")+'</b><span class="hint">'+esc(x.run)+'</span></div>'+
     '<div class="tblwrap"><table class="snow-t"><thead><tr><th>항목</th>'+JPD_AREA.map(([,l])=>'<th>'+esc(l)+'</th>').join("")+'</tr></thead><tbody>'+
@@ -1603,20 +1603,21 @@ function jpdCard(x){const c=x.apt,a=APT[c]||{},iata=ICAO2IATA[c]||a.iata||"",nam
 /* SNOWTAM 줄 형식 풀이 (ICAO 아태 SNOWTAM 발행 지침 + 일본 실제 NOTAM 전문, 2026-12-18 보강)
    활주로 줄: 관측MMDDhhmm RWY RWYCC×3 비율×3 깊이×3 상태×3 [폭] — 줄바꿈 없이 붙어 와도 나눔. 그 뒤 문장(". " 구분)은 I)~T) 상황 정보로 분류 */
 const GRF_CONDS=["DRY SNOW ON TOP OF COMPACTED SNOW","WET SNOW ON TOP OF COMPACTED SNOW","WATER ON TOP OF COMPACTED SNOW","DRY SNOW ON TOP OF ICE","WET SNOW ON TOP OF ICE","SPECIALLY PREPARED WINTER RUNWAY","COMPACTED SNOW","STANDING WATER","SLIPPERY WET","DRY SNOW","WET SNOW","WET ICE","SLUSH","FROST","ICE","WET","DRY","NR"];
-function grfSaKey(x){return /REDUCED TO/.test(x)?"I":/DRIFTING SNOW/.test(x)?"J":/LOOSE SAND/.test(x)?"K":/CHEMICALLY TREATED/.test(x)?"L":/ADJ SNOW ?BANKS?/.test(x)?"O":/^RWY\b.*SNOW ?BANKS?/.test(x)?"M":/\bTWYS?\b.*SNOW ?BANKS?/.test(x)?"N":/\bTWYS?\b.*\b(POOR|GOOD|MEDIUM)\b/.test(x)?"P":/\bAPRONS?\b.*\b(POOR|GOOD|MEDIUM)\b/.test(x)?"R":/\bMU\b|FRICTION|^\d\.\d{2}\b/.test(x)?"S":"T"}
-function grfSplitMsgs(T){const re=/(?:\(\s*)?\b[A-Z]?\d{3,4}\/\d{2}\s+NOTAM[NRC]\b|\bSW[A-Z]{2}\d{4}\s+[A-Z]{4}\b/g,ix=[];let m;while((m=re.exec(T)))ix.push(m.index);
+function grfSaKey(x){return /REDUCED TO/.test(x)?"I":/DRIFTING SNOW/.test(x)?"J":/LOOSE SAND/.test(x)?"K":/\bCHEM(ICAL(LY)?)?\s+TREAT(ED|MENT)\b/.test(x)?"L":/ADJ SNOW ?BANKS?/.test(x)?"O":/^RWY\b.*SNOW ?BANKS?/.test(x)?"M":/\bTWYS?\b.*SNOW ?BANKS?/.test(x)?"N":/\bTWYS?\b.*\b(POOR|GOOD|MEDIUM)\b/.test(x)?"P":/\bAPRONS?\b.*\b(POOR|GOOD|MEDIUM)\b/.test(x)?"R":/\bMU\b|FRICTION|^\d\.\d{2}\b/.test(x)?"S":"T"}
+function grfSplitMsgs(T){const re=/(?:\(\s*)?\b[A-Z]?\d{3,4}\/\d{2}\s+NOTAM[NRC]\b|\bSW[A-Z]{2}\d{4}\s+[A-Z]{4}\b|(?:\bSNOWTAM\s+)?\b[A-Z]{4}\s+\d{4}\s*\/\s*\d{2}\b/g,ix=[];let m;while((m=re.exec(T)))ix.push(m.index);
   if(ix.length<2)return [T];if(ix[0]>0&&T.slice(0,ix[0]).trim())ix.unshift(0);return ix.map((s,i)=>T.slice(s,ix[i+1]||T.length))}
 function grfLineParse(raw){
-  const T0=String(raw||"").toUpperCase().replace(/\r/g,"").replace(/[\u3000\t]/g," "),C="(?:"+GRF_CONDS.join("|")+")",out=[];
+  const T0=String(raw||"").toUpperCase().replace(/\r/g,"").replace(/[\u3000\t]/g," "),C="(?:"+GRF_CONDS.map(c=>c.replace(/ /g,"\\s+")).join("|")+")",out=[];
   const RW=new RegExp("(?:^|[\\s(])(\\d{8})\\s+(\\d{2}[LRC]?)\\s+([0-6]|NR)\\/([0-6]|NR)\\/([0-6]|NR)\\s+((?:\\d{2,3}|NR)\\/(?:\\d{2,3}|NR)\\/(?:\\d{2,3}|NR))\\s+((?:\\d{2,3}|NR)\\/(?:\\d{2,3}|NR)\\/(?:\\d{2,3}|NR))\\s+("+C+")\\s*\\/\\s*("+C+")\\s*\\/\\s*("+C+")(?:\\s+(\\d{2,3})(?![\\d\\/]))?","g");
   grfSplitMsgs(T0).forEach(T=>{const rw=[];let m,last=0,first=-1;RW.lastIndex=0;
-    while((m=RW.exec(T))){if(first<0)first=m.index;rw.push({B:m[1],C:m[2],D:m[3]+"/"+m[4]+"/"+m[5],E:m[6],F:m[7],G:m[8]+"/"+m[9]+"/"+m[10],H:m[11]||""});last=RW.lastIndex}
+    while((m=RW.exec(T))){if(first<0)first=m.index;rw.push({B:m[1],C:m[2],D:m[3]+"/"+m[4]+"/"+m[5],E:m[6],F:m[7],G:[m[8],m[9],m[10]].map(x=>x.replace(/\s+/g," ")).join("/"),H:m[11]||""});last=RW.lastIndex}
     if(!rw.length)return;
-    const head=T.slice(0,first),apt=(head.match(/\bA\)\s*([A-Z]{4})\b/)||head.match(/\bSW[A-Z]{2}\d{4}\s+([A-Z]{4})\b/)||head.match(/SNOWTAM\s+\d{1,4}\s+([A-Z]{4})\b/)||head.match(/\b(RJ[A-Z]{2}|RO[A-Z]{2})\b/)||["",""])[1];
-    const nt=head.match(/\b([A-Z]?\d{3,4}\/\d{2})\s+NOTAM([NRC])(?:\s+([A-Z]?\d{3,4}\/\d{2}))?/),sw=head.match(/\b(SW[A-Z]{2})(\d{4})\b/),sn=head.match(/SNOWTAM\s+(\d{1,4})\b/),vb=head.match(/\bB\)\s*(\d{10})/),vc=head.match(/\bC\)\s*(\d{10}|PERM)/);
+    const head=T.slice(0,first),apt=(head.match(/\bA\)\s*([A-Z]{4})\b/)||head.match(/\bSW[A-Z]{2}\d{4}\s+([A-Z]{4})\b/)||head.match(/SNOWTAM\s+\d{1,4}\s+([A-Z]{4})\b/)||head.match(/\b([A-Z]{4})\s+\d{4}\s*\/\s*\d{2}\b/)||T.slice(first,first+40).match(/^[\s(]*([A-Z]{4})\s+\d{8}/)||head.match(/\b(RJ[A-Z]{2}|RO[A-Z]{2})\b/)||["",""])[1];
+    const nt=head.match(/\b([A-Z]?\d{3,4}\/\d{2})\s+NOTAM([NRC])(?:\s+([A-Z]?\d{3,4}\/\d{2}))?/),sw=head.match(/\b(SW[A-Z]{2})(\d{4})\b/),sn=head.match(/SNOWTAM\s+(\d{1,4})\b/)||head.match(/\b[A-Z]{4}\s+(\d{4})\s*\/\s*\d{2}\b/),fr=head.match(/\bFROM\s+(\d{2}\/\d{2}\/\d{2}\s+\d{2}:?\d{2})\s+TO\s+(\d{2}\/\d{2}\/\d{2}\s+\d{2}:?\d{2}|PERM|UFN)/),vb=head.match(/\bB\)\s*(\d{10})/),vc=head.match(/\bC\)\s*(\d{10}|PERM)/);
     const z=s=>s&&s.length===10?s.slice(2,4)+"/"+s.slice(4,6)+" "+s.slice(6)+"Z":s||"";
-    const series=[nt?"NOTAM "+nt[1]+(nt[2]==="R"&&nt[3]?" ("+nt[3]+" 대체)":nt[2]==="C"?" (취소)":""):sw?sw[1]+sw[2]:"",vb?"유효 "+z(vb[1])+" ~ "+z(vc&&vc[1]):""].filter(Boolean).join(" · ");
-    const rest=T.slice(last).replace(/\b(ETX|NNNN)\b/g," ").replace(/[()]/g," ").replace(/\s+/g," ").trim();
+    const series=[nt?"NOTAM "+nt[1]+(nt[2]==="R"&&nt[3]?" ("+nt[3]+" 대체)":nt[2]==="C"?" (취소)":""):sw?sw[1]+sw[2]:"",vb?"유효 "+z(vb[1])+" ~ "+z(vc&&vc[1]):fr?"유효 "+fr[1]+" ~ "+fr[2]+" (UTC)":""].filter(Boolean).join(" · ");
+    let rs=T.slice(last);const cut=rs.search(/\n\s*(?:METAR|SPECI|TAF|SA\s+\d{6}|FT\s+\d{6}|[A-Z]{4}\s*\n)/);if(cut>=0)rs=rs.slice(0,cut);
+    const rest=rs.replace(/\b(ETX|NNNN)\b/g," ").replace(/[()]/g," ").replace(/\s+/g," ").trim();
     const sit=rest?rest.split(/\.\s+|\.$/).map(x=>x.trim()).filter(Boolean).map(x=>[grfSaKey(x),x]):[];
     out.push({apt,no:sn?sn[1]:sw?sw[2]:"",series,rwys:rw,sit,raw:T.trim()})});
   return out}

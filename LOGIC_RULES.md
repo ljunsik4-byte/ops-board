@@ -179,6 +179,8 @@
    - 줄 형식 규칙(ICAO 아태 SNOWTAM 발행 지침 기준, 2026-12-18 보강): 상태는 허용 용어(COMPACTED SNOW, DRY SNOW, … , WET, DRY, NR, EASA의 SLIPPERY WET·SPECIALLY PREPARED WINTER RUNWAY)만 인정해 줄바꿈 없이 붙어 와도 활주로·상황 정보를 나눕니다. 깊이는 2~3자리 mm, 비율은 25/50/75/100·NR, 폭은 2~3자리 m.
    - 상황 정보는 ". "로 문장을 나눠 자동 분류: REDUCED TO=I, DRIFTING SNOW=J, LOOSE SAND=K, CHEMICALLY TREATED=L, RWY…SNOW BANK=M, TWY…SNOW BANK=N, ADJ SNOW BANKS=O, TWY…POOR=P, APRON…POOR=R, 그 외=T.
    - NOTAM 여러 건이나 SWxx 머리글 여러 건을 한 번에 붙이면 건별 카드. 공항은 A), SWxx 머리글, "SNOWTAM nnnn 공항" 순으로 찾음. 취소 NOTAM(NOTAMC)이나 활주로 줄이 없는 NOTAM은 잘못 풀지 않고 안내+원문만 보여 줌.
+   - 실제 전문 보강(2026-12-18): 상태어가 줄바꿈으로 잘려도 인식("COMPACTED\nSNOW"), "SNOWTAM EGKK 0086 /25 … EGBB 0202 /25"처럼 공항 여러 곳이 묶인 전문은 공항별 카드, 뒤에 붙은 METAR·TAF는 잘라냄. 일본 마찰계수 줄 "RWY 16 31/95/95 SURFACE FRICTION TESTER"는 S) 측정 마찰계수로 μ 0.31 / 0.40 이상(95) 풀이, "RMK/RWYCC … DOWNGRADED"는 하향 조정. "CHEM TREATMENT"도 화학 처리(L). AIS JAPAN 화면의 "FROM … TO …"는 유효시간으로. 옛 일본 S/I NOTAM("S/I COND AS OF …", "RUNWAY 12/30", 코드가 여러 줄)도 국내 코드로 풀고 관측 시각 표시.
+   - 실제 전문 테스트: tests/supa/t_snowreal.js + snowreal.json (일본 5건: 사용자 RJCC, 국토교통성 자료 3건, AIS JAPAN 화면 1건 / 중국 1건: ZHCC ACARS / 그 밖의 나라 ACARS 실제 수신 13건). 한국 실제 전문은 공개 자료에서 못 찾음.
    - 테스트 묶음: tests/supa/t_snowset.js (일본 실제 전문, ICAO 예시 5건, 한 줄 붙음, 2건 동시, 0 등급, 취소, 국내 코드).
    - **일본 국내 NOTAM 눈·얼음 코드**(회사 FOM R4.7 Reference 해석표, 2026-12-18 전체 반영): 원문에 "A2B1C3D5"처럼 문자+숫자 코드가 4개 이상 이어지면 이 형식으로 풉니다(GRF 줄이 있으면 GRF가 먼저).
      - 구간: A~D=A구간(작은 번호 RWY 쪽 첫 1/3), E~H=B구간(가운데 1/3), I~L=C구간(큰 번호 RWY 쪽 첫 1/3). 각 구간 평균 깊이(1 Clear, 2 80mm 미만, 3 100mm 미만, 4 150mm 미만, 5 200mm 미만, 6 200mm 이상), 눈 종류(1 마른 눈, 2 젖은 눈, 3 슬러시, 4 다져진 눈, 5 얼음, 6 -), 제동(1 Good μ≥0.40, 2 Medium to good ≥0.36, 3 Medium ≥0.30, 4 Medium to poor ≥0.26, 5 Poor ≥0.20, 6 Very poor <0.20), 덮인 비율(1 20% 미만, 2 40% 미만, 3 60% 미만, 4 80% 미만, 5 80% 이상, 6 100%).
@@ -188,6 +190,7 @@
 2. **바로 가기**: "로그인됨 · 클라우드 저장" 카드 바로 위에 인물 트래커(새 탭). 웹사이트는 같은 저장소의 /tracker/ 사본(회사망용), 회사 파일은 github.io의 같은 주소, 아티팩트는 claude.ai 링크(https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8). "새 인터뷰 알림" 링크는 사용자 요청으로 뺌(2026-12-18).
 
 ## 변경 기록
+- 2026-12-18: 실제 SNOWTAM 전문 19건(일본 5, 중국 1, 기타 13)으로 크로스체크 후 보강 — 줄바꿈으로 잘린 상태어, 공항 여러 곳 묶음, 일본 마찰계수·RWYCC 하향, 옛 S/I NOTAM.
 - 2026-12-18: 국내 눈·얼음 코드를 회사 해석표 전체(A~W, RMKS)로 반영. C구간(I~L)은 추정이 아니라 큰 번호 RWY 쪽 첫 1/3로 확정.
 - 2026-12-18: SNOWTAM 풀이 보강(ICAO 아태 지침 예시로 테스트 11건) — 한 줄로 붙은 전문, 여러 건, 상황 정보 I~T 자동 분류, 취소 NOTAM 안내, 예시를 일본 NOTAM 형식으로.
 - 2026-12-18: NOTAM으로 받은 SNOWTAM(E)SNOWTAM 뒤 활주로별 줄) 풀이 추가 — 실제 RJCC 전문이 이상하게 나오던 문제 수정. 사이드바 "새 인터뷰 알림" 삭제.
