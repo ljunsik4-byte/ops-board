@@ -1563,28 +1563,43 @@ function snowCard(s){
     return '<dt>'+k+') '+esc(SNOW_ITEMS[k]||"")+'</dt><dd>'+esc(v)+(g!==v?'<div class="g">'+esc(g)+'</div>':'')+'</dd>'}).join("")+'</dl></div>';
   return h+'<div class="snow-sec"><details class="snow-raw"><summary>원문 보기</summary><pre>'+esc(s.raw)+'</pre></details></div></article>'}
 const SNOW_EX="(0000/26 NOTAMN\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2612160535 C)2612161335\nE)SNOWTAM\n12160530 01L 5/3/3 100/100/100 NR/03/03 WET/SLUSH/SLUSH\n12160535 01R 3/3/2 50/100/100 03/03/04 WET SNOW/WET SNOW/SLUSH 40\nDRIFTING SNOW. RWY 01R CHEMICALLY TREATED. RWY 01R SNOW BANK LR20 FM CL. ALL TWYS POOR. APRON 1 POOR.)\nETX";
-/* ===== 일본 국내 NOTAM 눈·얼음 코드 (회사 해석표 2026-12-18): A~D=첫 1/3(작은 번호 RWY 쪽), E~H=가운데 1/3, I~L=마지막 1/3(해석표에 없어 같은 규칙으로 추정) ===== */
-const JPD_DEP=["","Clear","80mm 미만","100mm 미만","150mm 미만","200mm 미만","200mm 이상"];
+/* ===== 일본 국내 NOTAM 눈·얼음 코드 (회사 FOM R4.7 Reference 해석표, 2026-12-18 전체 반영)
+   A~D=A구간(작은 번호 RWY 쪽 첫 1/3), E~H=B구간(가운데 1/3), I~L=C구간(큰 번호 RWY 쪽 첫 1/3), M/N/O=구간별 표면 상태,
+   P 눈더미 높이, Q 눈더미 간격, R 계류장 제동, S 유도로·계류장 제설, T 오버런·숄더 제설, U 활주로등, V 유도로등, W 3시간 후 예보 ===== */
+const JPD_DEP=["","Clear (눈 없음)","80mm 미만","100mm 미만","150mm 미만","200mm 미만","200mm 이상"];
 const JPD_CLS=["","Dry snow (마른 눈)","Wet snow (젖은 눈)","Slush (슬러시)","Compacted snow (다져진 눈)","Ice (얼음)","-"];
 const JPD_BRK=["","Good · μ 0.40 이상","Medium to good · μ 0.36 이상","Medium · μ 0.30 이상","Medium to poor · μ 0.26 이상","Poor · μ 0.20 이상","Very poor · μ 0.20 미만"];
 const JPD_COV=["","20% 미만","40% 미만","60% 미만","80% 미만","80% 이상","100%"];
-const JPD_AREA=[["ABCD","1구간 · 첫 1/3 (작은 번호 RWY 쪽)"],["EFGH","2구간 · 가운데 1/3"],["IJKL","3구간 · 마지막 1/3 (큰 번호 RWY 쪽)"]];
-function jpdParse(raw){const T=String(raw||"").toUpperCase().replace(/\r/g,""),out=[],re=/(?:(?<![A-Z])[A-L][1-6](?![0-9])[\s,]*){4,}/g;let m;
-  while((m=re.exec(T))){const run=m[0],codes={};[...run.matchAll(/([A-L])([1-6])/g)].forEach(x=>{if(!codes[x[1]])codes[x[1]]=+x[2]});
+const JPD_SURF=["","Snow drifted (날린 눈)","Surface even (표면 고름)","Surface rough (표면 거침)","Partially covered with frozen snow (일부 언 눈)","Frozen surface partially covered with snow (언 표면 일부 눈)","Frozen surface covered with water (언 표면 위 물)"];
+const JPD_AREA=[["ABCDM","A구간 · 작은 번호 RWY 쪽 첫 1/3"],["EFGHN","B구간 · 가운데 1/3"],["IJKLO","C구간 · 큰 번호 RWY 쪽 첫 1/3"]];
+const JPD_ETC={P:["눈더미 높이",["","눈더미 없음","0.5m 미만","1.0m 미만","2.0m 미만","4.0m 미만","4.0m 이상"]],
+  Q:["눈더미 간격",["","85m 이상 떨어짐","70m 이상","55m 이상","40m 이상","30m 이상","30m 미만"]],
+  R:["계류장 제동 (측정)",JPD_BRK],
+  S:["제설 · 유도로/계류장",["","유도로 제설 완료","유도로 일부 미완료","계류장 제설 완료","계류장 일부 미완료"]],
+  T:["제설 · 오버런/숄더",["","오버런 제설 완료","오버런 일부 미완료","숄더 제설 완료","숄더 일부 미완료"]],
+  U:["활주로등",["","모두 눈 없음","50% 미만 눈 덮임","50% 이상 눈 덮임","모두 눈 덮임"]],
+  V:["유도로등",["","모두 눈 없음","50% 미만 눈 덮임","50% 이상 눈 덮임","모두 눈 덮임"]],
+  W:["3시간 후 예보",["","대체로 좋아짐","변화 없음","기온 상승으로 녹을 것","결빙 예상 (표 원문: Freezing expected due to rising temperature)","약간 나빠지나 운항 영향 없음","대체로 나빠짐","예보 불가"]]};
+function jpdParse(raw){const T=String(raw||"").toUpperCase().replace(/\r/g,""),out=[],re=/(?:(?<![A-Z])[A-W][1-7](?![0-9])[\s,]*){4,}/g;let m;
+  while((m=re.exec(T))){const run=m[0],codes={};[...run.matchAll(/([A-W])([1-7])/g)].forEach(x=>{(codes[x[1]]=codes[x[1]]||[]).includes(+x[2])||codes[x[1]].push(+x[2])});
     if(!("A" in codes||"E" in codes||"I" in codes))continue;
     const before=T.slice(0,m.index),rw=[...before.matchAll(/\bRWY\s*(\d{2}[LRC]?(?:\s*\/\s*\d{2}[LRC]?)?)/g)].pop(),ap=[...before.matchAll(/\bA\)\s*([A-Z]{4})\b|\b(RJ[A-Z]{2}|RO[A-Z]{2})\b/g)].pop();
-    out.push({rwy:rw?rw[1].replace(/\s/g,""):"",apt:ap?(ap[1]||ap[2]):"",codes,run:run.trim()})}
+    const after=T.slice(m.index+run.length),rk=after.match(/\bRMKS?\b[:.\s]*([\s\S]*?)(?=\n\s*\n|\bRWY\s*\d{2}|$)/);
+    out.push({rwy:rw?rw[1].replace(/\s/g,""):"",apt:ap?(ap[1]||ap[2]):"",codes,run:run.trim(),rmk:rk?rk[1].replace(/[()]/g," ").replace(/\s+/g," ").trim():""})}
   return out}
-function jpdCard(x){const c=x.apt,a=APT[c]||{},iata=ICAO2IATA[c]||a.iata||"",name=a.name||SNOW_APT[c]||"";
-  const brks=JPD_AREA.map(([k])=>x.codes[k[2]]).filter(Boolean),worst=brks.length?Math.max.apply(null,brks):0;
-  const cell=(arr,v)=>v?'<b>'+esc(String(v))+'</b> '+esc(arr[v]||""):'<span class="hint">-</span>';
-  const hasI=JPD_AREA[2][0].split("").some(k=>k in x.codes);
+function jpdCard(x){const c=x.apt,a=APT[c]||{},iata=ICAO2IATA[c]||a.iata||"",name=a.name||SNOW_APT[c]||"",one=k=>(x.codes[k]||[])[0];
+  const brks=JPD_AREA.map(([k])=>one(k[2])).filter(Boolean),worst=brks.length?Math.max.apply(null,brks):0;
+  const cell=(arr,v)=>v?'<b>'+esc(String(v))+'</b> '+esc(arr[v]||"(표에 없는 값)"):'<span class="hint">-</span>';
+  const etc=Object.keys(JPD_ETC).filter(k=>x.codes[k]).map(k=>'<dt>'+k+' '+esc(JPD_ETC[k][0])+'</dt><dd>'+x.codes[k].map(v=>'<b>'+k+v+'</b> '+esc(JPD_ETC[k][1][v]||"(표에 없는 값)")).join("<br>")+'</dd>').join("");
   return '<article class="snow-card"><div class="snow-h"><span class="icao">'+esc(c||"공항 미상")+'</span>'+(iata?'<span class="iata">'+esc(iata)+'</span>':'')+(name?'<span class="aname">'+esc(name)+'</span>':'')+
-    '<span class="pill soon">국내 NOTAM 눈·얼음 코드</span>'+(worst?'<span class="pill '+(worst>=5?"imp":worst>=3?"chk":"on")+'">최저 제동 '+esc(JPD_BRK[worst].split(" ·")[0])+'</span>':'')+'</div>'+
+    '<span class="pill soon">국내 NOTAM 눈·얼음 코드</span>'+(worst?'<span class="pill '+(worst>=5?"imp":worst>=3?"chk":"on")+'">최저 제동 '+esc(JPD_BRK[worst].split(" ·")[0])+'</span>':'')+
+    (one("W")?'<span class="pill '+(one("W")>=6?"imp":one("W")>=4?"chk":"on")+'">3시간 후 '+esc(JPD_ETC.W[1][one("W")].split(" (")[0])+'</span>':'')+'</div>'+
     '<div class="snow-sec"><div class="snow-rh"><b style="font-size:15px">RWY '+esc(x.rwy||"?")+'</b><span class="hint">'+esc(x.run)+'</span></div>'+
     '<div class="tblwrap"><table class="snow-t"><thead><tr><th>항목</th>'+JPD_AREA.map(([,l])=>'<th>'+esc(l)+'</th>').join("")+'</tr></thead><tbody>'+
-    [["평균 깊이",0,JPD_DEP],["눈 종류",1,JPD_CLS],["제동 (측정)",2,JPD_BRK],["덮인 비율",3,JPD_COV]].map(([lab,i,arr])=>'<tr><th>'+lab+'</th>'+JPD_AREA.map(([k])=>'<td>'+cell(arr,x.codes[k[i]])+'</td>').join("")+'</tr>').join("")+
-    '</tbody></table></div>'+(hasI?'<p class="hint" style="margin:0">3구간(I~L) 풀이는 해석표에 없어 1·2구간과 같은 규칙으로 추정했습니다.</p>':'')+'</div></article>'}
+    [["평균 깊이",0,JPD_DEP],["눈 종류",1,JPD_CLS],["제동 (측정)",2,JPD_BRK],["덮인 비율",3,JPD_COV],["표면 상태",4,JPD_SURF]].map(([lab,i,arr])=>'<tr><th>'+lab+'</th>'+JPD_AREA.map(([k])=>'<td>'+cell(arr,one(k[i]))+'</td>').join("")+'</tr>').join("")+
+    '</tbody></table></div></div>'+
+    (etc?'<div class="snow-sec"><div class="snow-rh"><b>눈더미 · 계류장 · 제설 · 등화 · 예보</b><span class="hint">P~W</span></div><dl class="snow-dl">'+etc+'</dl></div>':'')+
+    (x.rmk?'<div class="snow-sec"><div class="snow-rh"><b>RMKS</b><span class="hint">80mm 미만 구간별 깊이, 유도로별 제동 등</span></div><p style="margin:0">'+esc(x.rmk)+'</p></div>':'')+'</article>'}
 /* SNOWTAM 줄 형식 풀이 (ICAO 아태 SNOWTAM 발행 지침 + 일본 실제 NOTAM 전문, 2026-12-18 보강)
    활주로 줄: 관측MMDDhhmm RWY RWYCC×3 비율×3 깊이×3 상태×3 [폭] — 줄바꿈 없이 붙어 와도 나눔. 그 뒤 문장(". " 구분)은 I)~T) 상황 정보로 분류 */
 const GRF_CONDS=["DRY SNOW ON TOP OF COMPACTED SNOW","WET SNOW ON TOP OF COMPACTED SNOW","WATER ON TOP OF COMPACTED SNOW","DRY SNOW ON TOP OF ICE","WET SNOW ON TOP OF ICE","SPECIALLY PREPARED WINTER RUNWAY","COMPACTED SNOW","STANDING WATER","SLIPPERY WET","DRY SNOW","WET SNOW","WET ICE","SLUSH","FROST","ICE","WET","DRY","NR"];
@@ -1608,7 +1623,7 @@ function grfLineParse(raw){
 function renderSnowBody(){const b=$("#body");if(!b)return;const txt=String(state.snowText||"");
   if(!txt.trim()){b.innerHTML='<div class="empty">위 칸에 SNOWTAM 원문을 붙여 넣으세요. "예시 넣기"로 형식을 볼 수 있습니다.</div>';return}
   const GL=grfLineParse(txt);if(GL.length){b.innerHTML=GL.map(snowCard).join("")+'<p class="hint" style="margin:0">SNOWTAM(ICAO GRF 형식)으로 풀었습니다. 풀이는 참고용이며 운항 판단은 원문과 회사 절차로 확인하세요.</p>';return}
-  const JP=jpdParse(txt);if(JP.length){b.innerHTML=JP.map(jpdCard).join("")+'<div class="snow-card"><div class="snow-sec"><details class="snow-raw"><summary>원문 보기</summary><pre>'+esc(txt)+'</pre></details></div></div><p class="hint" style="margin:0">일본 국내 NOTAM 눈·얼음 코드(A~L+숫자)로 풀었습니다. 풀이는 참고용이며 운항 판단은 원문과 회사 절차로 확인하세요.</p>';return}
+  const JP=jpdParse(txt);if(JP.length){b.innerHTML=JP.map(jpdCard).join("")+'<div class="snow-card"><div class="snow-sec"><details class="snow-raw"><summary>원문 보기</summary><pre>'+esc(txt)+'</pre></details></div></div><p class="hint" style="margin:0">일본 국내 NOTAM 눈·얼음 코드(회사 해석표 A~W)로 풀었습니다. 풀이는 참고용이며 운항 판단은 원문과 회사 절차로 확인하세요.</p>';return}
   if(/\bNOTAM[NRC]\b|\bE\)\s*SNOWTAM\b/i.test(txt)){b.innerHTML='<div class="empty">'+(/\bNOTAMC\b/i.test(txt)?"취소(NOTAMC) NOTAM입니다. 풀이할 활주로 상태가 없습니다.":"NOTAM 안에서 SNOWTAM 활주로 줄(관측시각 RWY 5/5/5 100/100/100 …)을 찾지 못했습니다. 원문 형식이 다르면 알려 주세요.")+'</div><div class="snow-card"><div class="snow-sec"><details class="snow-raw" open><summary>원문</summary><pre>'+esc(txt)+'</pre></details></div></div>';return}
   const L=snowParse(txt);
   b.innerHTML=L.length?L.map(snowCard).join("")+'<p class="hint" style="margin:0">풀이는 참고용입니다. 이착륙 성능 계산과 운항 판단은 원문과 회사 절차로 확인하세요.</p>'
