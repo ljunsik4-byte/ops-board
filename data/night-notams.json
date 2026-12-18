@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-18T02:48Z",
+ "updated": "2026-12-18T07:59Z",
  "locations": [
   "RKPK",
   "RKTU",
@@ -57,11 +57,12 @@
   "WARR",
   "PGUM",
   "PGSN",
-  "RJBB",
   "WBKK",
   "WBSB"
  ],
- "failed": [],
+ "failed": [
+  "RJBB: The read operation timed out"
+ ],
  "entries": [
   {
    "loc": "PGSN",
