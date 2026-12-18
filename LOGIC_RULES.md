@@ -176,10 +176,15 @@
    - 마지막으로 붙여 넣은 원문은 그 브라우저에만 남습니다(서버 저장 없음).
    - **NOTAM으로 받은 SNOWTAM**(일본 실제 전문, 2026-12-18): "(3712/26 NOTAMR 3707/26 … A)RJCC B)… C)… E)SNOWTAM" 다음 줄마다 "관측 MMDDhhmm, RWY, RWYCC×3, 덮인 비율×3, 깊이×3, 상태×3[, 폭]"이면 이 형식으로 먼저 풉니다. 공항은 A), 머리에 NOTAM 번호·대체 번호·B)~C) 유효시간, 활주로 줄 뒤의 다른 줄은 비고로 표시.
    - 풀이 순서: NOTAM 안 SNOWTAM 줄 → 국내 눈·얼음 코드(A1~L6) → 항목 기호(A) B) C)…) SNOWTAM.
+   - 줄 형식 규칙(ICAO 아태 SNOWTAM 발행 지침 기준, 2026-12-18 보강): 상태는 허용 용어(COMPACTED SNOW, DRY SNOW, … , WET, DRY, NR, EASA의 SLIPPERY WET·SPECIALLY PREPARED WINTER RUNWAY)만 인정해 줄바꿈 없이 붙어 와도 활주로·상황 정보를 나눕니다. 깊이는 2~3자리 mm, 비율은 25/50/75/100·NR, 폭은 2~3자리 m.
+   - 상황 정보는 ". "로 문장을 나눠 자동 분류: REDUCED TO=I, DRIFTING SNOW=J, LOOSE SAND=K, CHEMICALLY TREATED=L, RWY…SNOW BANK=M, TWY…SNOW BANK=N, ADJ SNOW BANKS=O, TWY…POOR=P, APRON…POOR=R, 그 외=T.
+   - NOTAM 여러 건이나 SWxx 머리글 여러 건을 한 번에 붙이면 건별 카드. 공항은 A), SWxx 머리글, "SNOWTAM nnnn 공항" 순으로 찾음. 취소 NOTAM(NOTAMC)이나 활주로 줄이 없는 NOTAM은 잘못 풀지 않고 안내+원문만 보여 줌.
+   - 테스트 묶음: tests/supa/t_snowset.js (일본 실제 전문, ICAO 예시 5건, 한 줄 붙음, 2건 동시, 0 등급, 취소, 국내 코드).
    - **일본 국내 NOTAM 눈·얼음 코드**(회사 해석표, 2026-12-18): 원문에 "A2B1C3D5"처럼 문자+숫자(1~6) 코드가 4개 이상 이어지면 이 형식으로 풉니다(GRF 풀이는 하지 않음). A~D=첫 1/3(작은 번호 RWY 쪽), E~H=가운데 1/3, I~L=마지막 1/3(해석표에 없어 같은 규칙으로 추정, 확인 필요). 각 구간: 평균 깊이(1 Clear, 2 80mm 미만, 3 100mm 미만, 4 150mm 미만, 5 200mm 미만, 6 200mm 이상), 눈 종류(1 마른 눈, 2 젖은 눈, 3 슬러시, 4 다져진 눈, 5 얼음, 6 -), 제동(1 Good μ≥0.40, 2 Medium to good ≥0.36, 3 Medium ≥0.30, 4 Medium to poor ≥0.26, 5 Poor ≥0.20, 6 Very poor <0.20), 덮인 비율(1 20% 미만, 2 40% 미만, 3 60% 미만, 4 80% 미만, 5 80% 이상, 6 100%). 활주로는 코드 앞의 가장 가까운 "RWY", 공항은 A) 또는 RJ/RO 코드. 카드 머리에 최저 제동.
 2. **바로 가기**: "로그인됨 · 클라우드 저장" 카드 바로 위에 인물 트래커(새 탭). 웹사이트는 같은 저장소의 /tracker/ 사본(회사망용), 회사 파일은 github.io의 같은 주소, 아티팩트는 claude.ai 링크(https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8). "새 인터뷰 알림" 링크는 사용자 요청으로 뺌(2026-12-18).
 
 ## 변경 기록
+- 2026-12-18: SNOWTAM 풀이 보강(ICAO 아태 지침 예시로 테스트 11건) — 한 줄로 붙은 전문, 여러 건, 상황 정보 I~T 자동 분류, 취소 NOTAM 안내, 예시를 일본 NOTAM 형식으로.
 - 2026-12-18: NOTAM으로 받은 SNOWTAM(E)SNOWTAM 뒤 활주로별 줄) 풀이 추가 — 실제 RJCC 전문이 이상하게 나오던 문제 수정. 사이드바 "새 인터뷰 알림" 삭제.
 - 2026-12-18: SNOWTAM 메뉴에 일본 국내 NOTAM 눈·얼음 코드(A~L+숫자) 풀이 추가(회사 해석표). NOTAM 전문을 붙이면 GRF로 잘못 풀리던 문제 수정.
 - 2026-12-18: SNOWTAM 디코드 메뉴(AIP 아래)와 인물 트래커·새 인터뷰 알림 바로 가기를 웹사이트·회사 파일·아티팩트에 같이 반영.
