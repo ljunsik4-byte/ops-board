@@ -1,10 +1,11 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-17T20:42Z",
+ "updated": "2026-12-18T00:53Z",
  "locations": [
   "RKPK",
   "RKTU",
   "RKSS",
+  "RKSI",
   "ZGGG",
   "ZGSZ",
   "VHHH",
@@ -30,32 +31,7 @@
   "WBSB"
  ],
  "ok": [
-  "RKPK",
-  "RKTU",
-  "RKSS",
-  "ZGGG",
-  "ZGSZ",
-  "VHHH",
-  "VMMC",
-  "VVCR",
-  "VVTS",
-  "VVDN",
-  "VVPB",
-  "VTBS",
-  "VTBD",
-  "VTBU",
-  "VTCC",
-  "VLVT",
-  "RPVM",
-  "RPSP",
-  "WADD",
-  "WADL",
-  "WARR",
-  "PGUM",
-  "PGSN",
-  "RJBB",
-  "WBKK",
-  "WBSB"
+  "RKSI"
  ],
  "failed": [],
  "entries": [
