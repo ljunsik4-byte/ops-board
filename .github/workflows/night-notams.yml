@@ -29,7 +29,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # 2026-12-18: 대기했다가 도는 예약 실행도 최신 수집 결과를 보도록 main 최신본으로 받음(예전엔 예약 시점 버전이라 중복 수집 후 충돌)
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,4 +48,4 @@ jobs:
           git config user.name "notam-bot"
           git config user.email "notam-bot@users.noreply.github.com"
           git add data/night-notams.json
-          git diff --cached --quiet || (git commit -m "Update night route NOTAMs" && git pull --rebase -q && git push)
+          git diff --cached --quiet || (git commit -m "Update night route NOTAMs" && git pull --rebase -q -X theirs && git push)
