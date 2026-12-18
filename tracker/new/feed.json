@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T08:00:00+09:00",
+ "updated": "2026-12-18T15:35:00+09:00",
  "runs": [
   {
    "date": "2026-12-18",
@@ -11,6 +11,18 @@
     "동인도회사",
     "비즈까페",
     "웹 검색"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "at": "2026-12-18T15:35:00+09:00",
+   "note": "요청하신 추가 확인이에요. PC에서 채널 4곳과 14명 이름 검색을 돌렸어요. 채널 4곳의 새 영상은 젠슨 황 클립 1개뿐이고, 나머지는 이름 검색에서 찾았어요. 리옌훙은 동명이인만 나와서 다음에 한자 이름으로 다시 찾을게요.",
+   "sources": [
+    "아비트라리",
+    "식스시그마",
+    "동인도회사",
+    "비즈까페",
+    "유튜브 검색"
    ]
   }
  ],
@@ -139,6 +151,186 @@
    "kind": "기사",
    "url": "https://www.euronews.com/2026/12/12/stop-being-obsessed-with-the-two-ai-superpowers-says-former-google-china-president",
    "status": "added"
+  },
+  {
+   "id": "GZ5yON9Bhpk",
+   "found": "2026-12-18",
+   "person": "다리오 아모데이",
+   "title": "Anthropic's Big New Announcement, with CEO Dario Amodei (EXCLUSIVE)",
+   "channel": "Cleo Abram",
+   "published": "2026-12-18",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/GZ5yON9Bhpk",
+   "status": "new",
+   "gist": "약 1시간 단독 인터뷰, 앤트로픽 새 발표"
+  },
+  {
+   "id": "drOg1MMECHI",
+   "found": "2026-12-18",
+   "person": "다리오 아모데이",
+   "title": "Extended Interview: Anthropic CEO Dario Amodei",
+   "channel": "60 Minutes",
+   "published": "2026-12-14",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/drOg1MMECHI",
+   "status": "new",
+   "gist": "60 Minutes 확장판 1시간 21분. 이미 넣은 인터뷰와 같은 것일 수 있음"
+  },
+  {
+   "id": "yMCHpWdpX9A",
+   "found": "2026-12-18",
+   "person": "젠슨 황",
+   "title": "젠슨 황 \"누구도 대체 불가능하지 않다\" 사임 열하루 만에 돌아온 엔비디아 CEO의 답",
+   "channel": "동인도회사",
+   "published": "2026-12-18",
+   "kind": "클립",
+   "url": "https://youtu.be/yMCHpWdpX9A",
+   "status": "new",
+   "gist": "복귀 후 본인 발언 10분 클립"
+  },
+  {
+   "id": "P79YpPL5dn4",
+   "found": "2026-12-18",
+   "person": "캐시 우드",
+   "title": "The AI Selloff, Bitcoin's Slide, And The Federal Reserve's Rate Hike | December mARKet Update",
+   "channel": "ARK Funds",
+   "published": "2026-12-18",
+   "kind": "영상",
+   "url": "https://youtu.be/P79YpPL5dn4",
+   "status": "new",
+   "gist": "ARK 공식 12월 시장 업데이트 46분"
+  },
+  {
+   "id": "DDNt5vKpK9Y",
+   "found": "2026-12-18",
+   "person": "빌 애크먼",
+   "title": "Bill Ackman: The Biggest Risk Facing Investors Has Changed",
+   "channel": "The Master Investor Podcast",
+   "published": "2026-12-14",
+   "kind": "팟캐스트",
+   "url": "https://youtu.be/DDNt5vKpK9Y",
+   "status": "new",
+   "gist": "1시간 원본 인터뷰. 어제 알린 식스시그마 클립의 원본"
+  },
+  {
+   "id": "3qtOcoTc1T4",
+   "found": "2026-12-18",
+   "person": "하워드 막스",
+   "title": "Is the AI Boom a Bubble? Howard Marks on NVIDIA, FOMO & 'This Time It's Different'",
+   "channel": "BU Mehrotra Institute",
+   "published": "2026-12-12",
+   "kind": "영상",
+   "url": "https://youtu.be/3qtOcoTc1T4",
+   "status": "new",
+   "gist": "AI 버블 여부, 11분"
+  },
+  {
+   "id": "4PczNKGfvuI",
+   "found": "2026-12-18",
+   "person": "윤지호",
+   "title": "특집으로 윤지호 출연 찬스를 쓴 김에 제대로 물어봤습니다",
+   "channel": "최경영TV(시사정국해부)",
+   "published": "2026-12-17",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/4PczNKGfvuI",
+   "status": "new",
+   "gist": "50분 대담"
+  },
+  {
+   "id": "NtCzQdP6UkM",
+   "found": "2026-12-18",
+   "person": "윤지호",
+   "title": "단순 저PER·저PBR 공식은 끝났습니다! 2027년 '진짜 좋은 기업' 고르는 기준",
+   "channel": "경제시그널",
+   "published": "2026-12-16",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/NtCzQdP6UkM",
+   "status": "new",
+   "gist": "2027년 종목 선택 기준, 40분 (채널A 동일 길이 영상은 중복으로 봄)"
+  },
+  {
+   "id": "alUC12oTeKM",
+   "found": "2026-12-18",
+   "person": "윤지호",
+   "title": "\"이 영상 요약하지 마세요\" 두려움을 갖고 투자하라 (풀버전)",
+   "channel": "와이스트릿",
+   "published": "2026-12-15",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/alUC12oTeKM",
+   "status": "new",
+   "gist": "1시간 11분 풀버전"
+  },
+  {
+   "id": "MRw5dNjmBU8",
+   "found": "2026-12-18",
+   "person": "오건영",
+   "title": "[손석희의 12시] 2027년, 전 세계적 '자금 부족 시대'가 온다?",
+   "channel": "손석희의 12시",
+   "published": "2026-12-17",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/MRw5dNjmBU8",
+   "status": "new",
+   "gist": "라디오 대담 20분"
+  },
+  {
+   "id": "ydOAXXN25rg",
+   "found": "2026-12-18",
+   "person": "오건영",
+   "title": "오건영 경고 \"금리가 정말 무섭다\" 월간 오건영 2부",
+   "channel": "마켓맥락",
+   "published": "2026-12-14",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/ydOAXXN25rg",
+   "status": "new",
+   "gist": "금리 경고, 31분"
+  },
+  {
+   "id": "56CFzhJ2XqM",
+   "found": "2026-12-18",
+   "person": "오건영",
+   "title": "거대한 부의 갈림길이 옵니다, 10년 뒤에 후회하지 마세요 (풀버전)",
+   "channel": "돈의 흐름TV",
+   "published": "2026-12-13",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/56CFzhJ2XqM",
+   "status": "new",
+   "gist": "54분 풀버전"
+  },
+  {
+   "id": "W6oPoNsdaVg",
+   "found": "2026-12-18",
+   "person": "오건영",
+   "title": "\"실적이 좋아도 소용없다.\" 큰손들마저 주식 던지는 이유 (지식인초대석 1부)",
+   "channel": "지식인사이드",
+   "published": "2026-12-12",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/W6oPoNsdaVg",
+   "status": "new",
+   "gist": "41분"
+  },
+  {
+   "id": "h8uOLGZWTv4",
+   "found": "2026-12-18",
+   "person": "오건영",
+   "title": "\"금리 움직임 심상치 않다.\" 2027년 투자 공식 (지식인초대석 2부)",
+   "channel": "지식인사이드",
+   "published": "2026-12-13",
+   "kind": "인터뷰",
+   "url": "https://youtu.be/h8uOLGZWTv4",
+   "status": "new",
+   "gist": "20분"
+  },
+  {
+   "id": "KNCJbqobl5E",
+   "found": "2026-12-18",
+   "person": "카이푸 리",
+   "title": "Kaifu Lee at Doha Forum",
+   "channel": "Center for China and Globalization",
+   "published": "2026-12-16",
+   "kind": "클립",
+   "url": "https://youtu.be/KNCJbqobl5E",
+   "status": "new",
+   "gist": "도하 포럼 발언 3분"
   }
  ]
 }
