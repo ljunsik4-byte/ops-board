@@ -1153,7 +1153,7 @@ function renderSide(){
     '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false)+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot"><a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
-    (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
+    (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
 }
 function seg(key,items){return '<div class="seg" role="group">'+items.map(([v,l,n])=>'<button data-seg="'+key+'" data-v="'+v+'" aria-pressed="'+(state[key]===v)+'">'+l+(n!==undefined?'<span class="n">'+n+'</span>':'')+'</button>').join("")+'</div>'}
 function sbox(ph){return '<label class="sbox" for="q">'+ic("search")+'<input id="q" type="search" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(curQ())+'"></label>'}
@@ -1522,7 +1522,7 @@ function init(){
   document.addEventListener("keydown",e=>{if(e.key!=="Backspace"||e.altKey||e.ctrlKey||e.metaKey)return;const a=document.activeElement,tg=(a&&a.tagName)||"";
     if(/INPUT|TEXTAREA|SELECT/.test(tg)||(a&&a.isContentEditable))return;const z=$("#zoom");if(z){z.remove();e.preventDefault();return}e.preventDefault();history.back()});
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){e.preventDefault();const g=$("#gq");if(g)g.focus()}});
-  $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}if(e.target.id==="syncnow"){const b=e.target;b.textContent="동기화 중…";syncAll().finally(()=>{const x=$("#syncnow");if(x)x.textContent="지금 동기화"});return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
+  $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout("local");return}if(e.target.id==="logoutall"){const b=e.target;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="한 번 더 누르면 모든 기기 로그아웃";setTimeout(()=>{if(b.isConnected){b.dataset.arm="";b.textContent="모든 기기에서 로그아웃"}},5000);return}supaLogout("global");return}if(e.target.id==="syncnow"){const b=e.target;b.textContent="동기화 중…";syncAll().finally(()=>{const x=$("#syncnow");if(x)x.textContent="지금 동기화"});return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
   $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
   $("#view").addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#rtbl"))RT_DIRTY=true;
     if(e.target.dataset&&e.target.dataset.irrf){if(e.target.type==="checkbox")return;const f=irrF();f[e.target.dataset.irrf]=e.target.value;irrSave();irrUpdateOut();return}
@@ -1837,19 +1837,26 @@ function loginScreen(msg){
   overlay('<div class="ov"><form class="form ovcard" id="loginform"><div class="logo" style="padding:0"><i>MO</i>My Ops Desk</div><h3>로그인</h3>'+
     '<label class="fld" for="lg-email">이메일<input id="lg-email" type="email" autocomplete="username" required></label>'+
     '<label class="fld" for="lg-pw">비밀번호<input id="lg-pw" type="password" autocomplete="current-password" required></label>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="lg-nokeep"'+(sessionOnly()?" checked":"")+'> 이 PC에 로그인 유지 안 함 (회사·공용 PC, 브라우저를 닫으면 로그아웃)</label>'+
     '<div class="row"><button class="btn" type="submit">로그인</button><span class="hint" id="lg-msg" role="alert">'+esc(msg||"")+'</span></div>'+
     (SUPA_DEFAULT.url?'':'<button class="linkbtn" type="button" id="cfgreset" style="justify-self:start">저장소 연결 다시 설정</button>')+'</form></div>');
   $("#loginform").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button[type=submit]");b.disabled=true;$("#lg-msg").textContent="확인 중…";
+    try{const k=$("#lg-nokeep");if(k&&k.checked)localStorage.setItem("mod-session-only","1");else localStorage.removeItem("mod-session-only")}catch(x){}
     const {error}=await sb.auth.signInWithPassword({email:$("#lg-email").value.trim(),password:$("#lg-pw").value});
     if(error){b.disabled=false;$("#lg-msg").textContent="이메일 또는 비밀번호가 맞지 않습니다.";return}
     overlay("");await afterLogin()});
   const r=$("#cfgreset");if(r)r.addEventListener("click",()=>{try{localStorage.removeItem("board-supa-cfg")}catch(e){}setupScreen()});
 }
+/* 2026-12-19 사용자 요청(회사 공용 PC): 로그인 화면 "이 PC에 로그인 유지 안 함"을 켜면 로그인 정보를 sessionStorage에만 둬서 브라우저(탭)를 닫으면 로그아웃 */
+function sessionOnly(){try{return localStorage.getItem("mod-session-only")==="1"}catch(e){return false}}
+const AUTH_STORE={getItem:k=>{try{return (sessionOnly()?sessionStorage:localStorage).getItem(k)}catch(e){return null}},
+  setItem:(k,v)=>{try{if(sessionOnly()){sessionStorage.setItem(k,v);localStorage.removeItem(k)}else localStorage.setItem(k,v)}catch(e){}},
+  removeItem:k=>{try{sessionStorage.removeItem(k)}catch(e){}try{localStorage.removeItem(k)}catch(e){}}};
 async function connectSupa(){
   if(!window.supabase){MODE="local";myId="local";COMMENTS=LS.get("airac-comments",{})||{};ENTRIES=LS.get("airac-entries",[])||[];render();
     overlay('<div class="ov"><div class="form ovcard"><h3>저장소에 연결하지 못했습니다</h3><p class="hint" style="margin:0">인터넷 연결이나 회사 방화벽을 확인해 주세요. 지금은 이 브라우저에만 저장되는 임시 모드입니다.</p><div class="row"><button class="btn" type="button" onclick="document.getElementById(\'overlay\').hidden=true">임시 모드로 보기</button></div></div></div>');return}
   const cfg=supaCfg();if(!cfg){setupScreen();return}
-  sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,storage:AUTH_STORE}});
   const {data}=await sb.auth.getSession();
   if(data&&data.session){await afterLogin()}else loginScreen();
 }
@@ -1906,7 +1913,10 @@ async function supaDel(id){const e=ENTRIES.find(x=>x.id===id);
 async function supaRoutes(list){const {error}=await sb.from("settings").upsert({owner:sbUser.id,routes:list,updated_at:new Date().toISOString()});if(error)throw error}
 async function supaComment(rec,text){const {error}=await sb.from("comments").insert({rec,text});if(error)throw error;await supaLoad()}
 async function supaCommentDel(id){const {error}=await sb.from("comments").delete().eq("id",id);if(error)throw error;await supaLoad()}
-async function supaLogout(){await sb.auth.signOut();ENTRIES=[];COMMENTS={};ROUTES=DEFAULT_ROUTES;MODE="wait";render();loginScreen("로그아웃했습니다.")}
+/* scope "local" = 이 기기만, "global" = 모든 기기(다른 기기의 로그인 갱신 토큰을 모두 폐기. 이미 열린 화면은 최대 1시간 뒤 끊김) */
+async function supaLogout(scope){let err=null;try{const r=await sb.auth.signOut({scope:scope||"local"});err=r&&r.error}catch(e){err=e}
+  ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});IRR.f=null;
+  ENTRIES=[];COMMENTS={};ROUTES=DEFAULT_ROUTES;MODE="wait";render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
 
 async function connect(){return connectSupa();
   try{user=await claude.use("user")}catch(e){user=null}

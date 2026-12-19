@@ -22,5 +22,5 @@ Q.prototype.run=function(){const db=load();const rows=db[this.t]=db[this.t]||[];
   if(this.op==="upsert"){const v=this.vals;const i=rows.findIndex(r=>r.owner===v.owner);if(i>=0)rows[i]=Object.assign(rows[i],v);else rows.push(v);save(db);return {data:null,error:null}}
   if(this.op==="delete"){db[this.t]=rows.filter(r=>!m(r));save(db);return {data:null,error:null}}};
 const user={id:"u-test",email:"test@example.com"};
-window.supabase={createClient:function(){return {from:t=>new Q(t),auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),signInWithPassword:async()=>({data:{session:{user}},error:null}),signOut:async()=>({})}}}};
+window.supabase={createClient:function(){return {from:t=>new Q(t),auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),signInWithPassword:async()=>({data:{session:{user}},error:null}),signOut:async(o)=>{window.__signOutScope=(o&&o.scope)||"default";return {error:null}}}}}};
 })();
