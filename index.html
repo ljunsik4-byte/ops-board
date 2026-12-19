@@ -1387,7 +1387,7 @@ function irrBuild(){const r=irrRow(IRR.sel);if(!r)return null;const f=irrF(),kin
   if(kind==="div")x.v=B(v("divert"));
   const end=o==="cnl"?K.ce:o==="tbd"?"이후 운항 계획 수립 예정":[K.de,alt?"대체항공기 "+alt+" 지원하여":"","약 "+x.d+" 지연 운항 예정"].filter(Boolean).join(" ");
   const ov=K.ld(x)+", "+end,smTxt=(K.sm?K.sm(x,end):ov).replace(/(AIR|RAMP) RTN/g,"$1 RETURN");/* 표기: 보고서 RTN, 문자 RETURN(사용자 확정) */
-  const rrt=d4("rrtime"),atdX=irrT(r.ATD),atd=d4("atd")||(atdX?hh(irrK(atdX.a)):"");
+  const rrt=kind==="rr"?"":d4("rrtime"),/* RAMP RTN 시각은 쓰지 않음(사용자 지시) */atdX=irrT(r.ATD),atd=d4("atd")||(atdX?hh(irrK(atdX.a)):"");
   const when=K.rl&&rrt?(ks?ks.y+"년 "+ks.mo+"월 "+ks.d+"일 ":"")+rrt+"KST 경":(()=>{const k=irrK((atdX||st||{}).a);return k?k.y+"년 "+k.mo+"월 "+k.d+"일 "+hh(k)+"KST 경":"___"})();
   const place=K.air?(v("loc")||(kind==="div"&&v("divert")?v("divert")+" 공항":"___ 상공")):r.DEP+" 공항";
   /* 후속편: 체크한 편만, 편마다 지연/결항. 출발·도착이 뒤집힌 첫 편은 "복편"으로 따로 */
@@ -1403,8 +1403,8 @@ function irrBuild(){const r=irrRow(IRR.sel);if(!r)return null;const f=irrF(),kin
     "5. 장소 : "+place,"","6. 승무원 : ","","7. "+pl+" : "+pnTxt,"","8. 비행단계 : "+(ph||"___"),"","9. 기상상태 : "+(v("wx")||K.wx||"시계비행 상태"),"","10. IRR 내역 : "+ov,"",
     "가. SKD 조치 사항","- "+fl+" "+rt+" "+ac+" On "+(ks?ks.ddmon:"")+" : "+skd];
   const K4=s=>(s||"____")+"KST";
-  if(K.rl)L.push("  "+r.DEP+(kind==="rr"?" STD/RTN "+K4(hh(ks))+"/"+K4(rrt):" STD/ATD/RTN "+K4(hh(ks))+"/"+K4(atd)+"/"+K4(rrt)));
-  if(d4("etd"))L.push("  "+r.DEP+" ETD "+K4(d4("etd")));
+  if(kind==="rr"){if(d4("etd"))L.push("  "+r.DEP+" STD/ETD "+K4(hh(ks))+"/"+K4(d4("etd")))}
+  else{if(K.rl)L.push("  "+r.DEP+" STD/ATD/RTN "+K4(hh(ks))+"/"+K4(atd)+"/"+K4(rrt));if(d4("etd"))L.push("  "+r.DEP+" ETD "+K4(d4("etd")))}
   if(d4("eta"))L.push("  "+r.ARR+" STA/ETA "+K4(hh(ka))+"/"+K4(d4("eta")));
   const altLine=o==="dly"&&altCode&&v("altflt")?"대체항공기 "+v("altflt")+" "+B(v("altrt"))+" "+(altCode||"HL____")+(altTy?" "+altTy:"")+" ETD/ETA "+K4(d4("altetd"))+"/"+K4(d4("alteta")):"";
   if(altLine)L.push("☞ "+altLine);
@@ -1419,7 +1419,7 @@ function irrBuild(){const r=irrRow(IRR.sel);if(!r)return null;const f=irrF(),kin
   const T=fl+"/"+(ks?ks.dmy:"")+"  "+rt+" - "+(o==="cnl"&&K.tc?K.tc:K.t);
   const sk=[K.sk,o==="tbd"?"":IRR_OUT[o]].filter(Boolean).filter((s,i,a)=>a.indexOf(s)===i).join("/");
   const S=["[일반보고 에어부산]"+(f.add?"-추가보고":""),"1. 일자 및 장소 : "+(ks?String(ks.mo).padStart(2,"0")+"/"+String(ks.d).padStart(2,"0")+"("+ks.w+")":"")+", "+place,
-    "2. 운항편 : "+fl+" "+rt+" "+hh(ks)+"/"+hh(ka)+"KST HL"+r.AC_NO+"/"+(r.ICAO_CD||"")+(K.rl?", "+K.rl+" "+(rrt||"____")+"KST":""),
+    "2. 운항편 : "+fl+" "+rt+" "+hh(ks)+"/"+hh(ka)+"KST HL"+r.AC_NO+"/"+(r.ICAO_CD||"")+(K.rl&&kind!=="rr"?", "+K.rl+" "+(rrt||"____")+"KST":""),
     "3. 비정상 구분 : "+(sk||"___"),"4. "+(pre?"승객":"탑승객")+" : "+(pnTxt||"___명"),"5. 내용 : "+smTxt];
   if(altLine)S.push(altLine);
   if(sel.length){S.push(" 이후 스케줄 영향");grpLines(sel).forEach(s=>S.push(s));if(allPax)S.push("(총 예약 승객 : "+allPax+"명)")}
@@ -1442,7 +1442,7 @@ function irrFormHTML(r){const f=irrF(),kind=irrKind(),K=IRR_KINDS[kind],o=irrOut
     selF("ph","비행단계",IRR_PH.map(p=>[p,p]),f.ph||K.ph)+
     selF("wx","기상상태",["시계비행 상태","계기비행 상태","양호"].map(p=>[p,p]),f.wx||K.wx||"시계비행 상태")+
     (kind==="bsd"||kind==="bsc"||kind==="pmx"?inp("prev","선행편",pv?"BX"+pv.FLT+" "+pv.DEP+"/"+pv.ARR:"BX000 PUS/NRT"):'')+
-    (K.rl?tm("rrtime",K.rl+" 시각 (KST)","0820"):'')+
+    (K.rl&&kind!=="rr"?tm("rrtime",K.rl+" 시각 (KST)","0820"):'')+
     (K.rl&&kind!=="rr"?tm("atd","ATD (KST)",atdX?irrHM(r.ATD):"0805"):'')+
     (K.air?inp("divert",kind==="div"?"회항지":"복귀 공항 (빈칸이면 "+r.DEP+")",kind==="div"?"KIX":r.DEP):'')+
     (K.air?inp("loc","장소 (상공 위치)","PVG 공항 상공"):'')+
