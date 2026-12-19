@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-19T12:44Z",
+ "updated": "2026-12-19T20:38Z",
  "locations": [
   "RKPK",
   "RKTU",
@@ -173,6 +173,18 @@
   },
   {
    "loc": "RJBB",
+   "no": "3471/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-22T15:00",
+   "to": "2026-12-29T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 06R/24L CLSD DUE TO CONST",
+   "full": "(3471/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612221500 C)2612292130\nD)22-23 25 29 1500/2130\nE)RWY 06R/24L CLSD DUE TO CONST)",
+   "seen": "2026-12-19T20:38Z"
+  },
+  {
+   "loc": "RJBB",
    "no": "B3387/26",
    "cat": "활주로 등화·ALS",
    "from": "2026-12-15T15:00",
@@ -242,6 +254,18 @@
    "e": "RWY 06L/24R CLSD DUE TO CONST",
    "full": "(B3478/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612191400 C)2612282330\nD)19-21 24 26-28 1400/2330\nE)RWY 06L/24R CLSD DUE TO CONST)",
    "seen": "2026-12-18T02:48Z"
+  },
+  {
+   "loc": "RJBB",
+   "no": "B3484/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-22T15:00",
+   "to": "2026-12-29T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 06R/24L CLSD DUE TO CONST",
+   "full": "(B3484/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2612221500 C)2612292130\nD)22-23 25 29 1500/2130\nE)RWY 06R/24L CLSD DUE TO CONST)",
+   "seen": "2026-12-19T20:38Z"
   },
   {
    "loc": "RKPK",
