@@ -1304,21 +1304,25 @@ const IRR_KINDS={
     sm:(x,e)=>"상기편 PUSH BACK 후 "+x.c+" 으로 RAMP RETURN 하였으며, "+e},
   cnl:{l:"결함 결항",t:"항공기 결함으로 인한 결항",ph:"출발 준비 중",o:"cnl",ld:x=>x.c+" 확인",de:"정비 조치에 시간 소요되어",ce:IRR_CE,mx:"detail"},
   aog:{l:"AOG 결항",t:"항공기 결함 AOG 결항",ph:"운항 전",o:"cnl",ld:x=>"운항 전 점검 중 "+x.c+" 확인",de:"정비 조치에 시간 소요되어",ce:"정비에 장시간 소요 예상되어 AOG 결항",mx:"detail"},
+  pmx:{l:"선행편 결함",t:"항공기 결함 지연",tc:"항공기 결함 결항",ph:"선행편 운항 중",o:"dly",ld:x=>"선행편("+x.prev+") 운항 중 "+x.c,de:"항공기 점검으로",ce:"도착 후 점검 결과 "+IRR_CE,mx:"detail"},
+  plm:{l:"계획 정비 결항",t:"항공기 결함 결항",ph:"계획 정비 중",o:"cnl",ld:x=>"계획 정비 중 "+x.c,de:"정비 조치에 시간 소요되어",ce:IRR_CE,mx:"detail"},
   bsd:{l:"BIRD STRIKE 지연",t:"BIRD STRIKE 조우 지연",ph:"선행편 운항 중",o:"dly",bird:1,sk:"BIRD STRIKE",ld:x=>"선행편("+x.prev+") 운항 중 "+(x.cr?x.cr+" ":"")+"BIRD STRIKE 조우",de:"도착 후 점검으로",ce:"도착 후 점검 결과 "+IRR_CE,mx:"bird"},
   bsc:{l:"BIRD STRIKE 결항",t:"BIRD STRIKE 점검 결항",ph:"선행편 운항 중",o:"cnl",bird:1,sk:"BIRD STRIKE",ld:x=>"선행편("+x.prev+") 운항 중 "+(x.cr?x.cr+" ":"")+"BIRD STRIKE 조우",de:"도착 후 점검으로",ce:"도착 후 점검 결과 "+IRR_CE,mx:"bird"},
   bsr:{l:"BIRD STRIKE AIR RTN",t:"BIRD STRIKE 발생으로 인한 AIR RTN",ph:"이륙 중",o:"tbd",bird:1,rl:"AIR RETURN",sk:"AIR RETURN",ld:x=>x.dep+" 공항 이륙 중 "+(x.cr?x.cr+" ":"")+"BIRD STRIKE 발생으로 AIR RTN 실시",de:"점검 후",ce:"점검 결과 "+IRR_CE,mx:"bird"},
   frt:{l:"결함 AIR RTN",t:"항공기 결함으로 인한 AIR RTN",ph:"순항 중",o:"tbd",air:1,rl:"AIR RETURN",sk:"AIR RETURN",ld:x=>x.c+" 으로 "+x.v+" 공항으로 AIR RTN 실시",de:"정비 조치 후",ce:IRR_CE,mx:"detail"},
   med:{l:"응급환자 AIR RTN",t:"기내 응급환자 발생으로 인한 AIR RTN",ph:"순항 중",o:"dly",air:1,med:1,rl:"AIR RETURN",sk:"AIR RETURN(응급환자)",ld:x=>x.loc+"에서 응급환자 발생으로 "+x.v+" 공항으로 AIR RTN 실시",de:"환자 하기 후",ce:"결항",mx:""},
   pax:{l:"승객 하기",t:"승객 하기 지연",ph:"출발 준비 중",o:"dly",ld:x=>x.c+" 으로 승객 하기 조치",de:"",ce:"결항",mx:""},
-  etc:{l:"기타",t:"비정상",ph:"",o:"dly",ld:x=>x.c,de:"",ce:"결항",mx:""}};
-const IRR_PH=["운항 전","출발 준비 중","지상 점검 중","선행편 운항 중","P/B 후","TAXI 중","ENG START 중","이륙 중","순항 중","착륙 후"];
-const IRR_PRE=new Set(["운항 전","출발 준비 중","지상 점검 중","선행편 운항 중"]);/* 이 단계면 7번 "예약승객", 아니면 "탑승객" */
+  etc:{l:"기타",t:"비정상",ph:"",o:"dly",ld:x=>x.c,de:"",ce:"결항",mx:""},
+  div:{l:"기상 회항(문자)",nr:1,t:"회항",ph:"순항 중",o:"tbd",air:1,sk:"회항",ld:x=>x.c+" 으로 "+x.v+" 공항으로 회항",de:"",ce:"결항",mx:"div"},
+  wx:{l:"기상 지연(문자)",nr:1,t:"기상 지연",tc:"기상 결항",ph:"출발 준비 중",o:"dly",wx:"계기비행 상태",ld:x=>x.c,de:"",ce:"결항",mx:""}};
+const IRR_PH=["운항 전","출발 준비 중","지상 점검 중","계획 정비 중","선행편 운항 중","선행편 이륙 후","선행편 착륙 중","공항 접근 중","P/B 후","TAXI 중","ENG START 중","이륙 중","순항 중","착륙 후"];
+const IRR_PRE=new Set(["운항 전","출발 준비 중","지상 점검 중","계획 정비 중","선행편 운항 중","선행편 이륙 후","선행편 착륙 중","공항 접근 중"]);/* 이 단계면 7번 "예약승객", 아니면 "탑승객" */
 const IRR_OUT={dly:"지연",cnl:"결항",tbd:"계획 수립 중"};
 /* 승객 조치: 정해진 순서·문장(사용자 확정 2026-12-19). pxa(안내)는 결과에 따라 지연/결항/후속 운항 계획 안내 */
-const IRR_PX=[["pxd","승객 하기"],["pxa","안내"],["pxm","MEAL COUPON 제공"],["pxc","후속 정기편 CVR"],["pxr","환불/여정변경"],["pxh","HOTEL L/O SVC"],["pxo","OAL CVR"]];
-const IRR_PXT={pxm:"MEAL COUPON SVC 제공",pxc:"후속 정기편으로 CVR 예정",pxr:"환불/여정변경 실시",pxh:"HOTEL L/O SVC 제공 예정",pxo:"OAL CVR 조치"};
+const IRR_PX=[["pxd","승객 하기"],["pxa","안내"],["pxm","MEAL COUPON 제공"],["pxc","후속 정기편 CVR"],["pxs","타사 정기편 공급석 증대 CVR"],["pxe","OAL ENDS"],["pxo","OAL CVR"],["pxb","버스 수배"],["pxr","환불/여정변경"],["pxh","HOTEL L/O SVC"]];
+const IRR_PXT={pxm:"MEAL COUPON SVC 제공",pxc:"후속 정기편으로 CVR 예정",pxr:"환불/여정변경 실시",pxh:"HOTEL L/O SVC 제공 예정",pxo:"OAL CVR 조치",pxs:"타사 정기편 공급석 증대하여 CVR 예정",pxe:"OAL ENDS 조치",pxb:"버스 수배하여 안내"};
 /* 정비 조치 선택지 → 문장. 자유 입력(mxt)이 있으면 그것을 씀 */
-const IRR_MXS=[["detail","세부 점검","해당 항공기 세부 점검 및 정비 조치 예정"],["part","부품 교환","관련 부품 교환 및 정비 조치 예정"],["runup","ENG RUN-UP TEST","항공기 점검 및 ENG RUN-UP TEST 예정"],["oem","제작사 회신 확인","제작사 회신 확인하여 항공기 점검 예정"],["eng","ENG 교환","ENG 교환 예정"],["disp","정비사 파송","관련 부품 및 정비사 파송 후 정비 조치 예정"],["bird","BIRD STRIKE 점검","해당 항공기 BIRD STRIKE 점검 및 정비 조치 예정"],["div","회항지 점검","회항지에서 항공기 점검 예정"],["none","없음",""]];
+const IRR_MXS=[["detail","세부 점검","해당 항공기 세부 점검 및 정비 조치 예정"],["part","부품 교환","관련 부품 교환 및 정비 조치 예정"],["runup","ENG RUN-UP TEST","항공기 점검 및 ENG RUN-UP TEST 예정"],["oem","제작사 회신 확인","제작사 회신 확인하여 항공기 점검 예정"],["eng","ENG 교환","ENG 교환 예정"],["disp","정비사 파송","관련 부품 및 정비사 파송 후 정비 조치 예정"],["parts","부품 수배","관련 부품 수배 진행 중"],["move","자재 이송 후 점검","관련 자재 이송 후 점검 예정"],["bsi","ENG BSI 점검","ENG BSI 점검 예정"],["bird","BIRD STRIKE 점검","해당 항공기 BIRD STRIKE 점검 및 정비 조치 예정"],["div","회항지 점검","회항지에서 항공기 점검 예정"],["none","없음",""]];
 /* 후속편 지연 시간대(후속 SKD 조정 묶음) */
 const IRR_BAND=["1시간 이내 지연","1~2시간 지연","2~3시간 지연","3~4시간 지연","4시간 이상 지연","결항"];
 const IRR_DOM=new Set("PUS GMP ICN CJU USN CJJ TAE KWJ RSU KPO MWX YNY WJU HIN KUV".split(" "));
@@ -1377,6 +1381,8 @@ function irrBuild(){const r=irrRow(IRR.sel);if(!r)return null;const f=irrF(),kin
   const st=irrT(r.STD),sa=irrT(r.STA),ks=st&&irrK(st.a),ka=sa&&irrK(sa.a),fl="BX"+r.FLT,rt=r.DEP+"/"+r.ARR,ac=irrAc(r),hh=k=>k?k.hm.replace(":",""):"",d4=k=>v(k).replace(/\D/g,"").slice(0,4);
   const altCode=v("alt"),altT=altCode?(irrHL().find(x=>x[0]===altCode)||[altCode,""])[1]:"",altTy=AC_TYPE[altT]||altT,alt=altCode?(altTy?altTy+"("+altCode+")":altCode):"";
   const pv=irrPrev(r),ph=v("ph")||K.ph,pre=IRR_PRE.has(ph),pl=pre?"예약승객":"탑승객",pn=v("paxn")||r.RSV||"";
+  /* 승객 수 내역: ADT·CHD가 있으면 "(ADT N명, CHD N명)", INF는 "INF N명 포함". 엑셀에 같은 이름 열이 있으면 기본값 */
+  const pc=k=>v(k)||String(r[k.toUpperCase()]||"").trim(),pbr=[pc("adt")&&+pc("adt")?"ADT "+pc("adt")+"명":"",pc("chd")&&+pc("chd")?"CHD "+pc("chd")+"명":"",pc("inf")&&+pc("inf")?"INF "+pc("inf")+"명 포함":""].filter(Boolean),pnTxt=pn?pn+"명"+(pbr.length?"("+pbr.join(", ")+")":""):"";
   const x={c:B(v("cause")),cr:v("cause"),d:B(v("delay")),v:v("divert")||(K.rl&&kind!=="rr"?r.DEP:"___"),alt,dep:r.DEP,prev:v("prev")||(pv?"BX"+pv.FLT+" "+pv.DEP+"/"+pv.ARR:"___"),loc:v("loc")||"___ 상공"};
   if(kind==="div")x.v=B(v("divert"));
   const end=o==="cnl"?K.ce:o==="tbd"?"이후 운항 계획 수립 예정":[K.de,alt?"대체항공기 "+alt+" 지원하여":"","약 "+x.d+" 지연 운항 예정"].filter(Boolean).join(" ");
@@ -1386,23 +1392,23 @@ function irrBuild(){const r=irrRow(IRR.sel);if(!r)return null;const f=irrF(),kin
   const place=K.air?(v("loc")||(kind==="div"&&v("divert")?v("divert")+" 공항":"___ 상공")):r.DEP+" 공항";
   /* 후속편: 체크한 편만, 편마다 지연/결항. 출발·도착이 뒤집힌 첫 편은 "복편"으로 따로 */
   const nx=irrNext(r),sel=nx.filter(n=>f["nx:"+irrKey(n)]),st2=n=>f["nx:"+irrKey(n)]||"지연";
-  const ret=sel.find(n=>n.DEP===r.ARR&&n.ARR===r.DEP),rest=sel.filter(n=>n!==ret);
+  const ret=sel.find(n=>n.DEP===r.ARR&&n.ARR===r.DEP),con=ret?null:sel.find(n=>n.DEP===r.ARR),rest=sel.filter(n=>n!==ret&&n!==con);/* 복편(뒤집힌 구간) 없으면 도착지 출발 첫 편 = 연결편 */
   /* 결항 → 지연 시간대 순, 국내선 → 국제선, 왕복은 V.V로 합침 */
   const ord=s=>{const i=["결항"].concat(IRR_BAND.slice(0,5),["지연"]).indexOf(s);return i<0?99:i};
   const grpLines=list=>{const g={};list.forEach(n=>{const b=st2(n),dom=IRR_DOM.has(n.DEP)&&IRR_DOM.has(n.ARR),k=ord(b)*2+(dom?0:1);(g[k]=g[k]||{b,dom,a:[]}).a.push(n)});
     return Object.keys(g).sort((a,b)=>a-b).map(k=>{const G=g[k];return "- "+G.b+" : "+(G.dom?"국내선":"국제선")+" "+G.a.length+"편("+irrVV(G.a)+")"})};
   const restPax=rest.reduce((s,n)=>s+(+n.RSV||0),0),allPax=sel.reduce((s,n)=>s+(+n.RSV||0),0);
-  const skd=o==="cnl"?"결항 조치":o==="tbd"?(kind==="div"?"회항 후 운항 계획 수립 예정":"운항 계획 수립 예정"):(alt?"대체항공기 지원하여 ":"")+x.d+" 지연 운항 예정";
+  const skd=o==="cnl"?"결항 조치"+(r.RSV?" (예약승객 : "+r.RSV+"명)":""):o==="tbd"?(kind==="div"?"회항 후 운항 계획 수립 예정":"운항 계획 수립 예정"):(alt?"대체항공기 지원하여 ":"")+x.d+" 지연 운항 예정";
   const L=["1. 비정상 개요 : "+ov,"","2. 일시 : "+when,"","3. 기종 및 기번 : "+ac,"","4. 편명 및 구간 : "+fl+" "+rt+"(STD/STA "+hh(ks)+"/"+hh(ka)+"KST)","",
-    "5. 장소 : "+place,"","6. 승무원 : ","","7. "+pl+" : "+(pn?pn+"명":""),"","8. 비행단계 : "+(ph||"___"),"","9. 기상상태 : "+(v("wx")||K.wx||"시계비행 상태"),"","10. IRR 내역 : "+ov,"",
+    "5. 장소 : "+place,"","6. 승무원 : ","","7. "+pl+" : "+pnTxt,"","8. 비행단계 : "+(ph||"___"),"","9. 기상상태 : "+(v("wx")||K.wx||"시계비행 상태"),"","10. IRR 내역 : "+ov,"",
     "가. SKD 조치 사항","- "+fl+" "+rt+" "+ac+" On "+(ks?ks.ddmon:"")+" : "+skd];
   const K4=s=>(s||"____")+"KST";
   if(K.rl)L.push("  "+r.DEP+(kind==="rr"?" STD/RTN "+K4(hh(ks))+"/"+K4(rrt):" STD/ATD/RTN "+K4(hh(ks))+"/"+K4(atd)+"/"+K4(rrt)));
   if(d4("etd"))L.push("  "+r.DEP+" ETD "+K4(d4("etd")));
   if(d4("eta"))L.push("  "+r.ARR+" STA/ETA "+K4(hh(ka))+"/"+K4(d4("eta")));
-  const altLine=v("altflt")?"대체항공기 "+v("altflt")+" "+B(v("altrt"))+" "+(altCode||"HL____")+(altTy?" "+altTy:"")+" ETD/ETA "+K4(d4("altetd"))+"/"+K4(d4("alteta")):"";
+  const altLine=o==="dly"&&altCode&&v("altflt")?"대체항공기 "+v("altflt")+" "+B(v("altrt"))+" "+(altCode||"HL____")+(altTy?" "+altTy:"")+" ETD/ETA "+K4(d4("altetd"))+"/"+K4(d4("alteta")):"";
   if(altLine)L.push("☞ "+altLine);
-  if(ret){const b=st2(ret);L.push("☞ 복편 BX"+ret.FLT+" "+ret.DEP+"/"+ret.ARR+" : "+(b==="결항"?"결항 조치":b==="지연"?x.d+" 지연 운항 예정":b+" 운항 예정")+" (예약 승객 : "+(ret.RSV||"___")+"명)")}
+  [[ret,"복편"],[con,"연결편"]].forEach(([n,lb])=>{if(!n)return;const b=st2(n);L.push("☞ "+lb+" BX"+n.FLT+" "+n.DEP+"/"+n.ARR+" : "+(b==="결항"?"결항 조치":b==="지연"?x.d+" 지연 운항 예정":b+" 운항 예정")+" (예약승객 : "+(n.RSV||"___")+"명)")});
   if(rest.length){L.push("","<후속 SKD 조정>");grpLines(rest).forEach(s=>L.push(s));if(restPax)L.push("- 영향 예약 승객 : "+restPax+"명")}
   if(K.med){L.push("","나. 승객 인적 사항","- 성 명 : (S/N    ,         , 만   세)","- 병 력 : ","- 동반자 :   명","- 수속 시 특이사항 : ","","다. 후속 조치 사항","- 환자 하기 후 "+x.v+" 공항 인근 병원으로 이송 조치")}
   else{const rest=IRR_PX.filter(p=>p[0]!=="pxd"&&irrPxOn(p[0])).map(p=>p[0]==="pxa"?irrAnn():IRR_PXT[p[0]]);
@@ -1414,7 +1420,7 @@ function irrBuild(){const r=irrRow(IRR.sel);if(!r)return null;const f=irrF(),kin
   const sk=[K.sk,o==="tbd"?"":IRR_OUT[o]].filter(Boolean).filter((s,i,a)=>a.indexOf(s)===i).join("/");
   const S=["[일반보고 에어부산]"+(f.add?"-추가보고":""),"1. 일자 및 장소 : "+(ks?String(ks.mo).padStart(2,"0")+"/"+String(ks.d).padStart(2,"0")+"("+ks.w+")":"")+", "+place,
     "2. 운항편 : "+fl+" "+rt+" "+hh(ks)+"/"+hh(ka)+"KST HL"+r.AC_NO+"/"+(r.ICAO_CD||"")+(K.rl?", "+K.rl+" "+(rrt||"____")+"KST":""),
-    "3. 비정상 구분 : "+(sk||"___"),"4. "+(pre?"승객":"탑승객")+" : "+(pn||"___")+"명","5. 내용 : "+smTxt];
+    "3. 비정상 구분 : "+(sk||"___"),"4. "+(pre?"승객":"탑승객")+" : "+(pnTxt||"___명"),"5. 내용 : "+smTxt];
   if(altLine)S.push(altLine);
   if(sel.length){S.push(" 이후 스케줄 영향");grpLines(sel).forEach(s=>S.push(s));if(allPax)S.push("(총 예약 승객 : "+allPax+"명)")}
   S.push("","[발신전용 SMS]",v("sig")||"에어부산 운항통제실 : ");
@@ -1435,19 +1441,19 @@ function irrFormHTML(r){const f=irrF(),kind=irrKind(),K=IRR_KINDS[kind],o=irrOut
     (o==="dly"?inp("delay","지연 시간","2시간 20분"):'')+
     selF("ph","비행단계",IRR_PH.map(p=>[p,p]),f.ph||K.ph)+
     selF("wx","기상상태",["시계비행 상태","계기비행 상태","양호"].map(p=>[p,p]),f.wx||K.wx||"시계비행 상태")+
-    (kind==="bsd"||kind==="bsc"?inp("prev","선행편",pv?"BX"+pv.FLT+" "+pv.DEP+"/"+pv.ARR:"BX000 PUS/NRT"):'')+
+    (kind==="bsd"||kind==="bsc"||kind==="pmx"?inp("prev","선행편",pv?"BX"+pv.FLT+" "+pv.DEP+"/"+pv.ARR:"BX000 PUS/NRT"):'')+
     (K.rl?tm("rrtime",K.rl+" 시각 (KST)","0820"):'')+
     (K.rl&&kind!=="rr"?tm("atd","ATD (KST)",atdX?irrHM(r.ATD):"0805"):'')+
     (K.air?inp("divert",kind==="div"?"회항지":"복귀 공항 (빈칸이면 "+r.DEP+")",kind==="div"?"KIX":r.DEP):'')+
     (K.air?inp("loc","장소 (상공 위치)","PVG 공항 상공"):'')+
     tm("etd","ETD (KST, 선택)","1030")+tm("eta","ETA (KST, 선택)","1230")+
-    inp("paxn","승객 수 (빈칸이면 엑셀 예약)",r.RSV||"")+
+    inp("paxn","승객 수 (빈칸이면 엑셀 예약)",r.RSV||"")+inp("adt","ADT (선택)",r.ADT||"",' inputmode="numeric"')+inp("chd","CHD (선택)",r.CHD||"",' inputmode="numeric"')+inp("inf","INF (선택, \"포함\"으로 표시)",r.INF||"",' inputmode="numeric"')+
     (o==="dly"?'<label class="irr-fl"><span>대체항공기 (엑셀 기번)</span><select data-irrf="alt"><option value="">없음</option>'+irrHL().filter(x=>x[0]!=="HL"+r.AC_NO).map(([h,t])=>'<option value="'+esc(h)+'"'+(f.alt===h?" selected":"")+'>'+esc(h+" "+t)+'</option>').join("")+'</select></label>':'')+'</div>'+
     (o==="dly"&&f.alt?'<div class="irr-two">'+inp("altflt","대체항공기 편명 (선택)","BX000F")+inp("altrt","대체항공기 구간","ICN/FUK")+tm("altetd","대체 ETD (KST)","0900")+tm("alteta","대체 ETA (KST)","1030")+'</div>':'')+
     (K.nr?'<p class="hint">이 종류는 IRR 보고서 대상이 아니라 문자 초안만 만듭니다.</p>':K.med?'<p class="hint">응급환자 보고서는 "승객 인적 사항" 칸을 비워 둡니다. 복사한 뒤 직접 채우세요(이 화면엔 저장하지 않음).</p>':
       '<div class="irr-fl"><span>승객 조치 (정해진 순서로 한 문장이 됩니다)</span><div class="irr-px">'+IRR_PX.map(([k,l])=>'<label><input type="checkbox" data-irrf="'+k+'"'+(irrPxOn(k)?" checked":"")+'> '+esc(k==="pxa"?irrAnn():l)+'</label>').join("")+'</div></div>'+
       '<div class="irr-two">'+selF("mxs","정비 조치",IRR_MXS.map(m=>[m[0],m[1]]),f.mxs||K.mx||"none")+inp("mxt","정비 조치 직접 입력 (있으면 이 문장 사용)","관련 부품(___) 점검 및 정비 조치 예정")+'</div>')+
-    '<div class="irr-fl"><span>이후 스케줄 영향 (같은 기번 HL'+esc(r.AC_NO)+' 후속편, '+esc(r.ARR+"/"+r.DEP)+' 첫 편은 "복편"으로)</span>'+(nx.length?'<div class="irr-nx">'+nx.map(n=>{const k="nx:"+irrKey(n),on=f[k];return '<label><input type="checkbox" data-irrnx="'+esc(irrKey(n))+'"'+(on?" checked":"")+'> BX'+esc(n.FLT)+' '+esc(n.DEP+"/"+n.ARR)+' STD '+esc(irrHM(n.STD))+' · 예약 '+esc(n.RSV||"-")+'</label><select data-irrnxk="'+esc(irrKey(n))+'"'+(on?"":" disabled")+'>'+(()=>{const cur=on||irrBandOf(f.delay);return ["지연"].concat(IRR_BAND).map(b=>'<option value="'+b+'"'+(cur===b?" selected":"")+'>'+(b==="지연"?"지연 (시간 미정)":b)+'</option>').join("")})()+'</select>'}).join("")+'</div>':'<span class="hint">엑셀에 같은 기번의 후속편이 없습니다.</span>')+'</div>'+
+    '<div class="irr-fl"><span>이후 스케줄 영향 (같은 기번 HL'+esc(r.AC_NO)+' 후속편, '+esc(r.ARR+"/"+r.DEP)+' 편은 "복편", 없으면 '+esc(r.ARR)+' 출발 첫 편은 "연결편"으로)</span>'+(nx.length?'<div class="irr-nx">'+nx.map(n=>{const k="nx:"+irrKey(n),on=f[k];return '<label><input type="checkbox" data-irrnx="'+esc(irrKey(n))+'"'+(on?" checked":"")+'> BX'+esc(n.FLT)+' '+esc(n.DEP+"/"+n.ARR)+' STD '+esc(irrHM(n.STD))+' · 예약 '+esc(n.RSV||"-")+'</label><select data-irrnxk="'+esc(irrKey(n))+'"'+(on?"":" disabled")+'>'+(()=>{const cur=on||irrBandOf(f.delay);return ["지연"].concat(IRR_BAND).map(b=>'<option value="'+b+'"'+(cur===b?" selected":"")+'>'+(b==="지연"?"지연 (시간 미정)":b)+'</option>').join("")})()+'</select>'}).join("")+'</div>':'<span class="hint">엑셀에 같은 기번의 후속편이 없습니다.</span>')+'</div>'+
     '<label class="irr-fl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-irrf="add"'+(f.add?" checked":"")+' style="width:auto"><span>문자 추가보고 (제목 뒤 "-추가보고")</span></label>'+
     inp("sig","문자 서명 둘째 줄 (이 브라우저에만 저장)","에어부산 운항통제실 : 전화번호")+
     '<div><button class="btn ghost" type="button" id="irr-clear">입력 지우기</button></div></div>'}
@@ -1600,7 +1606,7 @@ function init(){
   $("#view").addEventListener("click",async e=>{
     const t=e.target.closest("button");if(!t)return;
     if(t.dataset.irrsel!=null){IRR.sel=+t.dataset.irrsel;renderIrrDraft();return}
-    if(t.dataset.irrkind){const f=irrF();f.kind=t.dataset.irrkind;["out","ph","wx","mxs","pxd","pxa","pxm","pxc","pxr","pxh","pxo"].forEach(k=>delete f[k]);irrSave();renderIrrDraft();return}
+    if(t.dataset.irrkind){const f=irrF();f.kind=t.dataset.irrkind;["out","ph","wx","mxs","pxd","pxa","pxm","pxc","pxs","pxe","pxo","pxb","pxr","pxh"].forEach(k=>delete f[k]);irrSave();renderIrrDraft();return}
     if(t.id==="irr-clear"){const sig=irrF().sig;IRR.f=sig?{sig}:{};irrSave();renderIrrDraft();return}
     if(/^irr-cp-/.test(t.id)){const g=id=>{const el=$("#"+id);return el?el.value:""};irrCopy(t.id==="irr-cp-title"?g("irr-title"):t.id==="irr-cp-body"?g("irr-rep"):t.id==="irr-cp-sms"?g("irr-smsta"):g("irr-title")+"\n\n"+g("irr-rep"));return}
     if(t.id==="snow-ex"||t.id==="snow-clr"){const v=t.id==="snow-ex"?SNOW_EX:"",ta=$("#snow-in");state.snowText=v;LS.set("snow-last",v);if(ta){ta.value=v;ta.focus()}renderSnowBody();return}
