@@ -120,7 +120,31 @@ aside.nb{position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto;ba
 .note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
 .chart{margin:18px 0 22px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}.chart img{display:block;width:100%;height:auto}.chart figcaption{font-size:13px;color:var(--soft);padding:8px 12px;background:var(--bg)}
 .cthumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cthumbs a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:var(--soft);font-size:12px;text-decoration:none}.cthumbs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.cthumbs span{display:block;padding:4px 6px}
+.sumv{max-width:860px}
+.sumv .core{font:600 clamp(21px,2.4vw,27px)/1.5 var(--sans);margin:6px 0 26px;padding:18px 22px;border-left:6px solid var(--c);background:var(--panel);border-radius:0 14px 14px 0}
+.sumv h2{font-size:15px;color:var(--soft);font-weight:600;letter-spacing:.02em;margin:26px 0 10px}
+.sumv ul{padding-left:20px;margin:0}
+.sumv li{font:17px/1.75 var(--sans);margin-bottom:10px;color:#d6dce4}
+.sumv li b{color:var(--ink)}
+.sumv .chg{font:17px/1.75 var(--sans);color:#d6dce4;margin:0}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 34px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.cgrid .chart{margin:0;cursor:pointer}
+.txbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:30px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+.sumv .note{font-size:14px;color:var(--soft)}
+body:has(dialog[open]){overflow:hidden}
+dialog#txd{width:min(1240px,96vw);height:94vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+dialog#txd::backdrop{background:rgba(0,0,0,.72)}
+.dhead{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 22px;border-bottom:1px solid var(--line);height:64px;box-sizing:border-box}
+.dhead b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhead button{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
+.dbody{height:calc(94vh - 66px);overflow:auto;padding:0 22px 40px;box-sizing:border-box}
+#txd .tools{top:0}
+#txd aside.nb{top:12px;max-height:calc(94vh - 100px);margin-top:12px}
 @media(max-width:900px){
+ .sgrid{grid-template-columns:1fr}
+ dialog#txd{width:100vw;height:100vh;border-radius:0}
+ .dbody{height:calc(100vh - 66px);padding:0 14px 40px}
  .reader{grid-template-columns:minmax(0,1fr)}
  aside.nb{position:static;max-height:52vh;order:-1}
  .tools{top:0;position:relative}
@@ -245,25 +269,46 @@ let R=null;
 function reader(pi,ii){
  const p=D.people[pi],v=p?.interviews[ii];if(!v)return home();
  const t=v.transcript||{chapters:[],segs:[],none:true},key='hl:'+v.id;
- R={p,v,t,key,hl:new Set(store.get(key,[])),hits:[],at:-1,tab:'sum'};
+ R={p,v,t,key,hl:new Set(store.get(key,[])),hits:[],at:-1,tab:'toc',drawn:false};
  V.style.setProperty('--c',col(p.name));
+ const ch=v.charts||[];
  V.innerHTML=`<p class="tiny"><a href="#home">Interviews</a> / <a href="#person-${pi}">${esc(p.name)}</a></p>
- <div class="rhead">${av(p)}<div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.title)}</h1><div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span>${esc(v.source)}<span class="sep">•</span>${esc(ko(v.date))}<span class="sep">•</span>${t.none?'전문 없음':dur(t.segs.at(-1)[0])}</div></div></div>
- <div class="reader"><section aria-label="인터뷰 전문">
+ <div class="rhead">${av(p)}<div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.title)}</h1><div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span>${esc(v.source)}<span class="sep">•</span>${esc(ko(v.date))}<span class="sep">•</span>${t.none?'전문 없음':dur(t.segs.at(-1)[0])}</div>${t.none?'':'<button class="btn ghost" id="open-tx2" style="margin-top:12px">전문 보기</button>'}</div></div>
+ <article class="sumv" aria-label="요약">
+  <p class="core">${esc(v.core)}</p>
+  <div class="sgrid"><section><h2>주요 주장</h2><ul>${v.claims.map(c=>`<li>${c.topic?`<b>${esc(c.topic)}</b> `:''}${esc(c.text)}</li>`).join('')}</ul></section>
+  <section><h2>구체적 전망</h2><ul>${v.forecasts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></section></div>
+  ${v.change?`<h2>지난번 대비 변화</h2><p class="chg">${chg(v.change)}</p>`:''}
+  ${ch.length?`<h2>차트 (${ch.length})</h2><div class="cgrid">${ch.map((c,k)=>`<figure class="chart" data-cf="${k}" tabindex="0" role="button" aria-label="전문에서 이 차트 보기: ${esc(c.cap)}"><img src="${esc(c.img)}" alt="${esc(c.cap)}" loading="lazy"><figcaption>${fmt(c.t)} · ${esc(c.cap)}</figcaption></figure>`).join('')}</div>`:''}
+  <div class="txbar">${t.none?'<span class="muted">이 인터뷰는 공개된 전문이 없어 요약만 있어요.</span>':`<button class="btn" id="open-tx">전문 보기 · ${dur(t.segs.at(-1)[0])}</button><span class="tiny">자동 자막 원문 그대로, 화자 구분 없음${R.hl.size?` · 하이라이트 ${R.hl.size}개`:''}</span>`}</div>
+  ${v.note?`<p class="note">${esc(v.note)}</p>`:''}
+ </article>
+ ${t.none?'':`<dialog id="txd" aria-label="인터뷰 전문"><div class="dhead"><b>${esc(p.name)} · ${esc(v.title)}</b><button id="txc" aria-label="전문 닫기">✕</button></div>
+ <div class="dbody" id="dbody"><div class="reader"><section aria-label="인터뷰 전문">
   <div class="tools"><input id="tq" type="search" placeholder="이 인터뷰에서 찾기" aria-label="이 인터뷰에서 찾기"><span class="n" id="tn"></span><button id="tp" aria-label="이전 결과">↑</button><button id="tx" aria-label="다음 결과">↓</button></div>
-  ${t.none?'':'<p class="tiny">문장을 누르면 하이라이트됩니다. 자동 자막 원문 그대로이며 화자 구분은 없습니다.</p>'}
+  <p class="tiny">문장을 누르면 하이라이트됩니다. 자동 자막 원문 그대로이며 화자 구분은 없습니다.</p>
   <div id="tx-body"></div></section>
-  <aside class="nb" id="side" aria-label="노트북"></aside></div>`;
- drawText();drawSide();
+  <aside class="nb" id="side" aria-label="노트북"></aside></div></div></dialog>`}`;
+ V.querySelectorAll('.sumv [data-cf]').forEach(f=>{const go=()=>openTx(()=>{const el=document.getElementById('cf-'+f.dataset.cf);el&&el.scrollIntoView({block:'center'})});f.onclick=go;f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ if(t.none)return;
+ document.getElementById('open-tx').onclick=()=>openTx();document.getElementById('open-tx2').onclick=()=>openTx();
+ document.getElementById('txc').onclick=()=>document.getElementById('txd').close();
  const q=document.getElementById('tq');
  q.oninput=()=>{R.q=q.value.trim();drawText();findHits();step(1)};
  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}};
  document.getElementById('tp').onclick=()=>step(-1);
  document.getElementById('tx').onclick=()=>step(1);
  document.getElementById('tx-body').onclick=e=>{const s=e.target.closest('.seg');if(!s)return;const i=+s.dataset.i;R.hl.has(i)?R.hl.delete(i):R.hl.add(i);s.classList.toggle('on');store.set(R.key,[...R.hl]);drawSide()};
- if(searchQ){q.value=searchQ;q.oninput();searchQ=''}
+ const db=document.getElementById('dbody');
+ db.addEventListener('scroll',()=>{const g=Math.min(1,(db.scrollTop+db.clientHeight)/db.scrollHeight),k='pg:'+R.v.id;if(g>store.get(k,0)+.01)store.set(k,+g.toFixed(3))},{passive:true});
+ if(searchQ){const sq=searchQ;searchQ='';openTx(()=>{q.value=sq;q.oninput()})}
 }
-addEventListener('scroll',()=>{if(!R||!location.hash.startsWith('#read-'))return;const b=document.getElementById('tx-body');if(!b)return;const r=b.getBoundingClientRect(),g=Math.min(1,Math.max(0,(innerHeight-r.top)/r.height)),k='pg:'+R.v.id;if(g>store.get(k,0)+.01)store.set(k,+g.toFixed(3))},{passive:true});
+function openTx(then){
+ const d=document.getElementById('txd');if(!d)return;
+ if(!R.drawn){drawText();drawSide();R.drawn=true}
+ if(!d.open)d.showModal();
+ if(then)requestAnimationFrame(then);
+}
 function hlText(s){
  if(!R.q)return esc(s);
  const re=new RegExp(R.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');let o='',l=0,m;
@@ -288,15 +333,9 @@ function step(d){
 function jump(i){const s=document.getElementById('s-'+i);if(!s)return;s.scrollIntoView({block:'center',behavior:'smooth'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1600)}
 function drawSide(){
  const v=R.v,t=R.t,el=document.getElementById('side');
- const tabs=[['sum','Summary',''],['toc','Contents',''],['hl','Highlights',R.hl.size]];
+ const tabs=[['toc','Contents',''],['hl','Highlights',R.hl.size]];
  let body='';
- if(R.tab==='sum')body=`<div class="lbl">핵심 메시지</div><p style="margin:0;font:600 17px/1.6 var(--sans)">${esc(v.core)}</p>
-  <div class="lbl">주요 주장</div><ul>${v.claims.map(c=>`<li>${c.topic?`<b>${esc(c.topic)}</b> `:''}${esc(c.text)}</li>`).join('')}</ul>
-  <div class="lbl">구체적 전망</div><ul>${v.forecasts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
-  <div class="lbl">지난번 대비 변화</div><p style="margin:0">${chg(v.change)}</p>
-  ${v.charts&&v.charts.length?`<div class="lbl">차트</div><div class="cthumbs">${v.charts.map((c,k)=>`<a href="#" data-cf="${k}"><img src="${esc(c.img)}" alt="${esc(c.cap)}" loading="lazy"><span>${fmt(c.t)} · ${esc(c.cap)}</span></a>`).join('')}</div>`:''}
-  <p class="note">${esc(v.note)}</p>`;
- else if(R.tab==='toc')body=t.chapters.length?`<div class="toc">${t.chapters.map(c=>`<a href="#" data-ch="${c.n}">${c.n}. ${esc(c.title)} <span class="tiny">${fmt(t.segs[c.seg]?.[0]||0)}</span></a>`).join('')}</div>`:`<div class="toc">${t.segs.filter((s,i)=>i%60===0).map((s,k)=>`<a href="#" data-seg="${k*60}">${fmt(s[0])} <span class="tiny">${esc(s[1].slice(0,40))}…</span></a>`).join('')}</div><p class="note">이 인터뷰는 챕터가 없어 시간 순으로 나눴습니다.</p>`;
+ if(R.tab==='toc')body=t.chapters.length?`<div class="toc">${t.chapters.map(c=>`<a href="#" data-ch="${c.n}">${c.n}. ${esc(c.title)} <span class="tiny">${fmt(t.segs[c.seg]?.[0]||0)}</span></a>`).join('')}</div>`:`<div class="toc">${t.segs.filter((s,i)=>i%60===0).map((s,k)=>`<a href="#" data-seg="${k*60}">${fmt(s[0])} <span class="tiny">${esc(s[1].slice(0,40))}…</span></a>`).join('')}</div><p class="note">이 인터뷰는 챕터가 없어 시간 순으로 나눴습니다.</p>`;
  else{const l=[...R.hl].sort((a,b)=>a-b);body=l.length?`${l.map(i=>`<div class="hli" data-seg="${i}"><div class="tiny">${fmt(t.segs[i][0])}</div><span class="q">${esc(t.segs[i][1])}</span></div>`).join('')}<button class="btn ghost" id="cp">하이라이트 복사</button><span class="tiny" id="cpm"></span><p class="note">하이라이트는 이 브라우저에만 저장됩니다.</p>`:`<p class="muted">전문에서 중요한 문장을 누르면 여기에 모입니다.</p>`}
  el.innerHTML=`<div class="tabs" role="tablist">${tabs.map(([k,l,c])=>`<button role="tab" data-tab="${k}" aria-selected="${R.tab===k}">${l}${c!==''?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>${body}`;
  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.tab;drawSide()});
@@ -310,7 +349,7 @@ function drawSide(){
 function search(q){
  const re=q.toLowerCase(),res=[];
  D.people.forEach((p,pi)=>p.interviews.forEach((v,ii)=>{
-  const hits=[];v.transcript.segs.forEach((s,i)=>{if(s[1].toLowerCase().includes(re))hits.push(i)});
+  const hits=[];(v.transcript?.segs||[]).forEach((s,i)=>{if(s[1].toLowerCase().includes(re))hits.push(i)});
   const sumHit=[v.core,...v.claims.map(c=>c.topic+' '+c.text),...v.forecasts].filter(x=>x.toLowerCase().includes(re));
   if(hits.length||sumHit.length)res.push({p,v,pi,ii,hits,sumHit});
  }));
