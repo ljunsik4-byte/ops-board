@@ -127,7 +127,14 @@ aside.nb{position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto;ba
 .sumv li{font:17px/1.75 var(--sans);margin-bottom:10px;color:#d6dce4}
 .sumv li b{color:var(--ink)}
 .sumv .chg{font:17px/1.75 var(--sans);color:#d6dce4;margin:0}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 34px}
+.sumv ul.items{list-style:none;padding:0}
+.sumv ul.items>li{padding:14px 0 16px;border-bottom:1px solid var(--line);margin:0}
+.sumv ul.items>li:last-child{border-bottom:0}
+.sumv ul.items b{display:block;font:700 17px/1.4 var(--sans);color:var(--ink);margin-bottom:4px}
+.sumv ul.items p{margin:0;font:17px/1.8 var(--sans);color:#d6dce4;max-width:68ch}
+.sumv .chart{margin:14px 0 4px;cursor:pointer;max-width:760px}
+.sumv .chart .go{color:var(--blue);white-space:nowrap;margin-left:6px}
+.sumv h2{font:700 20px/1.3 var(--sans);color:var(--ink);margin:34px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--c)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .cgrid .chart{margin:0;cursor:pointer}
 .txbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:30px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
@@ -142,7 +149,6 @@ dialog#txd::backdrop{background:rgba(0,0,0,.72)}
 #txd .tools{top:0}
 #txd aside.nb{top:12px;max-height:calc(94vh - 100px);margin-top:12px}
 @media(max-width:900px){
- .sgrid{grid-template-columns:1fr}
  dialog#txd{width:100vw;height:100vh;border-radius:0}
  .dbody{height:calc(100vh - 66px);padding:0 14px 40px}
  .reader{grid-template-columns:minmax(0,1fr)}
@@ -271,15 +277,16 @@ function reader(pi,ii){
  const t=v.transcript||{chapters:[],segs:[],none:true},key='hl:'+v.id;
  R={p,v,t,key,hl:new Set(store.get(key,[])),hits:[],at:-1,tab:'toc',drawn:false};
  V.style.setProperty('--c',col(p.name));
- const ch=v.charts||[];
+ const ch=v.charts||[],place=placeCharts(v);
+ const figs=l=>l&&l.length?l.map(k=>{const c=ch[k];return `<figure class="chart" data-cf="${k}" tabindex="0" role="button" aria-label="전문에서 이 차트 보기: ${esc(c.cap)}"><img src="${esc(c.img)}" alt="${esc(c.cap)}" loading="lazy"><figcaption>${fmt(c.t)} · ${esc(c.cap)} <span class="go">전문에서 보기 →</span></figcaption></figure>`}).join(''):'';
  V.innerHTML=`<p class="tiny"><a href="#home">Interviews</a> / <a href="#person-${pi}">${esc(p.name)}</a></p>
  <div class="rhead">${av(p)}<div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.title)}</h1><div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span>${esc(v.source)}<span class="sep">•</span>${esc(ko(v.date))}<span class="sep">•</span>${t.none?'전문 없음':dur(t.segs.at(-1)[0])}</div>${t.none?'':'<button class="btn ghost" id="open-tx2" style="margin-top:12px">전문 보기</button>'}</div></div>
  <article class="sumv" aria-label="요약">
   <p class="core">${esc(v.core)}</p>
-  <div class="sgrid"><section><h2>주요 주장</h2><ul>${v.claims.map(c=>`<li>${c.topic?`<b>${esc(c.topic)}</b> `:''}${esc(c.text)}</li>`).join('')}</ul></section>
-  <section><h2>구체적 전망</h2><ul>${v.forecasts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></section></div>
+  <h2>주요 주장</h2><ul class="items">${v.claims.map((c,i)=>`<li>${c.topic?`<b>${esc(c.topic)}</b>`:''}<p>${esc(c.text)}</p>${figs(place.c[i])}</li>`).join('')}</ul>
+  <h2>구체적 전망</h2><ul class="items">${v.forecasts.map((f,i)=>`<li><p>${esc(f)}</p>${figs(place.f[i])}</li>`).join('')}</ul>
   ${v.change?`<h2>지난번 대비 변화</h2><p class="chg">${chg(v.change)}</p>`:''}
-  ${ch.length?`<h2>차트 (${ch.length})</h2><div class="cgrid">${ch.map((c,k)=>`<figure class="chart" data-cf="${k}" tabindex="0" role="button" aria-label="전문에서 이 차트 보기: ${esc(c.cap)}"><img src="${esc(c.img)}" alt="${esc(c.cap)}" loading="lazy"><figcaption>${fmt(c.t)} · ${esc(c.cap)}</figcaption></figure>`).join('')}</div>`:''}
+  ${place.rest.length?`<h2>차트</h2>${figs(place.rest)}`:''}
   <div class="txbar">${t.none?'<span class="muted">이 인터뷰는 공개된 전문이 없어 요약만 있어요.</span>':`<button class="btn" id="open-tx">전문 보기 · ${dur(t.segs.at(-1)[0])}</button><span class="tiny">자동 자막 원문 그대로, 화자 구분 없음${R.hl.size?` · 하이라이트 ${R.hl.size}개`:''}</span>`}</div>
   ${v.note?`<p class="note">${esc(v.note)}</p>`:''}
  </article>
@@ -302,6 +309,19 @@ function reader(pi,ii){
  const db=document.getElementById('dbody');
  db.addEventListener('scroll',()=>{const g=Math.min(1,(db.scrollTop+db.clientHeight)/db.scrollHeight),k='pg:'+R.v.id;if(g>store.get(k,0)+.01)store.set(k,+g.toFixed(3))},{passive:true});
  if(searchQ){const sq=searchQ;searchQ='';openTx(()=>{q.value=sq;q.oninput()})}
+}
+function placeCharts(v){
+ // each chart goes under the claim/forecast it belongs to: explicit "at" (claim topic or 전망N), else caption head matched to a claim topic
+ const P={c:v.claims.map(()=>[]),f:v.forecasts.map(()=>[]),rest:[]},sq=x=>(x||'').replace(/\s+/g,'').toLowerCase();
+ (v.charts||[]).forEach((c,k)=>{
+  let m;
+  if(c.at&&(m=c.at.match(/^전망\s*(\d+)$/))&&P.f[m[1]-1])return P.f[m[1]-1].push(k);
+  let i=c.at?v.claims.findIndex(x=>sq(x.topic)===sq(c.at)):-1;
+  if(i<0){const head=sq(c.cap.split(':')[0]);i=v.claims.findIndex(x=>x.topic&&(head.includes(sq(x.topic))||sq(x.topic).includes(head)))}
+  if(i<0){const w=(c.cap.split(/[\s:(]/)[0]||'');i=w.length>1?v.claims.findIndex(x=>x.topic&&x.topic.includes(w)):-1}
+  i>=0?P.c[i].push(k):P.rest.push(k);
+ });
+ return P;
 }
 function openTx(then){
  const d=document.getElementById('txd');if(!d)return;
