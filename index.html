@@ -1294,7 +1294,7 @@ function renderSysBody(){const q=state.q.sys||"",v=state.sysView;
   $("#body").innerHTML=table("sys",a,q?"검색어에 맞는 시스템 메일이 없습니다.":"등록된 시스템 메일이 없습니다. 'System 등록'으로 추가하세요.")}
 /* 2026-12-19 사용자 요청: Abnormal "보고서 초안". 그날 IFOCS 스케줄 엑셀(.xlsx)을 올리면 이 브라우저 안에서만 읽고(서버·저장소에 올리지 않음, 새로고침하면 사라짐),
    편 + 비정상 종류만 고르면 FLT IRR REPORT 초안과 문자 보고 초안("[일반보고 에어부산]")이 같이 나온다. 원인·RAMP RETURN 시각·지연 시간·대체항공기(엑셀 기번)·후속편(같은 기번)은 선택 입력.
-   시간은 엑셀의 UTC(DDHHMM)를 모두 KST로. 승무원 칸은 비워 둠. 입력값만 이 브라우저에 남음(irr-draft). 문자 서명의 전화번호는 공개 저장소에 넣지 않고 사용자가 한 번 입력(sig). */
+   시간: 엑셀은 기본 KST 그대로(UTC 파일이면 "엑셀 시간 기준" UTC 선택). 승무원 칸은 비워 둠. 입력값만 이 브라우저에 남음(irr-draft). 문자 서명의 전화번호는 공개 저장소에 넣지 않고 사용자가 한 번 입력(sig). */
 /* 2026-12-19 보강: 사용자 과거 보고서 예시에서 정리한 종류·문장 틀(사례 원문은 넣지 않음). 개요 = ld(상황) + ", " + 결과(지연/결항/계획 수립).
    ph=기본 비행단계, o=기본 결과, rl=RTN 시각 이름(문자 2번에 붙음), sk=문자 "비정상 구분" 앞말, de=지연 앞말, ce=결항 문구, mx=정비 조치 기본 문장 */
 const IRR_MXD="해당 항공기 세부 점검 및 정비 조치 예정",IRR_CE="정비에 장시간 소요 예상되어 결항";
@@ -1355,7 +1355,9 @@ function irrYM(){if(IRR.ym)return IRR.ym;return new Date(Date.now()+9*3600e3).to
 function irrT(s){const m=/^(\d{2})(\d{2})(\d{2})(?:\/(\d{2})(\d{2}))?/.exec(String(s||"").trim());if(!m)return null;
   const [y,mo]=irrYM().split("-").map(Number),today=new Date(Date.now()+9*3600e3).getUTCDate();let dd=+m[1],month=mo-1;
   if(!IRR.ym){if(dd-today>15)month--;else if(today-dd>15)month++}
-  const a=Date.UTC(y,month,dd,+m[2],+m[3]);let b=null;if(m[4]){b=Date.UTC(y,month,dd,+m[4],+m[5]);if(b<a-6*3600e3)b+=864e5}return {a,b}}
+  const off=irrTZ()==="KST"?9*3600e3:0;/* 엑셀 시간 기준: KST(기본, 그대로) 또는 UTC */
+  const a=Date.UTC(y,month,dd,+m[2],+m[3])-off;let b=null;if(m[4]){b=Date.UTC(y,month,dd,+m[4],+m[5])-off;if(b<a-6*3600e3)b+=864e5}return {a,b}}
+function irrTZ(){if(!IRR.tz)IRR.tz=LS.get("irr-tz","KST")==="UTC"?"UTC":"KST";return IRR.tz}
 function irrK(ms){if(ms==null)return null;const d=new Date(ms+9*3600e3),p=n=>String(n).padStart(2,"0");
   return {y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),w:WDAY[d.getUTCDay()],hm:p(d.getUTCHours())+":"+p(d.getUTCMinutes()),ddmon:p(d.getUTCDate())+MON[d.getUTCMonth()],dmy:p(d.getUTCDate())+MON[d.getUTCMonth()]+String(d.getUTCFullYear()).slice(2)}}
 function irrHM(s,second){const t=irrT(s);if(!t)return "";const k=irrK(second&&t.b!=null?t.b:t.a);return k?k.hm:""}
@@ -1469,6 +1471,7 @@ function renderIrrDraft(){
   $("#body").innerHTML='<div class="irr">'+
     '<div class="irr-up"><label class="btn ghost" style="cursor:pointer">스케줄 엑셀 올리기<input type="file" id="irr-file" accept=".xlsx" hidden></label>'+
       '<span class="hint">'+(IRR.err?'<b style="color:#c0392b">'+esc(IRR.err)+'</b>':IRR.rows?esc(IRR.file)+' · '+IRR.rows.length+'편':'IFOCS 스케줄 조회 엑셀(.xlsx)')+'</span>'+
+      '<label class="hint">엑셀 시간 기준 <select id="irr-tz" style="width:auto">'+["KST","UTC"].map(z=>'<option'+(irrTZ()===z?" selected":"")+'>'+z+'</option>').join("")+'</select></label>'+
       (IRR.rows?'<label class="hint">기준 월 <input type="month" id="irr-ym" value="'+esc(irrYM())+'" style="width:auto"></label>':'')+'</div>'+
     (IRR.rows?'<input id="irr-q" placeholder="편명, 구간, 기번 검색 (예: 501, FUK, HL8396)" value="'+esc(IRR.q)+'" aria-label="편 검색"><div id="irr-list">'+irrListHTML()+'</div>':'')+
     (r?'<div class="irr-grid">'+irrFormHTML(r)+'<div id="irr-outw">'+irrOutHTML()+'</div></div>':(IRR.rows?'<p class="hint">위 목록에서 편을 고르면 초안이 나옵니다.</p>':''))+'</div>'}
@@ -1597,6 +1600,7 @@ function init(){
     if(e.target.dataset&&e.target.dataset.irrnx!=null){const f=irrF(),k="nx:"+e.target.dataset.irrnx,sel=[...document.querySelectorAll("[data-irrnxk]")].find(x=>x.dataset.irrnxk===e.target.dataset.irrnx);f[k]=e.target.checked?(sel&&sel.value||"지연"):"";if(sel)sel.disabled=!e.target.checked;irrSave();irrUpdateOut();return}
     if(e.target.dataset&&e.target.dataset.irrnxk!=null){const f=irrF(),k="nx:"+e.target.dataset.irrnxk;if(f[k]){f[k]=e.target.value;irrSave();irrUpdateOut()}return}
     if(e.target.id==="irr-ym"){IRR.ym=e.target.value;renderIrrDraft();return}
+    if(e.target.id==="irr-tz"){IRR.tz=e.target.value;LS.set("irr-tz",IRR.tz);renderIrrDraft();return}
     if(e.target.id==="irr-file"){const fl=e.target.files&&e.target.files[0];if(!fl)return;IRR.err="";fl.arrayBuffer().then(xlsxRows).then(rows=>{IRR.rows=irrParse(rows);IRR.file=fl.name;IRR.sel=null;IRR.q=""}).catch(er=>{IRR.err="읽지 못했습니다: "+er.message}).finally(()=>renderIrrDraft());return}
     if(e.target.id==="impfile"){const f=e.target.files&&e.target.files[0];if(!f)return;const m=$("#impmsg");m.textContent="읽는 중…";
       f.text().then(t=>{const d=JSON.parse(t);return importEntries(Array.isArray(d)?d:d.entries)}).then(n=>{m.textContent=n?n+"건을 등록했습니다.":"새로 등록할 항목이 없습니다."}).catch(()=>{m.textContent="파일을 읽지 못했습니다. 정리해 드린 JSON 파일인지 확인해 주세요."});e.target.value="";return}
