@@ -127,7 +127,7 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .wrow .rn{all:unset;cursor:pointer;font-weight:600;font-size:14px;color:var(--red);display:grid;gap:4px}
 .wrow .rn small{color:var(--muted);font-weight:400;font-size:12px}
 .wrow .rn:hover{text-decoration:underline}
-.witems{display:grid;gap:6px}.altsep{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-size:11.5px;color:var(--muted)}
+.witems{display:grid;gap:6px}.altsep{border-top:1px solid var(--line);margin:2px 0}
 .witem{display:flex;gap:8px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
 .witem .wt{font-weight:500}
 .conv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted)}
@@ -912,12 +912,12 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
   const A={},F={},ALT={};/* 2026-12-19: 교체공항이 여러 노선의 교체공항이면(예: MFM = CAN·HKG) 그 도착 공항 칸마다 표시 */on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)){ALT[x]=ALT[x]||[];if(!ALT[x].includes(r.arr))ALT[x].push(r.arr)}}));
   /* 공항이 여러 개면 기점(국내 공항)이 아닌 공항 칸마다 하나씩 표시. 노선 교체공항은 도착 공항 칸으로. 국내 공항만 있으면 그 칸들. 같은 칸 안에서는 중복 없음 */
   const BS=new Set(BASES),seen=new Set();
-  items.forEach(e=>{const key=e.type+"|"+(e.title||"")+"|"+(e.no||"");if(seen.has(key))return;seen.add(key);
+  items.forEach(e=>{const key=e.type+"|"+(e.title||"")+"|"+(e.no||"")+"|"+(e.apts||[]).map(toICAO).sort().join(",");/* 2026-12-19 전수 검사로 발견: 제목·번호가 같아도 공항이 다르면 별개 항목 */if(seen.has(key))return;seen.add(key);
     const ap=[...new Set((e.apts||[]).filter(Boolean).map(toICAO))];if(!ap.length){(F.ALL=F.ALL||[]).push(e);return}
     const offOnly=ap.filter(c=>!isFir(c)&&!onA.has(c)&&!ALT[c]&&offA.has(c))/* 2026-12-19: 꺼진 노선 공항이라도 사용 중 노선의 교체공항이면 숨기지 않음 */,air=ap.filter(c=>!isFir(c)&&!offOnly.includes(c)),fir=ap.filter(isFir);
     if(offOnly.length&&air.every(c=>BS.has(c))&&!fir.length)return;
     if(air.length){const box={};air.forEach(c=>{const bs=(onA.has(c)&&!BS.has(c))?[c]:ALT[c]?ALT[c]:!BS.has(c)?[c]:[];bs.forEach(b=>{if(!(b in box))box[b]="";if(b!==c)box[b]=c})});
-      if(!Object.keys(box).length)air.forEach(c=>{box[c]=""});
+      if(!Object.keys(box).length||air.every(c=>BS.has(c)))air.forEach(c=>{box[c]=""});/* 2026-12-19 전수 검사로 발견: 국내 공항(GMP 등)만 적힌 항목은 그 공항이 어떤 노선의 교체공항이어도 국내 공항 칸에도 표시 */
       Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
   const nseen=new Set();nightItems().forEach(x=>{const k=x.box+"|"+x.e.id;if(nseen.has(k))return;nseen.add(k);(A[x.box]=A[x.box]||[]).push(x.e)});
@@ -1233,7 +1233,7 @@ function renderHome(){
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
   const aptN=W.apts.length,firN=W.firs.length;
-  const grp=(head,sub,attr,arr,code)=>'<div class="wrow"><button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button><div class="witems">'+(arr.length?arr.map((e,i)=>(code&&(e._via||e.type==="altn")&&(i===0||!(arr[i-1]._via||arr[i-1].type==="altn"))?'<div class="altsep">교체공항 관련</div>':'')+item(e,code)).join(""):'<span class="hint">주의할 항목 없음</span>')+'</div></div>';
+  const grp=(head,sub,attr,arr,code)=>'<div class="wrow"><button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button><div class="witems">'+(arr.length?arr.map((e,i)=>(code&&(e._via||e.type==="altn")&&(i===0||!(arr[i-1]._via||arr[i-1].type==="altn"))?'<div class="altsep" title="이 선 아래는 교체공항 관련 항목"></div>':'')+item(e,code)).join(""):'<span class="hint">주의할 항목 없음</span>')+'</div></div>';
   const inA=W.apts.filter(g=>!g.outside),outA=W.apts.filter(g=>g.outside),ag=g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'"'+(g.outside?' style="color:var(--fg)"':''),g.items,g.code);
   const watch=nightNote()+(aptN?'<div class="sec-h">공항 <small>'+inA.length+'</small></div><div class="watch">'+inA.map(ag).join("")+'</div>'+
       (outA.length?'<details class="ended"><summary>노선 외 공항 '+outA.length+'곳 (Settings 노선에 없는 공항)</summary><div class="watch">'+outA.map(ag).join("")+'</div></details>':''):'')+
