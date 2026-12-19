@@ -279,6 +279,7 @@ mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
 .help{display:grid;gap:12px;max-width:72ch;font-size:14px;color:var(--muted)}
 .help h3{color:var(--fg);font-size:15px;margin:8px 0 0}
 .foot{font-size:12px;color:var(--faint)}
+.irr-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.irr-nx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px}.irr-nx label{display:flex;gap:6px;align-items:center}.irr-nx input{width:auto}.irr-out textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.6}.irr-out #irr-title{font-weight:600;text-align:center}.irr-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.irr{display:grid;gap:12px}.irr input:not([type=checkbox]):not([type=file]),.irr select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);box-sizing:border-box}.irr input:focus,.irr select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.irr .irr-fl .irr-nx input[type=checkbox]{width:auto;flex:none;margin:0}.irr-nx label{justify-content:flex-start}.irr .irr-fl select{width:100%}.irr .irr-nx select{width:auto;padding:3px 6px}.irr-up{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.irr-rows{display:grid;gap:2px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--panel)}.irr-row{display:grid;grid-template-columns:64px 84px minmax(0,1.4fr) minmax(0,1.3fr) 84px 84px 70px;gap:8px;text-align:left;background:none;border:0;padding:6px 8px;border-radius:8px;font:inherit;font-size:13px;color:var(--fg);cursor:pointer;align-items:baseline}.irr-row:hover{background:var(--sub)}.irr-row.on{background:var(--sub);box-shadow:inset 3px 0 0 var(--accent)}.irr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.irr-form{display:grid;gap:10px}.irr-fl{display:grid;gap:4px;font-size:13px}.irr-fl>span{color:var(--muted);font-size:12.5px}.irr-fl input,.irr-fl textarea,#irr-q{width:100%;box-sizing:border-box}.irr-out{display:grid;gap:10px;position:sticky;top:12px}.irr-title{font-weight:600;text-decoration:underline;text-align:center;font-size:14px}.irr-out pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0;font-family:inherit;font-size:13.5px;line-height:1.65}.irr-nx{font-size:12.5px}@media (max-width:900px){.irr-grid{grid-template-columns:minmax(0,1fr)}.irr-out{position:static}.irr-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .snow-in{display:grid;gap:8px}
 .snow-in textarea{min-height:160px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55}
 .snow-in .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -804,7 +805,7 @@ const DEFAULT_ROUTES=normRoutes([
  ["PUS/CEB","RKPK","RPVM","RJJJ RCAA RPHI","RPSP"],["PUS/GUM","RKPK","PGUM","RJJJ KZAK"],["PUS/DPS","RKPK","WADD","RJJJ RCAA RPHI WAAF"]
 ].map(([name,dep,arr,f,a])=>({name,dep,arr,firs:f.split(" "),altns:a?a.split(" "):[]})));
 
-const state={menu:"plan",sysView:"all",planView:"airac",irregView:"all",todoView:"open",cycle:null,
+const state={menu:"plan",sysView:"all",planView:"airac",irregView:"draft",todoView:"open",cycle:null,
   q:{irreg:"",plan:"",todo:""},route:null,st:"all",cats:new Set(CATS),imp:new Set(),chk:false,cmt:false,ref:null,tab:{},
   form:null,editRoutes:false};
 let COMMENTS={},ENTRIES=[],ROUTES=DEFAULT_ROUTES;
@@ -1149,7 +1150,7 @@ function renderSide(){
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",c.irrOpen,false)+
+    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false)+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot"><a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a><div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
@@ -1186,8 +1187,8 @@ function renderShell(){
     h='<div class="head"><div><h1>System</h1><p>시스템 관련 메일을 모아 둡니다. JPP(JetPlanner Pro), FB(Flight Brief)로 나눠 보고, 이벤트가 있을 때 검색해서 찾습니다. 줄을 더블 클릭하면 크게 봅니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("RoutePlot, 써클, Enroute Extras…")+addBtn("System 등록")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
   }else if(m==="irreg"){
-    const lbl=state.irregView==="guide"?"대응 절차 등록":"기록 등록";
-    h='<div class="head"><div><h1>Abnormal</h1><p>비정상 운항 기록과 상황별 대응 절차를 관리합니다. 줄을 더블 클릭하면 내용을 크게 봅니다.</p></div></div><div id="formslot"></div>'+
+    const lbl="대응 절차 등록";
+    h='<div class="head"><div><h1>Abnormal</h1><p>그날 스케줄 엑셀로 비정상 보고서·문자 초안을 만들고, 상황별 대응 절차를 관리합니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항, 회항, 태풍, 대응 절차…")+addBtn(lbl)+'</div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
   }else if(m==="memo"){
     h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div>'+
@@ -1206,7 +1207,7 @@ function renderSeg(){
   if(m==="plan"||m==="snow")s.innerHTML='<div class="seg" role="group">'+[["notam","NOTAM",entries("notam").length],["notice","공지사항",entries("notice").length],["altn","교체공항",entries("altn").length]].map(([v,l,n])=>'<button '+(m==="plan"?'data-seg="planView" data-v="'+v+'" aria-pressed="'+(state.planView===v)+'"':'data-plan="'+v+'" aria-pressed="false"')+'>'+l+'<span class="n">'+n+'</span></button>').join("")+'<button data-menu="snow" aria-pressed="'+(m==="snow")+'">SNOWTAM</button></div>';
   if(m==="aip")s.innerHTML='<div class="seg cycles" role="group">'+Object.keys(CYCLES).sort().reverse().map(c=>'<button data-cy="'+c+'" aria-pressed="'+(!airacAll()&&state.cycle===c)+'" title="EFF '+CYCLES[c].eff+'">'+c+'<span class="n">'+cycleStats(c).n+'</span></button>').join("")+'</div>';
   if(m==="sys"){const a=entries("sys");s.innerHTML=seg("sysView",[["all","전체",a.length]].concat(SYS_CATS.map(([k])=>[k,k,a.filter(e=>e.no===k).length])))}
-  if(m==="irreg"){s.innerHTML=seg("irregView",[["all","운항 기록",entries("irreg").length],["guide","대응 절차",entries("guide").length]])}
+  if(m==="irreg"){if(state.irregView==="all")state.irregView="draft";s.innerHTML=seg("irregView",[["draft","보고서·문자 초안"],["guide","대응 절차",entries("guide").length]])}
 }
 function aipFilters(){
   const allOn=state.cats.size===CATS.length;
@@ -1291,12 +1292,137 @@ function renderSysBody(){const q=state.q.sys||"",v=state.sysView;
   let a=entries("sys").filter(e=>eMatch(e,q));if(v!=="all"&&!q)a=a.filter(e=>e.no===v);a.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
   $("#stats").innerHTML=(q?"<span>검색 결과 <b>"+a.length+"</b>건 (JPP·FB 모두)</span>":"<span>표시 <b>"+a.length+"</b>건</span>")+'<span class="hint">'+SYS_CATS.map(c=>c[0]+" = "+c[1]).join(" · ")+'</span>';
   $("#body").innerHTML=table("sys",a,q?"검색어에 맞는 시스템 메일이 없습니다.":"등록된 시스템 메일이 없습니다. 'System 등록'으로 추가하세요.")}
+/* 2026-12-19 사용자 요청: Abnormal "보고서 초안". 그날 IFOCS 스케줄 엑셀(.xlsx)을 올리면 이 브라우저 안에서만 읽고(서버·저장소에 올리지 않음, 새로고침하면 사라짐),
+   편 + 비정상 종류만 고르면 FLT IRR REPORT 초안과 문자 보고 초안("[일반보고 에어부산]")이 같이 나온다. 원인·RAMP RETURN 시각·지연 시간·대체항공기(엑셀 기번)·후속편(같은 기번)은 선택 입력.
+   시간은 엑셀의 UTC(DDHHMM)를 모두 KST로. 승무원 칸은 비워 둠. 입력값만 이 브라우저에 남음(irr-draft). 문자 서명의 전화번호는 공개 저장소에 넣지 않고 사용자가 한 번 입력(sig). */
+const IRR_KINDS={
+  rr:{l:"RAMP RETURN",t:"항공기 결함 지연",ph:"P/B 후",sk:"RAMP RETURN/지연",
+    ov:x=>"P/B 후 "+x.c+" 으로 RAMP RTN 실시, 항공기 점검에 장시간 소요 예상되어 "+(x.alt?"대체항공기 "+x.alt+" 로 변경, ":"")+"총 "+x.d+" 지연 운항 예정",
+    sm:x=>"상기편 PUSH BACK 후 "+x.c+" 으로 RAMP RETURN 하였으며, "+(x.alt?"대체항공기 "+x.alt+" 지원하여, ":"점검 후 ")+"약 "+x.d+" 지연 운항 예정",
+    pax:x=>x.alt?"승객 하기 및 대체항공기로 지연 안내":"승객 지연 안내",mx:"해당 항공기 세부 점검 및 정비 조치 예정"},
+  mx:{l:"결함 지연",t:"항공기 결함 지연",ph:"P/B 전",sk:"지연",
+    ov:x=>x.c+" 으로 정비 조치에 시간 소요되어 "+(x.alt?"대체항공기 "+x.alt+" 로 변경, ":"")+"총 "+x.d+" 지연 운항 예정",
+    sm:x=>x.c+" 으로 "+(x.alt?"대체항공기 "+x.alt+" 로 변경 및 ":"정비 조치 후 ")+"약 "+x.d+" 지연 운항 예정",
+    pax:x=>"승객 지연 안내",mx:"해당 항공기 정비 조치 예정"},
+  div:{l:"회항",t:"회항",ph:"순항 중",sk:"회항",
+    ov:x=>x.c+" 으로 "+x.v+" 공항으로 회항, 이후 운항 계획 수립 예정",
+    sm:x=>x.c+" 으로 "+x.v+" 공항으로 회항하였으며, 이후 운항 계획 수립 예정",
+    pax:x=>"승객 회항 안내 및 후속 조치 예정",mx:"회항지 항공기 점검 예정"},
+  cnl:{l:"결항",t:"결항",ph:"P/B 전",sk:"결항",
+    ov:x=>x.c+" 으로 결항 조치",sm:x=>x.c+" 으로 결항 조치",
+    pax:x=>"승객 결항 안내 및 후속 정기편·OAL 재예약 안내",mx:""},
+  wx:{l:"기상 지연",t:"기상 지연",ph:"P/B 전",sk:"지연",wx:"계기비행 상태",
+    ov:x=>x.c+" 으로 약 "+x.d+" 지연 운항 예정",sm:x=>x.c+" 으로 약 "+x.d+" 지연 운항 예정",
+    pax:x=>"승객 지연 안내",mx:""},
+  pax:{l:"승객 하기",t:"승객 하기 지연",ph:"P/B 전",sk:"승객 하기/지연",
+    ov:x=>x.c+" 으로 승객 하기 조치, 약 "+x.d+" 지연 운항 예정",sm:x=>x.c+" 으로 승객 하기 조치, 약 "+x.d+" 지연 운항 예정",
+    pax:x=>"승객 지연 안내",mx:""},
+  etc:{l:"기타",t:"비정상",ph:"",sk:"",ov:x=>x.c,sm:x=>x.c,pax:x=>"",mx:""}};
+const AC_TYPE={A21N:"A321neo",A321:"A321-200",A20N:"A320neo",A320:"A320-200",A319:"A319-100",A332:"A330-200",A333:"A330-300"};
+const WDAY="일월화수목금토",MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+let IRR={rows:null,file:"",err:"",sel:null,q:"",ym:"",f:null};
+function irrF(){if(!IRR.f){IRR.f=LS.get("irr-draft",{})||{}}return IRR.f}
+function irrSave(){LS.set("irr-draft",IRR.f||{})}
+async function xlsxRows(buf){const u8=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("엑셀(.xlsx) 파일이 아닙니다");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[td.decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
+  const get=async name=>{const f=files[name];if(!f)return null;const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u8.subarray(s,s+f.cs);
+    if(f.m===0)return td.decode(d);if(f.m!==8)throw new Error("지원하지 않는 압축 방식");
+    if(typeof DecompressionStream==="undefined")throw new Error("이 브라우저는 압축된 엑셀을 못 읽습니다(Chrome·Edge 최신 버전 필요)");
+    return td.decode(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())};
+  const X=s=>new DOMParser().parseFromString(s,"application/xml"),tx=el=>[...el.getElementsByTagName("t")].map(t=>t.textContent).join("");
+  const ssx=await get("xl/sharedStrings.xml"),ss=ssx?[...X(ssx).getElementsByTagName("si")].map(tx):[];
+  const sheets=Object.keys(files).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.replace(/\D/g,""))-parseInt(b.replace(/\D/g,"")));
+  if(!sheets.length)throw new Error("시트를 찾지 못했습니다");
+  const doc=X(await get(sheets[0])),out=[];
+  [...doc.getElementsByTagName("row")].forEach(r=>{const row=[];[...r.getElementsByTagName("c")].forEach(c=>{const ref=(c.getAttribute("r")||"").replace(/\d+/g,"");let col=0;for(const ch of ref)col=col*26+ch.charCodeAt(0)-64;col=col?col-1:row.length;
+    const t=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];row[col]=t==="s"?(ss[+(v&&v.textContent)]||""):t==="inlineStr"?tx(c):v?v.textContent:""});out.push(row)});
+  return out}
+function irrParse(rows){const hi=rows.findIndex(r=>r&&r.includes("FLT")&&r.includes("DEP"));if(hi<0)throw new Error("FLT·DEP 열이 있는 IFOCS 스케줄 엑셀이 아닙니다");
+  const h=rows[hi].map(x=>String(x||"").trim());return rows.slice(hi+1).filter(r=>r&&r.some(x=>x!==undefined&&x!=="")).map(r=>{const o={};h.forEach((k,i)=>{if(k)o[k]=r[i]==null?"":String(r[i]).trim()});return o}).filter(o=>o.FLT)}
+function irrYM(){if(IRR.ym)return IRR.ym;return new Date(Date.now()+9*3600e3).toISOString().slice(0,7)}
+/* UTC "DDHHMM" 또는 "DDHHMM/HHMM"(뒤는 변경·두 번째 시각). 월·연도는 기준 월, 자동이면 오늘과 15일 넘게 벌어질 때 앞뒤 달 */
+function irrT(s){const m=/^(\d{2})(\d{2})(\d{2})(?:\/(\d{2})(\d{2}))?/.exec(String(s||"").trim());if(!m)return null;
+  const [y,mo]=irrYM().split("-").map(Number),today=new Date(Date.now()+9*3600e3).getUTCDate();let dd=+m[1],month=mo-1;
+  if(!IRR.ym){if(dd-today>15)month--;else if(today-dd>15)month++}
+  const a=Date.UTC(y,month,dd,+m[2],+m[3]);let b=null;if(m[4]){b=Date.UTC(y,month,dd,+m[4],+m[5]);if(b<a-6*3600e3)b+=864e5}return {a,b}}
+function irrK(ms){if(ms==null)return null;const d=new Date(ms+9*3600e3),p=n=>String(n).padStart(2,"0");
+  return {y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),w:WDAY[d.getUTCDay()],hm:p(d.getUTCHours())+":"+p(d.getUTCMinutes()),ddmon:p(d.getUTCDate())+MON[d.getUTCMonth()],dmy:p(d.getUTCDate())+MON[d.getUTCMonth()]+String(d.getUTCFullYear()).slice(2)}}
+function irrHM(s,second){const t=irrT(s);if(!t)return "";const k=irrK(second&&t.b!=null?t.b:t.a);return k?k.hm:""}
+function irrMs(r){const t=irrT(r&&r.STD);return t?t.a:0}
+function irrRow(i){return IRR.rows&&i!=null&&IRR.rows[i]||null}
+function irrAc(r){return (AC_TYPE[r.ICAO_CD]||r.ICAO_CD||"")+"/HL"+(r.AC_NO||"")}
+function irrKey(r){return r.FLT+"|"+r.DEP+"|"+r.STD}
+function irrNext(r){if(!IRR.rows||!r.AC_NO)return [];const t0=irrMs(r);return IRR.rows.filter(x=>x!==r&&x.AC_NO===r.AC_NO&&irrMs(x)>t0).sort((a,b)=>irrMs(a)-irrMs(b))}
+function irrHL(){if(!IRR.rows)return [];const m={};IRR.rows.forEach(r=>{if(r.AC_NO&&!m[r.AC_NO])m[r.AC_NO]=r.ICAO_CD||""});return Object.keys(m).sort().map(k=>["HL"+k,m[k]])}
+const B=s=>String(s||"").trim()||"___";
+/* 같은 입력으로 보고서와 문자를 같이 만든다 */
+function irrBuild(){const r=irrRow(IRR.sel);if(!r)return null;const f=irrF(),kind=IRR_KINDS[f.kind]?f.kind:"rr",K=IRR_KINDS[kind],v=k=>String(f[k]||"").trim();
+  const st=irrT(r.STD),sa=irrT(r.STA),ks=st&&irrK(st.a),ka=sa&&irrK(sa.a),fl="BX"+r.FLT,rt=r.DEP+"/"+r.ARR,ac=irrAc(r),hh=k=>k?k.hm.replace(":",""):"";
+  const altCode=v("alt"),altT=altCode?(irrHL().find(x=>x[0]===altCode)||[altCode,""])[1]:"",alt=altCode?(AC_TYPE[altT]||altT?(AC_TYPE[altT]||altT)+"("+altCode+")":altCode):"";
+  const x={c:B(v("cause")),d:B(v("delay")),v:B(v("divert")),alt};
+  const rrt=v("rrtime").replace(/\D/g,"").slice(0,4),atd=irrT(r.ATD),when=kind==="rr"&&rrt?(ks?ks.y+"년 "+ks.mo+"월 "+ks.d+"일 ":"")+rrt.slice(0,2)+":"+rrt.slice(2)+" KST 경":(()=>{const k=irrK((atd||st||{}).a);return k?k.y+"년 "+k.mo+"월 "+k.d+"일 "+k.hm+" KST 경":"___"})();
+  const place=kind==="div"&&v("divert")?v("divert")+" 공항":r.DEP+" 공항";
+  /* 후속편: 체크한 편만, 편마다 지연/결항 */
+  const nx=irrNext(r),sel=nx.filter(n=>f["nx:"+irrKey(n)]),grp={};sel.forEach(n=>{const k=f["nx:"+irrKey(n)]==="결항"?"결항":"지연";(grp[k]=grp[k]||[]).push(n)});
+  const fol=Object.keys(grp).map(k=>k+" "+grp[k].length+"편 ("+grp[k].map(n=>"BX"+n.FLT+" "+n.DEP+"/"+n.ARR).join(", ")+")");
+  const folPax=sel.reduce((s,n)=>s+(+n.RSV||0),0);
+  const ov=K.ov(x),T=fl+"/"+(ks?ks.dmy:"")+"  "+rt+" - "+K.t;
+  const L=["1. 비정상 개요 : "+ov,"","2. 일시 : "+when,"","3. 기종 및 기번 : "+ac,"","4. 편명 및 구간 : "+fl+" "+rt+"(STD/STA "+(ks?ks.hm:"")+"/"+(ka?ka.hm:"")+" KST)","",
+    "5. 장소 : "+place,"","6. 승무원 : ","","7. 예약승객 : "+(r.RSV?r.RSV+"명":""),"","8. 비행단계 : "+(K.ph||"___"),"","9. 기상상태 : "+(K.wx||"시계비행 상태"),"","10. IRR 내역 : "+ov,"",
+    "가. SKD 조치 사항","- "+fl+" "+rt+" "+ac+" On "+(ks?ks.ddmon:"")+" : "+(kind==="cnl"?"결항":kind==="div"?"회항 후 운항 계획 수립 예정":(alt?"대체항공기 "+alt+" 지원하여 ":"")+x.d+" 지연 운항 예정")];
+  if(fol.length){L.push("","<후속 SKD 조정>");fol.forEach(s=>L.push("- "+s));if(folPax)L.push("- 영향 예약 승객 : "+folPax+"명")}
+  L.push("","나. 승객 조치 사항","- "+(K.pax(x)||"___"));if(K.mx)L.push("","다. 정비 조치 사항","- "+K.mx);
+  const report=L.join("\n")+"  끝.";
+  const S=["[일반보고 에어부산]"+(f.add?"-추가보고":""),"1. 일자 및 장소 : "+(ks?String(ks.mo).padStart(2,"0")+"/"+String(ks.d).padStart(2,"0")+"("+ks.w+")":"")+", "+place,
+    "2. 운항편 : "+fl+" "+rt+" "+hh(ks)+"/"+hh(ka)+"KST HL"+r.AC_NO+"/"+(r.ICAO_CD||"")+(kind==="rr"?", RAMP RETURN "+(rrt||"____")+"KST":""),
+    "3. 비정상 구분 : "+(K.sk||"___"),"4. 승객 : "+(r.RSV||"___")+"명","5. 내용 : "+K.sm(x)];
+  if(K.pax(x))S.push(K.pax(x));
+  if(fol.length){S.push(" 이후 스케줄 영향");fol.forEach(s=>S.push("- "+s));if(folPax)S.push("(총 예약 승객 : "+folPax+"명)")}
+  S.push("","[발신전용 SMS]",v("sig")||"에어부산 운항통제실 : ");
+  return {title:T,report,sms:S.join("\n")}}
+function irrListHTML(){const q=IRR.q.trim().toUpperCase();const rows=(IRR.rows||[]).map((r,i)=>[r,i]).filter(([r])=>!q||("BX"+r.FLT+" "+r.FLT+" "+r.DEP+"/"+r.ARR+" HL"+r.AC_NO+" "+r.ICAO_CD).toUpperCase().includes(q)).sort((a,b)=>irrMs(a[0])-irrMs(b[0]));
+  if(!rows.length)return '<p class="hint">맞는 편이 없습니다.</p>';
+  return '<div class="irr-rows">'+rows.map(([r,i])=>{const t=irrT(r.STD);return '<button type="button" class="irr-row'+(IRR.sel===i?" on":"")+'" data-irrsel="'+i+'"><b>BX'+esc(r.FLT)+'</b><span>'+esc(r.DEP+"/"+r.ARR)+'</span><span>HL'+esc(r.AC_NO)+' · '+esc(r.ICAO_CD||"")+'</span><span>STD '+esc(irrHM(r.STD))+(t&&t.b!=null?' → '+esc(irrHM(r.STD,1)):'')+'</span><span>STA '+esc(irrHM(r.STA))+'</span><span>'+(r.ATD?'ATD '+esc(irrHM(r.ATD)):'')+'</span><span>예약 '+esc(r.RSV||"-")+'</span></button>'}).join("")+'</div>'}
+function irrFormHTML(r){const f=irrF(),K=IRR_KINDS[f.kind]||IRR_KINDS.rr,kind=f.kind||"rr";
+  const inp=(k,l,ph,extra)=>'<label class="irr-fl"><span>'+l+'</span><input data-irrf="'+k+'" value="'+esc(f[k]||"")+'" placeholder="'+esc(ph||"")+'"'+(extra||"")+'></label>';
+  const nx=irrNext(r);
+  return '<div class="irr-form"><div class="sec-h">BX'+esc(r.FLT)+' '+esc(r.DEP+"/"+r.ARR)+' <small>'+esc(irrAc(r))+' · STD '+esc(irrHM(r.STD))+' KST · 예약 '+esc(r.RSV||"-")+'명</small></div>'+
+    '<div class="irr-fl"><span>비정상 종류</span><div class="seg" role="group">'+Object.keys(IRR_KINDS).map(k=>'<button type="button" data-irrkind="'+k+'" aria-pressed="'+(kind===k)+'">'+esc(IRR_KINDS[k].l)+'</button>').join("")+'</div></div>'+
+    inp("cause","원인 (빈칸이면 ___ 로 남김)",kind==="wx"?"FUK 공항 강풍":"NO.1 BEARING 4 OIL SYS MSG DISPLAY")+
+    '<div class="irr-two">'+(kind==="rr"?inp("rrtime","RAMP RETURN 시각 (KST)","0820",' inputmode="numeric" maxlength="5"'):'')+(kind==="div"?inp("divert","회항지","KIX"):'')+
+    (["cnl","div","etc"].includes(kind)?'':inp("delay","지연 시간","2시간 20분"))+
+    (["rr","mx"].includes(kind)?'<label class="irr-fl"><span>대체항공기 (엑셀 기번)</span><select data-irrf="alt"><option value="">없음</option>'+irrHL().filter(x=>x[0]!=="HL"+r.AC_NO).map(([h,t])=>'<option value="'+esc(h)+'"'+(f.alt===h?" selected":"")+'>'+esc(h+" "+t)+'</option>').join("")+'</select></label>':'')+'</div>'+
+    '<div class="irr-fl"><span>이후 스케줄 영향 (같은 기번 HL'+esc(r.AC_NO)+' 후속편)</span>'+(nx.length?'<div class="irr-nx">'+nx.map(n=>{const k="nx:"+irrKey(n),on=f[k];return '<label><input type="checkbox" data-irrnx="'+esc(irrKey(n))+'"'+(on?" checked":"")+'> BX'+esc(n.FLT)+' '+esc(n.DEP+"/"+n.ARR)+' STD '+esc(irrHM(n.STD))+' · 예약 '+esc(n.RSV||"-")+'</label><select data-irrnxk="'+esc(irrKey(n))+'"'+(on?"":" disabled")+'><option'+(on!=="결항"?" selected":"")+'>지연</option><option'+(on==="결항"?" selected":"")+'>결항</option></select>'}).join("")+'</div>':'<span class="hint">엑셀에 같은 기번의 후속편이 없습니다.</span>')+'</div>'+
+    '<label class="irr-fl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-irrf="add"'+(f.add?" checked":"")+' style="width:auto"><span>문자 추가보고 (제목 뒤 "-추가보고")</span></label>'+
+    inp("sig","문자 서명 둘째 줄 (이 브라우저에만 저장)","에어부산 운항통제실 : 전화번호")+
+    '<div><button class="btn ghost" type="button" id="irr-clear">입력 지우기</button></div></div>'}
+function irrOutHTML(){const o=irrBuild()||{title:"",report:"",sms:""};
+  return '<div class="irr-out"><div class="sec-h">보고서 초안 <small>고쳐서 복사해도 됩니다. 왼쪽 입력을 바꾸면 다시 만들어집니다.</small></div>'+
+    '<input id="irr-title" value="'+esc(o.title)+'" aria-label="보고서 제목"><textarea id="irr-rep" rows="22" aria-label="보고서 본문">'+esc(o.report)+'</textarea>'+
+    '<div class="irr-btns"><button class="btn" type="button" id="irr-cp-all">제목+본문 복사</button><button class="btn ghost" type="button" id="irr-cp-title">제목 복사</button><button class="btn ghost" type="button" id="irr-cp-body">본문 복사</button></div>'+
+    '<div class="sec-h">문자 초안</div><textarea id="irr-smsta" rows="18" aria-label="문자 초안">'+esc(o.sms)+'</textarea>'+
+    '<div class="irr-btns"><button class="btn" type="button" id="irr-cp-sms">문자 복사</button><span class="hint" id="irr-cpmsg"></span></div></div>'}
+function renderIrrDraft(){
+  $("#stats").innerHTML='<span class="hint">엑셀은 이 브라우저 안에서만 읽고 어디에도 올리지 않습니다(새로고침하면 다시 올려야 함). 시간은 모두 KST입니다.</span>';
+  const r=irrRow(IRR.sel);
+  $("#body").innerHTML='<div class="irr">'+
+    '<div class="irr-up"><label class="btn ghost" style="cursor:pointer">스케줄 엑셀 올리기<input type="file" id="irr-file" accept=".xlsx" hidden></label>'+
+      '<span class="hint">'+(IRR.err?'<b style="color:#c0392b">'+esc(IRR.err)+'</b>':IRR.rows?esc(IRR.file)+' · '+IRR.rows.length+'편':'IFOCS 스케줄 조회 엑셀(.xlsx)')+'</span>'+
+      (IRR.rows?'<label class="hint">기준 월 <input type="month" id="irr-ym" value="'+esc(irrYM())+'" style="width:auto"></label>':'')+'</div>'+
+    (IRR.rows?'<input id="irr-q" placeholder="편명, 구간, 기번 검색 (예: 501, FUK, HL8396)" value="'+esc(IRR.q)+'" aria-label="편 검색"><div id="irr-list">'+irrListHTML()+'</div>':'')+
+    (r?'<div class="irr-grid">'+irrFormHTML(r)+'<div id="irr-outw">'+irrOutHTML()+'</div></div>':(IRR.rows?'<p class="hint">위 목록에서 편을 고르면 초안이 나옵니다.</p>':''))+'</div>'}
+function irrUpdateOut(){const o=irrBuild();if(!o)return;const a=$("#irr-title"),b=$("#irr-rep"),c=$("#irr-smsta");if(a)a.value=o.title;if(b)b.value=o.report;if(c)c.value=o.sms}
+async function irrCopy(txt){const m=$("#irr-cpmsg");try{await navigator.clipboard.writeText(txt);if(m)m.textContent="복사했습니다."}catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}t.remove();if(m)m.textContent=ok?"복사했습니다.":"복사하지 못했습니다. 칸에서 직접 선택해 복사하세요."}}
 function renderIrregBody(){
   const q=state.q.irreg,v=state.irregView;
+  if(v==="draft"||v==="all"){renderIrrDraft();return}/* 2026-12-19 사용자 요청: 운항 기록 탭 삭제(데이터는 보존), 그 자리에 보고서·문자 초안 */
   const zh='<span class="hint">줄을 더블 클릭하면 크게 볼 수 있습니다.</span>';
-  if(q){const g=k=>entries(k).filter(e=>eMatch(e,q));const L=g("irreg"),G=g("guide");
-    $("#stats").innerHTML="<span>검색 결과: 운항 기록 <b>"+L.length+"</b></span><span>대응 절차 <b>"+G.length+"</b></span>"+zh;
-    $("#body").innerHTML='<div class="sec-h">운항 기록 <small>'+L.length+'</small></div>'+table("irreg",L,"없음")+'<div class="sec-h">대응 절차 <small>'+G.length+'</small></div>'+table("guide",G,"없음");return}
+  if(q&&v==="guide"){const g=k=>entries(k).filter(e=>eMatch(e,q));const L=[],G=g("guide");
+    $("#stats").innerHTML="<span>검색 결과: 대응 절차 <b>"+G.length+"</b></span>"+zh;
+    $("#body").innerHTML=table("guide",G,"없음");return}
   if(v==="guide"){const a=entries("guide").sort((x,y)=>x.title.localeCompare(y.title,"ko"));
     $("#stats").innerHTML="<span>등록 <b>"+a.length+"</b>건</span>"+zh;$("#body").innerHTML=table("guide",a,"등록된 대응 절차가 없습니다. '대응 절차 등록'으로 상황별 대응 방법을 정리해 두세요.");return}
   if(v==="prep"){const all=entries("prep");const a=all.filter(e=>!prepPast(e)).sort((x,y)=>(x.from||"9999").localeCompare(y.from||"9999")),old=all.filter(prepPast).sort((x,y)=>(y.from||"").localeCompare(x.from||""));
@@ -1399,6 +1525,8 @@ function init(){
   $("#side").addEventListener("click",e=>{if(e.target.id==="logout"){supaLogout();return}if(e.target.id==="syncnow"){const b=e.target;b.textContent="동기화 중…";syncAll().finally(()=>{const x=$("#syncnow");if(x)x.textContent="지금 동기화"});return}const b=e.target.closest("[data-menu]");if(b)go(b.dataset.menu)});
   $("#side").addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){const v=e.target.value.trim();state.gq=v;state.q.plan=v;state.route=null;go("plan")}});
   $("#view").addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#rtbl"))RT_DIRTY=true;
+    if(e.target.dataset&&e.target.dataset.irrf){if(e.target.type==="checkbox")return;const f=irrF();f[e.target.dataset.irrf]=e.target.value;irrSave();irrUpdateOut();return}
+    if(e.target.id==="irr-q"){IRR.q=e.target.value;const l=$("#irr-list");if(l)l.innerHTML=irrListHTML();return}
     if(e.target.id==="snow-in"){state.snowText=e.target.value;LS.set("snow-last",e.target.value.slice(0,20000));renderSnowBody();return}
     if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
@@ -1407,6 +1535,11 @@ function init(){
   $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){const z=$("#zoom");if(z)z.remove()}});
   $("#view").addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#rtbl"))RT_DIRTY=true;
+    if(e.target.dataset&&e.target.dataset.irrf){if(e.target.type==="checkbox"){const f=irrF();f[e.target.dataset.irrf]=e.target.checked?"1":"";irrSave();irrUpdateOut()}return}
+    if(e.target.dataset&&e.target.dataset.irrnx!=null){const f=irrF(),k="nx:"+e.target.dataset.irrnx,sel=[...document.querySelectorAll("[data-irrnxk]")].find(x=>x.dataset.irrnxk===e.target.dataset.irrnx);f[k]=e.target.checked?(sel&&sel.value||"지연"):"";if(sel)sel.disabled=!e.target.checked;irrSave();irrUpdateOut();return}
+    if(e.target.dataset&&e.target.dataset.irrnxk!=null){const f=irrF(),k="nx:"+e.target.dataset.irrnxk;if(f[k]){f[k]=e.target.value;irrSave();irrUpdateOut()}return}
+    if(e.target.id==="irr-ym"){IRR.ym=e.target.value;renderIrrDraft();return}
+    if(e.target.id==="irr-file"){const fl=e.target.files&&e.target.files[0];if(!fl)return;IRR.err="";fl.arrayBuffer().then(xlsxRows).then(rows=>{IRR.rows=irrParse(rows);IRR.file=fl.name;IRR.sel=null;IRR.q=""}).catch(er=>{IRR.err="읽지 못했습니다: "+er.message}).finally(()=>renderIrrDraft());return}
     if(e.target.id==="impfile"){const f=e.target.files&&e.target.files[0];if(!f)return;const m=$("#impmsg");m.textContent="읽는 중…";
       f.text().then(t=>{const d=JSON.parse(t);return importEntries(Array.isArray(d)?d:d.entries)}).then(n=>{m.textContent=n?n+"건을 등록했습니다.":"새로 등록할 항목이 없습니다."}).catch(()=>{m.textContent="파일을 읽지 못했습니다. 정리해 드린 JSON 파일인지 확인해 주세요."});e.target.value="";return}
     if(e.target.id==="ref"){state.ref=e.target.value||todayISO();render();return}
@@ -1414,6 +1547,10 @@ function init(){
   });
   $("#view").addEventListener("click",async e=>{
     const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.irrsel!=null){IRR.sel=+t.dataset.irrsel;renderIrrDraft();return}
+    if(t.dataset.irrkind){const f=irrF();f.kind=t.dataset.irrkind;irrSave();renderIrrDraft();return}
+    if(t.id==="irr-clear"){const sig=irrF().sig;IRR.f=sig?{sig}:{};irrSave();renderIrrDraft();return}
+    if(/^irr-cp-/.test(t.id)){const g=id=>{const el=$("#"+id);return el?el.value:""};irrCopy(t.id==="irr-cp-title"?g("irr-title"):t.id==="irr-cp-body"?g("irr-rep"):t.id==="irr-cp-sms"?g("irr-smsta"):g("irr-title")+"\n\n"+g("irr-rep"));return}
     if(t.id==="snow-ex"||t.id==="snow-clr"){const v=t.id==="snow-ex"?SNOW_EX:"",ta=$("#snow-in");state.snowText=v;LS.set("snow-last",v);if(ta){ta.value=v;ta.focus()}renderSnowBody();return}
     if(t.dataset.goapt){const c=t.dataset.goapt,W=watchGroups(),g=W.apts.concat(W.firs).find(x=>x.code===c),onlyAip=g&&g.items.length&&g.items.every(e=>e.type==="aip");
       if(/^[A-Z]{4}$/.test(c)&&!isFir(c)&&!onlyAip){state.q.plan=c;go("plan")}else{state.q.aip=c==="ALL"?"":c;go("aip")}return}
@@ -1443,7 +1580,7 @@ function init(){
     if(t.dataset.imp){const k=t.dataset.imp;state.imp.has(k)?state.imp.delete(k):state.imp.add(k);render();return}
     if(t.id==="fcmt"){state.cmt=!state.cmt;render();return}
     if(t.id==="fchk"){state.chk=!state.chk;render();return}
-    if(t.id==="addbtn"){const type=state.menu==="sys"?"sys":state.menu==="plan"?(["notice","altn"].includes(state.planView)?state.planView:"notam"):state.menu==="irreg"?(state.irregView==="guide"?"guide":"irreg"):"todo";
+    if(t.id==="addbtn"){const type=state.menu==="sys"?"sys":state.menu==="plan"?(["notice","altn"].includes(state.planView)?state.planView:"notam"):state.menu==="irreg"?"guide":"todo";
       state.form={type};render();const f=document.querySelector("#eform input,#eform textarea");if(f)f.focus();return}
     if(t.id==="fcancel"){state.form=null;render();return}
     if(t.dataset.tab){state.tab[t.dataset.rec]=t.dataset.tab;render();if(t.dataset.tab==="m"){const ta=document.getElementById("ta-"+t.dataset.rec);if(ta)ta.focus()}return}
