@@ -909,14 +909,14 @@ function aptName(c){const a=(typeof APT!=="undefined"&&APT[c])||{};return a.name
 function aptLabel(c){const a=(typeof APT!=="undefined"&&APT[c])||{},i=ICAO2IATA[c]||a.iata||"";return (i?i+" · ":"")+c}
 function watchGroups(){const items=activeItems().concat(entries("altn").filter(e=>!e.ack&&!(e.to&&dayMs(e.to)+864e5<=dayMs(state.ref))),aipItems()),on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
   const onA=new Set(),offA=new Set();on.forEach(r=>{onA.add(r.dep);onA.add(r.arr)});off.forEach(r=>{offA.add(r.dep);offA.add(r.arr)});
-  const A={},F={},ALT={};on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)&&!ALT[x])ALT[x]=r.arr}));
+  const A={},F={},ALT={};/* 2026-12-19: 교체공항이 여러 노선의 교체공항이면(예: MFM = CAN·HKG) 그 도착 공항 칸마다 표시 */on.forEach(r=>(r.altns||[]).forEach(x=>{if(!onA.has(x)){ALT[x]=ALT[x]||[];if(!ALT[x].includes(r.arr))ALT[x].push(r.arr)}}));
   /* 공항이 여러 개면 기점(국내 공항)이 아닌 공항 칸마다 하나씩 표시. 노선 교체공항은 도착 공항 칸으로. 국내 공항만 있으면 그 칸들. 같은 칸 안에서는 중복 없음 */
   const BS=new Set(BASES),seen=new Set();
   items.forEach(e=>{const key=e.type+"|"+(e.title||"")+"|"+(e.no||"");if(seen.has(key))return;seen.add(key);
     const ap=[...new Set((e.apts||[]).filter(Boolean).map(toICAO))];if(!ap.length){(F.ALL=F.ALL||[]).push(e);return}
-    const offOnly=ap.filter(c=>!isFir(c)&&!onA.has(c)&&offA.has(c)),air=ap.filter(c=>!isFir(c)&&!offOnly.includes(c)),fir=ap.filter(isFir);
+    const offOnly=ap.filter(c=>!isFir(c)&&!onA.has(c)&&!ALT[c]&&offA.has(c))/* 2026-12-19: 꺼진 노선 공항이라도 사용 중 노선의 교체공항이면 숨기지 않음 */,air=ap.filter(c=>!isFir(c)&&!offOnly.includes(c)),fir=ap.filter(isFir);
     if(offOnly.length&&air.every(c=>BS.has(c))&&!fir.length)return;
-    if(air.length){const box={};air.forEach(c=>{const b=(onA.has(c)&&!BS.has(c))?c:ALT[c]?ALT[c]:!BS.has(c)?c:null;if(!b)return;if(!(b in box))box[b]="";if(b!==c)box[b]=c});
+    if(air.length){const box={};air.forEach(c=>{const bs=(onA.has(c)&&!BS.has(c))?[c]:ALT[c]?ALT[c]:!BS.has(c)?[c]:[];bs.forEach(b=>{if(!(b in box))box[b]="";if(b!==c)box[b]=c})});
       if(!Object.keys(box).length)air.forEach(c=>{box[c]=""});
       Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
@@ -937,11 +937,11 @@ function watchGroups(){const items=activeItems().concat(entries("altn").filter(e
    Settings에서 "야간"을 켠 노선(사용 중)의 출발·도착·교체공항만, 해당 공항 칸 맨 아래 보라색 "자동"으로. 숙지함은 comments rec "ack:auto:<공항>:<번호>" */
 let NIGHT={updated:"",locations:[],entries:[]};
 async function loadNight(){try{const r=await fetch("data/night-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){NIGHT=j;keep(render)}}catch(e){}}
-function nightAirports(){const m={};ROUTES.filter(r=>!r.off&&r.night).forEach(r=>{[r.dep,r.arr].forEach(c=>{if(c&&!m[c])m[c]={box:c,via:""}});(r.altns||[]).forEach(c=>{if(c&&!m[c])m[c]={box:r.arr,via:c}})});return m}
+function nightAirports(){const m={},rs=ROUTES.filter(r=>!r.off&&r.night);rs.forEach(r=>[r.dep,r.arr].forEach(c=>{if(c)m[c]=[{box:c,via:""}]}));/* 2026-12-19: 교체공항은 그 공항을 교체공항으로 둔 모든 야간 노선의 도착 칸에 */rs.forEach(r=>(r.altns||[]).forEach(c=>{if(!c||(m[c]&&m[c].some(x=>!x.via)))return;m[c]=m[c]||[];if(!m[c].some(x=>x.box===r.arr))m[c].push({box:r.arr,via:c})}));return m}
 function nightItems(){const m=nightAirports(),now=nowMs(),out=[],dup=new Set(),mailNos=new Set(entries("notam").flatMap(e=>String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]));
   (NIGHT.entries||[]).forEach(x=>{const a=m[x.loc];if(!a||!x.no)return;const dk=x.loc+"|"+(x.e||"")+"|"+(x.from||"")+"|"+(x.to||"");if(dup.has(dk))return;dup.add(dk);if(mailNos.has(x.no))return;/* 메일 NOTAM에 같은 번호가 있으면 메일 쪽만 *//* A·C 시리즈 같은 내용 중복은 하나만 */if((COMMENTS["ack:auto:"+x.loc+":"+x.no]||[]).length)return;
     if(x.to&&tMs(x.to)<=now)return;if(x.from&&tMs(x.from)-now>3*864e5)return;
-    out.push({box:a.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:((ICAO2IATA[x.loc]||x.loc)+" "+(x.e||"")).slice(0,120),no:x.no,apts:[x.loc],from:x.from||"",to:x.to||"",cat:x.cat||"",d:x.d||"",body:x.full||x.e||"",seen:x.seen||"",isNew:!!x.seen&&Date.now()-Date.parse(x.seen)<864e5&&!(COMMENTS["new:auto:"+x.loc+":"+x.no]||[]).length},a.via?{_via:a.via}:{})})});
+    a.forEach(bx=>out.push({box:bx.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:((ICAO2IATA[x.loc]||x.loc)+" "+(x.e||"")).slice(0,120),no:x.no,apts:[x.loc],from:x.from||"",to:x.to||"",cat:x.cat||"",d:x.d||"",body:x.full||x.e||"",seen:x.seen||"",isNew:!!x.seen&&Date.now()-Date.parse(x.seen)<864e5&&!(COMMENTS["new:auto:"+x.loc+":"+x.no]||[]).length},bx.via?{_via:bx.via}:{})}))});
   /* 2026-12-15: 나중에 처음 수집된 NOTAM(seen)이 위로. 숙지함은 공항+번호 기준이라 다시 수집돼도 유지 */
   return out.map((x,i)=>[x,i]).sort((p,q)=>(q[0].e.seen||"").localeCompare(p[0].e.seen||"")||p[1]-q[1]).map(p=>p[0])}
 function nightNote(){const m=nightAirports(),codes=Object.keys(m);if(!codes.length)return "";const have=new Set(NIGHT.locations||[]),miss=codes.filter(c=>!have.has(c));
