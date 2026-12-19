@@ -118,6 +118,8 @@ aside.nb{position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto;ba
 .res a{text-decoration:none}
 .res p{margin:4px 0 0;font:16px/1.7 var(--serif)}
 .note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+.chart{margin:18px 0 22px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}.chart img{display:block;width:100%;height:auto}.chart figcaption{font-size:13px;color:var(--soft);padding:8px 12px;background:var(--bg)}
+.cthumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cthumbs a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:var(--soft);font-size:12px;text-decoration:none}.cthumbs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.cthumbs span{display:block;padding:4px 6px}
 @media(max-width:900px){
  .reader{grid-template-columns:minmax(0,1fr)}
  aside.nb{position:static;max-height:52vh;order:-1}
@@ -271,7 +273,8 @@ function hlText(s){
 function drawText(){
  const t=R.t;
  if(t.none){document.getElementById('tx-body').innerHTML='<p class="muted">이 인터뷰는 공개된 전문(영상·자막)이 없어 기사에 실린 발언을 바탕으로 한 요약만 있습니다. 원문 링크는 오른쪽 Summary 아래 참고에 있어요.</p>';return}
- document.getElementById('tx-body').innerHTML=paras(t).map(x=>x.chap?`<h3 class="chap" id="ch-${x.chap.n}">${x.chap.n}. ${esc(x.chap.title)}</h3>`:`<div class="para"><span class="ts">${fmt(x.t)}</span><p>${x.segs.map(i=>`<span class="seg${R.hl.has(i)?' on':''}" data-i="${i}" id="s-${i}" title="${fmt(t.segs[i][0])}">${hlText(t.segs[i][1])}</span>`).join(' ')}</p></div>`).join('');
+ const cq=[...(R.v.charts||[])].map((c,k)=>({...c,k}));const cfig=x=>{let o='';while(cq.length&&!x.chap&&cq[0].t<=x.t){const c=cq.shift();o+=`<figure class="chart" id="cf-${c.k}"><a href="${esc(c.img)}" target="_blank" rel="noopener"><img src="${esc(c.img)}" alt="${esc(c.cap)}" loading="lazy"></a><figcaption>${fmt(c.t)} · ${esc(c.cap)}</figcaption></figure>`}return o};
+ document.getElementById('tx-body').innerHTML=paras(t).map(x=>x.chap?`<h3 class="chap" id="ch-${x.chap.n}">${x.chap.n}. ${esc(x.chap.title)}</h3>`:`${cfig(x)}<div class="para"><span class="ts">${fmt(x.t)}</span><p>${x.segs.map(i=>`<span class="seg${R.hl.has(i)?' on':''}" data-i="${i}" id="s-${i}" title="${fmt(t.segs[i][0])}">${hlText(t.segs[i][1])}</span>`).join(' ')}</p></div>`).join('');
 }
 function findHits(){R.hits=[...document.querySelectorAll('#tx-body mark')];R.at=-1}
 function step(d){
@@ -291,12 +294,14 @@ function drawSide(){
   <div class="lbl">주요 주장</div><ul>${v.claims.map(c=>`<li>${c.topic?`<b>${esc(c.topic)}</b> `:''}${esc(c.text)}</li>`).join('')}</ul>
   <div class="lbl">구체적 전망</div><ul>${v.forecasts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
   <div class="lbl">지난번 대비 변화</div><p style="margin:0">${chg(v.change)}</p>
+  ${v.charts&&v.charts.length?`<div class="lbl">차트</div><div class="cthumbs">${v.charts.map((c,k)=>`<a href="#" data-cf="${k}"><img src="${esc(c.img)}" alt="${esc(c.cap)}" loading="lazy"><span>${fmt(c.t)} · ${esc(c.cap)}</span></a>`).join('')}</div>`:''}
   <p class="note">${esc(v.note)}</p>`;
  else if(R.tab==='toc')body=t.chapters.length?`<div class="toc">${t.chapters.map(c=>`<a href="#" data-ch="${c.n}">${c.n}. ${esc(c.title)} <span class="tiny">${fmt(t.segs[c.seg]?.[0]||0)}</span></a>`).join('')}</div>`:`<div class="toc">${t.segs.filter((s,i)=>i%60===0).map((s,k)=>`<a href="#" data-seg="${k*60}">${fmt(s[0])} <span class="tiny">${esc(s[1].slice(0,40))}…</span></a>`).join('')}</div><p class="note">이 인터뷰는 챕터가 없어 시간 순으로 나눴습니다.</p>`;
  else{const l=[...R.hl].sort((a,b)=>a-b);body=l.length?`${l.map(i=>`<div class="hli" data-seg="${i}"><div class="tiny">${fmt(t.segs[i][0])}</div><span class="q">${esc(t.segs[i][1])}</span></div>`).join('')}<button class="btn ghost" id="cp">하이라이트 복사</button><span class="tiny" id="cpm"></span><p class="note">하이라이트는 이 브라우저에만 저장됩니다.</p>`:`<p class="muted">전문에서 중요한 문장을 누르면 여기에 모입니다.</p>`}
  el.innerHTML=`<div class="tabs" role="tablist">${tabs.map(([k,l,c])=>`<button role="tab" data-tab="${k}" aria-selected="${R.tab===k}">${l}${c!==''?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>${body}`;
  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.tab;drawSide()});
  el.querySelectorAll('[data-seg]').forEach(a=>a.onclick=e=>{e.preventDefault();jump(+a.dataset.seg)});
+ el.querySelectorAll('[data-cf]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('cf-'+a.dataset.cf)?.scrollIntoView({block:'center',behavior:'smooth'})});
  el.querySelectorAll('[data-ch]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('ch-'+a.dataset.ch).scrollIntoView({behavior:'smooth'})});
  const cp=el.querySelector('#cp');
  if(cp)cp.onclick=async()=>{const txt=`${R.p.name} · ${v.date} · ${v.source}\n\n`+[...R.hl].sort((a,b)=>a-b).map(i=>`[${fmt(t.segs[i][0])}] ${t.segs[i][1]}`).join('\n');try{await navigator.clipboard.writeText(txt);el.querySelector('#cpm').textContent=' 복사했어요'}catch{el.querySelector('#cpm').textContent=' 복사가 막혔어요'}};
