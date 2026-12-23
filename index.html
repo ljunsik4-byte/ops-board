@@ -794,6 +794,102 @@ RECORDS.push(
    ["RWY 06/24","월/화/목/금/토: 0000~2200Z, 2220~2359Z","수/일: 0000~1630Z, 2130~2359Z"]],check:false}
 );
 
+/* ===== 2613 추가 (2026-12-23) ===== */
+Object.assign(CYCLES,{
+  "2613":{eff:"2026-12-24",route:"없음",source:"AIRAC 2613 CYCLE 국내외 변경사항"}
+});
+Object.assign(APT,{
+  RJTT:{iata:"HND",name:"하네다(도쿄)",country:"일본"},
+  ZGZU:{iata:"",name:"광저우 FIR",country:"중국"},
+  ZGSZ:{iata:"SZX",name:"선전 바오안",country:"중국"},
+  RPVK:{iata:"KLO",name:"칼리보",country:"필리핀"},
+  RPVM:{iata:"CEB",name:"세부 막탄",country:"필리핀"}
+});
+/* 원문 공항 칸이 "RKSI, RKSS"인 항목은 두 공항에 각각 등록 */
+["RKSI","RKSS"].forEach(a=>RECORDS.push(
+ {id:"2613-"+a+"-1",cycle:"2613",apt:a,kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"SEOUL TMA 속도 제한 해제 관련 관제 문구 안내",
+  details:[["\"RESUME NORMAL SPEED\" 또는 \"NO [ATC] SPEED RESTRICTION\"","ATC가 부여한 속도 제한만 해제되며, 10,000FT 미만 250KT IAS 제한은 유지"]],
+  notes:["RKSI·RKSS 공통"],check:false},
+ {id:"2613-"+a+"-2",cycle:"2613",apt:a,kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"SEOUL APPROACH 최초 교신 절차 변경",
+  details:[["\"CONTACT\" 지시 시","Call Sign, Aircraft Type(Series 포함) 및 ATIS CODE 보고","Squawk IDENT 생략"],
+   ["\"MONITOR\" 또는 \"STAND BY FOR\" 지시 시","Squawk IDENT 실행 후 ATC의 교신 시까지 대기"]],
+  notes:["RKSI·RKSS 공통"],check:false}));
+RECORDS.push(
+ {id:"2613-RKPK-1",cycle:"2613",apt:"RKPK",kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"저시정 절차 폐지",details:[],check:false},
+ {id:"2613-RKTU-1",cycle:"2613",apt:"RKTU",kind:"AMDT",no:"12/26",label:"AIRAC AIP AMDT 12/26",
+  title:"활주로 사용 규정 개정",
+  details:["모든 여객기는 비상 상황 제외 RWY 06L/24R 사용","RWY 06L/24R이 정비 또는 제설 작업으로 폐쇄된 경우 RWY 06R/24L 허용","RWY 06R/24L는 ICAO Code Letter D 이하 기종에 한해 사용 가능"],check:false},
+ {id:"2613-RJBB-1",cycle:"2613",apt:"RJBB",kind:"SUP",no:"296/26",label:"AIP SUP 296/26",
+  title:"공사에 따른 RWY 06L/24R 등화시설 한시적 사용 제한",
+  details:["PALS, PAPI U/S: '27.01 ~ '27.09","RCLL, REDL Color CODE 변경: '27.01 ~ '27.09"],
+  notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'27.01 ~ '27.09",start:"2027-01-01T00:00Z",end:"2027-09-30T23:59Z",approx:true},
+  ocr:["원문 기간이 월 단위라 '27.01.01~'27.09.30으로 계산했습니다."],check:false},
+ {id:"2613-RJCC-1",cycle:"2613",apt:"RJCC",kind:"SUP",no:"297/26",label:"AIP SUP 297/26",
+  title:"공사에 따른 TWY Edge Light 한시적 사용 불가",
+  details:["위치: #63, #71 주기장 인근 각 TWY Edge Light"],
+  notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.12 ~ '27.03",start:"2026-12-01T00:00Z",end:"2027-03-31T23:59Z",approx:true},
+  ocr:["원문 기간이 월 단위라 '26.12.01~'27.03.31로 계산했습니다."],check:false},
+ {id:"2613-RJTT-1",cycle:"2613",apt:"RJTT",kind:"SUP",no:"275/26",label:"AIP SUP 275/26",
+  title:"공사에 따른 RWY 16L/34R 등화시설 한시적 사용 불가",
+  details:["RCLL, PALS U/S: '27.01 ~ '27.08"],
+  notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'27.01 ~ '27.08",start:"2027-01-01T00:00Z",end:"2027-08-31T23:59Z",approx:true},
+  ocr:["원문 기간이 월 단위라 '27.01.01~'27.08.31로 계산했습니다.","번호 275/26이 2612 차수 마쓰야마(RJOM) SUP와 같습니다. 원문 번호를 대조해 주세요."],check:false},
+ {id:"2613-RJSS-1",cycle:"2613",apt:"RJSS",kind:"AMDT",no:"15/26",label:"AIRAC AIP AMDT 15/26",
+  title:"비행절차 개정 (SID, APP)",
+  details:[["SID","IWAKI 8 → IWAKI 9","SENDAI REVERSAL 6 → SENDAI REVERSAL 7"],
+   ["APP","ILS Y/Z or LOC Y/Z RWY 27, VOR RWY 27, VOR RWY 30: MSA(SE Sector), Missed Approach Course 및 ALT Restriction 변경"]],check:true},
+ {id:"2613-RJJJ-1",cycle:"2613",apt:"RJJJ",kind:"SUP",no:"267/26",label:"AIP SUP 267/26",
+  title:"ROCKET(H3) 발사 관련 공역 통제",details:["영향: PUS/GUM 항로상 영향 발생 시 우회항로 사용 예정"],notes:["상세 일정은 추후 NOTAM 발부 예정"],
+  period:{text:"'26.12.24 ~ '27.02.28",start:"2026-12-24T00:00Z",end:"2027-02-28T23:59Z"},check:false},
+ {id:"2613-ZGZU-1",cycle:"2613",apt:"ZGZU",kind:"AMDT",no:"13/26",label:"AIP AMDT 13/26",
+  title:"R343 항로 내 FIX 변경",
+  details:["(기존) …WUY SARUG LBN AKVAP ENKUS MAMSI EMVUT VQ ONEMI…","(변경) …WUY SARUG NOKAS LBN BOVGI AKVAP ENKUS UGANA EGIDO MAMSI BIMUR EMVUT VQ ONEMI…"],
+  notes:["CNX/ICN, CNX/PUS 항로 영향"],check:true},
+ {id:"2613-ZGGG-1",cycle:"2613",apt:"ZGGG",kind:"AMDT",no:"13/26",label:"AIP AMDT 13/26",
+  title:"Guangzhou Approach 주파수 추가",
+  details:["APP 09: 124.725 (124.875) MHz","APP 10, 11, 14, 15, 16: By ATC","APP 12: 125.1 (124.875) MHz","APP 13: 120.05 (124.875) MHz"],check:true},
+ {id:"2613-ZGGG-2",cycle:"2613",apt:"ZGGG",kind:"AMDT",no:"13/26",label:"AIP AMDT 13/26",
+  title:"Radar Vector Procedures 개정",
+  details:["혼잡 시간대 공역 효율화를 위해 ENVIP, OLPAB, KEXAT, BIXOM 진입 항공기에 실시간 Radar Vector 제공","이에 따라 STAR에 명시된 경로와 실제 비행 경로가 크게 달라질 수 있음"],
+  notes:["특히 RWY 03 착륙을 위한 Northbound OLPAB 도착편에서 가장 두드러짐"],check:false},
+ {id:"2613-ZGGG-3",cycle:"2613",apt:"ZGGG",kind:"AMDT",no:"13/26",label:"AIP AMDT 13/26",
+  title:"비행절차 전면 개정 (SID, STAR, APP)",
+  details:[["SID","BOVMA 6 RNAV → BOVMA 9 RNAV","BOVMA 4 RNAV → BOVMA 7 RNAV"],
+   ["STAR","OLPAB 8 RNAV → OLPAB 6 RNAV","OLPAB 5 RNAV → OLPAB E RNAV","OLPAB 4 RNAV → OLPAB W RNAV"],
+   ["APP","모든 활주로 RNAV ILS/DME Z 및 ILS/DME Y 절차 개정: APP Frequency, Procedure, Missed Approach 및 Holding procedure 변경"]],check:true},
+ {id:"2613-ZGGG-4",cycle:"2613",apt:"ZGGG",kind:"SUP",no:"29/26",label:"AIP SUP 29/26",
+  title:"Shilong VOR/DME(SHL) 사용 불가에 따른 Conventional 비행절차 한시적 변경",
+  details:[],notes:["기존 AIP SUP 08/26의 APP FREQ 변경사항 반영","상세 내용 첨부파일 참고"],
+  period:{text:"WIE ~ UFN",start:"2026-12-24T00:00Z",end:null},
+  ocr:["시작일이 WIE로만 적혀 있어 사이클 발효일 '26.12.24로 가정했습니다."],check:true},
+ {id:"2613-ZGSZ-1",cycle:"2613",apt:"ZGSZ",kind:"AMDT",no:"13/26",label:"AIP AMDT 13/26",
+  title:"비행절차 개정",details:[],notes:["상세 내용 첨부파일 참고"],check:true},
+ {id:"2613-ZGSZ-2",cycle:"2613",apt:"ZGSZ",kind:"SUP",no:"27/26",label:"AIP SUP 27/26",
+  title:"공항 인근 장애물로 인한 비행절차 한시적 변경",details:[],notes:["상세 내용 첨부파일 참고"],
+  period:{text:"'26.12.23 1600Z ~ UFN",start:"2026-12-23T16:00Z",end:null},check:true},
+ {id:"2613-RCKH-1",cycle:"2613",apt:"RCKH",kind:"AMDT",no:"06/26",label:"AIRAC AIP AMDT 06/26",
+  title:"지상 차트(Aerodrome Chart) 개정",details:["TWY S2 및 TXL K 신설","주기장 #516, #522 폐지"],check:true},
+ {id:"2613-RCKH-2",cycle:"2613",apt:"RCKH",kind:"SUP",no:"30/26",label:"AIP SUP 30/26",
+  title:"공사에 따른 TWY 한시적 폐쇄 및 TXL 신설",
+  details:["TWY A(TXL K2 ~ K3 사이) 폐쇄","우회 목적 TXL TK2 신설","공사 구역 인근 Jet Blast 방지를 위해 최소 Breakaway Thrust/Power 사용"],
+  notes:["기간: 별도 NOTAM 발부 예정"],
+  ocr:["원문에 기간이 없어(별도 NOTAM 발부 예정) 발효일부터 계속 유효로 표시됩니다."],check:false},
+ {id:"2613-RPVK-1",cycle:"2613",apt:"RPVK",kind:"AMDT",no:"08/26",label:"AIRAC AIP AMDT 08/26",
+  title:"공항 및 시설 운영시간 변경",
+  details:["공항 운영시간: H24 → 2300~1500Z","Tower 운영시간: H24 → 2300~1500Z","Approach 운영시간: H24 → 2100~1500Z"],
+  notes:["B3357, 3474, 3832/26 NOTAM에 따라 9/3부터 사전 적용 중"],check:false},
+ {id:"2613-RPVM-1",cycle:"2613",apt:"RPVM",kind:"SUP",no:"68/26",label:"AIRAC AIP SUP 68/26",
+  title:"ILS CAT I RWY 04R 한시적 사용 불가",details:[],
+  notes:["B4833/26 NOTAM에 따라 12/15부터 사전 적용 중"],
+  period:{text:"'26.12.24 0000Z ~ '27.06.23 2359Z",start:"2026-12-24T00:00Z",end:"2027-06-23T23:59Z"},check:false}
+);
+
 /* ===== 중요 항목 자동 분류 ===== */
 const IMP={
   prec:{label:"정밀접근",hint:"ILS·LOC·GP·PAR·CAT II/III",re:/\bILS\b|\bLOC\b|\bGP\b|ILS-GP|Glide ?path|\bPAR\b|PAR approach|CAT\s*(I{1,3}|II)\b|\bIM\b/i},
