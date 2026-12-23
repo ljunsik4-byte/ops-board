@@ -139,6 +139,9 @@ a, b, m, c = C.route_check("", FR, RT, (FN, ["RCAA"])); ok([(x["flt"], x["no"], 
 ok("Z0002/26" in SENT[0] and "[RKRR Z0003/26]" not in SENT[0] and "[RKRR Z0004/26]" not in SENT[0], "시간·항로와 무관한 공역 NOTAM을 보냄")
 m = " / ".join(m); ok("미입력) PUS/FUK" in m and "시각 없음) 5" in m and "RCAA" in m and "좌표로만" in m, "항로 못 본 것 안내 이상 " + m)
 ok("조회 실패" in " ".join(C.route_check("", FR, RT, None)[2]) and "기본 항로 미입력" in C.route_check("", FR, {}, None)[2][0] and len(SENT) == 1, "항로 자료 없음 처리 이상")
+FC = [{"loc": "RKRR", "no": "Z0005/26", "from": iso(0), "to": iso(2000000), "full": "(Z0005/26 E)VORTAC EEEEE U/S\n1. USE 3500N12800E INSTEAD OF EEEEE)"}, {"loc": "RKRR", "no": "Z0006/26", "from": iso(0), "to": iso(2000000), "full": "(Z0006/26 E)VORTAC EEEEE 3500N12800E U/S)"}]
+C.ask = lambda w, p, t, e=None: ({"route": [{"flt": ["3"], "apt": "RKRR", "no": n, "quote": "VORTAC EEEEE", "level": "crew", "text": "EEEEE 중단"} for n in ("Z0005/26", "Z0006/26")]}, 0.1)
+a, b, m, c = C.route_check("", FR, RT, (FC, [])); ok(not a and [x["text"] for x in b] == ["승무원 좌표 입력: EEEEE 중단", "항로: EEEEE 중단"], "대체 좌표 항행시설 표시 이상 %s" % b)
 def boom(*a): raise C.Fail("혼잡")
 C.ask = boom; ok("못 함(혼잡)" in " ".join(C.route_check("", FR, RT, (FN, []))[2]), "항로 대조 실패가 검수를 멈춤"); C.ask = ask0
 add("notice", {"owner": "__fpl__", "no": "RKPK-RJBB", "body": json.dumps({"out": "J01 AAAAA", "in": " "}), "img": ""}); ok(W.Mod().routes() == {("RKPK", "RJBB"): [{"name": "J01", "rt": "AAAAA", "note": ""}]}, "기본 항로 읽기 이상"); ok(isinstance(W.firs(), tuple), "공역 NOTAM 읽기 이상")
