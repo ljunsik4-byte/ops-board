@@ -1771,8 +1771,8 @@ function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old
    - 결과: type "notice" + owner "__xres__" + batch + state(run·done·fail) + res + ack(확인 표시). img:"-"라서 일반 불러오기(supaLoad)에서 빠짐.
    회사용 오프라인 파일(Supabase 없음)에는 메뉴가 안 보임. */
 let XCHK=[],XRES=[],XCHK_MSG="",XCHK_BUSY=false,XCHK_SIG="",XCHK_SEQ=0,XSEL="";const XCHK_IMG={},XCHK_MAX=3.5e6;
-/* 미니PC 자동 검수가 실제로 돌기 전까지 false: 올린 캡처가 저절로 검수되는 것처럼 보이지 않게 안내 문구를 바꿈 */
-const XAUTO=false;
+/* 미니PC(nuc/ops_check)가 1분마다 새 캡처를 찾아 자동 검수(2026-12-23부터). 10분 넘게 시작하지 않으면 미니PC 문제로 보고 안내함 */
+const XLATE=10*60e3;
 const XSEC=[["wx","교체공항 기상","저시정·낮은 운고·강풍·돌풍·뇌우"],["first","먼저 볼 것","바로 고치거나 확인할 것"],["notam","편 시간에 걸리는 NOTAM","출발·도착·교체공항"],["check","확인만","문제는 아니지만 알아 둘 것"]];
 function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>v==null?"":String(v).slice(0,n||600);
   const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,120),rt:t(x&&x.rt,80),text:t(x&&x.text),apt:t(x&&x.apt,8),no:t(x&&x.no,40),src:t(x&&x.src,40),eid:t(x&&x.eid,60),raw:t(x&&x.raw,6000)})).filter(x=>x.text);
@@ -1784,7 +1784,7 @@ async function xchkLoad(){if(MODE!=="supa")return;const seq=++XCHK_SEQ;
   if(seq!==XCHK_SEQ)return;const er=a.error||b.error;if(er){XCHK_SIG="";XCHK_MSG="캡처와 결과를 불러오지 못했습니다: "+er.message;keep(render);return}
   XCHK=(a.data||[]).map(r=>({id:r.id,batch:String(r.batch||r.id),at:Date.parse(r.created_at)||0,title:String(r.title||""),w:+r.w||0,h:+r.h||0,thumb:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.thumb||"")?r.thumb:""})).sort((x,y)=>y.at-x.at);
   XRES=(b.data||[]).map(xresNorm).sort((x,y)=>y.upAt-x.upAt);
-  const sig=JSON.stringify([XCHK.map(x=>x.id),XRES,XCHK_MSG]);if(sig===XCHK_SIG)return;XCHK_SIG=sig;keep(render)}
+  const sig=JSON.stringify([XCHK.map(x=>x.id),XRES,XCHK_MSG,xLate()]);if(sig===XCHK_SIG)return;XCHK_SIG=sig;keep(render)}
 function kstT(ms){return new Date(ms+9*3600e3).toISOString().slice(5,16).replace("-",".").replace("T"," ")+" KST"}
 /* 한 번에 올린 캡처 묶음 = 검수 1건. 결과만 남고 캡처를 지운 건도 포함. 최근 것이 먼저 */
 function xGroups(){const m=new Map();XCHK.forEach(x=>{const g=m.get(x.batch)||{id:x.batch,at:x.at,shots:[],r:null};g.at=Math.min(g.at,x.at);g.shots.push(x);m.set(x.batch,g)});
@@ -1814,13 +1814,18 @@ function xResHTML(g){const r=g.r,n=g.shots.length||r.shots;
     (r.ok||r.miss||r.skip?'<div class="ckcard"><p class="ckp">'+[["이상 없음",r.ok],["확인하지 못함",r.miss],["제외",r.skip]].filter(x=>x[1]).map(x=>'<b>'+x[0]+'</b> '+esc(x[1])).join("<br>")+'</p></div>':'');
   return head+'<div class="ckgrid"><div class="cklist">'+list+'</div><div class="ckcard"><header><h3>원본 캡처</h3></header>'+(xShots(g)||'<p class="ckp hint">캡처를 삭제했습니다.</p>')+
     (r.unsure.length?'<div class="ckwarn"><b>판독 확인 '+r.unsure.length+'칸</b><br>'+r.unsure.map(esc).join("<br>")+'</div>':'')+'</div></div>'}
+/* 기다리는 건이 있는데 10분 넘게 아무것도 시작하지 않음(검수 중이거나 방금 끝난 건이 있으면 아님) */
+function xLate(){const G=xGroups(),w=G.filter(g=>!g.r).pop();if(!w||G.some(g=>g.r&&g.r.state==="run"))return false;
+  return Date.now()-Math.max(...w.shots.map(x=>x.at),...G.map(g=>g.r?g.r.doneAt:0))>XLATE}
 function renderCheckBody(){const b=$("#body");if(!b)return;
   if(MODE!=="supa"){b.innerHTML='<p class="hint">로그인한 웹사이트에서만 쓸 수 있습니다.</p>';return}
   const G=xGroups(),fin=G.filter(g=>g.r&&g.r.state!=="run"),wait=G.filter(g=>!g.r||g.r.state==="run").reverse();
   if(XSEL&&!fin.some(g=>g.id===XSEL))XSEL="";const cur=fin.find(g=>g.id===XSEL)||fin[0];let q=0;
-  const st=g=>g.r?'<span class="pill soon">검수 중</span>':'<span class="pill off">'+(XAUTO?"대기 "+(++q):"검수 전")+'</span>';
+  const late=xLate();
+  const st=g=>g.r?'<span class="pill soon">검수 중</span>':'<span class="pill off">'+"대기 "+(++q)+'</span>';
   b.innerHTML='<div class="ckcard"><header><h3>진행 상황</h3><span class="hint">한 번에 올린 사진은 묶어서 1건, 올린 순서대로 한 건씩 검수합니다.</span>'+(XCHK.length?'<button class="linkbtn" type="button" id="xchk-delall">캡처 모두 삭제</button>':'')+'</header>'+
-    (XAUTO?'':'<p class="ckp hint" id="xauto-off" style="border-bottom:1px solid var(--line-soft)">자동 검수는 아직 준비 중입니다. 캡처를 올린 뒤 채팅에서 "크로스체크"라고 요청해 주세요.</p>')+
+    '<p class="ckp hint" id="xauto" style="border-bottom:1px solid var(--line-soft)">캡처를 올리면 1~2분 안에 자동으로 검수를 시작하고, 보통 2분쯤 걸립니다.</p>'+
+    (late?'<p class="ckp red" id="xauto-late" role="alert">10분 넘게 검수가 시작되지 않았습니다. 미니PC가 켜져 있고 Windows에 로그온되어 있는지 확인해 주세요. 급하면 채팅에서 "크로스체크"라고 요청해 주세요.</p>':'')+
     (XCHK_BUSY||XCHK_MSG?'<p class="ckp hint" id="xchk-msg" role="status">'+esc(XCHK_BUSY?"올리는 중… "+XCHK_MSG:XCHK_MSG)+'</p>':'')+
     (wait.length?wait.map(g=>'<div class="ckrow" data-xgrp="'+esc(g.id)+'">'+st(g)+'<b>'+esc(kstT(g.at))+' 올림'+(g.shots.length?" · 사진 "+g.shots.length+"장":"")+'</b>'+(g.r&&g.r.startAt?'<span class="hint">'+esc(kstT(g.r.startAt).slice(6))+'에 시작</span>':'')+xShots(g)+'</div>').join(""):'<p class="ckp hint">기다리는 캡처가 없습니다.</p>')+'</div>'+
     (cur?xResHTML(cur):'')+
