@@ -6,7 +6,7 @@ import chk_check as C, chk_watch as W
 T = tempfile.mkdtemp(); now = time.time(); I = W.iso
 for n, v in dict(HERE=T, SESSION=T + "/session.bin", LOCK=T + "/lock", STATE=T + "/state.json", LOGS=T + "/logs", ALERTS=T + "/alerts").items(): setattr(W, n, v)
 W.dpapi = lambda n, b: bytes(x ^ 7 for x in b)
-DB, SEQ, REQ = [], [0], []
+DB, SEQ, REQ, DEL = [], [0], [], [True]
 PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNGx").decode()
 def day(h): return dt.datetime.fromtimestamp(now, dt.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0) + dt.timedelta(hours=h)
 def add(typ, d, at=None): SEQ[0] += 1; DB.append({"id": "id%d" % SEQ[0], "type": typ, "data": d, "created_at": I(at or now)}); return DB[-1]
@@ -37,6 +37,11 @@ class H(http.server.BaseHTTPRequestHandler):
             if b.get("refresh_token") != REFRESH[0]: return self.out({}, 400)
             REFRESH[0] = "r%d" % (int(REFRESH[0][1:]) + 1); return self.out({"refresh_token": REFRESH[0], "access_token": "a-" + REFRESH[0], "expires_in": 3600})
         self.out([add(b["type"], b["data"])], 201)
+    def do_DELETE(self):
+        q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(self.path).query)); ids = q["id"][4:-1].split(",")
+        L = [x for x in DB if x["id"] in ids and x["data"].get("owner") == q["data->>owner"][3:]] if DEL[0] and self.headers.get("Authorization") == "Bearer a-" + REFRESH[0] else []
+        for x in L: DB.remove(x)
+        self.out([{"id": x["id"]} for x in L])
     def do_PATCH(self):
         b, i = self.body(), self.path.split("id=eq.")[1]; x = next(x for x in DB if x["id"] == i); x["data"] = b["data"]; self.out([x])
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -86,6 +91,13 @@ for args, want in ((dict(err="You've hit your usage limit"), "한도"), (dict(er
     r = res(b); ok(r["state"] == "fail" and want in r["msg"], "실패 이유 이상 %s: %s" % (want, r["msg"])); a = alerts(); ok(len(a) == len(set(map(str, a))) and a[-1]["batch_id"] == b or any(x["batch_id"] == b and x["stage"] == "검수" for x in a), "실패 알림 없음"); ok(W.once(EXE) == 0, "실패한 건을 다시 검수함")
 fake(); shot("c1", 300); s = add("notice", {"owner": "__xres__", "batch": "run1", "state": "run", "startAt": I(now - 60), "img": "-"}); W.once(EXE); ok(res("c1") is None, "검수 중인데 다른 건 시작")
 s["data"]["startAt"] = I(now - 1000); ok(W.once(EXE) == 1 and res("run1")["state"] == "fail", "멈춘 검수 정리 안 됨"); W.once(EXE); ok(res("c1")["state"] == "done", "정리 뒤 다음 건 진행 안 됨")
+DB[:] = [x for x in DB if x["data"].get("owner") not in ("__xchk__", "__xres__")]; other = len(DB)
+a, b1, b2, c = shot("p7", 7 * 86400 + 60), shot("p6", 7 * 86400 - 600), shot("prun", 8 * 86400), shot("pnew", 5)
+for b in ("p7", "p6"): add("notice", {"owner": "__xres__", "batch": b, "state": "done", "img": "-"})
+r = add("notice", {"owner": "__xres__", "batch": "prun", "state": "run", "startAt": I(now - 60), "img": "-"})
+ok(W.once(EXE) == 0 and [x["data"]["batch"] for x in DB if x["data"].get("owner") == "__xchk__"] == ["p6", "prun", "pnew"], "7일 지난 사진만 지우지 않음"); ok(res("p7") and len(DB) == other + 6, "사진 말고 다른 것이 지워짐")
+r["data"]["state"] = "done"; DEL[0] = False; k = len(alerts()); [W.main() for _ in range(10)]; ok(len(alerts()) == k + 1 and b2 in DB, "삭제 실패 알림 이상"); DEL[0] = True; ok(W.main() == 0 and b2 not in DB and json.load(open(W.STATE))["fails"] == 0, "삭제 복구 안 됨")
+time.sleep(1.1)  # 알림 파일 이름이 초 단위라 겹치지 않게
 k = W.lock(); ok(k is not None and W.lock() is None, "잠금 안 됨"); k.close()
 REFRESH[0] = "r50"; k = len(alerts()); sys.argv = ["x"]; [W.main() for _ in range(12)]; a = alerts(); ok(len(a) == k + 1 and a[-1]["stage"] == "로그인", "연속 실패 알림 이상 %d" % (len(a) - k))
 W.save({"refresh": "r50", "access": "x", "exp": 0}); ok(W.main() == 0 and json.load(open(W.STATE))["fails"] == 0, "복구 안 됨")
