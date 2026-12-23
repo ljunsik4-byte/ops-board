@@ -44,6 +44,15 @@ await p.evaluate(()=>xresSave("",{flights:15,first:[{flt:["901","903"],rt:"PUS �
 let h=await p.evaluate(()=>({t:document.getElementById("body").textContent,first:document.querySelectorAll('[data-xsec="first"] .ckit').length,x:window.__x,wait:document.querySelectorAll("#body [data-xgrp]").length,ent:ENTRIES.filter(e=>e.owner==="__xres__").length,res:XRES.length}));
 ok(h.first===1&&/901 · 903/.test(h.t)&&/판독 확인 1칸/.test(h.t)&&/15편/.test(h.t)&&/<img src=x/.test(h.t)&&!h.x,"결과 표시 이상");ok(h.wait===2&&h.res===1,"결과가 다른 묶음에 붙음 "+JSON.stringify([h.wait,h.res]));
 await p.evaluate(()=>syncAll());await p.waitForTimeout(400);ok(await p.evaluate(()=>ENTRIES.every(e=>e.owner!=="__xres__")),"검수 결과가 일반 항목에 섞임");
+// NOTAM 원문: 번호로 수집 자료·메일 항목에서 찾아 붙임, 못 찾으면 표시, 기상 칸은 기상을 본 결과에만
+ok(!(await p.$('[data-xsec="wx"]')),"기상을 보지 않은 결과에 기상 칸이 있음");
+await p.evaluate(()=>{const f=window.fetch;window.__f=f;window.fetch=(u,o)=>/night-notams/.test(u)?Promise.resolve(new Response(JSON.stringify({entries:[{loc:"RKPK",no:"A1111/26",full:"(A1111/26 <b>RWY 36L</b> CLSD)"},{loc:"RKSI",no:"A2222/26",full:"(다른 공항)"}]}))):/day-notams/.test(u)?Promise.resolve(new Response('{"entries":[]}')):f(u,o);
+  ENTRIES.push({id:"m9",type:"notam",title:"메일 노탐",no:"A3333/26",apts:["RKSS"],body:"ILS 32L U/S",owner:"",from:"",to:""})});
+await p.evaluate(()=>xresSave(XRES[0].batch,{flights:15,wx:[{flt:"901",text:"예보 시정 800m",raw:"TAF RKTU"}],first:[{flt:["901","903"],rt:"PUS 도착",text:"확인"}],notam:[{flt:"905",apt:"PUS",no:"A1111/26",text:"폐쇄"},{flt:"1",apt:"RKPK",no:"A2222/26",text:"번호는 있으나 공항 다름"},{flt:"2",apt:"RKSS",no:"A3333/26",text:"메일"}],check:[],ok:"RTE",unsure:["907 EXTRA"]}));await p.waitForTimeout(200);
+h=await p.evaluate(()=>({sec:[...document.querySelectorAll("[data-xsec]")].map(x=>x.dataset.xsec),raw:[...document.querySelectorAll('[data-xsec="notam"] .ckit')].map(x=>[x.querySelector("pre")?x.querySelector("pre").textContent:"",!!x.querySelector(".xnoraw")]),b:!!document.querySelector(".xraw b"),open:document.querySelectorAll("details.xraw[open]").length,row:XRES[0].notam[2]}));
+ok(h.sec.join()==="wx,first,notam,check","결과 칸 순서 이상 "+h.sec);ok(/RWY 36L/.test(h.raw[0][0])&&!h.raw[0][1]&&!h.b,"수집 원문 안 붙음 "+JSON.stringify(h.raw[0]));ok(!h.raw[1][0]&&h.raw[1][1],"다른 공항 원문이 붙음");
+ok(/ILS 32L U\/S/.test(h.raw[2][0])&&h.row.eid==="m9"&&!h.row.raw,"메일 항목 연결 안 됨 "+JSON.stringify(h.raw[2]));ok(h.open===0,"원문이 펼쳐진 채 나옴");
+await p.click('[data-xsec="notam"] .xraw summary');ok(await p.$("details.xraw[open]"),"원문이 안 펼쳐짐");await p.evaluate(()=>{window.fetch=window.__f});
 // 확인 표시: 저장되고 되돌릴 수 있음
 await p.click('[data-xack="first:0"]');await p.waitForTimeout(300);await p.evaluate(()=>{XCHK_SIG="";return xchkLoad()});ok(await p.evaluate(()=>document.querySelector('[data-xack="first:0"]').getAttribute("aria-pressed"))==="true","확인 표시 저장 안 됨");
 await p.click('[data-xack="first:0"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.querySelector('[data-xack="first:0"]').getAttribute("aria-pressed"))==="false","확인 표시 되돌리기 안 됨");
