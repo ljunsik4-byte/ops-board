@@ -1773,11 +1773,13 @@ function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old
 let XCHK=[],XRES=[],XCHK_MSG="",XCHK_BUSY=false,XCHK_SIG="",XCHK_SEQ=0,XSEL="";const XCHK_IMG={},XCHK_MAX=3.5e6;
 /* 미니PC(nuc/ops_check)가 1분마다 새 캡처를 찾아 자동 검수(2026-12-23부터). 10분 넘게 시작하지 않으면 미니PC 문제로 보고 안내함 */
 const XLATE=10*60e3;
-const XSEC=[["wx","교체공항 기상","저시정·낮은 운고·강풍·돌풍·뇌우"],["first","먼저 볼 것","바로 고치거나 확인할 것"],["notam","편 시간에 걸리는 NOTAM","출발·도착·교체공항"],["check","확인만","문제는 아니지만 알아 둘 것"]];
+const XSEC=[["first","주의","바로 바꿔야 할 것"],["wx","기상","목적공항(DISC 확인) · 교체공항 · 출발공항"],["notam","NOTAM","편 시간에 걸리는 활주로 폐쇄와 이착륙 최저치 영향"],["check","확인","문제는 아니지만 알아 둘 것"]];
+/* 비어 있는 칸의 말. 못 본 자료가 있으면 그냥 "이상 없음"이라고 하지 않음 */
+function xNone(k,r){if(k==="wx"&&!r.hasWx)return "기상을 확인하지 못했습니다.";return (k==="wx"&&/기상 자료|기상을 못 본/.test(r.miss))||(k==="notam"&&/NOTAM (자료 없는|수집이 늦은)/.test(r.miss))?"확인한 공항은 이상 없음":"이상 없음"};
 function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>v==null?"":String(v).slice(0,n||600);
   const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,120),rt:t(x&&x.rt,80),text:t(x&&x.text),apt:t(x&&x.apt,8),no:t(x&&x.no,40),src:t(x&&x.src,40),eid:t(x&&x.eid,60),raw:t(x&&x.raw,6000)})).filter(x=>x.text);
   return {id:r.id,batch:t(d.batch,80),state:["run","done","fail"].includes(d.state)?d.state:"fail",shots:+d.shots||0,upAt:Date.parse(d.upAt)||Date.parse(r.created_at)||0,startAt:Date.parse(d.startAt)||0,doneAt:Date.parse(d.doneAt)||0,msg:t(d.msg,300),
-    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),miss:t(q.miss),skip:t(q.skip),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(Boolean)}}
+    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),miss:t(q.miss,3000),skip:t(q.skip),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(Boolean)}}
 async function xchkLoad(){if(MODE!=="supa")return;const seq=++XCHK_SEQ;
   const [a,b]=await Promise.all([sb.from("entries").select("id,created_at,batch:data->>batch,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false}),
     sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false})]);
@@ -1800,7 +1802,7 @@ function xRawHTML(k,x){const h=[x.apt,x.no].filter(Boolean).join(" ");
 /* 일본 NOTAM은 번호 앞에 영문자가 없는 것이 많음(예: 1262/26) */
 function xNos(v){return (String(v||"").toUpperCase().match(/(?<![A-Z\d])[A-Z]?\d{3,4}\/\d{2}|SUP\s*\d+\/\d{2}/g)||[]).map(x=>x.replace(/\s+/g,""))}
 /* 결과의 NOTAM 번호로 원문을 찾아 붙임(Claude가 옮겨 적은 글이 아니라 수집 자료·메일 항목 그대로). 나중에 수집 자료에서 빠져도 남도록 결과와 함께 저장 */
-async function xAddRaw(res){const L=(Array.isArray(res&&res.notam)?res.notam:[]).filter(x=>x&&!x.raw&&!x.eid&&xNos(x.no).length);if(!L.length)return res;
+async function xAddRaw(res){const L=[].concat(res&&res.first||[],res&&res.notam||[]).filter(x=>x&&!x.raw&&!x.eid&&xNos(x.no).length);if(!L.length)return res;
   const get=async f=>{try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});return r.ok?(await r.json()).entries||[]:[]}catch(e){return []}};
   const A=(await Promise.all(["night-notams.json","day-notams.json"].map(get))).flat();
   L.forEach(x=>{const nos=xNos(x.no),ap=x.apt?toICAO(String(x.apt).toUpperCase()):"";
@@ -1810,8 +1812,7 @@ function xResHTML(g){const r=g.r,n=g.shots.length||r.shots;
   const head='<div class="bar" style="align-items:baseline"><h2 style="margin-right:0">'+(XSEL?"선택한 결과":"최신 결과")+'</h2><span class="hint">'+esc(kstT(g.at))+' 올림'+(n?" · 사진 "+n+"장":"")+(r.n?" · "+r.n+"편":"")+(r.doneAt?" · "+esc(kstT(r.doneAt).slice(6))+(r.state==="done"?" 완료":" 실패"):"")+'</span>'+(XSEL?'<button class="linkbtn" type="button" data-xsel="">최신 결과로</button>':'')+'</div>';
   const row=(k,x,i)=>{const id=k+":"+i,d=!!r.ack[id];return '<div class="ckrow ckit'+(d?" done":"")+'"><div>'+(x.flt?'<b>'+esc(x.flt)+'</b> ':'')+(x.rt?'<span class="hint">'+esc(x.rt)+'</span>':'')+'<div>'+esc(x.text)+'</div>'+xRawHTML(k,x)+'</div><button class="btn ghost" type="button" data-xack="'+esc(id)+'" data-xrid="'+esc(r.id)+'" aria-pressed="'+d+'">'+(d?"✓ 확인함":"확인")+'</button></div>'};
   const list=r.state==="fail"?'<div class="ckcard"><header><h3 class="red">검수하지 못했습니다</h3></header><p class="ckp">'+esc(r.msg||"이유가 기록되지 않았습니다.")+'</p></div>':
-    XSEC.filter(([k])=>k!=="wx"||r.hasWx).map(([k,t,sub])=>'<div class="ckcard" data-xsec="'+k+'"><header><h3'+((k==="first"||k==="wx")&&r[k].length?' class="red"':'')+'>'+t+'</h3><span class="hint">'+(r[k].length?r[k].length+"건 · "+sub:sub)+'</span></header>'+(r[k].length?r[k].map((x,i)=>row(k,x,i)).join(""):'<p class="ckp hint">없음</p>')+'</div>').join("")+
-    (r.ok||r.miss||r.skip?'<div class="ckcard"><p class="ckp">'+[["이상 없음",r.ok],["확인하지 못함",r.miss],["제외",r.skip]].filter(x=>x[1]).map(x=>'<b>'+x[0]+'</b> '+esc(x[1])).join("<br>")+'</p></div>':'');
+    XSEC.map(([k,t,sub],n)=>'<div class="ckcard" data-xsec="'+k+'"><header><h3'+((k==="first"||k==="wx")&&r[k].length?' class="red"':'')+'>'+(n+1)+'. '+t+'</h3><span class="hint">'+(r[k].length?r[k].length+"건 · "+sub:sub)+'</span></header>'+(r[k].length?r[k].map((x,i)=>row(k,x,i)).join(""):'<p class="ckp hint">'+xNone(k,r)+'</p>')+(k==="check"&&(r.miss||r.skip||r.ok)?'<p class="ckp" id="xfoot">'+[["확인하지 못함",r.miss],["제외",r.skip],["자료",r.ok]].filter(x=>x[1]).map(x=>'<b>'+x[0]+'</b> '+esc(x[1])).join("<br>")+'</p>':'')+'</div>').join("");
   return head+'<div class="ckgrid"><div class="cklist">'+list+'</div><div class="ckcard"><header><h3>원본 캡처</h3></header>'+(xShots(g)||'<p class="ckp hint">캡처를 삭제했습니다.</p>')+
     (r.unsure.length?'<div class="ckwarn"><b>판독 확인 '+r.unsure.length+'칸</b><br>'+r.unsure.map(esc).join("<br>")+'</div>':'')+'</div></div>'}
 /* 기다리는 건이 있는데 10분 넘게 아무것도 시작하지 않음(검수 중이거나 방금 끝난 건이 있으면 아님) */
@@ -1829,7 +1830,7 @@ function renderCheckBody(){const b=$("#body");if(!b)return;
     (XCHK_BUSY||XCHK_MSG?'<p class="ckp hint" id="xchk-msg" role="status">'+esc(XCHK_BUSY?"올리는 중… "+XCHK_MSG:XCHK_MSG)+'</p>':'')+
     (wait.length?wait.map(g=>'<div class="ckrow" data-xgrp="'+esc(g.id)+'">'+st(g)+'<b>'+esc(kstT(g.at))+' 올림'+(g.shots.length?" · 사진 "+g.shots.length+"장":"")+'</b>'+(g.r&&g.r.startAt?'<span class="hint">'+esc(kstT(g.r.startAt).slice(6))+'에 시작</span>':'')+xShots(g)+'</div>').join(""):'<p class="ckp hint">기다리는 캡처가 없습니다.</p>')+'</div>'+
     (cur?xResHTML(cur):'')+
-    (fin.length?'<h2>지난 검수</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>올린 시각</th><th>확인한 편</th><th>먼저 볼 것</th><th>NOTAM · 확인만</th><th>상태</th><th></th></tr></thead><tbody>'+
+    (fin.length?'<h2>지난 검수</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>올린 시각</th><th>확인한 편</th><th>주의 · 기상</th><th>NOTAM · 확인</th><th>상태</th><th></th></tr></thead><tbody>'+
       fin.map(g=>{const r=g.r,ok=r.state==="done";return '<tr><td class="nw">'+esc(kstT(g.at))+'</td><td>'+(ok&&r.n?r.n+"편":"-")+'</td><td>'+(ok?(r.wx.length+r.first.length?'<span class="pill imp">'+(r.wx.length+r.first.length)+'건</span>':"없음"):"-")+'</td><td>'+(ok?(r.notam.length+r.check.length)+"건":"-")+'</td><td>'+(ok?'<span class="pill on">완료</span>':'<span class="pill imp">실패</span>')+'</td><td>'+(g===cur?'<span class="hint">보는 중</span>':'<button class="linkbtn" type="button" data-xsel="'+esc(g.id)+'">보기</button>')+'</td></tr>'}).join("")+'</tbody></table></div>':'')}
 /* 확인 표시: 다른 기기에서 바뀐 값을 덮지 않게 최신 행을 읽어 그 표시만 바꿈 */
 async function xresAck(id,key){const {data,error}=await sb.from("entries").select("id,data").eq("id",id).maybeSingle();
