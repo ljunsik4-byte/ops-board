@@ -1797,7 +1797,8 @@ function xRawHTML(k,x){const h=[x.apt,x.no].filter(Boolean).join(" ");
   const m=x.eid?ENTRIES.find(e=>String(e.id)===x.eid):null,raw=m?(m.title||"")+"\n"+(m.body||""):x.raw;
   if(raw)return '<details class="xraw"><summary>'+esc((h?h+" ":"")+"원문 보기"+(x.src?" ("+x.src+")":""))+'</summary><pre>'+esc(raw)+'</pre></details>';
   return k==="notam"?'<div class="xnoraw">'+esc((h?h+": ":"")+"원문을 찾지 못했습니다. 회사 NOTAM에서 직접 확인해 주세요.")+'</div>':''}
-function xNos(v){return (String(v||"").toUpperCase().match(/[A-Z]\d{3,4}\/\d{2}|SUP\s*\d+\/\d{2}/g)||[]).map(x=>x.replace(/\s+/g,""))}
+/* 일본 NOTAM은 번호 앞에 영문자가 없는 것이 많음(예: 1262/26) */
+function xNos(v){return (String(v||"").toUpperCase().match(/(?<![A-Z\d])[A-Z]?\d{3,4}\/\d{2}|SUP\s*\d+\/\d{2}/g)||[]).map(x=>x.replace(/\s+/g,""))}
 /* 결과의 NOTAM 번호로 원문을 찾아 붙임(Claude가 옮겨 적은 글이 아니라 수집 자료·메일 항목 그대로). 나중에 수집 자료에서 빠져도 남도록 결과와 함께 저장 */
 async function xAddRaw(res){const L=(Array.isArray(res&&res.notam)?res.notam:[]).filter(x=>x&&!x.raw&&!x.eid&&xNos(x.no).length);if(!L.length)return res;
   const get=async f=>{try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});return r.ok?(await r.json()).entries||[]:[]}catch(e){return []}};
