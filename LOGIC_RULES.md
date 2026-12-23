@@ -243,6 +243,7 @@
 2. **바로 가기**: "로그인됨 · 클라우드 저장" 카드 바로 위에 인물 트래커 바로 가기, 이름은 영어 "People Tracker"(새 탭). 웹사이트는 같은 저장소의 /tracker/ 사본(회사망용), 회사 파일은 github.io의 같은 주소, 아티팩트는 claude.ai 링크(https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8). "새 인터뷰 알림" 링크는 사용자 요청으로 뺌(2026-12-18). 웹사이트에서 숨기거나 표시하려면 index.html의 SHOW_TRACKER를 false/true로 바꿈(현재 표시).
 
 ## 변경 기록
+- 2026-12-23: AIRAC 2613 차수(EFF 2026-12-24) 추가(사용자 요청). 원문 20건, RKSI·RKSS 공통 항목은 두 공항에 각각 넣어 22건. 표시 로직 변경 없음.
 - 2026-12-22: Settings에 노선별 기본 항로 입력 추가(사용자 요청, 크로스체크의 항로 NOTAM 대조용). 노선 목록과 따로, 로그인 저장소에만 저장.
 - 2026-12-22: 임시로 숨겼던 웹사이트 사이드바의 People Tracker 바로 가기를 다시 표시(사용자 요청).
 - 2026-12-22: 노선 경유 FIR(공역) 17곳 NOTAM 자동 수집 추가(사용자 요청, 하루 2번, 크로스체크용). data/fir-locations.json, data/fir-notams.json. 일부만 받은 곳(`partial`) 기록·알림 추가.
