@@ -45,6 +45,8 @@ jobs:
         run: node tests/ci/t_irrtpl.js
       - name: Default route test (t_fpl)
         run: node tests/ci/t_fpl.js
+      - name: Auto check script test (ops_check)
+        run: python3 nuc/ops_check/test_watch.py
       - name: Build site folder
         run: |
           mkdir _site

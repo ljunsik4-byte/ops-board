@@ -1,1 +1,7 @@
 __pycache__/
+session.bin
+watch.lock
+try_result.json
+nuc/ops_check/state.json
+nuc/ops_check/logs/
+nuc/ops_check/alerts/
