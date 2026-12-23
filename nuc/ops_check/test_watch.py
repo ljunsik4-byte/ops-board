@@ -1,0 +1,93 @@
+"""가짜 MOD 서버와 가짜 Claude로 하는 점검. python3 test_watch.py"""
+import base64, datetime as dt, glob, http.server, json, os, re, sys, tempfile, threading, time, urllib.parse
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import chk_check as C, chk_watch as W
+T = tempfile.mkdtemp(); now = time.time(); I = W.iso
+for n, v in dict(HERE=T, SESSION=T + "/session.bin", LOCK=T + "/lock", STATE=T + "/state.json", LOGS=T + "/logs", ALERTS=T + "/alerts").items(): setattr(W, n, v)
+W.dpapi = lambda n, b: bytes(x ^ 7 for x in b)
+DB, SEQ, REQ = [], [0], []
+PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNGx").decode()
+def day(h): return dt.datetime.fromtimestamp(now, dt.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0) + dt.timedelta(hours=h)
+def add(typ, d, at=None): SEQ[0] += 1; DB.append({"id": "id%d" % SEQ[0], "type": typ, "data": d, "created_at": I(at or now)}); return DB[-1]
+def shot(b, age): return add("notice", {"owner": "__xchk__", "batch": b, "img": PNG}, now - age)
+REFRESH = ["r0"]
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def out(self, j, code=200): b = json.dumps(j).encode(); self.send_response(code); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def body(self): return json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
+        if "notams.json" in u.path: return self.out({"updated": "2026-12-23T07:07Z", "stale": ["RKSS"] if "night" in u.path else [], "entries": NOTAMS if "night" in u.path else []})
+        if self.headers.get("Authorization") != "Bearer a-" + REFRESH[0]: return self.out({}, 401)
+        L = DB
+        if "data->>owner" in q: L = [x for x in L if x["data"].get("owner") == q["data->>owner"][3:]]
+        if q.get("data->img") == "is.null": L = [x for x in L if "img" not in x["data"] and x["type"] in ("notam", "notice", "altn")]
+        if "id" in q: L = [x for x in L if x["id"] == q["id"][3:]]
+        o = []
+        for x in L:
+            r = {}
+            for c in q["select"].split(","):
+                k, _, src = c.partition(":"); r[k] = x["data"].get(src[7:]) if src else x[k]
+            o.append(r)
+        self.out(o)
+    def do_POST(self):
+        b = self.body()
+        if "/token" in self.path:
+            if b.get("refresh_token") != REFRESH[0]: return self.out({}, 400)
+            REFRESH[0] = "r%d" % (int(REFRESH[0][1:]) + 1); return self.out({"refresh_token": REFRESH[0], "access_token": "a-" + REFRESH[0], "expires_in": 3600})
+        self.out([add(b["type"], b["data"])], 201)
+    def do_PATCH(self):
+        b, i = self.body(), self.path.split("id=eq.")[1]; x = next(x for x in DB if x["id"] == i); x["data"] = b["data"]; self.out([x])
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+os.environ["NO_PROXY"] = "*"; W.URL = "http://127.0.0.1:%d" % srv.server_port; W.DATA = W.URL + "/data/"
+d = day(0).day; hm = lambda h, m=0: "%02d%02d%02d" % (d, h, m); f0, f9 = day(-240).strftime("%Y-%m-%dT%H:%M"), day(240).strftime("%Y-%m-%dT%H:%M")
+NOTAMS = [{"loc": "RKPK", "no": "A1572/26", "from": f0, "to": f9, "full": "(A1572/26 NOTAMN\nE)ILS RWY 36R U/S\nDUE TO REPLACEMENT)"}, {"loc": "RJFF", "no": "1262/26", "from": f0, "to": f9, "full": "(1262/26 E)SFL FOR RWY 16L U/S)"},
+          {"loc": "RKPK", "no": "A0001/26", "from": f0, "to": day(-100).strftime("%Y-%m-%dT%H:%M"), "full": "(A0001/26 지난 것)"}]
+READ = {"flights": [
+    {"flt": "101", "dep": "PUS", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": hm(7), "rte": "PUSFUK1", "altn": "RKPK", "extra": 1500, "cd": "EP", "pax": 180, "epld": 34000},
+    {"flt": "102", "dep": "ICN", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": None, "rte": "DCT ABC", "altn": "RKSS", "extra": None, "cd": "EP", "pax": 100, "epld": 30000},
+    {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "FUKPUS1", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
+    "unplanned": ["9727"], "unsure": ["102 EXTRA"], "cut_off": ""}
+JUDGE = {"notam": [{"flt": ["101", "999"], "apt": "RKPK", "no": "A1572/26", "quote": "ILS RWY 36R U/S DUE", "text": "ILS 36R 불가"}, {"flt": ["101"], "apt": "RJFF", "no": "1262/26", "quote": "GP U/S", "text": "등화"},
+                   {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}], "check": [], "maybe": ["M2"]}
+FAKE = T + "/fake.py"
+def fake(read=READ, judge=JUDGE, err=None, raw=None):
+    open(FAKE, "w").write("import sys,json,os\np=sys.stdin.read()\nopen(%r,'a').write(json.dumps([sys.argv[1:],p,os.listdir('.')])+'\\n')\nr=%r\nerr=%r\nraw=%r\n"
+        "if raw is not None: print(raw); sys.exit(0)\nif err: print(json.dumps({'is_error':True,'result':err})); sys.exit(1)\nprint(json.dumps({'result':json.dumps(r[0] if 'capture' in p[:60] else r[1]),'total_cost_usd':0.4}))" % (T + "/calls", [read, judge], err, raw))
+EXE = [sys.executable, "-I", FAKE]
+C.get = lambda k, ids, date, extra="": [{"icaoId": "RKPK", "rawTAF": "TAF RKPK", "fcsts": [{"timeFrom": day(-12).timestamp(), "timeTo": day(30).timestamp(), "visib": 0.5, "clouds": []}]}] if k == "taf" else []
+bad = []
+def ok(c, m): bad.append(m) if not c else None
+def res(b): L = [x["data"] for x in DB if x["data"].get("owner") == "__xres__" and x["data"]["batch"] == b]; ok(len(L) <= 1, "결과 행 중복 " + b); return L[0] if L else None
+def alerts(): return [json.load(open(x, encoding="utf-8")) for x in sorted(glob.glob(T + "/alerts/*.json"))]
+
+W.save({"refresh": "r0", "access": "x", "exp": 0}); fake()
+add("notam", {"title": "GMP 32L", "no": "A1492/26", "apts": ["RKSS"], "body": "ILS RWY 32L U/S 02-123-4567", "to": "2099-01-01"}); add("notice", {"title": "공통 공지", "apts": [], "body": ""}); add("notam", {"title": "다른 공항", "apts": ["VMMC"], "body": ""})
+add("notam", {"title": "숨김", "apts": ["RKSS"], "hidden": True}); add("notice", {"title": "메모", "owner": "__memo__", "apts": []})
+ok(W.once(EXE) == 0 and not os.path.exists(T + "/calls"), "캡처가 없는데 Claude를 부름"); ok(W.load()["refresh"] == "r1", "바뀐 토큰 저장 안 됨")
+shot("new", 10); W.once(EXE); ok(res("new") is None, "올리는 중에 시작함")
+shot("b2", 300); shot("b1", 600); shot("b1", 590); shot("old", 90000)
+W.once(EXE); r = res("old"); ok(r and r["state"] == "fail" and "24시간" in r["msg"], "오래된 캡처 처리 이상")
+ok(W.once(EXE) == 0, "검수 실패"); r = res("b1"); ok(r and res("b2") is None, "올린 순서대로 1건이 아님")
+q = r["res"]; ok(r["state"] == "done" and r["shots"] == 2 and r["img"] == "-" and r["doneAt"] and r["startAt"], "결과 행 이상"); ok(q["flights"] == 3 and q["skip"] == "미계획 9727" and "수집" in q["ok"], "요약 이상")
+F = [(x["flt"][0], x["text"][:14]) for x in q["first"]]; ok(len(F) == 4 and [x[0] for x in F] == ["101", "102", "103", "103"], "먼저 볼 것 이상 %s" % F)
+ok(any("EXTRA 1500" in x["text"] and "기본" in x["text"] for x in q["first"]) and any("DCT" in x["text"] for x in q["first"]) and any("가깝" in x["text"] for x in q["first"]) and any("교체공항이 비어" in x["text"] for x in q["first"]), "먼저 볼 것 내용 이상")
+ck = " ".join(x["text"] for x in q["check"]); ok("30000" in ck and "큽니다" in ck and "교체공항이 다릅니다: 101 RKPK, 102 RKSS" in ck, "확인만 이상 " + ck)
+n = q["notam"]; ok(len(n) == 4 and n[0]["flt"] == ["101"] and "확인" not in n[0]["text"] and n[0]["raw"].startswith("(A1572"), "NOTAM 원문 이상"); ok("근거 구절" in n[1]["text"] and n[1]["raw"], "근거 구절 검사 이상")
+ok(n[2]["eid"] and "raw" not in n[2] and n[2]["no"] == "A1492/26" and "a@b" not in n[2]["text"], "메일 연결 이상 %s" % n[2]); ok("이 번호가 없음" in n[3]["text"], "없는 번호 표시 안 됨")
+ok("102 EXTRA" in q["miss"] and "공통 공지" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok(len(q["wx"]) == 1 and q["wx"][0]["apt"] == "RKPK" and "시정 800m" in q["wx"][0]["text"] and q["wx"][0]["flt"] == ["101"], "기상 이상 %s" % q["wx"])
+calls = [json.loads(x) for x in open(T + "/calls")]; ok(len(calls) == 2 and calls[0][2] == ["capture1.png", "capture2.png"] or sorted(calls[0][2]) == ["capture1.png", "capture2.png"], "캡처 전달 이상")
+p = calls[1][1]; ok("지난 것" not in p and "다른 공항" not in p and "숨김" not in p and "메모" not in p and "123-4567" not in p and "GMP 32L" in p and "1262/26" in p, "NOTAM 입력 이상"); ok(calls[1][0][calls[1][0].index("--tools") + 1] == "", "두 번째 호출에 도구가 있음")
+ok(not any("dangerously" in a for c in calls for a in c[0]), "권한 건너뛰기 사용"); ok(not glob.glob(tempfile.gettempdir() + "/chk-*"), "임시 캡처가 남음"); ok(not alerts(), "정상인데 알림")
+for args, want in ((dict(err="You've hit your usage limit"), "한도"), (dict(err="Not logged in · Please run /login"), "로그인"), (dict(raw="{}"), "형식"), (dict(read={"error": "다른 화면"}), "다른 화면"), (dict(read={"flights": []}), "계획")):
+    fake(**args); b = "e%d" % SEQ[0]; res("b2") or shot; [DB.remove(x) for x in list(DB) if x["data"].get("owner") == "__xchk__"]; shot(b, 300); k = len(alerts()); ok(W.once(EXE) == 1, "실패인데 정상 종료 " + want)
+    r = res(b); ok(r["state"] == "fail" and want in r["msg"], "실패 이유 이상 %s: %s" % (want, r["msg"])); a = alerts(); ok(len(a) == len(set(map(str, a))) and a[-1]["batch_id"] == b or any(x["batch_id"] == b and x["stage"] == "검수" for x in a), "실패 알림 없음"); ok(W.once(EXE) == 0, "실패한 건을 다시 검수함")
+fake(); shot("c1", 300); s = add("notice", {"owner": "__xres__", "batch": "run1", "state": "run", "startAt": I(now - 60), "img": "-"}); W.once(EXE); ok(res("c1") is None, "검수 중인데 다른 건 시작")
+s["data"]["startAt"] = I(now - 1000); ok(W.once(EXE) == 1 and res("run1")["state"] == "fail", "멈춘 검수 정리 안 됨"); W.once(EXE); ok(res("c1")["state"] == "done", "정리 뒤 다음 건 진행 안 됨")
+k = W.lock(); ok(k is not None and W.lock() is None, "잠금 안 됨"); k.close()
+REFRESH[0] = "r50"; k = len(alerts()); sys.argv = ["x"]; [W.main() for _ in range(12)]; a = alerts(); ok(len(a) == k + 1 and a[-1]["stage"] == "로그인", "연속 실패 알림 이상 %d" % (len(a) - k))
+W.save({"refresh": "r50", "access": "x", "exp": 0}); ok(W.main() == 0 and json.load(open(W.STATE))["fails"] == 0, "복구 안 됨")
+t = "".join(open(x, encoding="utf-8").read() for x in glob.glob(T + "/logs/*") + glob.glob(T + "/alerts/*")); ok(not re.search(r"a-r\d|\br\d+\b", t), "로그에 토큰이 있음")
+cu = lambda a, b: C.in_curfew("RKPK", day(a).timestamp(), day(b).timestamp()); ok([cu(13, 13), cu(13.6, 13.6), cu(14, 14), cu(20.9, 20.9), cu(21, 21), cu(21.6, 21.6), cu(12, 14.5), cu(0, 0)] == ["", "가까움", "걸림", "걸림", "가까움", "", "걸림", ""], "커퓨 계산 이상")
+print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
