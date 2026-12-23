@@ -88,6 +88,22 @@ th{font-size:13px;color:var(--soft);font-weight:600}
 .pill.go{background:rgba(255,180,0,.18);color:#ffd36a}
 .pill.hit{background:rgba(0,160,90,.25)}
 .pill.miss{background:rgba(240,69,62,.25)}
+.ol{border-bottom:1px solid var(--line);padding:30px 0 22px}
+.ol header{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.ol header .av{--s:72px}
+.ol header h2{margin:0 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ol header p{margin:0;font-size:17px;color:#d6dce4;max-width:68ch;word-break:keep-all}
+.olt{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.olt h3{margin:0;padding-top:10px;font-size:15px}
+.olt ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.olt li{position:relative;display:grid}
+.olt li+li::before{content:"→";position:absolute;left:-19px;top:8px;color:var(--soft)}
+.olc{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;font-size:15px;line-height:1.5;color:var(--soft);word-break:keep-all}
+a.olc:hover,.olt .last a.olc:hover{background:var(--card)}
+.olt .last .olc{background:var(--panel);color:var(--ink)}
+.olm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:3px}
+.olm b{font-weight:600;color:#ffd36a}.olm b.same{color:var(--soft)}
+.oln{margin:10px 0 0;word-break:keep-all}
 .yaxis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;margin-left:min(38%,320px)}
 .frow{display:grid;grid-template-columns:min(38%,320px) minmax(0,1fr);align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .frow .t{font-size:15px;padding-right:14px}
@@ -187,6 +203,7 @@ dialog#txd::backdrop{background:rgba(0,0,0,.72)}
  .row{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px 4px}.row .av{--s:56px}.row .date{display:none}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}
  .para{grid-template-columns:minmax(0,1fr)}.para .ts{text-align:left;line-height:1.2}
+ .olt{grid-template-columns:minmax(0,1fr);gap:4px}.olt h3{padding-top:0}.olt ol{grid-template-columns:minmax(0,1fr);gap:4px}.olt li{padding-left:22px}.olt li+li::before{content:"↓";left:4px}
  .frow{grid-template-columns:minmax(0,1fr)}.yaxis{margin-left:0}
  .menu{flex:1 1 100%;order:2;gap:0;justify-content:space-between;overflow-x:auto}.menu a{padding:0 4px;font-size:15px}
  .hq{grid-template-columns:minmax(0,1fr) 44px;gap:0 6px}.hq .ts{grid-column:1/-1;text-align:left}
@@ -225,7 +242,7 @@ const dur=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h}�
 const ko=d=>{const [y,m,dd]=d.split('-');return `${y}년 ${+m}월 ${+dd}일`};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const V=document.getElementById('view');
-let D,N=null,A=null,F=null,X=null,predFilter='All',libFilter='All',newsFilter='All',searchQ='',lastQ='';
+let D,N=null,A=null,F=null,X=null,O=null,oErr=false,predFilter='All',libFilter='All',newsFilter='All',searchQ='',lastQ='';
 const PAL=['#2ec4a6','#a77bff','#ff7ab8','#4fd1ff','#9bd65a','#ff9f43','#6c8cff','#e6c84f','#ff6b6b','#5ee0c0'];
 const col=n=>C[n]||PAL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
 const pIdx=n=>D.people.findIndex(p=>p.name===n);
@@ -322,11 +339,25 @@ function yearChart(list){
  return `<div>${list.map((p,i)=>{const y=ys[i];if(!y)return'';return `<div class="frow" style="--c:${col(p.person)}"><div class="t">${esc(p.text)} <span class="tiny">${esc(p.person)}</span></div><div class="bar"><span style="left:${pct(y[0])}%;width:${Math.max(pct(y[1]+1)-pct(y[0]),2)}%" title="${esc(p.due)}"></span></div></div>`}).join('')}
  <div class="yaxis">${[lo,Math.round((lo+hi)/2),hi].map(y=>`<span>${y}</span>`).join('')}</div></div>`;
 }
+/* 시장 전망 변화: outlook.json(tracker-data)에 정리한 사람만 보여 준다. 나머지 예측 기록은 인물 페이지에 남아 있다 */
 function preds(){
- const list=D.predictions.filter(p=>predFilter==='All'||p.person===predFilter);
- V.innerHTML=`<h1>Predictions</h1><p class="lead">인터뷰에서 나온 숫자·시점이 있는 예측입니다. 확인 시점이 지나면 적중, 부분 적중, 빗나감으로 표시합니다.</p>
- <div class="libbar">${filt(predFilter,'f')}</div>
- <h2>확인 시점</h2>${yearChart(list)}<h2>예측 목록</h2>${predTable(list)}`;
+ const head='<h1>Predictions</h1><p class="lead">시장 전망이 어떻게 바뀌었는지 말한 순서대로 보여 줍니다. 칸을 누르면 그 인터뷰나 글로 이동합니다.</p>';
+ if(!O){V.innerHTML=head+`<p class="muted" style="margin-top:28px">${oErr?'전망 자료를 불러오지 못했어요. 새로고침해 주세요.':'전망을 불러오는 중…'}</p>`;return}
+ const href=ref=>{if(ref.startsWith('art:'))return '#art-'+ref.slice(4);const x=allIv().find(x=>x.v.id===ref);return x?`#read-${x.pi}-${x.ii}`:''};
+ if(predFilter!=='All'&&!O.people.some(o=>o.person===predFilter))predFilter='All';
+ const chip=(k,n)=>`<button data-f="${esc(k)}" aria-pressed="${k===predFilter}">${esc(n)}</button>`;
+ const step=(s,last)=>{const h=href(s.ref),same=/^(유지|첫 기록)$/.test(s.tag);
+  return `<li${last?' class="last"':''}><${h?`a href="${h}"`:'div'} class="olc"><span class="olm"><span>${esc(s.at)}</span>${s.tag?`<b${same?' class="same"':''}>${esc(s.tag)}</b>`:''}</span>${esc(s.text)}</${h?'a':'div'}></li>`};
+ const sec=o=>{
+  /* 아직 전망에 반영하지 않은 새 인터뷰·아티클 */
+  const seen=new Set(o.seen||[]);
+  const recs=[...allIv().filter(x=>x.p.name===o.person).map(x=>({ref:x.v.id,date:x.v.date,title:x.v.title})),...(A?.items||[]).filter(a=>'@'+a.author===o.person).map(a=>({ref:'art:'+artId(a),date:a.date,title:a.ko||a.title}))].filter(x=>!seen.has(x.ref)).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<section class="ol" style="--c:${col(o.person)}"><header>${av({name:o.person})}<div><h2>${esc(o.name)} <span class="pill">${esc(o.stance)}</span></h2><p>${esc(o.shift)}</p></div></header>
+  ${o.tracks.map(k=>`<div class="olt"><h3>${esc(k.topic)}</h3><ol>${k.steps.map((s,i)=>step(s,i===k.steps.length-1)).join('')}</ol></div>`).join('')}
+  ${recs.length?`<p class="oln"><b>새 기록, 전망 정리 전</b> ${recs.map(x=>`<a href="${href(x.ref)}">${esc(x.date.slice(5))} ${esc(x.title)}</a>`).join(' · ')}</p>`:''}
+  ${o.note?`<p class="tiny oln">${esc(o.note)}</p>`:''}</section>`};
+ V.innerHTML=head+`<div class="libbar">${chip('All','전체')}${O.people.map(o=>chip(o.person,o.name)).join('')}</div>
+ ${O.people.filter(o=>predFilter==='All'||o.person===predFilter).map(sec).join('')}`;
  V.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{predFilter=b.dataset.f;preds()});
 }
 
@@ -716,8 +747,9 @@ async function open(){
   V.innerHTML='<p>인터뷰 자료를 불러오지 못했어요. 새로고침해 주세요.</p>';document.body.classList.remove('locked');return}
  document.body.classList.remove('locked');showUpd();route();addEventListener('hashchange',route);
  hl.then(()=>{hlRefresh();hlMigrate()});
- const reArt=()=>{if(/^(#home|#art-\d+)?$/.test(location.hash)&&!document.querySelector('dialog[open]'))route()};
+ const reArt=()=>{if(location.hash==='#predictions')return preds();if(/^(#home|#art-\d+)?$/.test(location.hash)&&!document.querySelector('dialog[open]'))route()};
  getJ('articles.json').then(a=>{A=a;reArt()}).catch(()=>{A={items:[]};reArt()});
+ getJ('outlook.json').then(o=>{O=o}).catch(()=>{oErr=true}).then(()=>{if(location.hash==='#predictions')preds()});
  getJ('articles_full.json').then(f=>{F=f;reArt()}).catch(()=>{});
  getJ('articles_charts.json').then(async x=>{
   const cs=Object.values(x).flat(),{data}=await sb.storage.from(BUCKET).createSignedUrls(cs.map(c=>c.img),43200),m={};
