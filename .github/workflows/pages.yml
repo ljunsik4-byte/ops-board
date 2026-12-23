@@ -39,7 +39,7 @@ jobs:
         run: node tests/ci/clickall_supa.js
       - name: Self-check test (t_selfcheck)
         run: node tests/ci/t_selfcheck.js
-      - name: Cross check capture test (t_xchk)
+      - name: Check tab test (t_xchk)
         run: node tests/ci/t_xchk.js
       - name: Draft template loading test (t_irrtpl)
         run: node tests/ci/t_irrtpl.js

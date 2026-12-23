@@ -123,13 +123,6 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .xpane{flex:1;overflow:auto;padding:12px;text-align:center}
 .xpane img{display:inline-block;background:#fff;image-rendering:auto}
 .xpane .hint{color:#fff}
-.kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
-#xpanel{position:fixed;inset:0;z-index:55;background:color-mix(in srgb,#000 40%,transparent);display:grid;place-items:center;padding:16px}
-#xpanel .xpc{width:min(980px,100%);max-height:88vh;overflow:auto}
-.xchk{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);padding:14px 16px}
-.xchk.drag{outline:2px dashed var(--accent);outline-offset:-4px}
-.xchk-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.xchk-h .btn{cursor:pointer}
 .xchk-l{display:flex;flex-wrap:wrap;gap:12px;padding-top:10px}
 .xchk-i{flex:0 0 auto;width:170px;display:grid;gap:4px;font-size:12px}
 .xchk-t{all:unset;cursor:zoom-in;display:block;height:96px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sub);text-align:center}
@@ -137,6 +130,31 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .xchk-t img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .xchk-m{display:grid;gap:1px;min-width:0}.xchk-m span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xchk-d{justify-self:start;padding:0;font-size:12px}
+/* Check 탭 */
+#xchk{border-radius:12px}
+#xchk.drag{outline:2px dashed var(--accent);outline-offset:6px}
+#xchk .btn[for]{cursor:pointer}
+.ck{display:grid;gap:18px}
+.ck h2{margin:0;font-size:17px;font-weight:600}
+.ckcard{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.ckcard>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.ckcard>header h3{margin:0;font-size:14.5px;font-weight:600}.ckcard>header h3.red{color:var(--red)}
+.ckcard>header .linkbtn{margin-left:auto}
+.ck .hint{color:var(--muted)}
+.ckrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line-soft)}
+.ckrow:last-child{border-bottom:0}
+.ckrow .xchk-l{flex-basis:100%;padding-top:2px}
+.ckit{flex-wrap:nowrap}
+.ckit>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.ckit.done>div{color:var(--muted)}
+.ckit .btn{flex:none;min-width:84px;justify-content:center}
+.ckit.done .btn{background:var(--ok-soft);color:var(--ok)}
+.ckgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.cklist{display:grid;gap:14px;min-width:0}
+.ckp{margin:0;padding:12px 16px;font-size:13.5px;overflow-wrap:anywhere}
+.ckwarn{background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 12px;font-size:13px;margin:0 14px 14px}
+.ckcard .xchk-l{padding:14px}.ckrow .xchk-l{padding:2px 0 0}
+@media (max-width:900px){.ckgrid{grid-template-columns:minmax(0,1fr)}}
 #zoom .zc{background:var(--panel);color:var(--fg);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(860px,100%);max-height:88vh;overflow:auto;padding:28px 30px;display:grid;gap:14px}
 #zoom .zt{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
 #zoom .zm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:14px}
@@ -329,7 +347,7 @@ mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
 .snow-raw pre{white-space:pre-wrap;word-break:break-word;font-size:12.5px;background:var(--sub);border-radius:8px;padding:10px;margin:6px 0 0}
 @media (max-width:640px){.snow-dl{grid-template-columns:minmax(0,1fr)}}
 
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.k5 .kpi:nth-child(-n+4){border-bottom:1px solid var(--line)}.k5 .kpi:nth-child(4){border-right:0}.k5 .kpi:nth-child(5){grid-column:1/-1}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}.two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;padding-block:calc(env(safe-area-inset-top,0px) + 10px) 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1255,6 +1273,7 @@ const IC={
   memo:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
   sys:'<rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>',
   todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  check:'<path d="M8 5H5v16h14V5h-3"/><path d="M9 3h6v4H9zM8.5 14l2.5 2.5 4.5-5"/>',
   plan:'<path d="M2.5 13.5 21 6l-4.5 14-4.2-5.3-5.3 3.3 1-5.6z"/>',
   aip:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 16h7"/>',
   irreg:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
@@ -1268,7 +1287,7 @@ const IC={
 };
 const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const MENU_INFO={
-  home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],plan:["Flight planning","Flight planning · NOTAM·공지"],
+  home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],check:["Check","Check · 크로스체크"],plan:["Flight planning","Flight planning · NOTAM·공지"],
   aip:["AIP","AIP · AIRAC 변경사항"],snow:["Flight planning","Flight planning · SNOWTAM 디코드"],sys:["System","System · 시스템"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
 };
 function counts(){
@@ -1287,7 +1306,7 @@ function renderSide(){
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false)+
+    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+(MODE==="supa"?nav("check","Check"):"")+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false)+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot">'+(SHOW_TRACKER?'<a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a>':'')+'<div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
@@ -1310,6 +1329,9 @@ function renderShell(){
   }else if(m==="todo"){
     h='<div class="head"><div><h1>Do list</h1><p>기한 안에 처리할 업무를 마감일 순으로 봅니다. 체크하면 완료로 옮겨집니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("업무, 담당, 공항 검색")+addBtn("업무 추가")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
+  }else if(m==="check"){
+    h='<div id="xchk"><div class="head"><div><h1>Check</h1><p>국제선 비행계획(IFOCS 목록) 캡처를 올리고 검수 결과를 봅니다. 파일 선택, 끌어 놓기, Ctrl+V 붙여넣기 모두 됩니다.</p></div>'+
+      (MODE==="supa"?'<label class="btn" for="xchk-file" tabindex="0">'+ic("plus")+'캡처 올리기<input id="xchk-file" type="file" accept="image/*" multiple hidden></label>':'')+'</div><div id="body" class="ck" style="margin-top:20px"></div></div>';
   }else if(m==="plan"){
     h='<div class="head"><div><h1>Flight planning</h1><p>메일로 받은 NOTAM, 공지사항, 교체공항 정보. 검색하면 세 가지에서 함께 찾습니다. AIRAC 변경사항은 AIP 메뉴에서 찾으세요.</p></div>'+dateBtn()+'</div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("RJBB, KIX, A4173/26, 탱커링…")+addBtn(state.planView==="notice"?"공지 등록":state.planView==="altn"?"교체공항 등록":"NOTAM 등록")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
@@ -1382,11 +1404,11 @@ function renderHome(){
   const memoBox='<div class="memo"><div class="memo-h"><b>메모</b><span class="hint">일하면서 체크할 것. 체크하면 완료되고 Do list에서도 같이 관리됩니다.</span></div>'+
     '<form class="memo-f" id="memoform"><input id="memo-in" maxlength="300" placeholder="예: 14시 CAN 슬롯 재확인" aria-label="메모 입력"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><button class="btn" type="submit">추가</button></form>'+
     (memos.length?'<div class="memo-l">'+memos.map(e=>'<label class="memo-i"><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" aria-label="완료"><span>'+esc(e.title)+'</span></label>').join("")+'</div>':'')+'</div>';
-  $("#body").innerHTML='<div class="kpis'+(MODE==="supa"?" k5":"")+'">'+
+  $("#body").innerHTML='<div class="kpis">'+
     k("todo","todo","가장 임박한 마감",ddTxt,nxt?esc(nxt.title.slice(0,14)):"",nd!==null&&nd<=0?"bad":"mid")+
     k("plan","plan","주의 공항",W.apts.filter(g=>!g.outside).length+"곳",firN?"항로·FIR "+firN:"","mid")+
     k("plan","plan","유효 NOTAM",c.notamOn+"건","등록 "+entries("notam").length,"")+
-    k("aip","aip","기준일 유효 SUP",c.supOn+"건","AIRAC "+Object.keys(CYCLES).sort().reverse()[0],"")+xchkKpi()+'</div>'+
+    k("aip","aip","기준일 유효 SUP",c.supOn+"건","AIRAC "+Object.keys(CYCLES).sort().reverse()[0],"")+'</div>'+
     '<div class="bar"><h2>기준일 '+esc(fmtD(state.ref))+' 주의할 것</h2><button class="linkbtn" data-go="plan">Flight planning에서 보기</button></div>'+
     (hq.length?'<div class="stats"><span>검색 결과: 공항 <b>'+aptN+'</b>곳</span><span>항로·FIR <b>'+firN+'</b></span><span>항목 <b>'+W.apts.concat(W.firs).reduce((n,g)=>n+g.items.length,0)+'</b>건</span></div>':'')+
     (watch||'<div class="empty">'+(hq.length?"검색어에 맞는 주의 항목이 없습니다.":"기준일에 주의할 NOTAM·공지·AIP가 없습니다.")+'</div>');
@@ -1718,7 +1740,7 @@ async function importEntries(list){
   return add.length;
 }
 function renderHelp(){
-  $("#body").innerHTML='<div class="help"><h3>로직 규칙</h3><p>이 사이트가 항목을 어떻게 분류하고 대시보드에 보여 주는지 정리한 문서입니다. 로직이 바뀔 때마다 갱신합니다. <a href="https://github.com/ljunsik4-byte/ops-board/blob/main/LOGIC_RULES.md" target="_blank" rel="noopener">로직 규칙 문서 열기</a></p><h3>메뉴</h3><p>Do list는 마감 업무, Flight planning은 메일로 받은 NOTAM·공지사항·교체공항(검색 시 세 가지 모두에서 찾음), AIP는 AIRAC 변경사항, Abnormal은 비정상 운항 기록과 대응 절차입니다. 표의 줄을 더블 클릭하면 내용을 크게 봅니다.</p>'+
+  $("#body").innerHTML='<div class="help"><h3>로직 규칙</h3><p>이 사이트가 항목을 어떻게 분류하고 대시보드에 보여 주는지 정리한 문서입니다. 로직이 바뀔 때마다 갱신합니다. <a href="https://github.com/ljunsik4-byte/ops-board/blob/main/LOGIC_RULES.md" target="_blank" rel="noopener">로직 규칙 문서 열기</a></p><h3>메뉴</h3><p>Do list는 마감 업무, Check는 국제선 비행계획 캡처 올리기와 검수 결과, Flight planning은 메일로 받은 NOTAM·공지사항·교체공항(검색 시 세 가지 모두에서 찾음), AIP는 AIRAC 변경사항, Abnormal은 비정상 운항 기록과 대응 절차입니다. 표의 줄을 더블 클릭하면 내용을 크게 봅니다.</p>'+
     '<h3>다음 AIRAC 차수 추가</h3><p>결재문서 "AIRAC YYMM CYCLE 국내외 변경사항"의 표를 캡처해 AIP 관리 프로젝트에 올리고 "2701 추가해줘"처럼 말씀해 주세요. 1건 단위로 정리해 AIP에 새 차수로 추가합니다. 빨간 "판독 확인"은 캡처 화질 때문에 추정한 부분입니다.</p>'+
     '<h3>저장 위치</h3><p>등록 내용, 코멘트, 노선은 본인 Supabase 저장소에 저장됩니다. 로그인한 본인 계정만 읽고 쓸 수 있고, 어느 PC에서 열어도 같은 내용이 보입니다.</p>'+
     '<h3>단축키</h3><p>"/"를 누르면 왼쪽 전체 검색으로 이동합니다. 전체 검색은 Flight planning에서 NOTAM·공지·교체공항을 함께 찾습니다. AIRAC는 AIP 메뉴에서 검색하세요.</p><h3>SNOWTAM 디코드</h3><p>SNOWTAM 메뉴에 전문을 붙여 넣으면 활주로별 RWYCC·오염 범위·깊이·상태(1·2·3구간)와 I)~T) 상황 정보를 한국어로 풀어 줍니다. 관측 후 8시간이 지난 것은 따로 표시합니다.</p></div>';
@@ -1731,7 +1753,7 @@ function render(){
   ENTRIES.forEach(e=>{if(Array.isArray(e.apts)&&e.apts.some(c=>/^[A-Za-z]{3}$/.test(c)))e.apts=[...new Set(e.apts.map(c=>toICAO(String(c).toUpperCase())))]});applyEdits();renderSide();renderShell();renderSeg();
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
   const m=state.menu;
-  if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
+  if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="check")renderCheckBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
   else if(m==="irreg")renderIrregBody();else if(m==="sys")renderSysBody();else if(m==="memo")renderMemoBody();else if(m==="snow")renderSnowBody();else if(m==="settings")renderSettings();else renderHelp();
   renderChk();
 }
@@ -1741,28 +1763,64 @@ function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old
   z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(e.title||e.no||"")+'</div><div class="zm">'+meta.map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+aptChips(e)+'</div><div class="zb">'+esc(e.body||"")+'</div></div>';
   z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus();
 }
-/* 2026-12-21 사용자 요청: 크로스체크(IFOCS 국제선 목록) 캡처를 대시보드에서 바로 올림.
-   사내 자료라 공개 저장소·공개 URL 없이 Supabase entries에만 저장(로그인 본인만): type "notice" + owner "__xchk__" + img(원본 data URL) + thumb(작은 미리보기).
-   원본 해상도 그대로 저장(PNG·JPEG·WEBP는 원본 파일 그대로, 3.5MB 넘으면 같은 해상도 JPEG로만 다시 저장).
-   일반 불러오기(supaLoad)는 img 키가 있는 행을 빼고 불러와 대시보드가 느려지지 않음. 회사용 오프라인 파일(Supabase 없음)에는 안 보임. */
-let XCHK=[],XCHK_MSG="",XCHK_BUSY=false;const XCHK_IMG={},XCHK_MAX=3.5e6;
-async function xchkLoad(){if(MODE!=="supa")return;
-  const {data,error}=await sb.from("entries").select("id,created_at,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false});
-  if(error){XCHK_MSG="캡처 목록을 불러오지 못했습니다: "+error.message;keep(render);xchkPanelRender();return}
-  XCHK=(data||[]).map(r=>({id:r.id,at:Date.parse(r.created_at)||0,title:String(r.title||""),w:+r.w||0,h:+r.h||0,thumb:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.thumb||"")?r.thumb:""})).sort((a,b)=>b.at-a.at);keep(render);xchkPanelRender()}
+/* Check 탭 (2026-12-23 사용자 요청): 크로스체크(IFOCS 국제선 목록) 캡처 올리기부터 검수 결과까지 한곳에서. 대시보드 CHK 카드는 없앰.
+   사내 자료라 공개 저장소·공개 URL 없이 Supabase entries에만 저장(로그인 본인만).
+   - 캡처: type "notice" + owner "__xchk__" + batch(한 번에 올린 묶음) + img(원본 data URL) + thumb(작은 미리보기).
+     원본 해상도 그대로 저장(PNG·JPEG·WEBP는 원본 파일 그대로, 3.5MB 넘으면 같은 해상도 JPEG로만 다시 저장). batch가 없는 예전 캡처는 한 장을 한 묶음으로 봄.
+   - 결과: type "notice" + owner "__xres__" + batch + state(run·done·fail) + res + ack(확인 표시). img:"-"라서 일반 불러오기(supaLoad)에서 빠짐.
+   회사용 오프라인 파일(Supabase 없음)에는 메뉴가 안 보임. */
+let XCHK=[],XRES=[],XCHK_MSG="",XCHK_BUSY=false,XCHK_SIG="",XCHK_SEQ=0,XSEL="";const XCHK_IMG={},XCHK_MAX=3.5e6;
+/* 미니PC 자동 검수가 실제로 돌기 전까지 false: 올린 캡처가 저절로 검수되는 것처럼 보이지 않게 안내 문구를 바꿈 */
+const XAUTO=false;
+const XSEC=[["first","먼저 볼 것","바로 고치거나 확인할 것"],["notam","편 시간에 걸리는 NOTAM","출발·도착·교체공항"],["check","확인만","문제는 아니지만 알아 둘 것"]];
+function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>v==null?"":String(v).slice(0,n||600);
+  const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,120),rt:t(x&&x.rt,80),text:t(x&&x.text)})).filter(x=>x.text);
+  return {id:r.id,batch:t(d.batch,80),state:["run","done","fail"].includes(d.state)?d.state:"fail",shots:+d.shots||0,upAt:Date.parse(d.upAt)||Date.parse(r.created_at)||0,startAt:Date.parse(d.startAt)||0,doneAt:Date.parse(d.doneAt)||0,msg:t(d.msg,300),
+    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),miss:t(q.miss),skip:t(q.skip),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(Boolean)}}
+async function xchkLoad(){if(MODE!=="supa")return;const seq=++XCHK_SEQ;
+  const [a,b]=await Promise.all([sb.from("entries").select("id,created_at,batch:data->>batch,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false}),
+    sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false})]);
+  if(seq!==XCHK_SEQ)return;const er=a.error||b.error;if(er){XCHK_SIG="";XCHK_MSG="캡처와 결과를 불러오지 못했습니다: "+er.message;keep(render);return}
+  XCHK=(a.data||[]).map(r=>({id:r.id,batch:String(r.batch||r.id),at:Date.parse(r.created_at)||0,title:String(r.title||""),w:+r.w||0,h:+r.h||0,thumb:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.thumb||"")?r.thumb:""})).sort((x,y)=>y.at-x.at);
+  XRES=(b.data||[]).map(xresNorm).sort((x,y)=>y.upAt-x.upAt);
+  const sig=JSON.stringify([XCHK.map(x=>x.id),XRES,XCHK_MSG]);if(sig===XCHK_SIG)return;XCHK_SIG=sig;keep(render)}
 function kstT(ms){return new Date(ms+9*3600e3).toISOString().slice(5,16).replace("-",".").replace("T"," ")+" KST"}
-function xchkBox(){if(MODE!=="supa")return "";
-  return '<div class="xchk" id="xchk"><div class="xchk-h"><b>크로스체크 캡처</b><span class="hint">IFOCS 국제선 목록 캡처를 원본 해상도로 저장합니다(로그인 본인만). 파일 선택, 이 창에 끌어 놓기, Ctrl+V 붙여넣기 모두 됩니다.</span>'+
-    '<label class="btn" for="xchk-file" tabindex="0" style="margin-left:auto">'+ic("plus")+'캡처 올리기<input id="xchk-file" type="file" accept="image/*" multiple hidden></label>'+
-    (XCHK.length?'<button class="btn ghost" type="button" id="xchk-delall">모두 삭제</button>':'')+'<button class="btn ghost" type="button" id="xpclose">닫기 (Esc)</button></div>'+
-    (XCHK_BUSY||XCHK_MSG?'<p class="hint" id="xchk-msg" style="margin:6px 0 0">'+esc(XCHK_BUSY?"올리는 중… "+XCHK_MSG:XCHK_MSG)+'</p>':'')+
-    (XCHK.length?'<div class="xchk-l">'+XCHK.map(x=>'<div class="xchk-i"><button type="button" class="xchk-t" data-xopen="'+esc(x.id)+'" title="원본 크기로 보기">'+(x.thumb?'<img alt="" src="'+x.thumb+'">':'<span>보기</span>')+'</button><div class="xchk-m"><b>'+esc(kstT(x.at))+'</b><span>'+esc(x.title||"캡처")+(x.w?" · "+x.w+"×"+x.h:"")+'</span></div><button type="button" class="linkbtn xchk-d" data-xdel="'+esc(x.id)+'">삭제</button></div>').join("")+'</div>':'<p class="hint" style="margin:8px 0 0">올린 캡처가 없습니다.</p>')+'</div>'}
-function xchkKpi(){if(MODE!=="supa")return "";const l=XCHK[0];
-  return '<button class="kpi" data-xchk="1" title="크로스체크(IFOCS 국제선 목록) 캡처 올리기·보기"><span class="l">'+ic("plus")+'CHK</span><span class="v">'+(XCHK_BUSY?"올리는 중":XCHK.length+"장")+(l?'<span class="delta">최근 '+esc(kstT(l.at).slice(6))+'</span>':'<span class="delta">캡처 올리기</span>')+'</span></button>'}
-function xchkPanel(){let z=$("#xpanel");if(!z){z=document.createElement("div");z.id="xpanel";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");z.setAttribute("aria-label","크로스체크 캡처");
-    z.innerHTML='<div class="xpc"></div>';z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="xpclose")z.remove()});document.body.appendChild(z)}
-  xchkPanelRender();const b=$("#xpanel .xchk-h .btn");if(b)b.focus()}
-function xchkPanelRender(){const c=$("#xpanel .xpc");if(c)c.innerHTML=xchkBox()}
+/* 한 번에 올린 캡처 묶음 = 검수 1건. 결과만 남고 캡처를 지운 건도 포함. 최근 것이 먼저 */
+function xGroups(){const m=new Map();XCHK.forEach(x=>{const g=m.get(x.batch)||{id:x.batch,at:x.at,shots:[],r:null};g.at=Math.min(g.at,x.at);g.shots.push(x);m.set(x.batch,g)});
+  XRES.forEach(r=>{const g=m.get(r.batch);if(!g)m.set(r.batch,{id:r.batch,at:r.upAt,shots:[],r});else if(!g.r)g.r=r});
+  m.forEach(g=>g.shots.sort((a,b)=>a.at-b.at));return [...m.values()].sort((a,b)=>b.at-a.at)}
+function xShots(g){return g.shots.length?'<div class="xchk-l">'+g.shots.map(x=>'<div class="xchk-i"><button type="button" class="xchk-t" data-xopen="'+esc(x.id)+'" title="원본 크기로 보기">'+(x.thumb?'<img alt="" src="'+x.thumb+'">':'<span>보기</span>')+'</button><div class="xchk-m"><b>'+esc(kstT(x.at))+'</b><span>'+esc(x.title||"캡처")+(x.w?" · "+x.w+"×"+x.h:"")+'</span></div><button type="button" class="linkbtn xchk-d" data-xdel="'+esc(x.id)+'">삭제</button></div>').join("")+'</div>':''}
+function xResHTML(g){const r=g.r,n=g.shots.length||r.shots;
+  const head='<div class="bar" style="align-items:baseline"><h2 style="margin-right:0">'+(XSEL?"선택한 결과":"최신 결과")+'</h2><span class="hint">'+esc(kstT(g.at))+' 올림'+(n?" · 사진 "+n+"장":"")+(r.n?" · "+r.n+"편":"")+(r.doneAt?" · "+esc(kstT(r.doneAt).slice(6))+(r.state==="done"?" 완료":" 실패"):"")+'</span>'+(XSEL?'<button class="linkbtn" type="button" data-xsel="">최신 결과로</button>':'')+'</div>';
+  const row=(k,x,i)=>{const id=k+":"+i,d=!!r.ack[id];return '<div class="ckrow ckit'+(d?" done":"")+'"><div>'+(x.flt?'<b>'+esc(x.flt)+'</b> ':'')+(x.rt?'<span class="hint">'+esc(x.rt)+'</span>':'')+'<div>'+esc(x.text)+'</div></div><button class="btn ghost" type="button" data-xack="'+esc(id)+'" data-xrid="'+esc(r.id)+'" aria-pressed="'+d+'">'+(d?"✓ 확인함":"확인")+'</button></div>'};
+  const list=r.state==="fail"?'<div class="ckcard"><header><h3 class="red">검수하지 못했습니다</h3></header><p class="ckp">'+esc(r.msg||"이유가 기록되지 않았습니다.")+'</p></div>':
+    XSEC.map(([k,t,sub])=>'<div class="ckcard" data-xsec="'+k+'"><header><h3'+(k==="first"&&r[k].length?' class="red"':'')+'>'+t+'</h3><span class="hint">'+(r[k].length?r[k].length+"건 · "+sub:sub)+'</span></header>'+(r[k].length?r[k].map((x,i)=>row(k,x,i)).join(""):'<p class="ckp hint">없음</p>')+'</div>').join("")+
+    (r.ok||r.miss||r.skip?'<div class="ckcard"><p class="ckp">'+[["이상 없음",r.ok],["확인하지 못함",r.miss],["제외",r.skip]].filter(x=>x[1]).map(x=>'<b>'+x[0]+'</b> '+esc(x[1])).join("<br>")+'</p></div>':'');
+  return head+'<div class="ckgrid"><div class="cklist">'+list+'</div><div class="ckcard"><header><h3>원본 캡처</h3></header>'+(xShots(g)||'<p class="ckp hint">캡처를 삭제했습니다.</p>')+
+    (r.unsure.length?'<div class="ckwarn"><b>판독 확인 '+r.unsure.length+'칸</b><br>'+r.unsure.map(esc).join("<br>")+'</div>':'')+'</div></div>'}
+function renderCheckBody(){const b=$("#body");if(!b)return;
+  if(MODE!=="supa"){b.innerHTML='<p class="hint">로그인한 웹사이트에서만 쓸 수 있습니다.</p>';return}
+  const G=xGroups(),fin=G.filter(g=>g.r&&g.r.state!=="run"),wait=G.filter(g=>!g.r||g.r.state==="run").reverse();
+  if(XSEL&&!fin.some(g=>g.id===XSEL))XSEL="";const cur=fin.find(g=>g.id===XSEL)||fin[0];let q=0;
+  const st=g=>g.r?'<span class="pill soon">검수 중</span>':'<span class="pill off">'+(XAUTO?"대기 "+(++q):"검수 전")+'</span>';
+  b.innerHTML='<div class="ckcard"><header><h3>진행 상황</h3><span class="hint">한 번에 올린 사진은 묶어서 1건, 올린 순서대로 한 건씩 검수합니다.</span>'+(XCHK.length?'<button class="linkbtn" type="button" id="xchk-delall">캡처 모두 삭제</button>':'')+'</header>'+
+    (XAUTO?'':'<p class="ckp hint" id="xauto-off" style="border-bottom:1px solid var(--line-soft)">자동 검수는 아직 준비 중입니다. 캡처를 올린 뒤 채팅에서 "크로스체크"라고 요청해 주세요.</p>')+
+    (XCHK_BUSY||XCHK_MSG?'<p class="ckp hint" id="xchk-msg" role="status">'+esc(XCHK_BUSY?"올리는 중… "+XCHK_MSG:XCHK_MSG)+'</p>':'')+
+    (wait.length?wait.map(g=>'<div class="ckrow" data-xgrp="'+esc(g.id)+'">'+st(g)+'<b>'+esc(kstT(g.at))+' 올림'+(g.shots.length?" · 사진 "+g.shots.length+"장":"")+'</b>'+(g.r&&g.r.startAt?'<span class="hint">'+esc(kstT(g.r.startAt).slice(6))+'에 시작</span>':'')+xShots(g)+'</div>').join(""):'<p class="ckp hint">기다리는 캡처가 없습니다.</p>')+'</div>'+
+    (cur?xResHTML(cur):'')+
+    (fin.length?'<h2>지난 검수</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>올린 시각</th><th>확인한 편</th><th>먼저 볼 것</th><th>NOTAM · 확인만</th><th>상태</th><th></th></tr></thead><tbody>'+
+      fin.map(g=>{const r=g.r,ok=r.state==="done";return '<tr><td class="nw">'+esc(kstT(g.at))+'</td><td>'+(ok&&r.n?r.n+"편":"-")+'</td><td>'+(ok?(r.first.length?'<span class="pill imp">'+r.first.length+'건</span>':"없음"):"-")+'</td><td>'+(ok?(r.notam.length+r.check.length)+"건":"-")+'</td><td>'+(ok?'<span class="pill on">완료</span>':'<span class="pill imp">실패</span>')+'</td><td>'+(g===cur?'<span class="hint">보는 중</span>':'<button class="linkbtn" type="button" data-xsel="'+esc(g.id)+'">보기</button>')+'</td></tr>'}).join("")+'</tbody></table></div>':'')}
+/* 확인 표시: 다른 기기에서 바뀐 값을 덮지 않게 최신 행을 읽어 그 표시만 바꿈 */
+async function xresAck(id,key){const {data,error}=await sb.from("entries").select("id,data").eq("id",id).maybeSingle();
+  let er=error;if(!er&&data){const ack=Object.assign({},data.data.ack);if(ack[key])delete ack[key];else ack[key]=true;er=(await sb.from("entries").update({data:Object.assign({},data.data,{ack}),updated_at:new Date().toISOString()}).eq("id",id)).error}
+  XCHK_SIG="";XCHK_MSG=er?"확인 표시를 저장하지 못했습니다: "+er.message:"";await xchkLoad()}
+/* Claude가 검수 결과를 넣을 때 씀(미니PC 브라우저). batch를 비우면 가장 최근에 올린 묶음.
+   res = {flights:15, first|notam|check:[{flt:["683"],rt:"PUS → TAO",text}], ok, miss, skip, unsure:["907 EXTRA"]}. state "run"·"fail"(msg에 이유)도 됨. 직원 이름은 넣지 말 것 */
+async function xresSave(batch,res,state,msg){const G=xGroups(),g=batch?G.find(x=>x.id===batch):G.find(x=>x.shots.length);if(!g)throw new Error("캡처 묶음이 없습니다");
+  const now=new Date().toISOString(),stt=state||"done",old=g.r;
+  const d={owner:"__xres__",title:"검수 결과",img:"-",batch:g.id,shots:g.shots.length||(old?old.shots:0),upAt:new Date(g.at).toISOString(),startAt:stt==="run"||!old||!old.startAt?now:new Date(old.startAt).toISOString(),state:stt,msg:msg||"",res:res||{},ack:{}};if(stt!=="run")d.doneAt=now;
+  const q=old?await sb.from("entries").update({data:d,updated_at:now}).eq("id",old.id):await sb.from("entries").insert({type:"notice",data:d});if(q.error)throw q.error;await xchkLoad();return g.id}
+setInterval(()=>{if(MODE==="supa"&&state.menu==="check"&&document.visibilityState==="visible"&&!XCHK_BUSY&&!$("#zoom")&&xGroups().some(g=>!g.r||g.r.state==="run"))xchkLoad().catch(()=>{})},30000);
 function fileUrl(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(r.error);r.readAsDataURL(f)})}
 function imgEl(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("이미지를 읽지 못했습니다"));i.src=src})}
 async function xchkPrep(f){if(!/^image\//.test(f.type||""))throw new Error((f.name||"파일")+": 이미지가 아닙니다");
@@ -1772,23 +1830,23 @@ async function xchkPrep(f){if(!/^image\//.test(f.type||""))throw new Error((f.na
     if(url.length>XCHK_MAX)throw new Error((f.name||"캡처")+": 파일이 너무 큽니다. 화면 일부만 나눠 캡처해 주세요")}
   const tw=Math.min(320,w),th=Math.max(1,Math.round(h*tw/w)),t=document.createElement("canvas");t.width=tw;t.height=th;const tg=t.getContext("2d");tg.fillStyle="#fff";tg.fillRect(0,0,tw,th);tg.drawImage(im,0,0,tw,th);
   return {url,w,h,thumb:t.toDataURL("image/jpeg",0.7)}}
-async function xchkUpload(files){files=[...files].filter(Boolean);if(!files.length||MODE!=="supa"||XCHK_BUSY)return;XCHK_BUSY=true;const errs=[];let ok=0;
-  for(let i=0;i<files.length;i++){const f=files[i];XCHK_MSG=(i+1)+"/"+files.length;keep(render);xchkPanelRender();
+async function xchkUpload(files){files=[...files].filter(Boolean);if(!files.length||MODE!=="supa"||XCHK_BUSY)return;XCHK_BUSY=true;const errs=[],batch="b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let ok=0;
+  for(let i=0;i<files.length;i++){const f=files[i];XCHK_MSG=(i+1)+"/"+files.length;keep(render);
     try{const p=await xchkPrep(f);const now=new Date();
-      const {error}=await sb.from("entries").insert({type:"notice",data:{owner:"__xchk__",title:String(f.name&&f.name!=="image.png"?f.name:"붙여넣은 캡처").slice(0,120),date:now.toISOString(),w:p.w,h:p.h,thumb:p.thumb,img:p.url}});
+      const {error}=await sb.from("entries").insert({type:"notice",data:{owner:"__xchk__",batch,title:String(f.name&&f.name!=="image.png"?f.name:"붙여넣은 캡처").slice(0,120),date:now.toISOString(),w:p.w,h:p.h,thumb:p.thumb,img:p.url}});
       if(error)throw error;ok++}catch(e){errs.push(String(e.message||e))}}
-  XCHK_BUSY=false;XCHK_MSG=(ok?ok+"장 올렸습니다.":"")+(errs.length?" 실패: "+errs.join(" / "):"");await xchkLoad()}
+  XCHK_BUSY=false;XCHK_SIG="";XCHK_MSG=(ok?ok+"장 올렸습니다.":"")+(errs.length?" 실패: "+errs.join(" / "):"");await xchkLoad()}
 async function xchkDelete(ids){for(const id of ids){const {error}=await sb.from("entries").delete().eq("id",id).eq("data->>owner","__xchk__");if(error){XCHK_MSG="삭제하지 못했습니다: "+error.message;break}delete XCHK_IMG[id]}
   const z=$("#zoom");if(z&&z.dataset.x)z.remove();await xchkLoad()}
-async function xchkOpen(id,scale){const i=XCHK.findIndex(x=>x.id===id);if(i<0)return;const x=XCHK[i];const old=$("#zoom");if(old)old.remove();
+async function xchkOpen(id,scale){const x=XCHK.find(y=>y.id===id);if(!x)return;const L=XCHK.filter(y=>y.batch===x.batch).sort((a,b)=>a.at-b.at),i=L.indexOf(x);/* 이전·다음은 같은 묶음 안에서 */const old=$("#zoom");if(old)old.remove();
   const z=document.createElement("div");z.id="zoom";z.dataset.x=id;z.className="xview";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
   const sc=scale||"fit";
-  z.innerHTML='<div class="xbar"><b>'+esc(kstT(x.at))+'</b><span class="hint">'+esc(x.title)+(x.w?" · "+x.w+"×"+x.h:"")+' · '+(i+1)+'/'+XCHK.length+'</span><span style="flex:1"></span>'+
+  z.innerHTML='<div class="xbar"><b>'+esc(kstT(x.at))+'</b><span class="hint">'+esc(x.title)+(x.w?" · "+x.w+"×"+x.h:"")+' · '+(i+1)+'/'+L.length+'</span><span style="flex:1"></span>'+
     [["fit","화면 맞춤"],["1","원본 100%"],["1.5","150%"],["2","200%"]].map(([v,l])=>'<button class="btn ghost" type="button" data-xsc="'+v+'" aria-pressed="'+(sc===v)+'">'+l+'</button>').join("")+
-    '<button class="btn ghost" type="button" data-xnav="-1"'+(i>0?"":" disabled")+'>이전</button><button class="btn ghost" type="button" data-xnav="1"'+(i<XCHK.length-1?"":" disabled")+'>다음</button>'+
+    '<button class="btn ghost" type="button" data-xnav="-1"'+(i>0?"":" disabled")+'>이전</button><button class="btn ghost" type="button" data-xnav="1"'+(i<L.length-1?"":" disabled")+'>다음</button>'+
     '<button class="btn ghost" type="button" data-xzdel="'+esc(id)+'">삭제</button><button class="btn" type="button" id="zclose">닫기 (Esc)</button></div><div class="xpane" id="xpane"><p class="hint">원본 불러오는 중…</p></div>';
   z.addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t)return;if(t.id==="zclose"){z.remove();return}
-    if(t.dataset.xsc){xchkOpen(id,t.dataset.xsc);return}if(t.dataset.xnav){const n=XCHK[i+ +t.dataset.xnav];if(n)xchkOpen(n.id,sc);return}
+    if(t.dataset.xsc){xchkOpen(id,t.dataset.xsc);return}if(t.dataset.xnav){const n=L[i+ +t.dataset.xnav];if(n)xchkOpen(n.id,sc);return}
     if(t.dataset.xzdel){if(t.dataset.arm!=="1"){t.dataset.arm="1";t.textContent="한 번 더 누르면 삭제";return}xchkDelete([id])}});
   document.body.appendChild(z);
   let src=XCHK_IMG[id];if(!src){const {data,error}=await sb.from("entries").select("id,img:data->>img").eq("id",id).maybeSingle();
@@ -1873,7 +1931,7 @@ document.addEventListener("click",async ev=>{const s=$("#chkslot");if(!s)return;
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&CHK.open){CHK.open=false;CHK.showDone=false;renderChk()}});
 
 /* ===== 이벤트 ===== */
-const MENU_IDS=["home","todo","plan","aip","snow","sys","irreg","settings","help"];
+const MENU_IDS=["home","todo","check","plan","aip","snow","sys","irreg","settings","help"];
 /* 화면 이동마다 브라우저 기록에 남겨 뒤로 가기·Backspace로 이전 화면(메뉴·탭·검색어)으로 돌아감 */
 function snap(){return {menu:state.menu,sysView:state.sysView,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
 function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}}
@@ -1902,17 +1960,16 @@ function init(){
   $("#view").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.fplk;if(k)e.target.open?FPL_OPEN.add(k):FPL_OPEN.delete(k)},true);
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
   $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
-  /* 크로스체크 캡처: 열기·삭제·올리기(파일 선택, 끌어 놓기, 대시보드에서 Ctrl+V) */
-  document.addEventListener("click",e=>{if(!e.target.closest)return;if(e.target.closest("[data-xchk]")){xchkPanel();return}const o=e.target.closest("[data-xopen]");if(o){xchkOpen(o.dataset.xopen);return}
-    const d=e.target.closest("[data-xdel],#xchk-delall");if(!d)return;if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent=d.id==="xchk-delall"?"한 번 더 누르면 모두 삭제":"한 번 더 누르면 삭제";setTimeout(()=>{if(d.isConnected){d.dataset.arm="";d.textContent=d.id==="xchk-delall"?"모두 삭제":"삭제"}},5000);return}
+  /* 크로스체크 캡처: 열기·삭제·올리기(파일 선택, 끌어 놓기, Check 탭에서 Ctrl+V) */
+  document.addEventListener("click",e=>{if(!e.target.closest)return;const ak=e.target.closest("[data-xack]");if(ak){ak.disabled=true;xresAck(ak.dataset.xrid,ak.dataset.xack);return}const sl=e.target.closest("[data-xsel]");if(sl){XSEL=sl.dataset.xsel;keep(render);return}const o=e.target.closest("[data-xopen]");if(o){xchkOpen(o.dataset.xopen);return}
+    const d=e.target.closest("[data-xdel],#xchk-delall");if(!d)return;if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent=d.id==="xchk-delall"?"한 번 더 누르면 모두 삭제":"한 번 더 누르면 삭제";setTimeout(()=>{if(d.isConnected){d.dataset.arm="";d.textContent=d.id==="xchk-delall"?"캡처 모두 삭제":"삭제"}},5000);return}
     xchkDelete(d.id==="xchk-delall"?XCHK.map(x=>x.id):[d.dataset.xdel])});
   document.addEventListener("change",e=>{if(e.target.id==="xchk-file"){const f=[...e.target.files];e.target.value="";xchkUpload(f)}});
   document.addEventListener("dragover",e=>{const b=e.target.closest&&e.target.closest("#xchk");if(b){e.preventDefault();b.classList.add("drag")}});
   document.addEventListener("dragleave",e=>{const b=e.target.closest&&e.target.closest("#xchk");if(b)b.classList.remove("drag")});
   document.addEventListener("drop",e=>{const b=e.target.closest&&e.target.closest("#xchk");if(!b)return;e.preventDefault();b.classList.remove("drag");xchkUpload(e.dataTransfer.files)});
-  document.addEventListener("paste",e=>{if(MODE!=="supa"||$("#zoom")||(state.menu!=="home"&&!$("#xpanel")))return;const a=document.activeElement,tg=(a&&a.tagName)||"";if(/INPUT|TEXTAREA/.test(tg)||(a&&a.isContentEditable))return;
-    const f=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^image\//.test(x.type));if(!f.length)return;e.preventDefault();xchkPanel();xchkUpload(f)});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#zoom")){const x=$("#xpanel");if(x)x.remove()}},true);
+  document.addEventListener("paste",e=>{if(MODE!=="supa"||$("#zoom")||state.menu!=="check")return;const a=document.activeElement,tg=(a&&a.tagName)||"";if(/INPUT|TEXTAREA/.test(tg)||(a&&a.isContentEditable))return;
+    const f=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^image\//.test(x.type));if(!f.length)return;e.preventDefault();xchkUpload(f)});
   document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&e.target.getAttribute("for")==="xchk-file"){e.preventDefault();e.target.click()}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){const z=$("#zoom");if(z)z.remove()}});
   $("#view").addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#rtbl"))RT_DIRTY=true;
@@ -2289,7 +2346,7 @@ async function supaCommentDel(id){const {error}=await sb.from("comments").delete
 async function supaLogout(scope){let err=null;try{const r=await sb.auth.signOut({scope:scope||"local"});err=r&&r.error}catch(e){err=e}
   ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});IRR.f=null;IRT=null;IRT_SIG="";IRR_KINDS={};
   FPL=null;FPL_OPEN.clear();[FPL_DRAFT,FPL_MSG].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
-  ENTRIES=[];COMMENTS={};ROUTES=DEFAULT_ROUTES;MODE="wait";render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
+  ENTRIES=[];COMMENTS={};XCHK=[];XRES=[];XCHK_SIG="";XCHK_MSG="";XSEL="";XCHK_SEQ++;Object.keys(XCHK_IMG).forEach(k=>delete XCHK_IMG[k]);ROUTES=DEFAULT_ROUTES;MODE="wait";render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
 
 async function connect(){return connectSupa();
   try{user=await claude.use("user")}catch(e){user=null}
