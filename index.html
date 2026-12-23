@@ -1780,7 +1780,7 @@ let XCHK=[],XRES=[],XCHK_MSG="",XCHK_BUSY=false,XCHK_SIG="",XCHK_SEQ=0,XSEL="";c
 const XLATE=10*60e3;
 const XSEC=[["first","주의","바로 바꿔야 할 것"],["wx","기상","목적공항(DISC 확인) · 교체공항 · 출발공항"],["notam","NOTAM","편 시간에 걸리는 활주로 폐쇄와 이착륙 최저치 영향"],["check","확인","문제는 아니지만 알아 둘 것"]];
 /* 4. 확인은 접고 건수만 보임(2026-12-24 사용자 요청: 필요한 내용만). 기상·커퓨 항목과 확인하지 못한 것은 접지 않음 */
-const XFOLD=new Set(),xTop=x=>/TAF|METAR/.test(x.src)||/커퓨|^승무원 좌표 입력/.test(x.text);
+const XFOLD=new Set(),xTop=x=>/TAF|METAR/.test(x.src)||/커퓨|^승무원 좌표 입력|^누락 확인/.test(x.text);
 /* 비어 있는 칸의 말. 못 본 자료가 있으면 그냥 "이상 없음"이라고 하지 않음 */
 function xNone(k,r){if(k==="wx"&&!r.hasWx)return "기상을 확인하지 못했습니다.";return (k==="wx"&&/기상 자료|기상을 못 본/.test(r.miss))||(k==="notam"&&/NOTAM (자료 없는|수집이 늦은)/.test(r.miss))?"확인한 공항은 이상 없음":"이상 없음"};
 function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>v==null?"":String(v).slice(0,n||600);
