@@ -14,6 +14,9 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  ok(/항로 2개로 읽음: PUSKIX1, PUSKIX2$/.test(await p.textContent(box(K)+' [data-fplh="out"]')),"읽기 안내");
  await p.fill(ta("in"),"PUSKIX3 AAAAA");ok(/KIXPUS로 시작하지 않는/.test(await p.textContent(box(K)+' [data-fplh="in"]')),"방향 안내");
  await p.fill(ta("in"),"KIXPUS1 EEEEE DDDDD");
+ /* J01 꼴 이름과 # 비고 */
+ ok(await p.evaluate(()=>JSON.stringify(fplParse("J01 AAAAA Y1\n BBBBB\n# NDB PUSKIXJ01\nJ02 CCCCC\n# NDB 미등재\n# 우회\nJ01R: DDDDD")))===JSON.stringify([{name:"J01",rt:"AAAAA Y1 BBBBB",note:"NDB PUSKIXJ01"},{name:"J02",rt:"CCCCC",note:"NDB 미등재 · 우회"},{name:"J01R",rt:"DDDDD"}]),"J01 꼴 항로 읽기");
+ ok(await p.evaluate(()=>fplHint("RKPK-RJBB","in","J01 AAAAA\nJ02 BBBBB\n# NDB 미등재"))==="항로 2개로 읽음: J01, J02(NDB 미등재)","J01 꼴 읽기 안내");
  /* 저장 전 메뉴를 옮기거나 동기화해도 입력이 남음 */
  await p.evaluate(()=>go("home"));await p.waitForTimeout(100);await p.evaluate(()=>go("settings"));await p.evaluate(()=>supaLoad());await p.waitForTimeout(150);
  ok((await p.inputValue(ta("in")))==="KIXPUS1 EEEEE DDDDD","메뉴 이동 뒤 입력이 사라짐");

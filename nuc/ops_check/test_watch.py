@@ -124,8 +124,24 @@ def wxn(no, kind, **k):
     h = []; r = C.tidy([{"flt": ["1", "2", "3"][:k.pop("n", 3)], "apt": "RJBB", "no": "B000%d/26" % no, "text": "x", "kind": kind, **k}], FF, NN, {}, False, None, [], GD, h); return (r[0]["flt"] if r else [], len(h))
 ok([wxn(1, "light"), wxn(1, "light", n=2), wxn(2, "edge", n=2), wxn(2, "light", n=2), wxn(2, "edge", n=1), wxn(4, "minima", n=2), wxn(5, "minima", n=2), wxn(3, "navaid", n=2), wxn(3, "navaid")] == [(["3"], 0), ([], 1), (["2"], 0), (["2"], 0), ([], 1), ([], 1), ([], 1), ([], 1), (["3"], 0)], "기상 좋은 편 생략 이상")
 ok([wxn(8, "navaid", n=2), wxn(7, "navaid", n=2), wxn(6, "minima", n=2), wxn(7, "light", n=2), wxn(1, "other", n=2), wxn(1, None, n=2)] == [(["1", "2"], 0)] * 6, "남겨야 할 NOTAM을 생략함")
-G = [{"dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB"}, {"dn": "KIX", "an": "PUS", "dep": "RJBB", "arr": "RKPK"}]; ok("미입력) KIX/PUS" in C.route_note(G, {("RKPK", "RJBB")}) and "준비 전) PUS/KIX" in C.route_note(G, {("RKPK", "RJBB")}), "항로 안내 이상")
-add("notice", {"owner": "__fpl__", "no": "RKPK-RJBB", "body": json.dumps({"out": "시험", "in": " "}), "img": ""}); ok(W.Mod().routes() == {("RKPK", "RJBB")}, "기본 항로 읽기 이상")
+# 항로는 가짜 이름만 씀(실제 회사 항로를 이 파일에 넣지 말 것)
+RT = {("RKPK", "RJBB"): C.fpl_parse("J01 AAAAA Y901 BBBBB\n Y902 CCCCC\n# NDB PUSKIXJ01\nJ02: ddddd DCT PSN\n# NDB 미등재 · 우회\n# 0100-0200Z"), ("RJBB", "RKPK"): C.fpl_parse("J01R EEEEE")}
+ok(RT[("RKPK", "RJBB")] == [{"name": "J01", "rt": "AAAAA Y901 BBBBB Y902 CCCCC", "note": "NDB PUSKIXJ01"}, {"name": "J02", "rt": "DDDDD DCT PSN", "note": "NDB 미등재 · 우회 · 0100-0200Z"}] and C.fpl_parse("PUSKIX1 AAAAA\nJ60 Y1")[0]["name"] == "PUSKIX1", "항로 읽기 이상 %s" % RT)
+def RF(flt, r, t0=1000000, a="PUS", b="KIX"): return {"flt": flt, "dn": a, "an": b, "dep": C.icao(a), "arr": C.icao(b), "rte": r, "t0": t0, "t1": t0 + 7200}
+FR = [RF("1", "J01RKPK"), RF("2", "JO2RKPK"), RF("3", "J01R", a="KIX", b="PUS"), RF("4", "J01RKPK", b="FUK"), RF("5", "J09RKPK")]
+m = C.route_memo(FR, RT); ok(len(m) == 1 and m[0]["flt"] == ["2"] and "매뉴얼 입력" in m[0]["text"] and "비고: 우회 · 0100-0200Z" in m[0]["text"], "NDB 미등재 표시 이상 %s" % m)
+ok(C.on_route("AAAAA Y901 PSN", "E)RTE Y901 CLSD") and C.on_route("PSN", "E)PSN VOR U/S") and not any(C.on_route("AAAAA Y901 A1 PSN", x) for x in ("E)OBST LGT U/S Y901", "E)CRANE PSN: 3512N12858E", "E)Y9012 CLSD", "E)XAAAAA", "E)UNMANNED ACFT A1")), "항로 이름 찾기 이상")
+iso = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+FN = [{"loc": "RKRR", "no": "Z%04d/26" % i, "from": iso(a), "to": iso(b), "full": "(Z%04d/26 E)%s)" % (i, x)} for i, a, b, x in ((1, 0, 2000000, "Y902 BBBBB-CCCCC CLSD"), (2, 0, 2000000, "FL390 NOT AVBL AT EEEEE"), (3, 0, 900000, "Y901 CLSD"), (4, 0, 2000000, "Y555 CLSD"))]
+SENT = []; ask0 = C.ask
+C.ask = lambda w, p, t, e=None: (SENT.append(p), ({"route": [{"flt": ["1", "99"], "apt": "RKRR", "no": "Z0001/26", "quote": "BBBBB-CCCCC CLSD", "level": "stop", "text": "구간 폐쇄"}, {"flt": ["3"], "apt": "RKRR", "no": "Z0002/26", "quote": "FL390 NOT AVBL", "level": "check", "text": "고도 제한"}]}, 0.1))[1]
+a, b, m, c = C.route_check("", FR, RT, (FN, ["RCAA"])); ok([(x["flt"], x["no"], bool(x["raw"])) for x in a + b] == [(["1"], "Z0001/26", True), (["3"], "Z0002/26", True)] and len(a) == 1 and c == 0.1, "항로 대조 이상 %s %s" % (a, b))
+ok("Z0002/26" in SENT[0] and "[RKRR Z0003/26]" not in SENT[0] and "[RKRR Z0004/26]" not in SENT[0], "시간·항로와 무관한 공역 NOTAM을 보냄")
+m = " / ".join(m); ok("미입력) PUS/FUK" in m and "시각 없음) 5" in m and "RCAA" in m and "좌표로만" in m, "항로 못 본 것 안내 이상 " + m)
+ok("조회 실패" in " ".join(C.route_check("", FR, RT, None)[2]) and "기본 항로 미입력" in C.route_check("", FR, {}, None)[2][0] and len(SENT) == 1, "항로 자료 없음 처리 이상")
+def boom(*a): raise C.Fail("혼잡")
+C.ask = boom; ok("못 함(혼잡)" in " ".join(C.route_check("", FR, RT, (FN, []))[2]), "항로 대조 실패가 검수를 멈춤"); C.ask = ask0
+add("notice", {"owner": "__fpl__", "no": "RKPK-RJBB", "body": json.dumps({"out": "J01 AAAAA", "in": " "}), "img": ""}); ok(W.Mod().routes() == {("RKPK", "RJBB"): [{"name": "J01", "rt": "AAAAA", "note": ""}]}, "기본 항로 읽기 이상"); ok(isinstance(W.firs(), tuple), "공역 NOTAM 읽기 이상")
 J = "(J1/26 NOTAMN\nA)RJTT B)2612231500 C)2701201500\nE)"
 ok(all(map(C.light_only, [J + "SEQUENCED-FLG-LGT FOR RWY 16L U/S\nRMK: (1)REF AIP SUP 1/26)", J + "RWY-THR-ID-LGT FOR RWY 16L U/S\nTWY-CL-LGT FOR TWY E2 U/S)", J + "ALL STOP-BAR-LGT U/S)".replace("ALL ", ""), J + "TWY-CL-LGT FOR TWY A(BTN E8 AND E9) U/S DUE TO CONST)"])), "무관한 등화를 못 거름")
 ok(C.par_only(J + "PAR RWY 36L, 36R U/S DUE TO MAINT)") and C.par_only(J + "MISSED APCH TO RWY 06/24 FOR RADAR PROC NOT AVBL FOR CIV\nACFT. REF TO AIP RKTU AD 2.22)") and not any(map(C.par_only, [J + "ILS RWY 36R U/S)", J + "PAR RWY 36L U/S\nILS RWY 36L U/S)", J + "PARTLY CLSD RWY 36L)", J + "PARKING STAND 1 CLSD)", J + "PRIMARY RADAR U/S)", "", None])), "PAR NOTAM 거르기 이상")
@@ -133,7 +149,8 @@ ok(not any(map(C.light_only, [J + "RCLL FOR RWY 16L U/S)", J + "PALS FOR RWY 16L
 LN = {("RJTT", "J0001/26"): "E)RCLL U/S", ("RJTT", "J0002/26"): "E)RWY 24 WINDCONE LGT U/S"}; LM = {"M1": {"id": "x", "title": "유도로 등화", "body": "TWY LGT U/S"}, "M2": {"id": "y", "title": "활주로 중심선등 불가", "body": ""}}; cut = []
 lt = lambda no, v: len(C.tidy([{"flt": ["101"], "apt": "RJTT", "no": no, "text": "등", "light": v}], [{"flt": "101", "dn": "PUS", "an": "HND"}], LN, LM, False, cut))
 ok([lt("J0001/26", "no"), lt("J0002/26", "no"), lt("J0002/26", "unsure"), lt("J0002/26", "yes"), lt("M1", "no"), lt("M2", "no"), lt("J0003/26", "no")] == [1, 0, 1, 1, 0, 1, 1] and len(cut) == 2, "등화 거르기 이상 %s" % cut)
-def rte(dep, arr, r, t=C.RTE_NEW): return C.rte_ok({"dep": C.icao(dep), "arr": C.icao(arr), "dn": dep, "an": arr, "t0": t}, r)
+def rte(dep, arr, r, t=C.RTE_NEW, routes=None): return C.rte_ok({"dep": C.icao(dep), "arr": C.icao(arr), "dn": dep, "an": arr, "t0": t}, r, routes)
 ok(all([rte("PUS", "FUK", "J01RKPK"), rte("NRT", "ICN", "J01RJAA"), rte("CXR", "PUS", "J01RVVCR"), rte("PUS", "CEB", "J11V"), rte("CEB", "PUS", "J11RRPVM"), rte("ICN", "FUK", "ICNFUK1", C.RTE_NEW - 1), rte("ICN", "FUK", "J01RKSI", None)]), "정상 RTE를 표시함")
-ok(not any([rte("PUS", "FUK", "J01RJFF"), rte("PUS", "FUK", "J02RKPK"), rte("ICN", "FUK", "ICNFUK1"), rte("ICN", "FUK", "ICNFUK1", None), rte("PUS", "CEB", "J01RKPK"), rte("PUS", "FUK", "J01"), rte("PUS", "FUK", "DCT ABC", C.RTE_NEW - 1)]), "틀린 RTE를 놓침")
+ok(not any([rte("PUS", "FUK", "J01RJFF"), rte("ICN", "FUK", "ICNFUK1"), rte("ICN", "FUK", "ICNFUK1", None), rte("PUS", "FUK", "J01"), rte("PUS", "FUK", "DCT ABC", C.RTE_NEW - 1), rte("PUS", "KIX", "J03RKPK", routes=RT), rte("KIX", "PUS", "J01RJBB", routes=RT)]), "틀린 RTE를 놓침")
+ok(all([rte("PUS", "KIX", "J02RKPK", routes=RT), rte("KIX", "PUS", "J01RRJBB", routes=RT), rte("PUS", "FUK", "J02RKPK", routes=RT)]), "저장된 항로명을 틀렸다고 함")
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
