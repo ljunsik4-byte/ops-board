@@ -56,15 +56,16 @@ NOTAM_PROMPT = """아래 편과 자료를 대조하고 JSON 하나만 출력하�
   영향 있음: 진입등(PALS, ALS), 활주로등(REDL), 활주로 중심선등(RCLL), 접지구역등(RTZL, TDZL), 활주로 시단등·종단등, 등화 등급 하향(CAT-2/3에서 CAT-1 등), 미국식 RAIL(MALSR의 일부), 원문이 최저치 변경을 직접 말하는 것. 일부만 고장이어도 영향 있음으로 봅니다.
   영향 없음: 연쇄섬광등(SEQUENCED-FLG-LGT, SFL), 활주로 시단 식별등(RWY-THR-ID-LGT, REIL, RTIL), PAPI, 유도로등, 정지선등, 활주로 진입 경고등·이륙 대기등, 계류장·주기장 조명, 표지판·풍향등.
   등화를 다룬 항목에는 light를 붙입니다. 영향이 있으면 "yes", 없으면 "no", 어느 쪽인지 분명하지 않으면 "unsure"입니다. 등화 말고 다른 내용도 걸리면 light를 붙이지 않습니다. 한 NOTAM에 섞여 있으면 text에는 영향 있는 것만 적습니다.
-- PAR(정밀접근레이더)은 민항기가 쓰지 않으므로 PAR만 다룬 내용은 적지 않습니다.
+- PAR(정밀접근레이더)과 레이더 접근절차(RADAR PROC)는 민항기가 쓰지 않으므로 그것만 다룬 내용은 적지 않습니다.
 - notam의 각 항목에 kind를 붙입니다. 한 항목에 여럿이 섞이면 위에 적은 것을 고릅니다.
-  "other": 활주로·공항 폐쇄, ILS·LOC·VOR 등 접근시설 자체의 사용 불가, 절차 사용 불가, 운영시간 제한, 아래에 들지 않거나 분명하지 않은 것
+  "other": 활주로·공항 폐쇄, SID·STAR 등 접근이 아닌 절차의 사용 불가, 운영시간 제한, 아래에 들지 않거나 분명하지 않은 것
   "edge": 활주로등(REDL), 시단등, 종단등, 활주로 등화 전체의 고장
   "light": 그 밖의 등화 고장(진입등, 중심선등, 접지구역등)과 등화 등급 하향
+  "navaid": ILS·LOC·GP·VOR·DME·NDB 등 접근시설이나 계기접근절차(IAP)의 사용 불가
   "minima": 시설은 쓸 수 있고 이착륙 최저치나 ILS 등급(CAT)만 바뀐 것
 - 사람 이름과 이메일, 전화번호는 적지 않습니다. EXTRA, EPLD, 교체공항 차이, PUS·GMP 커퓨, 기상은 따로 계산하므로 적지 않습니다.
 - 같은 NOTAM에 여러 편이 걸리면 한 줄로 묶습니다. text는 한국어 한 문장입니다.
-{"notam":[{"flt":["780"],"apt":"RKPK","no":"A1572/26","quote":"ILS RWY 36R U/S","kind":"other","text":"한 문장"}],"check":[{"flt":["223"],"no":"M4","text":"한 문장"}],"maybe":[]}
+{"notam":[{"flt":["780"],"apt":"RKPK","no":"A1572/26","quote":"ILS RWY 36R U/S","kind":"navaid","text":"한 문장"}],"check":[{"flt":["223"],"no":"M4","text":"한 문장"}],"maybe":[]}
 """
 
 
@@ -193,13 +194,13 @@ def light_only(full):
 
 
 def par_only(full):
-    """PAR(민항기는 쓰지 않음)만 다룬 NOTAM"""
+    """PAR나 레이더 접근절차(민항기는 쓰지 않음)만 다룬 NOTAM"""
     m = re.search(r"\bE\)(.*?)(?=\n\s*(?:RMK|[FG]\))|\Z)", full or "", re.S)
-    return bool(m and re.match(r"\s*(PAR|PRECISION APPROACH RADAR)\b", m[1]) and not re.search(r"\b(ILS|LOC|LLZ|GP|VOR|DME|NDB|RNP|RNAV|ASR|SSR|MINIM\w+|CLSD|CLOSED|L(IGH)?TS?)\b", m[1]))
+    return bool(m and (re.match(r"\s*(PAR|PRECISION APPROACH RADAR)\b", m[1]) or re.search(r"\bRADAR\s+PROC\w*\s+NOT\s+AVBL\s+FOR\s+CIV", m[1])) and not re.search(r"\b(ILS|LOC|LLZ|GP|VOR|DME|NDB|RNP|RNAV|ASR|SSR|MINIM\w+|CLSD|CLOSED|L(IGH)?TS?)\b", m[1]))
 
 
-# kind가 등화·최저치라도 원문에 이런 말이 있으면 기상이 좋아도 빼지 않음(폐쇄, 접근시설 자체의 고장)
-WX_KEEP = re.compile(r"\b(AD|RWY|AERODROME|RUNWAY)\b[^\n]*\b(CLSD|CLOSED)\b|\b(ILS|LOC|LLZ|GP|GS|VOR|DME|NDB|RNP|RNAV)\b(?![^\n]*DOWNGRAD)[^\n]*(\bU/S\b|NOT AVBL|UNAVAILABLE|UNSERVICEABLE|WITHDRAWN|SUSPENDED)", re.I)
+# kind가 등화·최저치·접근시설이라도 원문에 이런 말이 있으면 기상이 좋아도 빼지 않음(폐쇄, 출발·도착 절차)
+WX_KEEP = re.compile(r"\b(AD|RWY|AERODROME|RUNWAY)\b[^\n]*\b(CLSD|CLOSED)\b|\b(SID|STAR)S?\b", re.I)
 
 
 def high_minima(s):
@@ -262,7 +263,7 @@ def z8(t): return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-
 
 def tidy(items, F, N, M, need, cut=None, stop=None, good=None, hide=None):
     """편명·번호·근거 구절을 확인하고 원문(또는 메일 항목 id)을 붙임. 없는 편명과 최저치에 영향 없는 등화는 뺌(cut에 번호). 공항을 쓸 수 없는 것은 stop으로.
-    등화·최저치(kind)는 good에 있는 편(그 공항 기상이 좋음)을 빼고, 다 빠지면 번호를 hide에"""
+    등화·최저치·접근시설(kind)은 good에 있는 편(그 공항 기상이 좋음)을 빼고, 다 빠지면 번호를 hide에"""
     known, out = {f["flt"]: "%s → %s" % (f["dn"], f["an"]) for f in F}, []
     for x in items or []:
         fl = [str(v) for v in x.get("flt") or [] if str(v) in known]
@@ -284,7 +285,7 @@ def tidy(items, F, N, M, need, cut=None, stop=None, good=None, hide=None):
         if x.get("light") == "no" and src and not LIGHT_YES.search(src):
             if cut is not None: cut.append(" ".join(v for v in (y.get("apt"), y.get("no")) if v))
             continue
-        if good and x.get("stop") is not True and x.get("kind") in ("light", "edge", "minima") and src and not WX_KEEP.search(src) and not high_minima(src):
+        if good and x.get("stop") is not True and x.get("kind") in ("light", "edge", "minima", "navaid") and src and not WX_KEEP.search(src) and not high_minima(src):
             left = [v for v in fl if good.get((v, apt)) not in (("낮", "밤") if x["kind"] != "edge" and not EDGE.search(src) else ("낮",))]
             if not left: hide.append(" ".join(v for v in (y.get("apt"), y.get("no")) if v)); continue
             if left != fl:
@@ -443,4 +444,4 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     miss.append(route_note(F, routes)); cut, hide = [], []
     notam, more = tidy(b.get("notam"), F, N, M, True, cut, first, good, hide), tidy(b.get("check"), F, N, M, False, cut, first)
     return {"flights": len(F), "wx": wx, "first": first, "notam": notam, "check": wc + check + more,
-            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["미계획 " + ", ".join(map(str, a["unplanned"]))] if a.get("unplanned") else []) + (["기상 양호로 생략 %d건(등화·최저치 NOTAM)" % len(hide)] if hide else [])), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2
+            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["미계획 " + ", ".join(map(str, a["unplanned"]))] if a.get("unplanned") else []) + (["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else [])), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2
