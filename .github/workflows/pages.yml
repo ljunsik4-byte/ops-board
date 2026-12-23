@@ -1,0 +1,64 @@
+name: Check and deploy site
+# 2026-12-19 사용자 요청: 푸시될 때마다 대시보드 전수 검사·클릭 검사를 돌리고, 통과해야만 GitHub Pages에 반영.
+# 실패하면 사이트는 직전 버전 그대로 남음. 비밀값은 쓰지 않음(가짜 Supabase로 실제 index.html을 실행).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # 야간 NOTAM 수집 봇의 커밋은 push 이벤트를 만들지 않아서, 수집이 끝나면 여기서 배포
+  workflow_run:
+    workflows: ["Night route NOTAMs"]
+    types: [completed]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser for tests
+        run: |
+          cd tests/ci
+          npm init -y >/dev/null
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Dashboard full check (t_invariant)
+        run: node tests/ci/t_invariant.js 400
+      - name: Click check (clickall_supa)
+        run: node tests/ci/clickall_supa.js
+      - name: Self-check test (t_selfcheck)
+        run: node tests/ci/t_selfcheck.js
+      - name: Cross check capture test (t_xchk)
+        run: node tests/ci/t_xchk.js
+      - name: Draft template loading test (t_irrtpl)
+        run: node tests/ci/t_irrtpl.js
+      - name: Default route test (t_fpl)
+        run: node tests/ci/t_fpl.js
+      - name: Build site folder
+        run: |
+          mkdir _site
+          tar --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./scripts --exclude=./__pycache__ -cf - . | tar -xf - -C _site
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

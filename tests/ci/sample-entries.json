@@ -1,0 +1,252 @@
+{
+ "_note": "검사용 샘플. 실제 항목 내용은 Supabase에만 있음(2026-12-21). 종류·공항·기간 모양만 남김",
+ "entries": [
+  {
+   "type": "notam",
+   "no": "A4555/26, A4556/26",
+   "apts": [
+    "VVDN"
+   ],
+   "from": "2026-12-01T00:00",
+   "to": "2026-12-29T23:59",
+   "sid": "sample-01",
+   "title": "샘플 notam 01 VVDN",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "A4173/26",
+   "apts": [
+    "WARR",
+    "WADD"
+   ],
+   "from": "2026-11-01T16:00",
+   "to": "2027-01-20T20:59",
+   "sid": "sample-02",
+   "title": "샘플 notam 02 WARR WADD",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "A1572/26",
+   "apts": [
+    "RKPK"
+   ],
+   "from": "2026-11-02T16:00",
+   "to": "2027-01-28T16:00",
+   "sid": "sample-03",
+   "title": "샘플 notam 03 RKPK",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "A1492/26",
+   "apts": [
+    "RKSS"
+   ],
+   "from": "2026-10-19T14:00",
+   "to": "2027-02-17T16:00",
+   "sid": "sample-04",
+   "title": "샘플 notam 04 RKSS",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "",
+   "apts": [
+    "RJFF"
+   ],
+   "from": "2026-11-26T13:30",
+   "to": "2026-12-20T21:00",
+   "sid": "sample-05",
+   "title": "샘플 notam 05 RJFF",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "AIP SUP 04/26",
+   "apts": [
+    "VMMC"
+   ],
+   "from": "2026-10-24T16:00",
+   "to": "2029-10-26T23:59",
+   "sid": "sample-06",
+   "title": "샘플 notam 06 VMMC",
+   "body": ""
+  },
+  {
+   "type": "notice",
+   "apts": [],
+   "to": "2026-12-24",
+   "date": "2026-11-25",
+   "sid": "sample-07",
+   "title": "샘플 notice 07 ",
+   "body": ""
+  },
+  {
+   "type": "notice",
+   "apts": [
+    "RJAA"
+   ],
+   "to": "",
+   "date": "2026-12-01",
+   "sid": "sample-08",
+   "title": "샘플 notice 08 RJAA",
+   "body": ""
+  },
+  {
+   "type": "notice",
+   "apts": [
+    "RKPK",
+    "ZGGG"
+   ],
+   "to": "",
+   "date": "2026-12-01",
+   "sid": "sample-09",
+   "title": "샘플 notice 09 RKPK ZGGG",
+   "body": ""
+  },
+  {
+   "type": "notice",
+   "apts": [
+    "RKPK",
+    "ZGGG"
+   ],
+   "to": "2026-12-15",
+   "date": "2026-12-01",
+   "sid": "sample-10",
+   "title": "샘플 notice 10 RKPK ZGGG",
+   "body": ""
+  },
+  {
+   "type": "notice",
+   "apts": [
+    "VVDN"
+   ],
+   "to": "",
+   "date": "2026-10-23",
+   "sid": "sample-11",
+   "title": "샘플 notice 11 VVDN",
+   "body": ""
+  },
+  {
+   "type": "altn",
+   "apts": [
+    "ZUUU"
+   ],
+   "date": "2026-09-15",
+   "sid": "sample-12",
+   "title": "샘플 altn 12 ZUUU",
+   "body": ""
+  },
+  {
+   "type": "altn",
+   "apts": [
+    "RPSP",
+    "RPVM"
+   ],
+   "date": "2026-09-08",
+   "sid": "sample-13",
+   "title": "샘플 altn 13 RPSP RPVM",
+   "body": ""
+  },
+  {
+   "type": "guide",
+   "apts": [],
+   "sid": "sample-14",
+   "title": "샘플 guide 14 ",
+   "body": ""
+  },
+  {
+   "type": "altn",
+   "apts": [
+    "PGUM"
+   ],
+   "date": "2026-11-27",
+   "sid": "sample-15",
+   "title": "샘플 altn 15 PGUM",
+   "body": ""
+  },
+  {
+   "type": "altn",
+   "apts": [
+    "VLLB",
+    "VLVT"
+   ],
+   "date": "2025-06-13",
+   "sid": "sample-16",
+   "title": "샘플 altn 16 VLLB VLVT",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "A1809/26, A1810/26 (CNL A1857/26, A1858/26)",
+   "apts": [
+    "RKSS"
+   ],
+   "from": "2026-12-08T14:00",
+   "to": "2026-12-14T07:40",
+   "sid": "sample-17",
+   "title": "샘플 notam 17 RKSS",
+   "body": ""
+  },
+  {
+   "type": "notice",
+   "no": "FB",
+   "apts": [],
+   "date": "2026-12-08",
+   "sid": "sample-18",
+   "title": "샘플 notice 18 ",
+   "body": "",
+   "owner": "__sys__"
+  },
+  {
+   "type": "notam",
+   "no": "A1274/26",
+   "apts": [
+    "RKPK"
+   ],
+   "from": "2026-09-02T16:00",
+   "to": "",
+   "sid": "sample-19",
+   "title": "샘플 notam 19 RKPK",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "A6504/26",
+   "apts": [
+    "ZSQD"
+   ],
+   "from": "2026-12-16T03:11",
+   "to": "2026-12-16T04:26",
+   "sid": "sample-20",
+   "title": "샘플 notam 20 ZSQD",
+   "body": ""
+  },
+  {
+   "type": "notam",
+   "no": "A4906/26",
+   "apts": [
+    "VVCR"
+   ],
+   "from": "2026-12-15T01:45",
+   "to": "2026-12-16T14:20",
+   "sid": "sample-21",
+   "title": "샘플 notam 21 VVCR",
+   "body": ""
+  },
+  {
+   "type": "notice",
+   "apts": [
+    "VVCR",
+    "RPVM"
+   ],
+   "to": "2026-12-31",
+   "date": "2026-12-16",
+   "sid": "sample-22",
+   "title": "샘플 notice 22 VVCR RPVM",
+   "body": ""
+  }
+ ]
+}

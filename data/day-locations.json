@@ -1,0 +1,30 @@
+{
+ "note": "주간 노선(야간 체크 안 한 노선, 사용 안 함 노선 포함) 공항. 크로스체크용으로만 수집하고 대시보드에는 표시하지 않음(결과: data/day-notams.json). 야간 목록(night-locations.json)에 있는 공항(예: KIX)은 여기 넣지 않고 야간 쪽에 그대로 둠. 2026-12-21 사용자 Settings 캡처 기준: CJU·USN·CTS·FUK·KOJ·MYJ·NRT·TAO·YNT·TNA·XIY·KHH·DYG·WUH·CSX. 2026-12-21: PUS/TAK 노선 추가로 RJOT(TAK) 추가(교체공항 MYJ는 주간 노선이라 목록 기준상 제외, 이미 RJOM 있음). 2026-12-22: PUS/NRT 교체공항 HND 추가로 RJTT(HND) 추가. 2026-12-22: PUS/CTS 교체공항 RJEC(AKJ)·RJSS(SDJ), PUS/KIX 교체공항 RJGG(NGO) 추가. 2026-12-22: PUS/TPE 교체공항 RCSS(TSA), PUS/CEB 교체공항 RPMD(DVO)·RPLL(MNL)·RPLC(CRK), PUS/DPS 교체공항 WAAA(UPG) 추가.",
+ "locations": [
+  "RKPC",
+  "RKPU",
+  "RJCC",
+  "RJFF",
+  "RJFK",
+  "RJOM",
+  "RJAA",
+  "ZSQD",
+  "ZSYT",
+  "ZSJN",
+  "ZLXY",
+  "RCKH",
+  "ZGDY",
+  "ZHHH",
+  "ZGHA",
+  "RJOT",
+  "RJTT",
+  "RJEC",
+  "RJSS",
+  "RJGG",
+  "RCSS",
+  "RPMD",
+  "RPLL",
+  "RPLC",
+  "WAAA"
+ ]
+}

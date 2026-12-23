@@ -1,0 +1,22 @@
+{
+ "note": "Settings 노선의 경유 FIR(공역). 2026-12-22 사용자 요청으로 자동 수집 시작, 크로스체크용(대시보드 미표시, 결과: data/fir-notams.json). AIM 차단을 피하려고 하루 2번(KST 05:07·16:07)만, 공항 수집이 끝난 뒤 천천히 조회. VLVT(비엔티안)는 공항 코드와 같아 night-locations.json에서 이미 수집하므로 여기 넣지 않음. Settings의 경유 FIR을 바꾸면 이 목록도 고칠 것.",
+ "locations": [
+  "RKRR",
+  "RJJJ",
+  "RCAA",
+  "ZSHA",
+  "ZGZU",
+  "VHHK",
+  "ZHWH",
+  "ZLHW",
+  "ZJSA",
+  "RPHI",
+  "VVHM",
+  "VVHN",
+  "VTBB",
+  "WBFC",
+  "WAAF",
+  "KZAK",
+  "PGZU"
+ ]
+}
