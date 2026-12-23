@@ -513,6 +513,83 @@ def route_check(work, F, routes, firs, exe=None):
     return first, check, miss, cost
 
 
+# ---------- 누락 점검 ----------
+# Claude가 고른 결과와 따로, 정해진 표현이 있는 NOTAM을 코드로 찾음. 활주로·공항이 문장의 주어인 폐쇄만 보고(유도로 폐쇄 제외), 접근은 중단이라고 적힌 것만 봄
+MISS_CLOSE = re.compile(r"(?:^|[.:]\s*|\d\.\s?)(?:FLW )?(?:AD|AP|AERODROME|AIRPORT|(?:RWYS?|RUNWAYS?)(?:(?: |,|&|AND|RWY)*\d\d[LRC]?(?:/\d\d[LRC]?)?)*) (?:(?:TEMPO|IS|WILL BE|DUE TO [A-Z]+) )*(?:CLSD|CLOSED|NOT AVBL|NOT AVAILABLE)\b(?! FOR (?:ACFT|HUD|LOW VIS))")
+MISS_APP = re.compile(r"\b(?:ILS|LOC|LLZ|GP|GLS|IAP|IAC|(?:INSTR|INSTRUMENT) (?:APCH|APPROACH)|(?:APCH|APPROACH) PROC\w*|MISSED (?:APCH|APPROACH))\b.*?\b(?:U/S|NOT AVBL|NOT AVAILABLE|SUSPENDED|WITHDRAWN|OUT OF SERVICE)\b|\bPROCEDURES? U/S:.*\bIAC\b|\bWITHDRAWAL OF [A-Z ]*(?:APCH|APPROACH)\b|\b(?:APCH|APPROACH) PROC\w* WITHDRAWN\b")
+MON = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
+WDAY = {d: i for i, d in enumerate("MON TUE WED THU FRI SAT SUN".split())}
+
+
+def body(full):
+    m = re.search(r"\bE\)(.*?)(?=\n\s*(?:RMK|[FG]\))|\Z)", full or "", re.S)
+    return re.sub(r"\s+", " ", m[1] if m else "").strip().upper()
+
+
+def active(e, t):
+    """NOTAM이 시각 t에 유효한지. D)를 다 읽지 못하면 유효한 것으로 봄(놓치지 않는 쪽)"""
+    s, x = ts(e.get("from")), ts(e.get("to"))
+    if (s and t < s) or (x and t >= x and not e.get("est")): return False
+    m = re.search(r"\bWEF (\d{1,2}) ([A-Z]{3}) (20\d\d)", body(e.get("full")))  # 시행일이 뒤인 AIP 안내
+    if m and m[2] in MON and t < dt.datetime(int(m[3]), MON[m[2]], int(m[1]), tzinfo=dt.timezone.utc).timestamp() - 86400: return False
+    d = re.search(r"\bD\)(.*?)\bE\)", e.get("full") or "", re.S)
+    if not d or not d[1].strip() or not s: return True
+    T = re.findall(r"\d{4}[-/]\d{4}|20\d\d(?= [A-Z]{3})|\d\d-[A-Z]{3} \d\d|\d\d-\d\d|\d\d|[A-Z]+|\S", re.sub(r"[\s,]+", " ", d[1].upper()).strip())
+    b = dt.datetime.fromtimestamp(s, dt.timezone.utc); y, mo = b.year, b.month
+    seg, days, hrs, late = [], [], [], bool(re.match(r"\d{4}[-/]", T[0])) and any(re.fullmatch(r"\d\d(-\d\d)?", v) or v in WDAY for v in T)
+    try:
+        for v in T:
+            if v in ("DLY", "DAILY", "ON", "AND"): continue
+            if re.fullmatch(r"\d{4}[-/]\d{4}", v):
+                if late and days: seg.append((days, hrs)); days, hrs = [], []
+                a, z1 = [int(q[:2]) * 60 + int(q[2:]) for q in re.split("[-/]", v)]; hrs.append((a, z1 if z1 > a else z1 + 1440)); continue
+            if hrs and not late: seg.append((days, hrs)); days, hrs = [], []
+            if re.fullmatch(r"20\d\d", v): y = int(v)
+            elif v in MON: y, mo = y + (MON[v] < mo and y == b.year and mo >= 10), MON[v]
+            elif v in WDAY: days.append(WDAY[v])
+            else:
+                q = re.fullmatch(r"(\d\d)(?:-(?:([A-Z]{3}) )?(\d\d))?", v); a = dt.date(y, mo, int(q[1]))
+                if q[2]: y, mo = y + (MON[q[2]] < mo), MON[q[2]]
+                days.append((a, dt.date(y, mo, int(q[3])) if q[3] else a))
+        seg.append((days, hrs or [(0, 1440)]))
+    except (KeyError, TypeError, ValueError): return True
+    n = dt.datetime.fromtimestamp(t, dt.timezone.utc); k = n.hour * 60 + n.minute
+    on = lambda L, g: not L or any(v == g.weekday() if isinstance(v, int) else v[0] <= g <= v[1] for v in L)
+    return any(on(L, n.date() - dt.timedelta(i)) and any(a <= k + 1440 * i < z1 for a, z1 in H) for L, H in seg for i in (0, 1))
+
+
+def rwys(s): return set(re.findall(r"(?<!\d)([0-3]\d[LRC]?)(?![\d.])", " ".join(re.findall(r"(?:RWYS?|활주로)\s?((?:[0-3]\d[LRC]?(?:/|,|·|&|\s|AND|RWY|와|과)*)+)", str(s).upper()))))
+
+
+def missed(F, notams, res, done, good):
+    """편 시간대에 유효한 폐쇄·접근 중단 NOTAM 중 결과에 없는 것 → 확인 항목. done은 일부러 뺀 '공항 번호'. 기상이 좋은 편의 접근 중단은 뺌"""
+    seen, had = set(done), []
+    for x in res:
+        a = x.get("apt") or ""; seen |= {"%s %s" % (a, n) for n in re.findall(NO, str(x.get("no") or ""))}
+        s = str(x.get("text")) + " " + body(x.get("raw")); had.append((a, "폐쇄" if re.search(r"폐쇄|CLSD|CLOSED", s) else "접근", rwys(s), set(x.get("flt") or [])))
+    out, dup = [], set()
+    for e in sorted(notams, key=lambda e: not MISS_CLOSE.search(body(e.get("full")))):  # 폐쇄 먼저. 폐쇄된 활주로의 접근 중단은 따로 적지 않음
+        k, b = "%s %s" % (e["loc"], e["no"]), body(e.get("full"))
+        if k in seen or " " + e["no"] in seen or k in dup or par_only(e.get("full")): continue
+        kind = "폐쇄" if MISS_CLOSE.search(b) else "접근" if MISS_APP.search(b) else ""
+        if not kind: continue
+        fl = []
+        for f in F:
+            T = ([f["t0"]] if f["dep"] == e["loc"] and kind == "폐쇄" else []) + ([f["t1"]] if f["arr"] == e["loc"] else []) + ([f["t1"] + i * 900 for i in range(HOURS_AFTER * 4 + 1)] if e["loc"] in f["altn"] and f["t1"] else [])
+            if not any(t and active(e, t) for t in T): continue
+            if kind == "접근" and (f["flt"], e["loc"]) in good and good[(f["flt"], e["loc"])] in ("낮", "밤") and not high_minima(b): continue
+            # 같은 활주로의 같은 내용이 다른 번호(메일 정리 등)로 이미 결과에 있음
+            if any(a == e["loc"] and c in (kind, "폐쇄") and r and rwys(b) and rwys(b) <= r and f["flt"] in v for a, c, r, v in had): continue
+            fl.append(f)
+        if not fl: continue
+        dup.add(k); had.append((e["loc"], kind, rwys(b), {f["flt"] for f in fl})); y = {"flt": [f["flt"] for f in fl], "apt": e["loc"], "no": e["no"], "raw": e.get("full"), "src": "자동 수집",
+                         "text": "누락 확인: %s NOTAM이 편 시간대에 있는데 검수 결과에 없습니다. 원문을 확인해 주세요." % ("활주로·공항 폐쇄" if kind == "폐쇄" else "접근시설·접근절차 중단")}
+        rt = {"%s → %s" % (f["dn"], f["an"]) for f in fl}
+        if len(rt) == 1: y["rt"] = rt.pop()
+        out.append(y)
+    return out
+
+
 # ---------- 전체 ----------
 def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_at="", routes=None, firs=None):
     a, c1 = ask(work, READ_PROMPT % ", ".join(images), "Read", exe)
@@ -533,5 +610,7 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     if maybe: miss.append("해당 여부가 불확실한 공지 " + ", ".join(str(m.get("title"))[:40] for m in maybe))
     rf, rc, rm, c3 = route_check(work, F, routes, firs, exe); first += rf; check += route_memo(F, routes) + rc; miss += rm; cut, hide = [], []
     notam, more = tidy(b.get("notam"), F, N, M, True, cut, first, good, hide), tidy(b.get("check"), F, N, M, False, cut, first)
+    try: more = missed(F, notams, first + notam + more, hide + cut, good) + more
+    except Exception as e: miss.append("누락 점검 못 함(%s)" % type(e).__name__)
     return {"flights": len(F), "wx": wx, "first": first, "notam": notam, "check": wc + check + more,
             "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["미계획 " + ", ".join(map(str, a["unplanned"]))] if a.get("unplanned") else []) + (["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else [])), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2 + c3

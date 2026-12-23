@@ -144,6 +144,21 @@ C.ask = lambda w, p, t, e=None: ({"route": [{"flt": ["3"], "apt": "RKRR", "no": 
 a, b, m, c = C.route_check("", FR, RT, (FC, [])); ok(not a and [x["text"] for x in b] == ["승무원 좌표 입력: EEEEE 중단", "항로: EEEEE 중단"], "대체 좌표 항행시설 표시 이상 %s" % b)
 YR = {("RKPK", "ZYYJ"): C.fpl_parse("J01 AAAAA")}; YF = [RF("9", "J01RKPK", b="YNJ")]
 ok(["ZYSH" in " ".join(C.route_check("", YF, YR, (L, []))[2]) for L in (FN, FN + [{"loc": "ZYSH", "no": "A1/26", "full": ""}])] == [True, False], "수집하지 않는 공역 안내 이상")
+# 누락 점검
+Z = lambda s: dt.datetime.fromisoformat("2026-12-" + s).replace(tzinfo=dt.timezone.utc).timestamp()
+def NT(no, e, d="", loc="RJBB", b="2026-12-20T00:00", c="2027-01-20T00:00"): return {"loc": loc, "no": no, "from": b, "to": c, "est": False, "full": "(%s NOTAMN\nA)%s B)x C)x\n%sE)%s)" % (no, loc, "D)" + d + "\n" if d else "", e)}
+def act(d, *t, **k): return [C.active(NT("A1/26", "X", d, **k), Z(x)) for x in t]
+ok(act("1300/2100", "24T13:00", "24T21:00", "24T12:59") == [True, False, False] and act("DLY 2200-0100", "24T00:30", "24T02:00") == [True, False], "매일 시간대 읽기 이상")
+ok(act("NOV 30-DEC 03 06-10 24 2142/2330", "24T22:00", "23T22:00", "02T22:00", b="2026-11-30T00:00") == [True, False, True] and act("23 1500/2100 26 27 1400/2030", "26T14:30", "23T14:30") == [True, False], "날짜 시간대 읽기 이상")
+ok(act("WED FRI 1000-1100, THU 0100-0200", "24T01:30", "24T10:30", "25T10:30") == [True, False, True] and act("1800-2200 ON DEC 23 25", "25T19:00", "24T19:00") == [True, False] and act("SR-SS", "24T10:00") == [True] and act("24 2027 JAN 04 1530/2020", "24T16:00", "26T16:00") == [True, False], "요일·뒤 날짜 읽기 이상")
+MF = [{"flt": "1", "dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB", "altn": ["RJGG"], "t0": Z("24T01:00"), "t1": Z("24T02:30")}, {"flt": "2", "dn": "KIX", "an": "PUS", "dep": "RJBB", "arr": "RKPK", "altn": [], "t0": Z("24T03:30"), "t1": Z("24T05:00")}]
+def ms(L, res=(), done=(), good=None): return [(x["no"], x["flt"]) for x in C.missed(MF, L, list(res), list(done), good or {})]
+ML = [NT("B1/26", "RWY 06L/24R CLSD DUE TO WIP"), NT("B2/26", "RWY 06R/24L CLSD", "1300/2100"), NT("B3/26", "ILS RWY 24L U/S DUE TO MAINT"), NT("B4/26", "TWY A (BTN P AND RWY 06R/24L) CLSD"), NT("B5/26", "RWY 06L/24R NOT AVBL FOR ACFT ICAO CODE LETTER E"), NT("B6/26", "RWY 18/36 CLSD", "0400-0430", loc="RJGG"), NT("B7/26", "TRIGGER NOTAM\n- WITHDRAWAL OF MISSED\nAPPROACH PROCEDURES."), NT("B8/26", "PAR RWY 24L U/S"), NT("B9/26", "AIP SUP 1/26 WEF 09 JAN 2027, IAP VOR RWY 24L NOT AVAILABLE.")]
+ML = [dict(e, no="B000%s/26" % e["no"][1]) for e in ML]
+ok(ms(ML) == [("B0001/26", ["1", "2"]), ("B0006/26", ["1"]), ("B0003/26", ["1"]), ("B0007/26", ["1"])], "누락 찾기 이상 %s" % ms(ML))
+ok(ms(ML, [{"apt": "RJBB", "no": "B0001/26", "flt": ["1"], "text": "RWY 06L 폐쇄"}, {"apt": "RJBB", "no": "A9999/26", "flt": ["1"], "text": "RWY 24L ILS 사용 불가"}], ["RJBB B0007/26"]) == [("B0006/26", ["1"])], "결과에 있거나 일부러 뺀 것을 누락으로 봄")
+ok(ms(ML[2:3] + [NT("C1/26", "ILS-GP RWY 06L U/S"), ML[0], dict(ML[0], no="0123/26")]) == [("B0001/26", ["1", "2"]), ("B0003/26", ["1"])], "같은 활주로를 여러 번 적음")
+ok(ms(ML, good={("1", "RJBB"): "낮"}) == [("B0001/26", ["1", "2"]), ("B0006/26", ["1"])], "기상 좋은 공항의 접근 중단을 누락으로 봄")
 KN = C.KNOWN; C.KNOWN = {("3", "RKRR", "Z0005/26")}; ok([x["no"] for x in C.route_check("", FR, RT, (FC, []))[1]] == ["Z0006/26"], "알리지 않기로 한 편과 NOTAM이 나옴"); C.KNOWN = KN
 def boom(*a): raise C.Fail("혼잡")
 C.ask = boom; ok("못 함(혼잡)" in " ".join(C.route_check("", FR, RT, (FN, []))[2]), "항로 대조 실패가 검수를 멈춤"); C.ask = ask0
