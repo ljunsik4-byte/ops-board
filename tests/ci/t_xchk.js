@@ -28,6 +28,9 @@ await p.evaluate(()=>go("home"));await paste();await p.waitForTimeout(500);ok(aw
 await p.evaluate(()=>go("check"));await p.waitForTimeout(100);await paste();
 await p.waitForTimeout(1500);
 st=await p.evaluate(()=>({n:XCHK.length,t:XCHK.map(x=>x.title)}));ok(st.n===2&&st.t.includes("붙여넣은 캡처"),"붙여넣기 업로드 안 됨 "+JSON.stringify(st));
+// 너무 작거나 거의 빈 이미지는 올리지 않고 이유를 알림
+for(const [w,h,re] of [[4,4,/너무 작아서\(4×4\)/],[1600,900,/거의 빈 화면/]]){await p.evaluate(async([w,h])=>{const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);const f=await new Promise(r=>c.toBlob(r,"image/png"));await xchkUpload([new File([f],"image.png",{type:"image/png"})])},[w,h]);
+  ok(await p.evaluate(()=>XCHK.length)===2&&re.test(await p.evaluate(()=>(document.querySelector("#xchk-msg.red")||{}).textContent||"")),"빈 이미지 안내 이상 "+w)}
 // 원본 100% 보기
 await p.click("#xchk [data-xopen]");await p.waitForTimeout(400);await p.click('#zoom [data-xsc="1"]');await p.waitForTimeout(400);
 const v=await p.evaluate(()=>{const i=document.getElementById("xchk-img");return i?{nw:i.naturalWidth,w:Math.round(i.getBoundingClientRect().width)}:null});

@@ -45,6 +45,8 @@ jobs:
         run: node tests/ci/t_irrtpl.js
       - name: Default route test (t_fpl)
         run: node tests/ci/t_fpl.js
+      - name: New version reload test (t_ver)
+        run: node tests/ci/t_ver.js
       - name: Auto check script test (ops_check)
         run: python3 nuc/ops_check/test_watch.py
       - name: Build site folder
@@ -52,6 +54,10 @@ jobs:
           mkdir _site
           tar --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./scripts --exclude=./__pycache__ -cf - . | tar -xf - -C _site
           touch _site/.nojekyll
+          V=$(sha256sum index.html | cut -c1-12)
+          sed -i "s/<meta name=\"app-ver\" content=\"dev\">/<meta name=\"app-ver\" content=\"$V\">/" _site/index.html
+          grep -q "content=\"$V\"" _site/index.html
+          echo "$V" > _site/version.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
