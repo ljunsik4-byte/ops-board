@@ -124,13 +124,13 @@ class Mod:
         return [dict(x["data"], id=x["id"]) for x in L if not x["data"].get("hidden") and not str(x["data"].get("owner") or "").startswith("__") and not str(x["data"].get("sid") or "").startswith("auto-")]
 
     def routes(self):
-        """기본 항로가 입력된 (출발, 도착). 항로 내용은 읽어도 남기지 않음"""
-        out = set()
+        """Settings의 노선별 기본 항로 → {(출발, 도착): [{name, rt, note}]}. 회사 자료라 로그나 파일에 남기지 않음"""
+        out = {}
         for r in self.get({"select": "no:data->>no,body:data->>body", "data->>owner": "eq.__fpl__"}):
             a, _, b = str(r["no"] or "").partition("-")
             try: j = json.loads(r["body"] or "{}")
             except ValueError: continue
-            out |= {p for p, k in (((a, b), "out"), ((b, a), "in")) if str(j.get(k) or "").strip()}
+            out.update({p: L for p, k in (((a, b), "out"), ((b, a), "in")) for L in [C.fpl_parse(j.get(k))] if L})
         return out
 
     def purge(self, G, res, now):
@@ -158,6 +158,14 @@ def notams():
         with urllib.request.urlopen(DATA + f + "-notams.json?t=%d" % time.time(), timeout=60) as r: j = json.load(r)
         out += j["entries"]; stale += list(j.get("stale") or []); at.append(ep(j["updated"]))
     return out, stale, "NOTAM 기준 " + dt.datetime.fromtimestamp(min(at), KST).strftime("%m.%d %H:%M KST 수집")
+
+
+def firs():
+    """공역(FIR) NOTAM. 못 받으면 None(항로 확인만 빠지고 검수는 계속)"""
+    try:
+        with urllib.request.urlopen(DATA + "fir-notams.json?t=%d" % time.time(), timeout=60) as r: j = json.load(r)
+        return j["entries"], list(j.get("stale") or [])
+    except (OSError, ValueError, KeyError) as e: log("공역 NOTAM 조회 실패", type(e).__name__); return None
 
 
 def pick(G, res, now):
@@ -188,7 +196,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes())
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:
