@@ -491,6 +491,8 @@ def route_check(work, F, routes, firs, exe=None):
     if not P: return [], [], miss, 0
     if firs is None: return [], [], miss + ["항로 확인 못 함(공역 NOTAM 조회 실패)"], 0
     if firs[1]: miss.append("수집이 늦은 공역 " + ", ".join(sorted(firs[1])))
+    gap = sorted({"ZYSH" for f, _ in P if "ZY" in (f["dep"][:2], f["arr"][:2])} - {e["loc"] for e in firs[0]})  # 수집 목록에 들어가면 저절로 사라짐
+    if gap: miss.append("NOTAM 자료 없는 공역 " + ", ".join(gap))
     miss.append("좌표로만 적힌 공역 NOTAM은 항로와 대조하지 못함")
     N, G = {}, {}
     for f, r in P: G.setdefault((f["dep"], f["arr"], r["name"], r["rt"]), []).append(f)

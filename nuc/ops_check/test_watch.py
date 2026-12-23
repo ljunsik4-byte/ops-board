@@ -142,6 +142,8 @@ ok("조회 실패" in " ".join(C.route_check("", FR, RT, None)[2]) and "기본 �
 FC = [{"loc": "RKRR", "no": "Z0005/26", "from": iso(0), "to": iso(2000000), "full": "(Z0005/26 E)VORTAC EEEEE U/S\n1. USE 3500N12800E INSTEAD OF EEEEE)"}, {"loc": "RKRR", "no": "Z0006/26", "from": iso(0), "to": iso(2000000), "full": "(Z0006/26 E)VORTAC EEEEE 3500N12800E U/S)"}]
 C.ask = lambda w, p, t, e=None: ({"route": [{"flt": ["3"], "apt": "RKRR", "no": n, "quote": "VORTAC EEEEE", "level": "crew", "text": "EEEEE 중단"} for n in ("Z0005/26", "Z0006/26")]}, 0.1)
 a, b, m, c = C.route_check("", FR, RT, (FC, [])); ok(not a and [x["text"] for x in b] == ["승무원 좌표 입력: EEEEE 중단", "항로: EEEEE 중단"], "대체 좌표 항행시설 표시 이상 %s" % b)
+YR = {("RKPK", "ZYYJ"): C.fpl_parse("J01 AAAAA")}; YF = [RF("9", "J01RKPK", b="YNJ")]
+ok(["ZYSH" in " ".join(C.route_check("", YF, YR, (L, []))[2]) for L in (FN, FN + [{"loc": "ZYSH", "no": "A1/26", "full": ""}])] == [True, False], "수집하지 않는 공역 안내 이상")
 KN = C.KNOWN; C.KNOWN = {("3", "RKRR", "Z0005/26")}; ok([x["no"] for x in C.route_check("", FR, RT, (FC, []))[1]] == ["Z0006/26"], "알리지 않기로 한 편과 NOTAM이 나옴"); C.KNOWN = KN
 def boom(*a): raise C.Fail("혼잡")
 C.ask = boom; ok("못 함(혼잡)" in " ".join(C.route_check("", FR, RT, (FN, []))[2]), "항로 대조 실패가 검수를 멈춤"); C.ask = ask0
