@@ -45,9 +45,9 @@ d = day(0).day; hm = lambda h, m=0: "%02d%02d%02d" % (d, h, m); f0, f9 = day(-24
 NOTAMS = [{"loc": "RKPK", "no": "A1572/26", "from": f0, "to": f9, "full": "(A1572/26 NOTAMN\nE)ILS RWY 36R U/S\nDUE TO REPLACEMENT)"}, {"loc": "RJFF", "no": "1262/26", "from": f0, "to": f9, "full": "(1262/26 E)SFL FOR RWY 16L U/S)"},
           {"loc": "RKPK", "no": "A0001/26", "from": f0, "to": day(-100).strftime("%Y-%m-%dT%H:%M"), "full": "(A0001/26 지난 것)"}]
 READ = {"flights": [
-    {"flt": "101", "dep": "PUS", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": hm(7), "rte": "PUSFUK1", "altn": "RKPK", "extra": 1500, "cd": "EP", "pax": 180, "epld": 34000},
+    {"flt": "101", "dep": "PUS", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": hm(7), "rte": "J01RKPK", "altn": "RKPK", "extra": 1500, "cd": "EP", "pax": 180, "epld": 34000},
     {"flt": "102", "dep": "ICN", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": None, "rte": "DCT ABC", "altn": "RKSS", "extra": None, "cd": "EP", "pax": 100, "epld": 30000},
-    {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "FUKPUS1", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
+    {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "J01RJFF", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
     "unplanned": ["9727"], "unsure": ["102 EXTRA"], "cut_off": ""}
 JUDGE = {"notam": [{"flt": ["101", "999"], "apt": "RKPK", "no": "A1572/26", "quote": "ILS RWY 36R U/S DUE", "text": "ILS 36R 불가"}, {"flt": ["101"], "apt": "RJFF", "no": "1262/26", "quote": "GP U/S", "text": "등화"},
                    {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}], "check": [], "maybe": ["M2"]}
@@ -90,4 +90,7 @@ REFRESH[0] = "r50"; k = len(alerts()); sys.argv = ["x"]; [W.main() for _ in rang
 W.save({"refresh": "r50", "access": "x", "exp": 0}); ok(W.main() == 0 and json.load(open(W.STATE))["fails"] == 0, "복구 안 됨")
 t = "".join(open(x, encoding="utf-8").read() for x in glob.glob(T + "/logs/*") + glob.glob(T + "/alerts/*")); ok(not re.search(r"a-r\d|\br\d+\b", t), "로그에 토큰이 있음")
 cu = lambda a, b: C.in_curfew("RKPK", day(a).timestamp(), day(b).timestamp()); ok([cu(13, 13), cu(13.6, 13.6), cu(14, 14), cu(20.9, 20.9), cu(21, 21), cu(21.6, 21.6), cu(12, 14.5), cu(0, 0)] == ["", "가까움", "걸림", "걸림", "가까움", "", "걸림", ""], "커퓨 계산 이상")
+def rte(dep, arr, r, t=C.RTE_NEW): return C.rte_ok({"dep": C.icao(dep), "arr": C.icao(arr), "dn": dep, "an": arr, "t0": t}, r)
+ok(all([rte("PUS", "FUK", "J01RKPK"), rte("NRT", "ICN", "J01RJAA"), rte("CXR", "PUS", "J01RVVCR"), rte("PUS", "CEB", "J11V"), rte("CEB", "PUS", "J11RRPVM"), rte("ICN", "FUK", "ICNFUK1", C.RTE_NEW - 1), rte("ICN", "FUK", "J01RKSI", None)]), "정상 RTE를 표시함")
+ok(not any([rte("PUS", "FUK", "J01RJFF"), rte("PUS", "FUK", "J02RKPK"), rte("ICN", "FUK", "ICNFUK1"), rte("ICN", "FUK", "ICNFUK1", None), rte("PUS", "CEB", "J01RKPK"), rte("PUS", "FUK", "J01"), rte("PUS", "FUK", "DCT ABC", C.RTE_NEW - 1)]), "틀린 RTE를 놓침")
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
