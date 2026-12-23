@@ -25,9 +25,13 @@ ok(await p.evaluate(()=>{const at=XCHK[0].at,L=()=>{renderCheckBody();return !!d
 // 붙여넣기: 대시보드에서는 안 올라가고 Check 탭에서만
 const paste=()=>p.evaluate(b64=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const dt=new DataTransfer();dt.items.add(new File([u],"image.png",{type:"image/png"}));document.activeElement&&document.activeElement.blur();document.dispatchEvent(new ClipboardEvent("paste",{clipboardData:dt,bubbles:true}))},png);
 await p.evaluate(()=>go("home"));await paste();await p.waitForTimeout(500);ok(await p.evaluate(()=>XCHK.length)===1,"대시보드에서 붙여넣기가 됨");
-await p.evaluate(()=>go("check"));await p.waitForTimeout(100);await paste();
+await p.evaluate(()=>{XLAST={batch:"",t:0};go("check")});await p.waitForTimeout(100);await paste();
 await p.waitForTimeout(1500);
 st=await p.evaluate(()=>({n:XCHK.length,t:XCHK.map(x=>x.title)}));ok(st.n===2&&st.t.includes("붙여넣은 캡처"),"붙여넣기 업로드 안 됨 "+JSON.stringify(st));
+// 이어 붙이기: 45초 안이면 같은 건, 지났거나 검수가 시작됐으면 새 건. 이미지가 없으면 안내
+ok(await p.evaluate(()=>{const id=xJoin(),n=xGroups().find(g=>g.id===id),k=XLAST.t;XLAST.t=Date.now()-46e3;const late=xJoin();XLAST.t=k;XRES=[{batch:id,state:"run",upAt:1}];const run=xJoin();XRES=[];return !!n&&late===""&&run===""}),"이어 붙이기 판단 이상");
+await p.evaluate(()=>{XLAST={batch:"",t:0}});
+ok(await p.evaluate(()=>{const dt=new DataTransfer();dt.setData("text/plain","글자");document.dispatchEvent(new ClipboardEvent("paste",{clipboardData:dt,bubbles:true}));return /클립보드에 이미지가 없습니다/.test(document.getElementById("xchk-msg").textContent)&&XCHK.length===2}),"이미지 없는 붙여넣기 안내 없음");
 // 원본 100% 보기
 await p.click("#xchk [data-xopen]");await p.waitForTimeout(400);await p.click('#zoom [data-xsc="1"]');await p.waitForTimeout(400);
 const v=await p.evaluate(()=>{const i=document.getElementById("xchk-img");return i?{nw:i.naturalWidth,w:Math.round(i.getBoundingClientRect().width)}:null});
@@ -68,4 +72,9 @@ await p.click("#xchk [data-xdel]");await p.waitForTimeout(100);ok(await p.evalua
 await p.click("#xchk [data-xdel]");await p.waitForTimeout(500);ok(await p.evaluate(()=>XCHK.length)===3,"삭제 안 됨");
 await p.click("#xchk-delall");await p.click("#xchk-delall");await p.waitForTimeout(500);
 st=await p.evaluate(()=>({n:XCHK.length,db:JSON.parse(localStorage.getItem("fake-supa-db")).entries.length,txt:document.getElementById("body").textContent}));ok(st.n===0&&st.db===3&&/캡처를 삭제했습니다/.test(st.txt),"모두 삭제 이상 "+JSON.stringify(st));
+await p.evaluate(()=>{XLAST={batch:"",t:0}});await paste();await p.waitForTimeout(1200);await paste();await p.waitForTimeout(1200);
+ok(await p.evaluate(()=>{const g=xGroups().filter(x=>x.shots.length);return g.length===1&&g[0].shots.length===2}),"이어 붙인 2장이 한 건이 아님");
+await p.evaluate(b64=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const bl=new Blob([u],{type:"image/png"});Object.defineProperty(navigator,"clipboard",{configurable:true,value:{read:async()=>[{types:["image/png"],getType:async()=>bl}]}})},png);
+await p.click("#xchk-paste");await p.waitForTimeout(1200);ok(await p.evaluate(()=>XCHK.length)===3,"붙여넣기 칸을 눌러도 안 올라감");
+await p.evaluate(()=>{navigator.clipboard.read=async()=>{throw new Error("denied")}});await p.click("#xchk-paste");await p.waitForTimeout(200);ok(await p.evaluate(()=>/Ctrl\+V를 눌러/.test(document.getElementById("xchk-msg").textContent)),"막혔을 때 안내 없음");
 console.log("t_xchk 실패",fails.length);fails.forEach(f=>console.log(" ✗",f));console.log("errors",er);await b.close();process.exit(fails.length||er.length?1:0)})();
