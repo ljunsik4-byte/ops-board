@@ -14,6 +14,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 SETTLE = 60          # 마지막 사진이 올라온 뒤 기다리는 초(여러 장 올리는 중에 시작하지 않게)
 STUCK = 15 * 60      # "검수 중"이 이보다 오래되면 중간에 멈춘 것으로 봄
 OLD = 24 * 3600      # 이보다 오래된 캡처는 검수하지 않음
+KEEP = 7 * 86400     # 올린 지 이보다 오래된 사진은 지움(검수 결과는 남김)
 
 
 def log(*a):
@@ -132,6 +133,15 @@ class Mod:
             out |= {p for p, k in (((a, b), "out"), ((b, a), "in")) if str(j.get(k) or "").strip()}
         return out
 
+    def purge(self, G, res, now):
+        """KEEP이 지난 캡처 사진만 지움. 검수 중인 묶음은 건드리지 않음"""
+        run = {r["batch"] for r in res if r["state"] == "run"}
+        ids = [str(s["id"]) for b, L in G.items() if b not in run for s in L if now - ep(s["created_at"]) > KEEP][:50]
+        if not ids: return 0
+        r = http("DELETE", URL + "/rest/v1/entries?" + urllib.parse.urlencode({"id": "in.(%s)" % ",".join(ids), "data->>owner": "eq.__xchk__", "select": "id"}, safe="*,()>-:"), None, self.t, {"Prefer": "return=representation"})
+        if not r: raise RuntimeError("지난 사진을 지우지 못했습니다")
+        log("지난 사진 삭제", len(r), "장"); return len(r)
+
     def image(self, sid):
         m = re.fullmatch(r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)", (self.get({"select": "img:data->>img", "id": "eq." + str(sid)}) or [{}])[0].get("img") or "")
         if not m: raise C.Fail("캡처 원본을 불러오지 못했습니다")
@@ -164,7 +174,9 @@ def pick(G, res, now):
 
 
 def once(exe=None, wxdate=""):
-    mod = Mod(); G, res = mod.groups(); streak("", ""); what, b, rid = pick(G, res, time.time())
+    mod = Mod(); G, res = mod.groups(); what, b, rid = pick(G, res, time.time())
+    if not what: mod.purge(G, res, time.time())
+    streak("", "")
     if not what: return 0
     shots = sorted(G.get(b) or [next(r for r in res if r["id"] == rid)], key=lambda s: s["created_at"])
     if what == "stuck": mod.write(b, shots, "fail", rid, msg="검수가 중간에 멈췄습니다. 캡처를 다시 올려 주세요."); log("멈춘 검수 정리", b); alert(b, "검수", "검수가 중간에 멈춤"); return 1
