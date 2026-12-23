@@ -2,7 +2,7 @@
 캡처 판독과 NOTAM·공지 판단만 Claude에 맡기고, 연료·EPLD·교체공항·커퓨·기상·원문 대조는 코드가 직접 계산함.
 run(work, images, notams, mails, now) → MOD Check 탭 결과(res): first 주의, wx 기상, notam NOTAM, check 확인
 """
-import datetime as dt, glob, json, os, re, subprocess, urllib.request
+import datetime as dt, glob, json, math, os, re, subprocess, urllib.request
 
 MI = 1609.344
 # 특이기상 기준(출발·목적·교체공항). 여기 숫자만 바꾸면 됨
@@ -56,9 +56,15 @@ NOTAM_PROMPT = """아래 편과 자료를 대조하고 JSON 하나만 출력하�
   영향 있음: 진입등(PALS, ALS), 활주로등(REDL), 활주로 중심선등(RCLL), 접지구역등(RTZL, TDZL), 활주로 시단등·종단등, 등화 등급 하향(CAT-2/3에서 CAT-1 등), 미국식 RAIL(MALSR의 일부), 원문이 최저치 변경을 직접 말하는 것. 일부만 고장이어도 영향 있음으로 봅니다.
   영향 없음: 연쇄섬광등(SEQUENCED-FLG-LGT, SFL), 활주로 시단 식별등(RWY-THR-ID-LGT, REIL, RTIL), PAPI, 유도로등, 정지선등, 활주로 진입 경고등·이륙 대기등, 계류장·주기장 조명, 표지판·풍향등.
   등화를 다룬 항목에는 light를 붙입니다. 영향이 있으면 "yes", 없으면 "no", 어느 쪽인지 분명하지 않으면 "unsure"입니다. 등화 말고 다른 내용도 걸리면 light를 붙이지 않습니다. 한 NOTAM에 섞여 있으면 text에는 영향 있는 것만 적습니다.
+- PAR(정밀접근레이더)은 민항기가 쓰지 않으므로 PAR만 다룬 내용은 적지 않습니다.
+- notam의 각 항목에 kind를 붙입니다. 한 항목에 여럿이 섞이면 위에 적은 것을 고릅니다.
+  "other": 활주로·공항 폐쇄, ILS·LOC·VOR 등 접근시설 자체의 사용 불가, 절차 사용 불가, 운영시간 제한, 아래에 들지 않거나 분명하지 않은 것
+  "edge": 활주로등(REDL), 시단등, 종단등, 활주로 등화 전체의 고장
+  "light": 그 밖의 등화 고장(진입등, 중심선등, 접지구역등)과 등화 등급 하향
+  "minima": 시설은 쓸 수 있고 이착륙 최저치나 ILS 등급(CAT)만 바뀐 것
 - 사람 이름과 이메일, 전화번호는 적지 않습니다. EXTRA, EPLD, 교체공항 차이, PUS·GMP 커퓨, 기상은 따로 계산하므로 적지 않습니다.
 - 같은 NOTAM에 여러 편이 걸리면 한 줄로 묶습니다. text는 한국어 한 문장입니다.
-{"notam":[{"flt":["780"],"apt":"RKPK","no":"A1572/26","quote":"ILS RWY 36R U/S","text":"한 문장"}],"check":[{"flt":["223"],"no":"M4","text":"한 문장"}],"maybe":[]}
+{"notam":[{"flt":["780"],"apt":"RKPK","no":"A1572/26","quote":"ILS RWY 36R U/S","kind":"other","text":"한 문장"}],"check":[{"flt":["223"],"no":"M4","text":"한 문장"}],"maybe":[]}
 """
 
 
@@ -176,10 +182,42 @@ LIGHT_NO = re.compile(r"(SEQUENCED-FLG-LGT|RWY-THR-ID-LGT|TWY-(CL|EDGE)-LGT|STOP
 LIGHT_YES = re.compile(r"\b(RCLL|REDL|RTZL|TDZL?|RTHL|RENL|P?ALS|ALSF|RAIL?|MALSR|CAT|RVR|MINIM\w+|CEILING|DOWNGRAD\w+|CLSD|CLOSED)\b|RWY[- ](CL|EDGE|THR|END)[- ]L|APPROACH L|APCH[- ]L|활주로 ?(중심선|시단등|종단등|등)|접지구역|진입등|최저치|하향|폐쇄", re.I)
 
 
+# 밤에는 기상이 좋아도 필요한 등화
+EDGE = re.compile(r"\b(REDL|RTHL|RENL)\b|(RWY|RUNWAY)[- ](EDGE|THR|END)[- ]L|LGT SYSTEM|LIGHTING SYSTEM(?![^\n]*DOWNGRAD)|활주로 ?(시단등|종단등|등)", re.I)
+
+
 def light_only(full):
     m = re.search(r"\bE\)(.*?)(?=\n\s*(?:RMK|[FG]\))|\Z)", full or "", re.S)
     L = [x.strip().rstrip(")").strip() for x in m[1].splitlines() if x.strip()] if m else []
     return bool(L) and all(LIGHT_NO.fullmatch(x) for x in L)
+
+
+def par_only(full):
+    """PAR(민항기는 쓰지 않음)만 다룬 NOTAM"""
+    m = re.search(r"\bE\)(.*?)(?=\n\s*(?:RMK|[FG]\))|\Z)", full or "", re.S)
+    return bool(m and re.match(r"\s*(PAR|PRECISION APPROACH RADAR)\b", m[1]) and not re.search(r"\b(ILS|LOC|LLZ|GP|VOR|DME|NDB|RNP|RNAV|ASR|SSR|MINIM\w+|CLSD|CLOSED|L(IGH)?TS?)\b", m[1]))
+
+
+# kind가 등화·최저치라도 원문에 이런 말이 있으면 기상이 좋아도 빼지 않음(폐쇄, 접근시설 자체의 고장)
+WX_KEEP = re.compile(r"\b(AD|RWY|AERODROME|RUNWAY)\b[^\n]*\b(CLSD|CLOSED)\b|\b(ILS|LOC|LLZ|GP|GS|VOR|DME|NDB|RNP|RNAV)\b(?![^\n]*DOWNGRAD)[^\n]*(\bU/S\b|NOT AVBL|UNAVAILABLE|UNSERVICEABLE|WITHDRAWN|SUSPENDED)", re.I)
+
+
+def high_minima(s):
+    """바뀐 최저치가 악기상 기준(시정 3200m, 운고 1000ft)만큼 높으면 True. 이때는 기상이 좋아 보여도 걸릴 수 있음"""
+    s = re.sub(r"(?<=\d),(?=\d{3})", "", s or "")
+    m = [int(x) for x in re.findall(r"\b(\d{3,5})\s?M\b", s)]
+    h = [int(x) for x in re.findall(r"(?:MDA|OCA|DA|DH|DH/A)(?:\(H\))?\D{0,30}(\d{2,4})\s?M\b", s)]
+    return any(x >= VIS_M for x in m) or any(x >= CEIL_FT * 0.3048 for x in h) or any(int(x) >= CEIL_FT for x in re.findall(r"\b(\d{3,5})\s?FT\b", s)) or bool(re.search(r"\b\d+(\.\d+)?\s?KM\b", s))
+
+
+def night(lat, lon, t):
+    """해가 떠 있지 않으면 True. 좌표를 모르면 밤으로 봄(빼지 않는 쪽)"""
+    if lat is None or lon is None: return True
+    n = t / 86400 + 2440587.5 - 2451545; g = math.radians(357.529 + 0.98560028 * n)
+    q = 280.459 + 0.98564736 * n; L = math.radians(q + 1.915 * math.sin(g) + 0.02 * math.sin(2 * g)); e = math.radians(23.439)
+    ra, dec = math.atan2(math.cos(e) * math.sin(L), math.cos(L)), math.asin(math.sin(e) * math.sin(L))
+    ha = math.radians((18.697374558 + 24.06570982441908 * n) % 24 * 15 + lon) - ra
+    return math.sin(math.radians(lat)) * math.sin(dec) + math.cos(math.radians(lat)) * math.cos(dec) * math.cos(ha) < math.sin(math.radians(-0.833))
 
 
 def squash(s): return re.sub(r"\s+", "", s or "").upper()
@@ -206,7 +244,7 @@ def notam_input(F, notams, mails):
         for e in notams:
             s, t = ts(e.get("from")), ts(e.get("to"))
             if e["loc"] != apt or (s and s > hi) or (t and t < lo and not e.get("est")): continue
-            if light_only(e.get("full")): continue
+            if light_only(e.get("full")) or par_only(e.get("full")): continue
             full = re.sub(r"\s+", " ", e.get("full") or e.get("e") or "").strip()
             N[(apt, e["no"])] = e.get("full") or full; out.append(full)
     M, day = {}, z8(min([x[0] for L in use.values() for x in L] or [0]))
@@ -222,8 +260,9 @@ def notam_input(F, notams, mails):
 def z8(t): return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%d")
 
 
-def tidy(items, F, N, M, need, cut=None, stop=None):
-    """편명·번호·근거 구절을 확인하고 원문(또는 메일 항목 id)을 붙임. 없는 편명과 최저치에 영향 없는 등화는 뺌(cut에 번호). 공항을 쓸 수 없는 것은 stop으로"""
+def tidy(items, F, N, M, need, cut=None, stop=None, good=None, hide=None):
+    """편명·번호·근거 구절을 확인하고 원문(또는 메일 항목 id)을 붙임. 없는 편명과 최저치에 영향 없는 등화는 뺌(cut에 번호). 공항을 쓸 수 없는 것은 stop으로.
+    등화·최저치(kind)는 good에 있는 편(그 공항 기상이 좋음)을 빼고, 다 빠지면 번호를 hide에"""
     known, out = {f["flt"]: "%s → %s" % (f["dn"], f["an"]) for f in F}, []
     for x in items or []:
         fl = [str(v) for v in x.get("flt") or [] if str(v) in known]
@@ -245,6 +284,12 @@ def tidy(items, F, N, M, need, cut=None, stop=None):
         if x.get("light") == "no" and src and not LIGHT_YES.search(src):
             if cut is not None: cut.append(" ".join(v for v in (y.get("apt"), y.get("no")) if v))
             continue
+        if good and x.get("stop") is not True and x.get("kind") in ("light", "edge", "minima") and src and not WX_KEEP.search(src) and not high_minima(src):
+            left = [v for v in fl if good.get((v, apt)) not in (("낮", "밤") if x["kind"] != "edge" and not EDGE.search(src) else ("낮",))]
+            if not left: hide.append(" ".join(v for v in (y.get("apt"), y.get("no")) if v)); continue
+            if left != fl:
+                y["flt"] = left; rt = {known[v] for v in left}; y.pop("rt", None)
+                if len(rt) == 1: y["rt"] = rt.pop()
         (out if stop is None or x.get("stop") is not True else stop).append(y)
     return out
 
@@ -315,7 +360,7 @@ def flight_time(ddhhmm, ref):
 
 
 def weather(F, date):
-    """출발(출발 1시간 전후)·목적(도착 1시간 전후)·교체공항(도착~2시간 뒤) 예보와 최근 관측 → (기상, 확인, 자료 없음)
+    """출발(출발 1시간 전후)·목적(도착 1시간 전후)·교체공항(도착~2시간 뒤) 예보와 최근 관측 → (기상, 확인, 자료 없음, 기상이 좋은 (편, 공항): 낮·밤)
     목적공항이 악기상이어도 EXTRA가 2000을 넘으면 확인으로 보냄"""
     use, bad = {}, []
     for f in F:
@@ -324,7 +369,7 @@ def weather(F, date):
             elif a: bad.append(f["flt"])
     ids = sorted({a for _, a in use})
     miss = ["시각을 못 읽어 기상을 못 본 편 " + ", ".join(sorted(set(bad)))] if bad else []
-    if not ids: return [], [], miss
+    if not ids: return [], [], miss, {}
     tafs, mets = {}, {}
     for t in get("taf", ids, date): tafs.setdefault(t["icaoId"], t)
     for m in get("metar", ids, date, "&hours=5"): mets.setdefault(m["icaoId"], []).append(m)
@@ -337,13 +382,18 @@ def weather(F, date):
         if ms and not faults(ms[-1]) and len(v) > 1 and v[-1] <= 5000 and v[-1] < max(v):
             fl = list(dict.fromkeys(x["flt"] for (_, b), L in use.items() if b == a for _, _, x in L))
             check.append({"flt": fl, "apt": a, "rt": a, "text": "최근 관측 %s 시정 %dm로 낮아지는 중입니다(5시간 안 최고 %s)." % (z(ep(ms[-1]["obsTime"])), v[-1], "10000m 이상" if max(v) == 9999 else "%dm" % max(v)), "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR"})
-    late = {}
+    late, good = {}, {}
     for (role, a), L in sorted(use.items(), key=lambda x: (["목적공항", "교체공항", "출발공항"].index(x[0][0]), x[0][1])):
         ms, w = mets[a], faults(mets[a][-1]) if mets[a] else []
         obs, hit = "최근 관측 %s %s" % (z(ep(ms[-1]["obsTime"])), ", ".join(w)) if w else "", {}
         for b, e, f in L:
             if a in tafs and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) < b: late.setdefault(a, set()).add(f["flt"])
             got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in (taf_faults(tafs[a], b, e) if a in tafs else [])]
+            # 좋음: 예보가 시간대를 덮고 특이기상이 없으며, 관측도 있고 나빠지는 중이 아님. 한 공항을 두 역할로 쓰면 둘 다 좋아야 함
+            v = [x for x in (vis_m(m.get("visib")) for m in ms) if x is not None]; k = (f["flt"], a)
+            fine = a in tafs and not got and not obs and ms and vis_m(ms[-1].get("visib")) is not None and v[-1] > 5000 and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e
+            dark = any(night(ms[-1].get("lat"), ms[-1].get("lon"), t) for t in (b, (b + e) / 2, e)) if fine else True
+            good[k] = "" if not fine or good.get(k) == "" else "밤" if dark or good.get(k) == "밤" else "낮"
             if got or obs: hit[f["flt"]] = (f, got)
         for low in (True, False):  # 목적공항만 EXTRA로 나눔
             G = {k: v for k, v in hit.items() if (role != "목적공항" or v[0]["extra"] is None or v[0]["extra"] <= EXTRA_DISC) == low}
@@ -358,7 +408,7 @@ def weather(F, date):
             (wx if low else check).append({"flt": list(G), "apt": a, "rt": role + " " + a, "text": t, "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR"})
     if lack: miss.append("기상 자료 " + ", ".join(lack))
     if late: miss.append("기상 자료 " + ", ".join("%s 예보 기간 밖(%s)" % (a, "·".join(sorted(x))) for a, x in late.items()))
-    return wx, check, miss
+    return wx, check, miss, good
 
 
 def wx_raw(taf, ms): return "\n".join([taf["rawTAF"] if taf else "TAF 없음"] + [m["rawOb"] for m in reversed(ms)])
@@ -381,8 +431,8 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     first, check = rules(F)
     text, N, M, nodata = notam_input(F, notams, mails)
     b, c2 = ask(work, NOTAM_PROMPT + "\n" + text, "", exe)
-    try: wx, wc, miss = weather(F, wxdate)
-    except Exception as e: wx, wc, miss = None, [], ["기상 전체(조회 실패: %s)" % type(e).__name__]
+    try: wx, wc, miss, good = weather(F, wxdate)
+    except Exception as e: wx, wc, good, miss = None, [], {}, ["기상 전체(조회 실패: %s)" % type(e).__name__]
     if nodata: miss.append("NOTAM 자료 없는 공항 " + ", ".join(nodata))
     old = sorted(set(stale) & ({f["dep"] for f in F} | {f["arr"] for f in F} | {x for f in F for x in f["altn"]}))
     if old: miss.append("NOTAM 수집이 늦은 공항 " + ", ".join(old))
@@ -390,7 +440,7 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     if a.get("cut_off"): miss.append("목록이 %s편 아래로 이어짐" % a["cut_off"])
     maybe = [M[k] for k in b.get("maybe") or [] if k in M]
     if maybe: miss.append("해당 여부가 불확실한 공지 " + ", ".join(str(m.get("title"))[:40] for m in maybe))
-    miss.append(route_note(F, routes)); cut = []
-    notam, more = tidy(b.get("notam"), F, N, M, True, cut, first), tidy(b.get("check"), F, N, M, False, cut, first)
+    miss.append(route_note(F, routes)); cut, hide = [], []
+    notam, more = tidy(b.get("notam"), F, N, M, True, cut, first, good, hide), tidy(b.get("check"), F, N, M, False, cut, first)
     return {"flights": len(F), "wx": wx, "first": first, "notam": notam, "check": wc + check + more,
-            "ok": notam_at, "miss": " / ".join(miss), "skip": "미계획 " + ", ".join(map(str, a["unplanned"])) if a.get("unplanned") else "", "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut}, c1 + c2
+            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["미계획 " + ", ".join(map(str, a["unplanned"]))] if a.get("unplanned") else []) + (["기상 양호로 생략 %d건(등화·최저치 NOTAM)" % len(hide)] if hide else [])), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2
