@@ -345,15 +345,16 @@ function preds(){
  const href=ref=>{if(ref.startsWith('art:'))return '#art-'+ref.slice(4);const x=allIv().find(x=>x.v.id===ref);return x?`#read-${x.pi}-${x.ii}`:''};
  if(predFilter!=='All'&&!O.people.some(o=>o.person===predFilter))predFilter='All';
  const chip=(k,n)=>`<button data-f="${esc(k)}" aria-pressed="${k===predFilter}">${esc(n)}</button>`;
+ const md=d=>String(d).replace(/^(\d\d)-(\d\d)$/,'$1/$2');
  const step=(s,last)=>{const h=href(s.ref),same=/^(유지|첫 기록)$/.test(s.tag);
-  return `<li${last?' class="last"':''}><${h?`a href="${h}"`:'div'} class="olc"><span class="olm"><span>${esc(s.at)}</span>${s.tag?`<b${same?' class="same"':''}>${esc(s.tag)}</b>`:''}</span>${esc(s.text)}</${h?'a':'div'}></li>`};
+  return `<li${last?' class="last"':''}><${h?`a href="${h}"`:'div'} class="olc"><span class="olm"><span>${esc(md(s.at))}</span>${s.tag?`<b${same?' class="same"':''}>${esc(s.tag)}</b>`:''}</span>${esc(s.text)}</${h?'a':'div'}></li>`};
  const sec=o=>{
   /* 아직 전망에 반영하지 않은 새 인터뷰·아티클 */
   const seen=new Set(o.seen||[]);
   const recs=[...allIv().filter(x=>x.p.name===o.person).map(x=>({ref:x.v.id,date:x.v.date,title:x.v.title})),...(A?.items||[]).filter(a=>'@'+a.author===o.person).map(a=>({ref:'art:'+artId(a),date:a.date,title:a.ko||a.title}))].filter(x=>!seen.has(x.ref)).sort((a,b)=>b.date.localeCompare(a.date));
   return `<section class="ol" style="--c:${col(o.person)}"><header>${av({name:o.person})}<div><h2>${esc(o.name)} <span class="pill">${esc(o.stance)}</span></h2><p>${esc(o.shift)}</p></div></header>
   ${o.tracks.map(k=>`<div class="olt"><h3>${esc(k.topic)}</h3><ol>${k.steps.map((s,i)=>step(s,i===k.steps.length-1)).join('')}</ol></div>`).join('')}
-  ${recs.length?`<p class="oln"><b>새 기록, 전망 정리 전</b> ${recs.map(x=>`<a href="${href(x.ref)}">${esc(x.date.slice(5))} ${esc(x.title)}</a>`).join(' · ')}</p>`:''}
+  ${recs.length?`<p class="oln"><b>새 기록, 전망 정리 전</b> ${recs.map(x=>`<a href="${href(x.ref)}">${esc(md(x.date.slice(5)))} ${esc(x.title)}</a>`).join(' · ')}</p>`:''}
   ${o.note?`<p class="tiny oln">${esc(o.note)}</p>`:''}</section>`};
  V.innerHTML=head+`<div class="libbar">${chip('All','전체')}${O.people.map(o=>chip(o.person,o.name)).join('')}</div>
  ${O.people.filter(o=>predFilter==='All'||o.person===predFilter).map(sec).join('')}`;
