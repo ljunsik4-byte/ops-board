@@ -50,6 +50,10 @@ NOTAM_PROMPT = """아래 편과 자료를 대조하고 JSON 하나만 출력하�
 - 원문이 말하는 것만 적고 원문에 없는 상태를 단정하지 않습니다. 고장이라는 말은 원문이 그 시설을 U/S, CLSD, NOT AVBL, WITHDRAWN 등으로 직접 말할 때만 씁니다. "GP INOP", "WITH ALS OUT"처럼 최저치 표의 조건으로 나온 말은 고장이 아니라 "그럴 때 적용할 값"입니다.
 - quote에는 근거가 된 원문 구절을 한 글자도 바꾸지 않고 옮깁니다(12단어 이내, 이어진 한 구절). 뜻이 확실하지 않으면 text 끝에 "원문 확인 필요"를 붙입니다.
 - [M1]처럼 번호가 있는 것은 회사 메일을 정리한 항목입니다. 같은 기준으로 편에 걸리면 notam에 넣고 no에 "M1"처럼 적습니다. 같은 NOTAM이 양쪽에 있으면 NOTAM 번호로 한 번만 적습니다. 공항 사용 조건, 교체공항 제한, 연료 지침처럼 편에 해당하는 공지는 check에 넣고 no에 번호를 적습니다. 해당하는지 모르면 넣지 말고 maybe에 번호만 적습니다.
+- 등화는 이착륙 기상 최저치에 영향이 있는 것만 적습니다. NOTAM, AIP, [M1] 같은 메일 항목에 모두 적용합니다.
+  영향 있음: 진입등(PALS, ALS), 활주로등(REDL), 활주로 중심선등(RCLL), 접지구역등(RTZL, TDZL), 활주로 시단등·종단등, 등화 등급 하향(CAT-2/3에서 CAT-1 등), 미국식 RAIL(MALSR의 일부), 원문이 최저치 변경을 직접 말하는 것. 일부만 고장이어도 영향 있음으로 봅니다.
+  영향 없음: 연쇄섬광등(SEQUENCED-FLG-LGT, SFL), 활주로 시단 식별등(RWY-THR-ID-LGT, REIL, RTIL), PAPI, 유도로등, 정지선등, 활주로 진입 경고등·이륙 대기등, 계류장·주기장 조명, 표지판·풍향등.
+  등화를 다룬 항목에는 light를 붙입니다. 영향이 있으면 "yes", 없으면 "no", 어느 쪽인지 분명하지 않으면 "unsure"입니다. 등화 말고 다른 내용도 걸리면 light를 붙이지 않습니다. 한 NOTAM에 섞여 있으면 text에는 영향 있는 것만 적습니다.
 - 사람 이름과 이메일, 전화번호는 적지 않습니다. EXTRA, EPLD, 교체공항 차이, PUS·GMP 커퓨, 기상은 따로 계산하므로 적지 않습니다.
 - 같은 NOTAM에 여러 편이 걸리면 한 줄로 묶습니다. text는 한국어 한 문장입니다.
 {"notam":[{"flt":["780"],"apt":"RKPK","no":"A1572/26","quote":"ILS RWY 36R U/S","text":"한 문장"}],"check":[{"flt":["223"],"no":"M4","text":"한 문장"}],"maybe":[]}
@@ -164,6 +168,18 @@ def rules(F):
 NO = r"(?<![A-Z\d])[A-Z]?\d{3,4}/\d\d"
 
 
+# 이착륙 최저치와 무관한 등화. E)의 모든 줄이 이것의 U/S뿐이면 Claude에 주지 않음
+LIGHT_NO = re.compile(r"(SEQUENCED-FLG-LGT|RWY-THR-ID-LGT|TWY-(CL|EDGE)-LGT|STOP[- ]BAR[- ]LGT|RWY-ENTRANCE-LGT|APN-FLOOD-LGT|RAPID-EXIT-TWY-INDICATOR-LGT|PAPI)\b.*\bU/S(\s+DUE TO [A-Z /-]+)?\.?")
+# 원문에 이런 말이 있으면 Claude가 무관하다고 해도 빼지 않음
+LIGHT_YES = re.compile(r"\b(RCLL|REDL|RTZL|TDZL?|RTHL|RENL|P?ALS|ALSF|RAIL?|MALSR|CAT|RVR|MINIM\w+|CEILING|DOWNGRAD\w+|CLSD|CLOSED)\b|RWY[- ](CL|EDGE|THR|END)[- ]L|APPROACH L|APCH[- ]L|활주로 ?(중심선|시단등|종단등|등)|접지구역|진입등|최저치|하향|폐쇄", re.I)
+
+
+def light_only(full):
+    m = re.search(r"\bE\)(.*?)(?=\n\s*(?:RMK|[FG]\))|\Z)", full or "", re.S)
+    L = [x.strip().rstrip(")").strip() for x in m[1].splitlines() if x.strip()] if m else []
+    return bool(L) and all(LIGHT_NO.fullmatch(x) for x in L)
+
+
 def squash(s): return re.sub(r"\s+", "", s or "").upper()
 
 
@@ -188,6 +204,7 @@ def notam_input(F, notams, mails):
         for e in notams:
             s, t = ts(e.get("from")), ts(e.get("to"))
             if e["loc"] != apt or (s and s > hi) or (t and t < lo and not e.get("est")): continue
+            if light_only(e.get("full")): continue
             full = re.sub(r"\s+", " ", e.get("full") or e.get("e") or "").strip()
             N[(apt, e["no"])] = e.get("full") or full; out.append(full)
     M, day = {}, z8(min([x[0] for L in use.values() for x in L] or [0]))
@@ -203,8 +220,8 @@ def notam_input(F, notams, mails):
 def z8(t): return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%d")
 
 
-def tidy(items, F, N, M, need):
-    """편명·번호·근거 구절을 확인하고 원문(또는 메일 항목 id)을 붙임. 없는 편명은 뺌"""
+def tidy(items, F, N, M, need, cut=None):
+    """편명·번호·근거 구절을 확인하고 원문(또는 메일 항목 id)을 붙임. 없는 편명과 최저치에 영향 없는 등화는 뺌(cut에 번호)"""
     known, out = {f["flt"]: "%s → %s" % (f["dn"], f["an"]) for f in F}, []
     for x in items or []:
         fl = [str(v) for v in x.get("flt") or [] if str(v) in known]
@@ -223,6 +240,9 @@ def tidy(items, F, N, M, need):
         q = x.get("quote")
         if need and not src: y["text"] += " (받은 자료에 이 번호가 없음. 직접 확인 필요)"
         elif need and (not q or squash(q) not in squash(src)): y["text"] += " (근거 구절이 원문과 다름. 원문 확인 필요)"
+        if x.get("light") == "no" and src and not LIGHT_YES.search(src):
+            if cut is not None: cut.append(" ".join(v for v in (y.get("apt"), y.get("no")) if v))
+            continue
         out.append(y)
     return out
 
@@ -348,5 +368,6 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     if a.get("cut_off"): miss.append("목록이 %s편 아래로 이어짐" % a["cut_off"])
     maybe = [M[k] for k in b.get("maybe") or [] if k in M]
     if maybe: miss.append("해당 여부가 불확실한 공지 " + ", ".join(str(m.get("title"))[:40] for m in maybe))
-    return {"flights": len(F), "wx": wx, "first": first, "notam": tidy(b.get("notam"), F, N, M, True), "check": check + tidy(b.get("check"), F, N, M, False),
-            "ok": notam_at, "miss": " / ".join(miss), "skip": "미계획 " + ", ".join(map(str, a["unplanned"])) if a.get("unplanned") else "", "unsure": [scrub(x) for x in a.get("unsure") or []]}, c1 + c2
+    cut = []
+    return {"flights": len(F), "wx": wx, "first": first, "notam": tidy(b.get("notam"), F, N, M, True, cut), "check": check + tidy(b.get("check"), F, N, M, False, cut),
+            "ok": notam_at, "miss": " / ".join(miss), "skip": "미계획 " + ", ".join(map(str, a["unplanned"])) if a.get("unplanned") else "", "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut}, c1 + c2

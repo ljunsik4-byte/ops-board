@@ -42,7 +42,7 @@ class H(http.server.BaseHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 os.environ["NO_PROXY"] = "*"; W.URL = "http://127.0.0.1:%d" % srv.server_port; W.DATA = W.URL + "/data/"
 d = day(0).day; hm = lambda h, m=0: "%02d%02d%02d" % (d, h, m); f0, f9 = day(-240).strftime("%Y-%m-%dT%H:%M"), day(240).strftime("%Y-%m-%dT%H:%M")
-NOTAMS = [{"loc": "RKPK", "no": "A1572/26", "from": f0, "to": f9, "full": "(A1572/26 NOTAMN\nE)ILS RWY 36R U/S\nDUE TO REPLACEMENT)"}, {"loc": "RJFF", "no": "1262/26", "from": f0, "to": f9, "full": "(1262/26 E)SFL FOR RWY 16L U/S)"},
+NOTAMS = [{"loc": "RKPK", "no": "A1572/26", "from": f0, "to": f9, "full": "(A1572/26 NOTAMN\nE)ILS RWY 36R U/S\nDUE TO REPLACEMENT)"}, {"loc": "RJFF", "no": "1262/26", "from": f0, "to": f9, "full": "(1262/26 E)RCLL FOR RWY 16L U/S)"},
           {"loc": "RKPK", "no": "A0001/26", "from": f0, "to": day(-100).strftime("%Y-%m-%dT%H:%M"), "full": "(A0001/26 지난 것)"}]
 READ = {"flights": [
     {"flt": "101", "dep": "PUS", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": hm(7), "rte": "J01RKPK", "altn": "RKPK", "extra": 1500, "cd": "EP", "pax": 180, "epld": 34000},
@@ -90,6 +90,12 @@ REFRESH[0] = "r50"; k = len(alerts()); sys.argv = ["x"]; [W.main() for _ in rang
 W.save({"refresh": "r50", "access": "x", "exp": 0}); ok(W.main() == 0 and json.load(open(W.STATE))["fails"] == 0, "복구 안 됨")
 t = "".join(open(x, encoding="utf-8").read() for x in glob.glob(T + "/logs/*") + glob.glob(T + "/alerts/*")); ok(not re.search(r"a-r\d|\br\d+\b", t), "로그에 토큰이 있음")
 cu = lambda a, b: C.in_curfew("RKPK", day(a).timestamp(), day(b).timestamp()); ok([cu(13, 13), cu(13.6, 13.6), cu(14, 14), cu(20.9, 20.9), cu(21, 21), cu(21.6, 21.6), cu(12, 14.5), cu(0, 0)] == ["", "가까움", "걸림", "걸림", "가까움", "", "걸림", ""], "커퓨 계산 이상")
+J = "(J1/26 NOTAMN\nA)RJTT B)2612231500 C)2701201500\nE)"
+ok(all(map(C.light_only, [J + "SEQUENCED-FLG-LGT FOR RWY 16L U/S\nRMK: (1)REF AIP SUP 1/26)", J + "RWY-THR-ID-LGT FOR RWY 16L U/S\nTWY-CL-LGT FOR TWY E2 U/S)", J + "ALL STOP-BAR-LGT U/S)".replace("ALL ", ""), J + "TWY-CL-LGT FOR TWY A(BTN E8 AND E9) U/S DUE TO CONST)"])), "무관한 등화를 못 거름")
+ok(not any(map(C.light_only, [J + "RCLL FOR RWY 16L U/S)", J + "PALS FOR RWY 16L PARTLY U/S)", J + "SEQUENCED-FLG-LGT FOR RWY 34L U/S\nREDL FOR RWY 16L/34R PARTLY U/S)", J + "TWY-CL-LGT FOR TWY A U/S DUE TO RWY 16L CLSD\nRWY 16L CLSD)", "", None])), "봐야 할 NOTAM을 거름")
+LN = {("RJTT", "J0001/26"): "E)RCLL U/S", ("RJTT", "J0002/26"): "E)RWY 24 WINDCONE LGT U/S"}; LM = {"M1": {"id": "x", "title": "유도로 등화", "body": "TWY LGT U/S"}, "M2": {"id": "y", "title": "활주로 중심선등 불가", "body": ""}}; cut = []
+lt = lambda no, v: len(C.tidy([{"flt": ["101"], "apt": "RJTT", "no": no, "text": "등", "light": v}], [{"flt": "101", "dn": "PUS", "an": "HND"}], LN, LM, False, cut))
+ok([lt("J0001/26", "no"), lt("J0002/26", "no"), lt("J0002/26", "unsure"), lt("J0002/26", "yes"), lt("M1", "no"), lt("M2", "no"), lt("J0003/26", "no")] == [1, 0, 1, 1, 0, 1, 1] and len(cut) == 2, "등화 거르기 이상 %s" % cut)
 def rte(dep, arr, r, t=C.RTE_NEW): return C.rte_ok({"dep": C.icao(dep), "arr": C.icao(arr), "dn": dep, "an": arr, "t0": t}, r)
 ok(all([rte("PUS", "FUK", "J01RKPK"), rte("NRT", "ICN", "J01RJAA"), rte("CXR", "PUS", "J01RVVCR"), rte("PUS", "CEB", "J11V"), rte("CEB", "PUS", "J11RRPVM"), rte("ICN", "FUK", "ICNFUK1", C.RTE_NEW - 1), rte("ICN", "FUK", "J01RKSI", None)]), "정상 RTE를 표시함")
 ok(not any([rte("PUS", "FUK", "J01RJFF"), rte("PUS", "FUK", "J02RKPK"), rte("ICN", "FUK", "ICNFUK1"), rte("ICN", "FUK", "ICNFUK1", None), rte("PUS", "CEB", "J01RKPK"), rte("PUS", "FUK", "J01"), rte("PUS", "FUK", "DCT ABC", C.RTE_NEW - 1)]), "틀린 RTE를 놓침")
