@@ -122,6 +122,16 @@ class Mod:
         L = self.get({"select": "id,type,data", "data->img": "is.null", "type": "in.(notam,notice,altn)", "order": "created_at"})
         return [dict(x["data"], id=x["id"]) for x in L if not x["data"].get("hidden") and not str(x["data"].get("owner") or "").startswith("__") and not str(x["data"].get("sid") or "").startswith("auto-")]
 
+    def routes(self):
+        """기본 항로가 입력된 (출발, 도착). 항로 내용은 읽어도 남기지 않음"""
+        out = set()
+        for r in self.get({"select": "no:data->>no,body:data->>body", "data->>owner": "eq.__fpl__"}):
+            a, _, b = str(r["no"] or "").partition("-")
+            try: j = json.loads(r["body"] or "{}")
+            except ValueError: continue
+            out |= {p for p, k in (((a, b), "out"), ((b, a), "in")) if str(j.get(k) or "").strip()}
+        return out
+
     def image(self, sid):
         m = re.fullmatch(r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)", (self.get({"select": "img:data->>img", "id": "eq." + str(sid)}) or [{}])[0].get("img") or "")
         if not m: raise C.Fail("캡처 원본을 불러오지 못했습니다")
@@ -166,7 +176,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at)
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:
@@ -195,7 +205,7 @@ def trial(path, when):
         r, cost = C.run(work, ["capture1.png"], N, [], now, None, when, stale, at)
     finally: shutil.rmtree(work, ignore_errors=True)
     put_json(os.path.join(HERE, "try_result.json"), r)
-    print("편", r["flights"], {k: len(r[k]) for k in ("wx", "first", "notam", "check", "unsure")}, round(time.time() - t0), "초 환산 $%.2f" % cost); return 0
+    print("편", r["flights"], {k: len(r[k] or []) for k in ("wx", "first", "notam", "check", "unsure")}, round(time.time() - t0), "초 환산 $%.2f" % cost); return 0
 
 
 def main():

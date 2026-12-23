@@ -42,15 +42,15 @@ class H(http.server.BaseHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 os.environ["NO_PROXY"] = "*"; W.URL = "http://127.0.0.1:%d" % srv.server_port; W.DATA = W.URL + "/data/"
 d = day(0).day; hm = lambda h, m=0: "%02d%02d%02d" % (d, h, m); f0, f9 = day(-240).strftime("%Y-%m-%dT%H:%M"), day(240).strftime("%Y-%m-%dT%H:%M")
-NOTAMS = [{"loc": "RKPK", "no": "A1572/26", "from": f0, "to": f9, "full": "(A1572/26 NOTAMN\nE)ILS RWY 36R U/S\nDUE TO REPLACEMENT)"}, {"loc": "RJFF", "no": "1262/26", "from": f0, "to": f9, "full": "(1262/26 E)SFL FOR RWY 16L U/S)"},
-          {"loc": "RKPK", "no": "A0001/26", "from": f0, "to": day(-100).strftime("%Y-%m-%dT%H:%M"), "full": "(A0001/26 지난 것)"}]
+NOTAMS = [{"loc": "RKPK", "no": "A1572/26", "from": f0, "to": f9, "full": "(A1572/26 NOTAMN\nE)ILS RWY 36R U/S\nDUE TO REPLACEMENT)"}, {"loc": "RJFF", "no": "1262/26", "from": f0, "to": f9, "full": "(1262/26 E)RCLL FOR RWY 16L U/S)"},
+          {"loc": "RKPK", "no": "A7777/26", "from": f0, "to": f9, "full": "(A7777/26 E)AD CLSD)"}, {"loc": "RKPK", "no": "A0001/26", "from": f0, "to": day(-100).strftime("%Y-%m-%dT%H:%M"), "full": "(A0001/26 지난 것)"}]
 READ = {"flights": [
-    {"flt": "101", "dep": "PUS", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": hm(7), "rte": "PUSFUK1", "altn": "RKPK", "extra": 1500, "cd": "EP", "pax": 180, "epld": 34000},
+    {"flt": "101", "dep": "PUS", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": hm(7), "rte": "J01RKPK", "altn": "RKPK", "extra": 1500, "cd": "EP", "pax": 180, "epld": 34000},
     {"flt": "102", "dep": "ICN", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": None, "rte": "DCT ABC", "altn": "RKSS", "extra": None, "cd": "EP", "pax": 100, "epld": 30000},
-    {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "FUKPUS1", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
+    {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "J01RJFF", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
     "unplanned": ["9727"], "unsure": ["102 EXTRA"], "cut_off": ""}
 JUDGE = {"notam": [{"flt": ["101", "999"], "apt": "RKPK", "no": "A1572/26", "quote": "ILS RWY 36R U/S DUE", "text": "ILS 36R 불가"}, {"flt": ["101"], "apt": "RJFF", "no": "1262/26", "quote": "GP U/S", "text": "등화"},
-                   {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}], "check": [], "maybe": ["M2"]}
+                   {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}, {"flt": ["103"], "apt": "RKPK", "no": "A7777/26", "quote": "AD CLSD", "text": "공항 폐쇄", "stop": True}], "check": [], "maybe": ["M2"]}
 FAKE = T + "/fake.py"
 def fake(read=READ, judge=JUDGE, err=None, raw=None):
     open(FAKE, "w").write("import sys,json,os\np=sys.stdin.read()\nopen(%r,'a').write(json.dumps([sys.argv[1:],p,os.listdir('.')])+'\\n')\nr=%r\nerr=%r\nraw=%r\n"
@@ -71,12 +71,13 @@ shot("b2", 300); shot("b1", 600); shot("b1", 590); shot("old", 90000)
 W.once(EXE); r = res("old"); ok(r and r["state"] == "fail" and "24시간" in r["msg"], "오래된 캡처 처리 이상")
 ok(W.once(EXE) == 0, "검수 실패"); r = res("b1"); ok(r and res("b2") is None, "올린 순서대로 1건이 아님")
 q = r["res"]; ok(r["state"] == "done" and r["shots"] == 2 and r["img"] == "-" and r["doneAt"] and r["startAt"], "결과 행 이상"); ok(q["flights"] == 3 and q["skip"] == "미계획 9727" and "수집" in q["ok"], "요약 이상")
-F = [(x["flt"][0], x["text"][:14]) for x in q["first"]]; ok(len(F) == 4 and [x[0] for x in F] == ["101", "102", "103", "103"], "먼저 볼 것 이상 %s" % F)
-ok(any("EXTRA 1500" in x["text"] and "기본" in x["text"] for x in q["first"]) and any("DCT" in x["text"] for x in q["first"]) and any("가깝" in x["text"] for x in q["first"]) and any("교체공항이 비어" in x["text"] for x in q["first"]), "먼저 볼 것 내용 이상")
+F = [(x["flt"][0], x["text"][:14]) for x in q["first"]]; ok(sorted(x[0] for x in F) == ["102", "103", "103"], "먼저 볼 것 이상 %s" % F)
+ok(any("EXTRA 1500로" in x["text"] and "기본" in x["text"] for x in q["check"]) and any("DCT" in x["text"] for x in q["first"]) and any("가깝" in x["text"] for x in q["check"]) and any("A7777/26" == x.get("no") and x["raw"] for x in q["first"]) and not any("A7777/26" == x.get("no") for x in q["notam"]) and any("교체공항이 비어" in x["text"] for x in q["first"]), "먼저 볼 것 내용 이상")
 ck = " ".join(x["text"] for x in q["check"]); ok("30000" in ck and "큽니다" in ck and "교체공항이 다릅니다: 101 RKPK, 102 RKSS" in ck, "확인만 이상 " + ck)
 n = q["notam"]; ok(len(n) == 4 and n[0]["flt"] == ["101"] and "확인" not in n[0]["text"] and n[0]["raw"].startswith("(A1572"), "NOTAM 원문 이상"); ok("근거 구절" in n[1]["text"] and n[1]["raw"], "근거 구절 검사 이상")
 ok(n[2]["eid"] and "raw" not in n[2] and n[2]["no"] == "A1492/26" and "a@b" not in n[2]["text"], "메일 연결 이상 %s" % n[2]); ok("이 번호가 없음" in n[3]["text"], "없는 번호 표시 안 됨")
-ok("102 EXTRA" in q["miss"] and "공통 공지" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok(len(q["wx"]) == 1 and q["wx"][0]["apt"] == "RKPK" and "시정 800m" in q["wx"][0]["text"] and q["wx"][0]["flt"] == ["101"], "기상 이상 %s" % q["wx"])
+ok("102 EXTRA" in q["miss"] and "공통 공지" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok([(x["rt"], x["flt"]) for x in q["wx"]] == [("교체공항 RKPK", ["101"]), ("출발공항 RKPK", ["101"])] and "시정 800m" in q["wx"][0]["text"], "기상 이상 %s" % q["wx"])
+w = [x for x in q["check"] if x.get("rt") == "목적공항 RKPK"]; ok(len(w) == 1 and w[0]["flt"] == ["103"] and "EXTRA 3000(CD EC 기장 요청)" in w[0]["text"] and "DISC" not in w[0]["text"], "EXTRA가 충분한 목적공항 기상 이상 %s" % w); ok("기본 항로 미입력" in q["miss"], "항로 미입력 표시 없음")
 calls = [json.loads(x) for x in open(T + "/calls")]; ok(len(calls) == 2 and calls[0][2] == ["capture1.png", "capture2.png"] or sorted(calls[0][2]) == ["capture1.png", "capture2.png"], "캡처 전달 이상")
 p = calls[1][1]; ok("지난 것" not in p and "다른 공항" not in p and "숨김" not in p and "메모" not in p and "123-4567" not in p and "GMP 32L" in p and "1262/26" in p, "NOTAM 입력 이상"); ok(calls[1][0][calls[1][0].index("--tools") + 1] == "", "두 번째 호출에 도구가 있음")
 ok(not any("dangerously" in a for c in calls for a in c[0]), "권한 건너뛰기 사용"); ok(not glob.glob(tempfile.gettempdir() + "/chk-*"), "임시 캡처가 남음"); ok(not alerts(), "정상인데 알림")
@@ -90,4 +91,25 @@ REFRESH[0] = "r50"; k = len(alerts()); sys.argv = ["x"]; [W.main() for _ in rang
 W.save({"refresh": "r50", "access": "x", "exp": 0}); ok(W.main() == 0 and json.load(open(W.STATE))["fails"] == 0, "복구 안 됨")
 t = "".join(open(x, encoding="utf-8").read() for x in glob.glob(T + "/logs/*") + glob.glob(T + "/alerts/*")); ok(not re.search(r"a-r\d|\br\d+\b", t), "로그에 토큰이 있음")
 cu = lambda a, b: C.in_curfew("RKPK", day(a).timestamp(), day(b).timestamp()); ok([cu(13, 13), cu(13.6, 13.6), cu(14, 14), cu(20.9, 20.9), cu(21, 21), cu(21.6, 21.6), cu(12, 14.5), cu(0, 0)] == ["", "가까움", "걸림", "걸림", "가까움", "", "걸림", ""], "커퓨 계산 이상")
+TF = lambda a, v, e=30: {"icaoId": a, "rawTAF": "TAF " + a, "fcsts": [{"timeFrom": day(-12).timestamp(), "timeTo": day(e).timestamp(), "visib": v, "clouds": []}]}
+MT = lambda a, h, v: {"icaoId": a, "obsTime": day(h).timestamp(), "visib": v, "clouds": [], "rawOb": "METAR %s %s" % (a, v)}
+def wxt(ex, tafs, mets=()):
+    C.get = lambda k, ids, date, extra="": list(tafs) if k == "taf" else list(mets)
+    f = lambda n, x: {"flt": n, "dep": "RKSI", "arr": "RJFF", "altn": ["RKPK"], "t0": day(5).timestamp(), "t1": day(7).timestamp(), "extra": x, "cd": "EP"}
+    return C.weather([f(str(i), x) for i, x in enumerate(ex)], "")
+OKT = [TF("RKSI", "6+"), TF("RKPK", "6+")]
+a, b, m = wxt([2000, 2001, None], OKT + [TF("RJFF", 1.98)]); ok([x["flt"] for x in a] == [["0", "2"]] and "DISC 확인: EXTRA 0 2000(CD EP 기본), 2 못 읽음" in a[0]["text"] and [x["flt"] for x in b] == [["1"]], "EXTRA 2000 경계 이상 %s %s" % (a, b))
+a, b, m = wxt([5000], OKT + [TF("RJFF", "6+")], [MT("RKSI", 3, 0.5)]); ok([x["rt"] for x in a] == ["출발공항 RKSI"] and "최근 관측" in a[0]["text"] and not b and "RKPK METAR 없음" in m[0], "출발공항 현천 이상 %s" % a)
+a, b, m = wxt([5000], [TF("RKSI", "6+", 6), TF("RKPK", "6+", 6)], [MT("RKPK", 1, "6+"), MT("RKPK", 3, 2.8)]); ok(not a and len(b) == 1 and "낮아지는 중" in b[0]["text"] and "RJFF TAF·METAR 없음" in m[0] and "RKPK 예보 기간 밖(0)" in m[1], "자료 없음·낮아지는 시정 이상 %s %s" % (b, m))
+G = [{"dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB"}, {"dn": "KIX", "an": "PUS", "dep": "RJBB", "arr": "RKPK"}]; ok("미입력) KIX/PUS" in C.route_note(G, {("RKPK", "RJBB")}) and "준비 전) PUS/KIX" in C.route_note(G, {("RKPK", "RJBB")}), "항로 안내 이상")
+add("notice", {"owner": "__fpl__", "no": "RKPK-RJBB", "body": json.dumps({"out": "시험", "in": " "}), "img": ""}); ok(W.Mod().routes() == {("RKPK", "RJBB")}, "기본 항로 읽기 이상")
+J = "(J1/26 NOTAMN\nA)RJTT B)2612231500 C)2701201500\nE)"
+ok(all(map(C.light_only, [J + "SEQUENCED-FLG-LGT FOR RWY 16L U/S\nRMK: (1)REF AIP SUP 1/26)", J + "RWY-THR-ID-LGT FOR RWY 16L U/S\nTWY-CL-LGT FOR TWY E2 U/S)", J + "ALL STOP-BAR-LGT U/S)".replace("ALL ", ""), J + "TWY-CL-LGT FOR TWY A(BTN E8 AND E9) U/S DUE TO CONST)"])), "무관한 등화를 못 거름")
+ok(not any(map(C.light_only, [J + "RCLL FOR RWY 16L U/S)", J + "PALS FOR RWY 16L PARTLY U/S)", J + "SEQUENCED-FLG-LGT FOR RWY 34L U/S\nREDL FOR RWY 16L/34R PARTLY U/S)", J + "TWY-CL-LGT FOR TWY A U/S DUE TO RWY 16L CLSD\nRWY 16L CLSD)", "", None])), "봐야 할 NOTAM을 거름")
+LN = {("RJTT", "J0001/26"): "E)RCLL U/S", ("RJTT", "J0002/26"): "E)RWY 24 WINDCONE LGT U/S"}; LM = {"M1": {"id": "x", "title": "유도로 등화", "body": "TWY LGT U/S"}, "M2": {"id": "y", "title": "활주로 중심선등 불가", "body": ""}}; cut = []
+lt = lambda no, v: len(C.tidy([{"flt": ["101"], "apt": "RJTT", "no": no, "text": "등", "light": v}], [{"flt": "101", "dn": "PUS", "an": "HND"}], LN, LM, False, cut))
+ok([lt("J0001/26", "no"), lt("J0002/26", "no"), lt("J0002/26", "unsure"), lt("J0002/26", "yes"), lt("M1", "no"), lt("M2", "no"), lt("J0003/26", "no")] == [1, 0, 1, 1, 0, 1, 1] and len(cut) == 2, "등화 거르기 이상 %s" % cut)
+def rte(dep, arr, r, t=C.RTE_NEW): return C.rte_ok({"dep": C.icao(dep), "arr": C.icao(arr), "dn": dep, "an": arr, "t0": t}, r)
+ok(all([rte("PUS", "FUK", "J01RKPK"), rte("NRT", "ICN", "J01RJAA"), rte("CXR", "PUS", "J01RVVCR"), rte("PUS", "CEB", "J11V"), rte("CEB", "PUS", "J11RRPVM"), rte("ICN", "FUK", "ICNFUK1", C.RTE_NEW - 1), rte("ICN", "FUK", "J01RKSI", None)]), "정상 RTE를 표시함")
+ok(not any([rte("PUS", "FUK", "J01RJFF"), rte("PUS", "FUK", "J02RKPK"), rte("ICN", "FUK", "ICNFUK1"), rte("ICN", "FUK", "ICNFUK1", None), rte("PUS", "CEB", "J01RKPK"), rte("PUS", "FUK", "J01"), rte("PUS", "FUK", "DCT ABC", C.RTE_NEW - 1)]), "틀린 RTE를 놓침")
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
