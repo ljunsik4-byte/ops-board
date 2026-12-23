@@ -104,19 +104,31 @@ W.save({"refresh": "r50", "access": "x", "exp": 0}); ok(W.main() == 0 and json.l
 t = "".join(open(x, encoding="utf-8").read() for x in glob.glob(T + "/logs/*") + glob.glob(T + "/alerts/*")); ok(not re.search(r"a-r\d|\br\d+\b", t), "로그에 토큰이 있음")
 cu = lambda a, b: C.in_curfew("RKPK", day(a).timestamp(), day(b).timestamp()); ok([cu(13, 13), cu(13.6, 13.6), cu(14, 14), cu(20.9, 20.9), cu(21, 21), cu(21.6, 21.6), cu(12, 14.5), cu(0, 0)] == ["", "가까움", "걸림", "걸림", "가까움", "", "걸림", ""], "커퓨 계산 이상")
 TF = lambda a, v, e=30: {"icaoId": a, "rawTAF": "TAF " + a, "fcsts": [{"timeFrom": day(-12).timestamp(), "timeTo": day(e).timestamp(), "visib": v, "clouds": []}]}
-MT = lambda a, h, v: {"icaoId": a, "obsTime": day(h).timestamp(), "visib": v, "clouds": [], "rawOb": "METAR %s %s" % (a, v)}
+MT = lambda a, h, v: {"icaoId": a, "lat": 35.18, "lon": 128.94, "obsTime": day(h).timestamp(), "visib": v, "clouds": [], "rawOb": "METAR %s %s" % (a, v)}
 def wxt(ex, tafs, mets=()):
     C.get = lambda k, ids, date, extra="": list(tafs) if k == "taf" else list(mets)
     f = lambda n, x: {"flt": n, "dep": "RKSI", "arr": "RJFF", "altn": ["RKPK"], "t0": day(5).timestamp(), "t1": day(7).timestamp(), "extra": x, "cd": "EP"}
     return C.weather([f(str(i), x) for i, x in enumerate(ex)], "")
 OKT = [TF("RKSI", "6+"), TF("RKPK", "6+")]
-a, b, m = wxt([2000, 2001, None], OKT + [TF("RJFF", 1.98)]); ok([x["flt"] for x in a] == [["0", "2"]] and "DISC 확인: EXTRA 0 2000(CD EP 기본), 2 못 읽음" in a[0]["text"] and [x["flt"] for x in b] == [["1"]], "EXTRA 2000 경계 이상 %s %s" % (a, b))
-a, b, m = wxt([5000], OKT + [TF("RJFF", "6+")], [MT("RKSI", 3, 0.5)]); ok([x["rt"] for x in a] == ["출발공항 RKSI"] and "최근 관측" in a[0]["text"] and not b and "RKPK METAR 없음" in m[0], "출발공항 현천 이상 %s" % a)
-a, b, m = wxt([5000], [TF("RKSI", "6+", 6), TF("RKPK", "6+", 6)], [MT("RKPK", 1, "6+"), MT("RKPK", 3, 2.8)]); ok(not a and len(b) == 1 and "낮아지는 중" in b[0]["text"] and "RJFF TAF·METAR 없음" in m[0] and "RKPK 예보 기간 밖(0)" in m[1], "자료 없음·낮아지는 시정 이상 %s %s" % (b, m))
+a, b, m, g = wxt([2000, 2001, None], OKT + [TF("RJFF", 1.98)]); ok([x["flt"] for x in a] == [["0", "2"]] and "DISC 확인: EXTRA 0 2000(CD EP 기본), 2 못 읽음" in a[0]["text"] and [x["flt"] for x in b] == [["1"]], "EXTRA 2000 경계 이상 %s %s" % (a, b))
+a, b, m, g = wxt([5000], OKT + [TF("RJFF", "6+")], [MT("RKSI", 3, 0.5)]); ok([x["rt"] for x in a] == ["출발공항 RKSI"] and "최근 관측" in a[0]["text"] and not b and "RKPK METAR 없음" in m[0], "출발공항 현천 이상 %s" % a)
+a, b, m, g = wxt([5000], [TF("RKSI", "6+", 6), TF("RKPK", "6+", 6)], [MT("RKPK", 1, "6+"), MT("RKPK", 3, 2.8)]); ok(not a and len(b) == 1 and "낮아지는 중" in b[0]["text"] and "RJFF TAF·METAR 없음" in m[0] and "RKPK 예보 기간 밖(0)" in m[1], "자료 없음·낮아지는 시정 이상 %s %s" % (b, m))
+ok([C.night(35.18, 128.94, dt.datetime(2026, 12, 23, h, m, tzinfo=dt.timezone.utc).timestamp()) for h, m in ((22, 15), (22, 45), (3, 0), (8, 5), (8, 30), (15, 0))] == [True, False, False, False, True, True] and C.night(None, None, 0), "낮밤 계산 이상")
+ALL = [TF(x, "6+") for x in ("RKSI", "RKPK", "RJFF")]; MA = [MT(x, 3, "6+") for x in ("RKSI", "RKPK", "RJFF")]
+g = wxt([5000], ALL, MA)[3]; ok(g == {("0", "RJFF"): "낮", ("0", "RKPK"): "밤", ("0", "RKSI"): "낮"}, "좋은 기상 판정 이상 %s" % g)
+for w, tf, mt in (("관측 없음", ALL, MA[:2]), ("예보 없음", ALL[:2], MA), ("예보가 짧음", ALL[:2] + [TF("RJFF", "6+", 7.5)], MA), ("예보 나쁨", ALL[:2] + [TF("RJFF", 1.5)], MA), ("관측 나쁨", ALL, MA[:2] + [MT("RJFF", 3, 1)]), ("나빠지는 중", ALL, MA[:2] + [MT("RJFF", 1, "6+"), MT("RJFF", 3, 3)]), ("시정 값 없음", ALL, MA[:2] + [MT("RJFF", 3, None)])):
+    g = wxt([5000], tf, mt)[3]; ok(g[("0", "RJFF")] == "" and g[("0", "RKSI")] == "낮", "좋지 않은데 좋음으로 봄: " + w)
+NN = {("RJBB", "B0001/26"): "E)RTZL FOR RWY 06L/24R U/S", ("RJBB", "B0002/26"): "E)REDL FOR RWY 06L U/S", ("RJBB", "B0003/26"): "E)ILS RWY 06L U/S", ("RJBB", "B0004/26"): "E)ILS CAT II RWY 06L DOWNGRADED TO CAT I DUE TO WIP", ("RJBB", "B0005/26"): "E)TKOF WX MINIMA CHANGED: CEILLING 200FT / RVR 550M", ("RJBB", "B0006/26"): "E)GP INOP MDA(H) 280M(236M) VIS 3,800M", ("RJBB", "B0007/26"): "E)RWY 06L CLSD"}
+FF = [{"flt": str(i), "dn": "PUS", "an": "KIX"} for i in (1, 2, 3)]; GD = {("1", "RJBB"): "낮", ("2", "RJBB"): "밤", ("3", "RJBB"): ""}
+def wxn(no, kind, **k):
+    h = []; r = C.tidy([{"flt": ["1", "2", "3"][:k.pop("n", 3)], "apt": "RJBB", "no": "B000%d/26" % no, "text": "x", "kind": kind, **k}], FF, NN, {}, False, None, [], GD, h); return (r[0]["flt"] if r else [], len(h))
+ok([wxn(1, "light"), wxn(1, "light", n=2), wxn(2, "edge", n=2), wxn(2, "light", n=2), wxn(2, "edge", n=1), wxn(4, "minima", n=2), wxn(5, "minima", n=2)] == [(["3"], 0), ([], 1), (["2"], 0), (["2"], 0), ([], 1), ([], 1), ([], 1)], "기상 좋은 편 생략 이상")
+ok([wxn(3, "minima", n=2), wxn(6, "minima", n=2), wxn(7, "light", n=2), wxn(1, "other", n=2), wxn(1, None, n=2)] == [(["1", "2"], 0)] * 5, "남겨야 할 NOTAM을 생략함")
 G = [{"dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB"}, {"dn": "KIX", "an": "PUS", "dep": "RJBB", "arr": "RKPK"}]; ok("미입력) KIX/PUS" in C.route_note(G, {("RKPK", "RJBB")}) and "준비 전) PUS/KIX" in C.route_note(G, {("RKPK", "RJBB")}), "항로 안내 이상")
 add("notice", {"owner": "__fpl__", "no": "RKPK-RJBB", "body": json.dumps({"out": "시험", "in": " "}), "img": ""}); ok(W.Mod().routes() == {("RKPK", "RJBB")}, "기본 항로 읽기 이상")
 J = "(J1/26 NOTAMN\nA)RJTT B)2612231500 C)2701201500\nE)"
 ok(all(map(C.light_only, [J + "SEQUENCED-FLG-LGT FOR RWY 16L U/S\nRMK: (1)REF AIP SUP 1/26)", J + "RWY-THR-ID-LGT FOR RWY 16L U/S\nTWY-CL-LGT FOR TWY E2 U/S)", J + "ALL STOP-BAR-LGT U/S)".replace("ALL ", ""), J + "TWY-CL-LGT FOR TWY A(BTN E8 AND E9) U/S DUE TO CONST)"])), "무관한 등화를 못 거름")
+ok(C.par_only(J + "PAR RWY 36L, 36R U/S DUE TO MAINT)") and not any(map(C.par_only, [J + "ILS RWY 36R U/S)", J + "PAR RWY 36L U/S\nILS RWY 36L U/S)", J + "PARTLY CLSD RWY 36L)", J + "PARKING STAND 1 CLSD)", "", None])), "PAR NOTAM 거르기 이상")
 ok(not any(map(C.light_only, [J + "RCLL FOR RWY 16L U/S)", J + "PALS FOR RWY 16L PARTLY U/S)", J + "SEQUENCED-FLG-LGT FOR RWY 34L U/S\nREDL FOR RWY 16L/34R PARTLY U/S)", J + "TWY-CL-LGT FOR TWY A U/S DUE TO RWY 16L CLSD\nRWY 16L CLSD)", "", None])), "봐야 할 NOTAM을 거름")
 LN = {("RJTT", "J0001/26"): "E)RCLL U/S", ("RJTT", "J0002/26"): "E)RWY 24 WINDCONE LGT U/S"}; LM = {"M1": {"id": "x", "title": "유도로 등화", "body": "TWY LGT U/S"}, "M2": {"id": "y", "title": "활주로 중심선등 불가", "body": ""}}; cut = []
 lt = lambda no, v: len(C.tidy([{"flt": ["101"], "apt": "RJTT", "no": no, "text": "등", "light": v}], [{"flt": "101", "dn": "PUS", "an": "HND"}], LN, LM, False, cut))
