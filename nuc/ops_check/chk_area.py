@@ -119,7 +119,7 @@ def shapes(full):
         g = m.groups()
         la, ns, lo, ew = g[:4] if g[0] else (g[5], g[4], g[7], g[6])
         xy = (deg(la, 2) * (1 if ns == "N" else -1), deg(lo, 3) * (1 if ew == "E" else -1))
-        gap = b[end or 0:m.start()]; center = re.search(r"CENT(?:ER|RE)D?(?: (?:ON|AT|OF|COORD|PSN))*[ :]*$", gap)
+        gap = b[end or 0:m.start()]; center = re.search(r"(?:CENT(?:ER|RE)D?(?: (?:ON|AT|OF|COORD|PSN))*|\d ?(?:NM|KM|M) (?:FM|FROM|OF))[ :]*$", gap)
         if center and G and "ARC" in gap: end = m.end(); continue  # 호의 중심은 꼭짓점이 아님
         joined = G and end is not None and not G[-1]["shut"] and not re.search(r"[A-Z]{4,}(?<!THEN)(?<!THENCE)(?<!ALONG)|\(\w\)|\b\d\.", re.sub(r"ARC.*", "", gap)) and not CIRCLE.search(gap)
         if joined: G[-1]["pts"].append(xy)
@@ -175,7 +175,7 @@ def cross(P, total, S, lv):
         r = r / 60 + 0.01; w = r / max(0.2, math.cos(math.radians(max(abs(p[0]) for p in L)))); box.append((min(p[0] for p in L) - r, max(p[0] for p in L) + r, min(p[1] for p in L) - w, max(p[1] for p in L) + w))
     for p, d, i in P:
         e = min(d, total - d)
-        if e < NEAR or lv[1] < min(low, 2 * e) or lv[0] > min(410, 4 * e): continue
+        if e < NEAR or lv[1] <= min(low, 2 * e) or lv[0] > min(410, 4 * e): continue
         if any(a <= p[0] <= b and c <= p[1] <= f and inside(p, s) for s, (a, b, c, f) in zip(S, box)): out.append((d, i))
     return out
 

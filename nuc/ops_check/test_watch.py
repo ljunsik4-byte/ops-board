@@ -154,6 +154,7 @@ def AN(no, e, q="QRDCA", lv="000/999", a=0, b=2000000, tail=""): return {"loc": 
 BOX = "TEMPO DANGER AREA BOUNDED BY: N352000E1351000-N362000E1351000-N362000E1354\n000-N352000E1354000-N352000E1351000."
 ok([s[0] for s in G.shapes(AN("A", BOX)["full"])] == ["면"] and len(G.shapes(AN("A", BOX)["full"])[0][1]) == 5, "면 읽기 이상")
 s = G.shapes(AN("A", "AREA 1: A CIRCLE RADIUS 10KM CENTERED ON 353000N1360000E AREA 2: 5NM EITHER SIDE OF LINE 340000N1300000E-340000N1310000E")["full"]); ok([x[0] for x in s] == ["원", "띠"] and abs(s[0][2] - 5.4) < 0.01 and s[1][2] == 5 and G.inside((34.05, 130.5), s[1]) and not G.inside((34.2, 130.5), s[1]), "원·띠 읽기 이상 %s" % s)
+s = G.shapes(AN("A", BOX + " THE LINE CONNECTING 352000N1351000E TO 362000N1351000E IS THE MINOR ARC WITH A RADIUS OF 50NM FM 355000N1343000E. RMK: X")["full"]); ok([x[0] for x in s] == ["면"], "호의 중심을 원으로 읽음 %s" % s)
 ok(abs(G.deg("1828.5", 2) - 18.475) < 1e-9 and abs(G.deg("1420102.10", 3) - 142.017250) < 1e-6 and G.levels("Q)A/B/C/D/E/000/999/X F)SFC G)4922FT AMSL)") == (0, 50) and G.levels("Q)A/B/C/D/E/050/260/X") == (50, 260), "좌표·고도 읽기 이상")
 AP = [(RF("1", "J01RKPK"), {"rt": "AAAAA Y901 BBBBB Y902 CCCCC"})]; AC = lambda *L, P=AP: G.area_check(P, L, NAV, C.active, C.z)
 o, m = AC(AN("A0001/26", BOX), AN("A0002/26", BOX, a=0, b=1000000 + 1200), AN("A0003/26", BOX, lv="000/150"), AN("A0004/26", BOX, "QWULW"), AN("A0005/26", BOX.replace("DANGER ", ""), "QWULW"), AN("A0006/26", BOX, "QWLLW"), AN("A0007/26", BOX.replace("N35", "N45").replace("N36", "N46")), AN("A0008/26", "DANGER AREA NEAR 350000N1350000E"))
