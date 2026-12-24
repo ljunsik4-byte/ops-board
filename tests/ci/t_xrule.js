@@ -41,7 +41,7 @@ for(let i=0;i<19;i++){await p.evaluate(v=>{XR_D.num.VIS_M=String(v);return xrSav
 // 저장 실패: 고친 내용이 남음
 await p.fill('[data-xrn="CEIL_FT"]',"700");await p.evaluate(()=>{window.__f=sb.from;sb.from=()=>{throw new Error("x")}});await p.click("#xr-save");ok(/저장하지 못했/.test(await msg())&&await val("CEIL_FT")==="700","저장 실패 처리 이상");await p.evaluate(()=>{sb.from=window.__f});
 // 결과에 쓴 기준과 내 기준 항목 표시
-ok(await p.evaluate(()=>{const h=xResHTML({shots:[],at:Date.now(),r:xresNorm({id:"r",data:{batch:"b",state:"done",res:{flights:1,rule:"12.24 10:30 KST에 저장한 기준",check:[{flt:["101"],text:"내 기준 1번: EXTRA 1500"},{flt:["102"],text:"EPLD 1000로 승객 무게보다 큽니다"}]}}})});return /12\.24 10:30 KST에 저장한 기준/.test(h)&&/참고 1건/.test(h)}),"결과에 기준 표시 이상");
+ok(await p.evaluate(()=>{const h=xResHTML({shots:[],at:Date.now(),r:xresNorm({id:"r",data:{batch:"b",state:"done",res:{flights:1,rule:"12.24 10:30 KST에 저장한 기준",check:[{flt:["101"],text:"내 기준 1번: EXTRA 1500"},{flt:["102"],text:"EPLD 1000로 승객 무게보다 큽니다"}]}}})});return /12\.24 10:30 KST에 저장한 기준/.test(h)&&/내 기준 1번/.test(h)&&/EPLD 1000/.test(h)}),"결과에 기준 표시 이상");
 await p.setViewportSize({width:390,height:800});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"좁은 화면에서 옆으로 넘침");
 console.log("t_xrule 실패",fails.length);fails.forEach(f=>console.log(" ✗",f));console.log("errors",er);
 if(process.argv[2]){await p.click("#xr-undo");await p.click("[data-xradd=check]");await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:process.argv[2]+"-m.png",fullPage:true});await p.setViewportSize({width:1300,height:900});await p.screenshot({path:process.argv[2]+".png",fullPage:true})}

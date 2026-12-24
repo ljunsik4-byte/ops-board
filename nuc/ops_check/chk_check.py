@@ -679,5 +679,5 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     if rule["add"]:
         try: m, skip, c4 = mine(work, F, rule["add"], res, text, raws, N, M, routes, exe); miss += m
         except Exception as e: miss.append("내가 추가한 기준 %d개를 적용하지 못함(%s)" % (len(rule["add"]), e if isinstance(e, Fail) else type(e).__name__))
-    return {**res, "flights": len(F), "wx": None if wx is None and not res["wx"] else res["wx"], "rule": rule["at"],
+    return {**res, "flights": len(F), "list": [{"flt": f["flt"], "rt": "%s → %s" % (f["dn"], f["an"])} for f in F], "wx": None if wx is None and not res["wx"] else res["wx"], "rule": rule["at"],
             "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else []) + skip), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2 + c3 + c4
