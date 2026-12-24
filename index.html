@@ -185,6 +185,7 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 #zoom .zm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:14px}
 #zoom .zb{font-size:17px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 #zoom .zx{justify-self:end}
+#zoom .zcm{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
 .watch{display:grid;gap:10px}
 .wrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);align-items:start}
 .wrow .rn{all:unset;cursor:pointer;font-weight:600;font-size:14px;color:var(--red);display:grid;gap:4px}
@@ -1187,9 +1188,19 @@ function autoItems(){const m=autoAirports(),now=nowMs(),grp={},out=[];
   Object.keys(grp).forEach(k=>{const g=grp[k].sort((a,b)=>/^\d/.test(a.no)-/^\d/.test(b.no)||a.no.localeCompare(b.no)),x=g[0],has=p=>g.some(y=>(COMMENTS[p+x.loc+":"+y.no]||[]).length);
     if(has("ack:auto:")||g.some(y=>mail.has(x.loc+"|"+y.no)))return;
     const txt=String(x.e||"").replace(/\s+/g," ").trim(),seen=g.map(y=>y.seen||"").sort()[0];
-    m[x.loc].forEach(bx=>out.push({box:bx.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:autoTitle(txt),no:x.no,same:g.slice(1).map(y=>y.no),apts:[x.loc],from:x.from||"",to:x.to||"",est:!!x.est,cat:x._sp,d:autoSched(x),body:x.full||x.e||"",seen,isNew:!!seen&&Date.now()-Date.parse(seen)<864e5&&!has("new:auto:")},bx.via?{_via:bx.via}:{})}))});
+    m[x.loc].forEach(bx=>out.push({box:bx.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:autoTitle(txt),no:x.no,same:g.slice(1).map(y=>y.no),prev:g.map(autoPrev).filter(Boolean),apts:[x.loc],from:x.from||"",to:x.to||"",est:!!x.est,cat:x._sp,d:autoSched(x),body:x.full||x.e||"",seen,isNew:!!seen&&Date.now()-Date.parse(seen)<864e5&&!has("new:auto:")},bx.via?{_via:bx.via}:{})}))});
   /* 신규 먼저, 그다음 분류 순서, 시작 시각 순서 */
   return out.map((x,i)=>[x,i]).sort((p,q)=>q[0].e.isNew-p[0].e.isNew||SPECIAL.indexOf(p[0].e.cat)-SPECIAL.indexOf(q[0].e.cat)||p[0].e.from.localeCompare(q[0].e.from)||p[1]-q[1]).map(p=>p[0])}
+/* 자동 NOTAM 코멘트(2026-12-25 사용자 요청): comments rec "auto:<공항>:<번호>"(숙지 "ack:auto:", 신규 "new:auto:"와 다른 키).
+   합쳐진 번호의 코멘트는 같이 보이고, 새 번호로 교체(NOTAMR)되면 원문에 적힌 이전 번호의 코멘트를 이어서 보여 줌.
+   이전 번호는 다음 수집에서 사라지므로, 코멘트가 있는 NOTAM이 교체되면 연결을 "link:auto:<공항>:<새 번호>" = 이전 번호로 남겨 여러 번 교체돼도 이어짐 */
+function autoPrev(x){const m=/^\s*\(?\s*[A-Z]?\d{1,4}\/\d{2}\s+NOTAMR\s+([A-Z]?\d{1,4}\/\d{2})/.exec(String(x.full||""));return m?m[1]:""}
+function autoCmts(loc,nos,prev){const out=[],seen=new Set(),add=(no,old)=>{if(!no||seen.has(no))return;seen.add(no);(COMMENTS["auto:"+loc+":"+no]||[]).forEach(c=>{if(c&&c.text)out.push(old?Object.assign({},c,{old:no}):c)});
+    (COMMENTS["link:auto:"+loc+":"+no]||[]).forEach(c=>add(c.text,true))};
+  nos.forEach(n=>add(n,false));(prev||[]).forEach(n=>add(n,true));return out.sort((a,b)=>a.at-b.at)}
+const LINKED=new Set();
+function linkAuto(){if(MODE!=="supa"||!canWrite)return;(NIGHT.entries||[]).concat(DAY.entries||[],FIRHIT?FIRHIT.hits:[]).forEach(x=>{const p=autoPrev(x),rec="link:auto:"+x.loc+":"+x.no;
+  if(!p||LINKED.has(rec)||(COMMENTS[rec]||[]).length||!autoCmts(x.loc,[p]).length)return;LINKED.add(rec);sb.from("comments").insert({rec,text:p}).then(q=>{if(q&&q.error)LINKED.delete(rec)},()=>LINKED.delete(rec))})}
 /* 대시보드 지역 구분(2026-12-25 사용자 요청): 국내는 처음부터 펼침, 나머지는 접힘. 세 지역에 안 드는 공항(괌·사이판 등)은 기타 */
 const REGIONS=[["KR","국내"],["JP","일본"],["CN","중화권"],["SEA","동남아"],["ETC","기타"]];
 function regionOf(c){c=String(c||"");return /^RK/.test(c)?"KR":/^R[JO]/.test(c)?"JP":/^(Z[^KM]|VH|VM|RC)/.test(c)?"CN":/^(RP|V[VTDLY]|W)/.test(c)?"SEA":"ETC"}
@@ -1211,7 +1222,7 @@ function firItems(){if(!FIRHIT)return [];const now=nowMs(),on=new Set();ROUTES.f
   const mail=new Set();entries("notam").forEach(e=>{if(!e.ack&&e.to&&tMs(e.to,true)<now)return;(String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]).forEach(n=>(e.apts||[]).forEach(a=>mail.add(toICAO(a).slice(0,2)+n)))});
   return FIRHIT.hits.map(h=>{const ps=h.routes.filter(x=>on.has(x)),nx=h.win.find(w=>w[1]>now),has=p=>(COMMENTS[p+h.loc+":"+h.no]||[]).length;
     if(!ps.length||!nx||nx[0]-now>3*864e5||has("ack:auto:")||mail.has(h.loc.slice(0,2)+h.no))return null;
-    return {type:"notam",auto:true,fir:true,id:"auto:"+h.loc+":"+h.no,title:h.text,no:h.no,same:[],apts:[h.loc],from:h.from,to:h.to,est:h.est,cat:h.cat,d:"",when:firWhen(h,now),rts:firRoutes(ps),at:nx[0],body:h.full,isNew:!!h.seen&&Date.now()-Date.parse(h.seen)<864e5&&!has("new:auto:")}})
+    return {type:"notam",auto:true,fir:true,id:"auto:"+h.loc+":"+h.no,title:h.text,no:h.no,same:[],prev:[autoPrev(h)].filter(Boolean),apts:[h.loc],from:h.from,to:h.to,est:h.est,cat:h.cat,d:"",when:firWhen(h,now),rts:firRoutes(ps),at:nx[0],body:h.full,isNew:!!h.seen&&Date.now()-Date.parse(h.seen)<864e5&&!has("new:auto:")}})
     .filter(Boolean).sort((a,b)=>b.isNew-a.isNew||FIR_CATS.indexOf(a.cat)-FIR_CATS.indexOf(b.cat)||a.at-b.at||a.no.localeCompare(b.no))}
 /* 항로 · FIR 칸 위 안내: 대조한 수집 시각과, 빠진 것이 있을 수 있는 상태. 공역 수집은 하루 2번(05·16시)이라 16시간을 넘으면 늦은 것 */
 function firNote(){if(MODE!=="supa")return "";const F=FIRHIT;if(!F)return '<p class="nnote"><b style="color:var(--warn)">'+(FIRHIT_ERR?"항로에 걸리는 공역 NOTAM을 불러오지 못했습니다":"항로에 걸리는 공역 NOTAM 대조 결과가 아직 없습니다")+'</b></p>';
@@ -1230,11 +1241,17 @@ function autoWarn(){const w=[];if(AUTO_FAIL.size)w.push("수집 자료 "+AUTO_FA
 function nightTimes(){const k=ms=>{const d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
   const last=NIGHT.updated?Date.parse(NIGHT.updated.replace(/Z?$/,"Z")):NaN;
   return '<b style="color:var(--fg)">최근 수집 '+(isNaN(last)?"없음":esc(k(last))+" KST")+'</b> (매일 05·11·16·21시)'}
-function zoomAuto(id){const e=autoItems().map(x=>x.e).concat(firItems()).find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
+const ZDRAFT={};/* 등록하지 않고 창을 닫은 코멘트는 이 화면을 열어 둔 동안 보관 */
+function zoomAuto(id,cmt){const e=autoItems().map(x=>x.e).concat(firItems()).find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
   const meta=["자동 수집(국토부 AIM)",aptLabel(e.apts[0]),e.cat,e.no,e.rts,e.when&&"적용 "+e.when,e.same.length&&"같은 내용 "+e.same.join(", "),(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"PERM")),e.d&&"D) "+e.d].filter(Boolean);
   const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
-  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(e.title)+'</div><div class="zm">'+meta.map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+'</div><div class="zb">'+esc(e.body)+'\n\n운항 판단은 담당자 공지·브리핑으로 재확인하세요.</div></div>';
-  z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus()}
+  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(e.title)+'</div><div class="zm">'+meta.map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+'</div><div class="zb">'+esc(e.body)+'\n\n운항 판단은 담당자 공지·브리핑으로 재확인하세요.</div><div class="zcm"></div></div>';
+  /* 이 창은 #view 밖이라 코멘트 등록·삭제를 여기서 직접 받음 */
+  const pane=z.querySelector(".zcm"),draw=()=>{pane.innerHTML='<b>코멘트</b>'+commentPane({id:e.id},autoCmts(e.apts[0],[e.no].concat(e.same),e.prev));const ta=pane.querySelector("textarea");if(ta){ta.maxLength=2000;ta.value=ZDRAFT[e.id]||""}};draw();
+  z.addEventListener("input",ev=>{if(ev.target.tagName==="TEXTAREA")ZDRAFT[e.id]=ev.target.value});
+  z.addEventListener("submit",async ev=>{ev.preventDefault();if(await cmtSubmit(ev.target)){delete ZDRAFT[e.id];draw()}});
+  z.addEventListener("click",async ev=>{const t=ev.target;if(t===z||t.id==="zclose"){z.remove();return}if(t.dataset.cdel&&await cmtDelete(t))draw()});
+  document.body.appendChild(z);const ta=cmt&&pane.querySelector("textarea");if(ta){ta.focus();ta.scrollIntoView({block:"nearest"})}else $("#zclose").focus()}
 function mainBase(){const n={};ROUTES.filter(r=>!r.off).forEach(r=>{n[r.dep]=(n[r.dep]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||"RKPK"}
 function routeHitFor(ro,codes,text,skipBase){const base=skipBase?new Set(BASES.concat([mainBase(),"RKRR","ALL"])):null;
   const cs=base?ro.codes.filter(c=>!base.has(c)):ro.codes;
@@ -1282,14 +1299,14 @@ function contentPane(r){
   (r.ocr||[]).forEach(o=>h+='<div class="ocr"><b>판독 확인</b>'+esc(o)+"</div>");
   return h||'<p class="note">추가 세부 내용 없음</p>';
 }
-function commentPane(r){
-  const cs=cmts(r);
-  let h='<div class="clist">'+(cs.length?cs.map(c=>'<div class="cm"><div class="meta"><b>'+esc(who(c.uid))+"</b><span>"+esc(kst(c.at))+"</span>"+
+function commentPane(r,list){
+  const cs=list||cmts(r);
+  let h='<div class="clist">'+(cs.length?cs.map(c=>'<div class="cm"><div class="meta"><b>'+esc(who(c.uid))+"</b><span>"+esc(kst(c.at))+"</span>"+(c.old?'<span>이전 번호 '+esc(c.old)+'에 단 코멘트</span>':"")+
       (c.uid&&c.uid===myId?'<button data-cdel="'+esc(c.id)+'">삭제</button>':"")+"</div><p>"+hl(c.text)+"</p></div>").join("")
     :'<p class="hint">아직 코멘트가 없습니다. 관련 NOTAM, 공지, 당사 조치 사항을 남겨 두세요.</p>')+"</div>";
   if(MODE==="wait") h+='<p class="hint">코멘트를 불러오는 중입니다.</p>';
   else if(!canWrite) h+='<p class="hint">이 링크는 보기 권한이라 코멘트를 쓸 수 없습니다.</p>';
-  else h+='<form class="cform" data-rec="'+r.id+'"><textarea id="ta-'+r.id+'" placeholder="예: F1263/26 NOTAM으로 기간 12/20까지 연장됨" aria-label="코멘트"></textarea><div class="row"><button class="btn" type="submit">코멘트 등록</button><span class="hint" data-msg></span></div></form>';
+  else h+='<form class="cform" data-rec="'+esc(r.id)+'"><textarea id="ta-'+esc(r.id)+'" placeholder="예: F1263/26 NOTAM으로 기간 12/20까지 연장됨" aria-label="코멘트"></textarea><div class="row"><button class="btn" type="submit">코멘트 등록</button><span class="hint" data-msg></span></div></form>';
   return h;
 }
 function recHTML(r){
@@ -1513,7 +1530,7 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>e.auto?'<div class="witem">'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0;font:inherit">신규</button>':'')+'<span class="pill auto">'+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" title="누르면 원문을 봅니다" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc((e.fir?[e.no,e.rts,e.when]:[e.no,e.apts.join(" "),e.d&&"D) "+(e.d.length>70?e.d.slice(0,70)+"…":e.d)+" (UTC)",e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to)+(e.est?" EST":""):"PERM"]).filter(Boolean).join(" · "))+'</span>'+(canWrite&&MODE!=="wait"?'<button class="linkbtn" data-aack="'+esc(e.id)+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button>':'')+'</div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
+  const item=(e,box)=>e.auto?'<div class="witem">'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0;font:inherit">신규</button>':'')+'<span class="pill auto">'+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" title="누르면 원문을 봅니다" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc((e.fir?[e.no,e.rts,e.when]:[e.no,e.apts.join(" "),e.d&&"D) "+(e.d.length>70?e.d.slice(0,70)+"…":e.d)+" (UTC)",e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to)+(e.est?" EST":""):"PERM"]).filter(Boolean).join(" · "))+'</span>'+(canWrite&&MODE!=="wait"?'<button class="linkbtn" data-ncmt="'+esc(e.id)+'" title="원문 창에서 코멘트를 적습니다">코멘트</button><button class="linkbtn" data-aack="'+esc(e.id)+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button>':'')+wcmHTML(e)+'</div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+[e.no].concat(e.same||[],e.cat||"",e.rts||"").join(" ").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
@@ -1876,13 +1893,28 @@ function renderHelp(){
 }
 function flashRec(id){setTimeout(()=>{const el=document.getElementById("r-"+id);if(!el)return;el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2600)},30)}
 /* 대시보드 코멘트 표시: 사용자가 단 코멘트만(숙지함 ack:, 수정본 edit: 기록은 다른 키라 제외) */
-function wcmHTML(e){const cs=(COMMENTS[e.type==="aip"?e.rid:e.id]||[]).filter(c=>c&&c.text);if(!cs.length)return "";const c=cs[cs.length-1];
+async function cmtDelete(t){t.disabled=true;const id=t.dataset.cdel;
+  try{if(MODE==="supa")await supaCommentDel(id);
+    else if(MODE==="local"){Object.keys(COMMENTS).forEach(k=>{COMMENTS[k]=COMMENTS[k].filter(c=>c.id!==id);if(!COMMENTS[k].length)delete COMMENTS[k]});LS.set("airac-comments",COMMENTS);render()}
+    else if(db)await db.doc("comments/"+id).delete();return true}catch(err){t.disabled=false;return false}}
+/* 코멘트 등록(AIP 카드와 자동 NOTAM 원문 창 공용). 저장되면 true */
+async function cmtSubmit(f){const rec=f.dataset.rec,ta=f.querySelector("textarea"),msg=f.querySelector("[data-msg]"),btn=f.querySelector("button");
+  const text=ta.value.trim();if(!text)return false;
+  if(MODE==="supa"){btn.disabled=true;msg.textContent="저장 중…";try{await supaComment(rec,text);return true}catch(err){btn.disabled=false;msg.textContent="저장하지 못했습니다. 다시 눌러 주세요.";return false}}
+  if(MODE==="local"){(COMMENTS[rec]=COMMENTS[rec]||[]).push({id:"c"+Date.now(),text:text.slice(0,2000),uid:"local",at:Date.now()});
+    if(!LS.set("airac-comments",COMMENTS)){msg.textContent="이 브라우저에서는 저장할 수 없습니다.";return false}ta.value="";render();return true}
+  if(!db)return false;btn.disabled=true;msg.textContent="저장 중…";
+  try{await db.collection("comments").add({rec,text:text.slice(0,2000),uid:myId||"",at:Date.now()});ta.value="";return true}
+  catch(err){btn.disabled=false;if(err&&err.code==="invalid_argument"){canWrite=false;msg.textContent="이 링크에서는 코멘트를 쓸 권한이 없습니다."}else msg.textContent="저장하지 못했습니다. 잠시 후 다시 눌러 주세요.";return false}}
+function wcmHTML(e){let cs=e.auto?autoCmts(e.apts[0],[e.no].concat(e.same),e.prev):(COMMENTS[e.type==="aip"?e.rid:e.id]||[]).filter(c=>c&&c.text);
+  /* 자동 NOTAM에 코멘트를 단 뒤 같은 번호의 메일 NOTAM이 들어오면 메일 쪽에 이어서 표시 */
+  if(!e.auto&&e.type==="notam"){const nos=String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[];if(nos.length)cs=cs.concat(...[...new Set((e.apts||[]).map(toICAO))].map(a=>autoCmts(a,nos))).sort((a,b)=>a.at-b.at)}if(!cs.length)return "";const c=cs[cs.length-1];
   return '<details class="wcm"><summary title="'+esc(c.text)+'">💬'+cs.length+'</summary><span class="wcl">'+esc(who(c.uid))+' · '+esc(kst(c.at))+' · '+esc(c.text.replace(/\s+/g," "))+'</span></details>'}
 function render(){
   ENTRIES.forEach(e=>{if(Array.isArray(e.apts)&&e.apts.some(c=>/^[A-Za-z]{3}$/.test(c)))e.apts=[...new Set(e.apts.map(c=>toICAO(String(c).toUpperCase())))]});applyEdits();renderSide();renderShell();renderSeg();
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
   const m=state.menu;
-  if(m==="home")renderHome();else if(m==="todo")renderTodoBody();else if(m==="check")renderCheckBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
+  if(m==="home"){renderHome();linkAuto()}else if(m==="todo")renderTodoBody();else if(m==="check")renderCheckBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
   else if(m==="irreg")renderIrregBody();else if(m==="sys")renderSysBody();else if(m==="memo")renderMemoBody();else if(m==="snow")renderSnowBody();else if(m==="settings")renderSettings();else renderHelp();
   renderChk();
 }
@@ -2311,6 +2343,7 @@ function init(){
     if(t.dataset.del){if(t.dataset.armed){delEntry(t.dataset.del).catch(()=>{})}else{t.dataset.armed="1";t.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent="삭제"}},4000)}return}
     if(t.dataset.toggle){const x=ENTRIES.find(y=>y.id===t.dataset.toggle);if(x)patchEntry(x.id,{closed:!x.closed}).catch(()=>{});return}
     if(t.dataset.nzoom){zoomAuto(t.dataset.nzoom);return}
+    if(t.dataset.ncmt){zoomAuto(t.dataset.ncmt,true);return}
     if(t.dataset.eopen){openEntry(t.dataset.eopen);return}
     if(t.dataset.aipq){openAip(t.dataset.aipq);return}
     if(t.dataset.cycall){state.q.aip="";state.cycle=t.dataset.cycall;render();window.scrollTo({top:0});return}
@@ -2324,10 +2357,7 @@ function init(){
       try{if(cur.length){for(const c of cur){if(MODE==="supa")await supaCommentDel(c.id);else if(MODE==="local"){delete COMMENTS[rec];LS.set("airac-comments",COMMENTS)}else if(db)await db.doc("comments/"+c.id).delete()}}
         else{if(MODE==="supa")await supaComment(rec,"숙지함");else if(MODE==="local"){COMMENTS[rec]=[{id:"c"+Date.now(),text:"숙지함",uid:"local",at:Date.now()}];LS.set("airac-comments",COMMENTS)}else if(db)await db.collection("comments").add({rec,text:"숙지함",uid:myId||"",at:Date.now()})}}
       catch(err){}render();return}
-    if(t.dataset.cdel){t.disabled=true;
-      if(MODE==="supa"){supaCommentDel(t.dataset.cdel).catch(()=>{t.disabled=false});return}
-      if(MODE==="local"){Object.keys(COMMENTS).forEach(k=>{COMMENTS[k]=COMMENTS[k].filter(c=>c.id!==t.dataset.cdel);if(!COMMENTS[k].length)delete COMMENTS[k]});LS.set("airac-comments",COMMENTS);render()}
-      else if(db)db.doc("comments/"+t.dataset.cdel).delete().catch(()=>{t.disabled=false});return}
+    if(t.dataset.cdel){cmtDelete(t);return}
   });
   $("#view").addEventListener("submit",async e=>{
     e.preventDefault();const f=e.target;
@@ -2352,14 +2382,7 @@ function init(){
       const prev=state.form;state.form={type:"todo"};try{await saveEntry({title:v.slice(0,300),owner:"메모"});const j=$("#memo-in");if(j){j.value="";j.disabled=false;j.focus()}}catch(err){i.disabled=false}finally{state.form=prev}
       return}
     if(!f.classList.contains("cform"))return;
-    const rec=f.dataset.rec,ta=f.querySelector("textarea"),msg=f.querySelector("[data-msg]"),btn=f.querySelector("button");
-    const text=ta.value.trim();if(!text)return;
-    if(MODE==="supa"){btn.disabled=true;msg.textContent="저장 중…";try{await supaComment(rec,text)}catch(err){btn.disabled=false;msg.textContent="저장하지 못했습니다. 다시 눌러 주세요."}return}
-    if(MODE==="local"){(COMMENTS[rec]=COMMENTS[rec]||[]).push({id:"c"+Date.now(),text:text.slice(0,2000),uid:"local",at:Date.now()});
-      if(!LS.set("airac-comments",COMMENTS)){msg.textContent="이 브라우저에서는 저장할 수 없습니다.";return}ta.value="";render();return}
-    if(!db)return;btn.disabled=true;msg.textContent="저장 중…";
-    try{await db.collection("comments").add({rec,text:text.slice(0,2000),uid:myId||"",at:Date.now()});ta.value=""}
-    catch(err){btn.disabled=false;if(err&&err.code==="invalid_argument"){canWrite=false;msg.textContent="이 링크에서는 코멘트를 쓸 권한이 없습니다."}else msg.textContent="저장하지 못했습니다. 잠시 후 다시 눌러 주세요."}
+    cmtSubmit(f);
   });
   render();connect();loadNight();loadDay();
 }
