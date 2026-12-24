@@ -2,7 +2,7 @@
 import base64, datetime as dt, glob, http.server, json, os, re, sys, tempfile, threading, time, urllib.parse
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import chk_check as C, chk_watch as W
+import chk_area as G, chk_check as C, chk_watch as W
 T = tempfile.mkdtemp(); now = time.time(); I = W.iso
 for n, v in dict(HERE=T, SESSION=T + "/session.bin", LOCK=T + "/lock", STATE=T + "/state.json", LOGS=T + "/logs", ALERTS=T + "/alerts").items(): setattr(W, n, v)
 W.dpapi = lambda n, b: bytes(x ^ 7 for x in b)
@@ -133,6 +133,7 @@ m = C.route_memo(FR, RT); ok(len(m) == 1 and m[0]["flt"] == ["2"] and "매뉴얼
 ok(C.on_route("AAAAA Y901 PSN", "E)RTE Y901 CLSD") and C.on_route("PSN", "E)PSN VOR U/S") and not any(C.on_route("AAAAA Y901 A1 PSN", x) for x in ("E)OBST LGT U/S Y901", "E)CRANE PSN: 3512N12858E", "E)Y9012 CLSD", "E)XAAAAA", "E)UNMANNED ACFT A1")), "항로 이름 찾기 이상")
 iso = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
 FN = [{"loc": "RKRR", "no": "Z%04d/26" % i, "from": iso(a), "to": iso(b), "full": "(Z%04d/26 E)%s)" % (i, x)} for i, a, b, x in ((1, 0, 2000000, "Y902 BBBBB-CCCCC CLSD"), (2, 0, 2000000, "FL390 NOT AVBL AT EEEEE"), (3, 0, 900000, "Y901 CLSD"), (4, 0, 2000000, "Y555 CLSD"))]
+LOAD = G.load; G.load = lambda *a: None  # 좌표 파일이 있는 PC에서도 같은 결과가 나오게
 SENT = []; ask0 = C.ask
 C.ask = lambda w, p, t, e=None: (SENT.append(p), ({"route": [{"flt": ["1", "99"], "apt": "RKRR", "no": "Z0001/26", "quote": "BBBBB-CCCCC CLSD", "level": "stop", "text": "구간 폐쇄"}, {"flt": ["3"], "apt": "RKRR", "no": "Z0002/26", "quote": "FL390 NOT AVBL", "level": "check", "text": "고도 제한"}]}, 0.1))[1]
 a, b, m, c = C.route_check("", FR, RT, (FN, ["RCAA"])); ok([(x["flt"], x["no"], bool(x["raw"])) for x in a + b] == [(["1"], "Z0001/26", True), (["3"], "Z0002/26", True)] and len(a) == 1 and c == 0.1, "항로 대조 이상 %s %s" % (a, b))
@@ -142,6 +143,25 @@ ok("조회 실패" in " ".join(C.route_check("", FR, RT, None)[2]) and "기본 �
 FC = [{"loc": "RKRR", "no": "Z0005/26", "from": iso(0), "to": iso(2000000), "full": "(Z0005/26 E)VORTAC EEEEE U/S\n1. USE 3500N12800E INSTEAD OF EEEEE)"}, {"loc": "RKRR", "no": "Z0006/26", "from": iso(0), "to": iso(2000000), "full": "(Z0006/26 E)VORTAC EEEEE 3500N12800E U/S)"}]
 C.ask = lambda w, p, t, e=None: ({"route": [{"flt": ["3"], "apt": "RKRR", "no": n, "quote": "VORTAC EEEEE", "level": "crew", "text": "EEEEE 중단"} for n in ("Z0005/26", "Z0006/26")]}, 0.1)
 a, b, m, c = C.route_check("", FR, RT, (FC, [])); ok(not a and [x["text"] for x in b] == ["승무원 좌표 입력: EEEEE 중단", "항로: EEEEE 중단"], "대체 좌표 항행시설 표시 이상 %s" % b)
+# 좌표로 적힌 구역 NOTAM(이름과 좌표는 모두 지어낸 것)
+os.makedirs(T + "/nav"); put = lambda n, s: open(T + "/nav/" + n, "w", encoding="utf-8").write(s)
+put("fixes_a.csv", "name,lat,lon,src,date\nRKPK,35,129,t,2026-12-24\nRJBB,35,139,t,2026-12-24\nAAAAA,35,131,t,2026-12-24\nCCCCC,35,137,t,2013-10-17\nAAAAA,35.1,131,t,2013-10-17\nXXXXX,bad,1,t,2026-01-01\n")
+put("fixes_b.csv", "name,lat,lon,src,date\nBBBBB,36,134,t,2026-12-24\nMMMMM,37,132.5,t,2026-12-24\nAAAAA,-30,20,t,2026-12-24\n"); put("airways_a.csv", "awy,a,b,date\nY901,AAAAA,MMMMM,2026\nY901,MMMMM,BBBBB,2026\n")
+NAV = LOAD(T + "/nav"); tr, lack = G.track("AAAAA Y901 BBBBB Y902 CCCCC DCT QQQQQ", "RKPK", "RJBB", NAV)
+ok([x[0] for x in tr] == ["RKPK", "AAAAA", "MMMMM", "BBBBB", "CCCCC", "RJBB"] and lack == ["QQQQQ"] and tr[1][1] == (35, 131) and LOAD(T + "/none") is None, "항로 좌표 잇기 이상 %s %s" % (tr, lack))
+put("fixes_company.csv", "name,lat,lon,src,date\nCCCCC,35.5,137,c,2020-01-01\n"); ok(LOAD(T + "/nav")[0]["CCCCC"][0][0] == (35.5, 137), "회사 좌표를 먼저 쓰지 않음"); os.remove(T + "/nav/fixes_company.csv")
+def AN(no, e, q="QRDCA", lv="000/999", a=0, b=2000000, tail=""): return {"loc": "RJJJ", "no": no, "from": iso(a), "to": iso(b), "full": "(%s NOTAMN\nQ)RJJJ/%s/IV/BO/W/%s/3500N13500E010\nA)RJJJ B)1 C)2\nE)%s%s)" % (no, q, lv, e, tail)}
+BOX = "TEMPO DANGER AREA BOUNDED BY: N352000E1351000-N362000E1351000-N362000E1354\n000-N352000E1354000-N352000E1351000."
+ok([s[0] for s in G.shapes(AN("A", BOX)["full"])] == ["면"] and len(G.shapes(AN("A", BOX)["full"])[0][1]) == 5, "면 읽기 이상")
+s = G.shapes(AN("A", "AREA 1: A CIRCLE RADIUS 10KM CENTERED ON 353000N1360000E AREA 2: 5NM EITHER SIDE OF LINE 340000N1300000E-340000N1310000E")["full"]); ok([x[0] for x in s] == ["원", "띠"] and abs(s[0][2] - 5.4) < 0.01 and s[1][2] == 5 and G.inside((34.05, 130.5), s[1]) and not G.inside((34.2, 130.5), s[1]), "원·띠 읽기 이상 %s" % s)
+ok(abs(G.deg("1828.5", 2) - 18.475) < 1e-9 and abs(G.deg("1420102.10", 3) - 142.017250) < 1e-6 and G.levels("Q)A/B/C/D/E/000/999/X F)SFC G)4922FT AMSL)") == (0, 50) and G.levels("Q)A/B/C/D/E/050/260/X") == (50, 260), "좌표·고도 읽기 이상")
+AP = [(RF("1", "J01RKPK"), {"rt": "AAAAA Y901 BBBBB Y902 CCCCC"})]; AC = lambda *L, P=AP: G.area_check(P, L, NAV, C.active, C.z)
+o, m = AC(AN("A0001/26", BOX), AN("A0002/26", BOX, a=0, b=1000000 + 1200), AN("A0003/26", BOX, lv="000/150"), AN("A0004/26", BOX, "QWULW"), AN("A0005/26", BOX.replace("DANGER ", ""), "QWULW"), AN("A0006/26", BOX, "QWLLW"), AN("A0007/26", BOX.replace("N35", "N45").replace("N36", "N46")), AN("A0008/26", "DANGER AREA NEAR 350000N1350000E"))
+ok([(x["no"], x["level"]) for x in o] == [("A0001/26", "stop"), ("A0004/26", "stop"), ("A0005/26", "check")] and "BBBBB~CCCCC" in o[0]["text"] and "2013년" in o[0]["text"] and "지상~무제한" in o[0]["text"] and m == ["구역 모양을 읽지 못한 공역 NOTAM RJJJ A0008/26"], "좌표 구역 대조 이상 %s %s" % (o, m))
+o, m = AC(AN("A0001/26", BOX), P=[(AP[0][0], {"rt": "AAAAA Y901 BBBBB QQQQQ CCCCC"})]); ok([x["level"] for x in o] == ["check"] and "QQQQQ 좌표가 없어" in o[0]["text"] and "QQQQQ" in m[0], "좌표 없는 지점 처리 이상 %s %s" % (o, m))
+ask1 = C.ask; G.load = lambda *a: NAV; C.ask = lambda w, p, t, e=None: ({"route": []}, 0.1)
+a, b, m, c = C.route_check("", FR[:1], RT, ([AN("A0001/26", BOX), AN("A0005/26", BOX.replace("DANGER ", ""), "QWULW")], [])); ok([(x["no"], x["src"], bool(x["raw"])) for x in a] == [("A0001/26", "자동 수집", True)] and [x["no"] for x in b] == ["A0005/26"] and a[0]["text"].startswith("항로가 위험") and "좌표로만" not in " ".join(m), "위험구역이 주의에 없음 %s %s %s" % (a, b, m))
+G.load = lambda *a: 1 / 0; ok("대조 못 함(ZeroDivisionError)" in " ".join(C.route_check("", FR[:1], RT, (FC, []))[2]), "좌표 대조 오류가 검수를 멈춤"); G.load = lambda *a: None; C.ask = ask1
 YR = {("RKPK", "ZYYJ"): C.fpl_parse("J01 AAAAA")}; YF = [RF("9", "J01RKPK", b="YNJ")]
 ok(["ZYSH" in " ".join(C.route_check("", YF, YR, (L, []))[2]) for L in (FN, FN + [{"loc": "ZYSH", "no": "A1/26", "full": ""}])] == [True, False], "수집하지 않는 공역 안내 이상")
 # 누락 점검
@@ -159,6 +179,8 @@ ok(ms(ML) == [("B0001/26", ["1", "2"]), ("B0006/26", ["1"]), ("B0003/26", ["1"])
 ok(ms(ML, [{"apt": "RJBB", "no": "B0001/26", "flt": ["1"], "text": "RWY 06L 폐쇄"}, {"apt": "RJBB", "no": "A9999/26", "flt": ["1"], "text": "RWY 24L ILS 사용 불가"}], ["RJBB B0007/26"]) == [("B0006/26", ["1"])], "결과에 있거나 일부러 뺀 것을 누락으로 봄")
 ok(ms(ML[2:3] + [NT("C1/26", "ILS-GP RWY 06L U/S"), ML[0], dict(ML[0], no="0123/26")]) == [("B0001/26", ["1", "2"]), ("B0003/26", ["1"])], "같은 활주로를 여러 번 적음")
 ok(ms(ML, good={("1", "RJBB"): "낮"}) == [("B0001/26", ["1", "2"]), ("B0006/26", ["1"])], "기상 좋은 공항의 접근 중단을 누락으로 봄")
+HF = {"flt": "7", "dep": "PUS", "arr": "KIX", "rte": None, "altn": None}
+ok([len(C.norm({"flights": [f], "unsure": u}, dt.datetime.now(dt.timezone.utc))[0]) for f, u in ((HF, []), (HF, ["7 RTE"]), (dict(HF, dep=None), ["7 RTE"]), (dict(HF, rte="", altn=""), ["7 EXTRA"]))] == [0, 1, 0, 0], "못 읽은 편과 미계획 편 구분 이상")
 def ep(pax, epld, chd=None): return " ".join(x["text"] for x in C.rules([{"flt": "1", "dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB", "altn": ["RJGG"], "altn_null": False, "rte": None, "extra": 5000, "cd": "", "pax": pax, "chd": chd, "epld": epld, "t0": None, "t1": None}])[1])
 ok("EPLD 35000이 승객 무게 38200(PAX 200×191, 모두 성인으로 계산)보다 3200 작습니다. 아이" in ep(200, 35000) and "큽니다" in ep(200, 41000) and not ep(200, 36500), "EPLD 계산 이상 " + ep(200, 35000))
 ok(not ep(200, 35000, 30) and "성인 170×191 + 아이 30×112)보다" in ep(200, 33000, 30) and "아이 승객" not in ep(200, 33000, 30), "아이 수를 나눈 EPLD 계산 이상 " + ep(200, 33000, 30))

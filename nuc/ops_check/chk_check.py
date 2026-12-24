@@ -3,6 +3,7 @@
 run(work, images, notams, mails, now) → MOD Check 탭 결과(res): first 주의, wx 기상, notam NOTAM, check 확인
 """
 import datetime as dt, glob, json, math, os, re, subprocess, urllib.request
+import chk_area
 
 MI = 1609.344
 # 특이기상 기준(출발·목적·교체공항). 여기 숫자만 바꾸면 됨
@@ -114,7 +115,8 @@ def norm(a, now):
     """판독값 정리. t0 출발, t1 도착(ETD·ETA 우선). 못 읽은 칸은 lack에 모음"""
     F, lack = [], []
     for f in a.get("flights") or []:
-        if not str(f.get("rte") or "").strip() and not str(f.get("altn") or "").strip(): continue  # RTE와 교체공항이 다 비면 아직 계획을 만들지 않은 편
+        hid = f.get("rte") is None and f.get("dep") and any(str(u).startswith("%s RTE" % f.get("flt")) for u in a.get("unsure") or [])  # 빈칸이 아니라 못 읽은 것
+        if not str(f.get("rte") or "").strip() and not str(f.get("altn") or "").strip() and not hid: continue  # RTE와 교체공항이 다 비면 아직 계획을 만들지 않은 편
         g = {"flt": str(f.get("flt") or "?"), "dep": icao(f.get("dep")), "arr": icao(f.get("arr")), "rte": f.get("rte"), "cd": str(f.get("cd") or "")}
         g["dn"], g["an"] = str(f.get("dep") or "?"), str(f.get("arr") or "?")
         g["t0"], g["t1"] = flight_time(f.get("etd") or f.get("std"), now), flight_time(f.get("eta") or f.get("sta"), now)
@@ -496,24 +498,33 @@ def route_check(work, F, routes, firs, exe=None):
     if firs[1]: miss.append("수집이 늦은 공역 " + ", ".join(sorted(firs[1])))
     gap = sorted({"ZYSH" for f, _ in P if "ZY" in (f["dep"][:2], f["arr"][:2])} - {e["loc"] for e in firs[0]})  # 수집 목록에 들어가면 저절로 사라짐
     if gap: miss.append("NOTAM 자료 없는 공역 " + ", ".join(gap))
-    miss.append("좌표로만 적힌 공역 NOTAM은 항로와 대조하지 못함")
+    area = []
+    try:
+        nav = chk_area.load()
+        if nav: area, m = chk_area.area_check(P, firs[0], nav, active, z); miss += m
+        else: miss.append("좌표로만 적힌 공역 NOTAM은 항로와 대조하지 못함(지점 좌표 파일 없음)")
+    except Exception as x: miss.append("좌표로 적힌 공역 NOTAM 대조 못 함(%s)" % type(x).__name__)
+    A = {(e["loc"], e["no"]): e.get("full") for e in firs[0]}; sides = lambda L, N: [tidy([x for x in L if (x.get("level") == "stop") == v], [f for f, _ in P], N, {}, False) for v in (True, False)]
+    a1, a2 = sides(area, A)
     N, G = {}, {}
     for f, r in P: G.setdefault((f["dep"], f["arr"], r["name"], r["rt"]), []).append(f)
     for e in firs[0]:
         s, t = ts(e.get("from")), ts(e.get("to"))
         if any(on_route(k[3], e.get("full")) and any(not (s and s > f["t1"]) and not (t and t < f["t0"] and not e.get("est")) for f in L) for k, L in G.items()): N[(e["loc"], e["no"])] = e["full"]
-    if not N: return [], [], miss, 0
+    if not N: return a1, a2, miss, 0
     text = "\n".join(["## 편과 항로"] + ["%s→%s %s: %s\n  편: %s" % (*k, ", ".join("%s %s~%s" % (f["flt"], z(f["t0"]), z(f["t1"])) for f in L)) for k, L in G.items()] + ["\n## 공역 NOTAM"] + ["[%s %s] %s" % (*k, re.sub(r"\s+", " ", v)[:4000]) for k, v in N.items()])
     try: b, cost = ask(work, ROUTE_PROMPT + "\n" + text, "", exe)
-    except Fail as x: return [], [], miss + ["항로 확인 못 함(%s)" % x], 0
+    except Fail as x: return a1, a2, miss + ["항로 확인 못 함(%s)" % x], 0
     L = [dict(x, apt=str(x.get("apt") or "").upper()) for x in b.get("route") or [] if x.get("text")]
     for x in L:  # 대체 좌표가 원문에 정말 있을 때만 승무원 좌표 입력으로 봄
         k = (x["apt"], str(x.get("no") or "").strip()); crew = x.get("level") == "crew" and CREW_XY.search(N.get(k, ""))
         x["text"] = ("승무원 좌표 입력: " if crew else "항로: ") + str(x["text"])
         x["flt"] = [v for v in x.get("flt") or [] if (str(v), *k) not in KNOWN]
+    hit = {(x["apt"], x["no"]): x["level"] for x in area}  # 좌표로 이미 걸린 번호는 한 번만. Claude가 더 무겁게 본 것은 남김
+    L = [x for x in L if hit.get((x["apt"], str(x.get("no") or "").strip())) not in ("stop", x.get("level"))]
     F2 = [f for f, _ in P]
     first, check = (tidy([x for x in L if (x.get("level") == "stop") == v], F2, N, {}, True) for v in (True, False))
-    return first, check, miss, cost
+    return a1 + first, a2 + check, miss, cost
 
 
 # ---------- 누락 점검 ----------
