@@ -78,6 +78,10 @@ def track(rt, dep, arr, nav):
     if total > dist(*ends) * 1.6 + 200:  # 이름만 같은 먼 지점이 섞임. 크게 벗어난 지점은 좌표가 없는 것으로 봄
         far = {n for n, xy, _ in out[1:-1] if dist(ends[0], xy) + dist(xy, ends[1]) > dist(*ends) * 1.6 + 200}
         out = [x for x in out if x[0] not in far]; lack += sorted(far)
+    while len(out) > 2:  # 그 지점에 들르느라 500NM 넘게 돌아가면 이름만 같은 다른 지점(예: 중국의 PK와 옛 플레이쿠 PK)
+        s, i = max((dist(a[1], b[1]) + dist(b[1], c[1]) - dist(a[1], c[1]), i) for i, (a, b, c) in enumerate(zip(out, out[1:], out[2:]), 1))
+        if s <= 500: break
+        lack.append(out.pop(i)[0])
     return out, lack
 
 
