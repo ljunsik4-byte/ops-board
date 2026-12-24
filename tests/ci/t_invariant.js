@@ -17,7 +17,7 @@ const D=d=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);
 const seed={entries:rows,comments:[],settings:[{owner:"u-test",routes:[]}]};
 /* 세 버전(웹사이트·회사 파일·아티팩트)의 대시보드 계산 코드가 같은지 */
 const FP=process.env.FP||"";/* 회사 파일·아티팩트 사본 폴더(Claude 작업 환경에서만). 없으면 동기화 검사는 건너뜀 */
-const FNS=["watchGroups","watchItems","watchKey","selfCheck","nightAirports","nightItems","collectMiss","activeItems","aipItems","aipWatch","statusOf","normRoute","isFir","validStatus","noticeEnded"];
+const FNS=["watchGroups","watchItems","watchKey","selfCheck","specialCat","autoAirports","autoItems","regionOf","collectMiss","activeItems","aipItems","aipWatch","statusOf","normRoute","isFir","validStatus","noticeEnded"];
 const grab=(src,f)=>{const i=src.indexOf("function "+f+"(");if(i<0)return null;const ends=["\nfunction ","\nasync function ","\nlet ","\nconst ","\nvar ","\n/*"].map(x=>src.indexOf(x,i+10)).filter(x=>x>0);return src.slice(i,Math.min(...ends))};
 const srcs={site:fs.readFileSync(ROOT+'/index.html','utf8')};if(FP)try{srcs.co=fs.readFileSync(FP+'/co.html','utf8');srcs.art=fs.readFileSync(FP+'/art.html','utf8')}catch(e){console.log("회사 파일·아티팩트 사본 없음: 동기화 검사 건너뜀")}
 const syncBad=[];FNS.forEach(f=>{const a=grab(srcs.site,f);Object.keys(srcs).forEach(k=>{if(k!=="site"&&grab(srcs[k],f)!==a)syncBad.push(f+" ("+k+")")})});
@@ -44,7 +44,7 @@ const res=await p.evaluate((N)=>{
     ROUTES=normRoutes(cfg);
     /* 숙지 무작위 */
     ENTRIES.forEach(e=>{e.ack=rnd()<0.15});const C=Object.assign({},saveC);RECORDS.forEach(r=>{if(rnd()<0.15)C["ack:"+r.id]=[{text:"숙지함"}]});
-    (NIGHT.entries||[]).forEach(x=>{if(rnd()<0.15)C["ack:auto:"+x.loc+":"+x.no]=[{text:"숙지함"}]});COMMENTS=C;
+    NIGHT.entries.concat(DAY.entries).forEach(x=>{if(rnd()<0.15)C["ack:auto:"+x.loc+":"+x.no]=[{text:"숙지함"}]});COMMENTS=C;
     const on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
     const onA=new Set(on.flatMap(r=>[r.dep,r.arr])),offA=new Set(off.flatMap(r=>[r.dep,r.arr]));
     const ALT={};on.forEach(r=>r.altns.forEach(x=>{if(!onA.has(x))(ALT[x]=ALT[x]||new Set()).add(r.arr)}));
@@ -73,12 +73,24 @@ const res=await p.evaluate((N)=>{
       if(hidden&&got.length)V(e.id+"h","잘못 표시: "+tag(e)+" → 꺼진 노선 공항인데 "+got.join(" ")+"에 나옴 · "+rs());
       got.forEach(bx=>{if(!bx.startsWith("FIR:")&&offOnly(bx))V(e.id+bx+"o","잘못 표시: "+tag(e)+" → 꺼진 노선 공항 칸 "+bx+" · "+rs())})});
     Object.keys(where).forEach(id=>{if(id.startsWith("auto:"))return;if(!candIds.has(id)){const e=ENTRIES.find(x=>x.id===id)||{id};V(id+"x","잘못 표시: 숙지했거나 기간이 지난 항목이 나옴 "+tag(e))}});
-    /* 2026-12-21: 자동 수집 NOTAM은 대시보드에 절대 나오지 않음 */
-    Object.keys(where).forEach(id=>{checks++;if(id.startsWith("auto:"))V(id+"a","잘못 표시: 자동 NOTAM이 대시보드에 나옴 "+id+" → "+where[id].join(" "))});
+    /* 2026-12-25: 자동 수집 NOTAM은 특이 5종만, 사용 중 노선의 출발·도착 칸(교체공항이면 그 노선 도착 칸마다)에. 같은 내용은 하나로, 숙지·종료·4일 뒤 발효는 안 나옴 */
+    const autoAt={};W.apts.forEach(g=>g.items.filter(e=>e.auto).forEach(e=>{(autoAt[e.id]=autoAt[e.id]||[]).push(g.code);
+      if(!e.cat)V(e.id+"c","잘못 표시: 특이 NOTAM이 아닌데 나옴 "+e.id);if(g.region!==regionOf(g.code))V(g.code+"r","지역 다름 "+g.code)}));
+    W.firs.forEach(g=>g.items.forEach(e=>{if(e.auto)V(e.id+"f","잘못 표시: 특이 NOTAM이 항로·FIR 칸에 나옴 "+e.id)}));
+    const raw=NIGHT.entries.concat(DAY.entries),okId=new Set(),norm=x=>x.loc+"|"+x.e.replace(/\s+/g," ").trim()+"|"+x.from+"|"+x.to+"|"+autoSched(x),byKey={};raw.forEach(x=>{(byKey[norm(x)]=byKey[norm(x)]||[]).push(x)});
+    const mailAt=new Set(entries("notam").flatMap(e=>(e.apts||[]).flatMap(a=>(String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]).map(n=>T(a)+"|"+n))));
+    Object.values(byKey).forEach(g=>{const x=g[0];if(!specialCat(x))return;checks++;
+      const boxes=onA.has(x.loc)?[x.loc]:ALT[x.loc]?[...ALT[x.loc]]:[];
+      const live=(!x.to||Date.parse(x.to+":00Z")>t)&&(!x.from||Date.parse(x.from+":00Z")-t<=3*864e5),acked=g.some(y=>C["ack:auto:"+y.loc+":"+y.no]);
+      const ids=g.map(y=>"auto:"+y.loc+":"+y.no),shown=ids.filter(id=>autoAt[id]);
+      if(!live||acked||!boxes.length){if(shown.length)V(ids[0]+"y","잘못 표시: "+(acked?"숙지한":!live?"기간 밖":"노선에 없는 공항의")+" 특이 NOTAM "+shown.join(" "));return}
+      if(g.some(y=>mailAt.has(y.loc+"|"+y.no)))return;
+      if(shown.length!==1){V(ids[0]+"n",(shown.length?"중복: ":"누락: ")+"특이 NOTAM "+ids.join(" ")+" · "+rs());return}
+      const got=autoAt[shown[0]].slice().sort().join(" ");if(got!==boxes.slice().sort().join(" "))V(ids[0]+"b","칸 다름: 특이 NOTAM "+shown[0]+" → "+got+" (정답 "+boxes.join(" ")+") · "+rs())});
     /* 화면: 계산된 항목 수 = 그려진 항목 수 */
     if(n%40===0){state.menu="home";state.q.home="";render();const dom=document.querySelectorAll(".watch .witem").length,calc=W.apts.concat(W.firs).reduce((k,g)=>k+g.items.length,0);if(dom!==calc)V("dom"+n,"화면 불일치: 계산 "+calc+"건, 화면 "+dom+"건 · "+rs())}
   }
   ENTRIES.forEach((e,i)=>e.ack=saveE[i]);COMMENTS=saveC;ROUTES=saveR;
-  return {checks,viol:viol.slice(0,60),nv:viol.length,data:{entries:ENTRIES.length,aip:RECORDS.length,auto:(NIGHT.entries||[]).length}};
+  return {checks,viol:viol.slice(0,60),nv:viol.length,data:{entries:ENTRIES.length,aip:RECORDS.length,auto:NIGHT.entries.concat(DAY.entries).length,special:NIGHT.entries.concat(DAY.entries).filter(x=>specialCat(x)).length}};
 },N);
 console.log(JSON.stringify(res.data),"검사",res.checks,"위반",res.nv);res.viol.forEach(v=>console.log(" -",v));console.log("errs",errs);await b.close();process.exit(res.nv||errs.length||syncBad.length?1:0)})()

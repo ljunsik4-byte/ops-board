@@ -277,6 +277,14 @@ details.ended[open] summary{margin-bottom:10px}
 .nnote{font-size:12px;color:var(--muted);margin:2px 0 8px}
 .pill.cmt{background:var(--note);color:var(--note-ink)}
 .empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+details.region>summary{cursor:pointer;font-size:15px;font-weight:600;padding:8px 2px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;list-style:none}
+details.region>summary::-webkit-details-marker{display:none}
+details.region>summary::before{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg) translateY(-2px);margin:0 5px 0 3px;flex:none}
+details.region[open]>summary::before{transform:rotate(45deg) translateY(-2px)}
+details.region>summary small{font-weight:500;color:var(--faint);font-size:13px}
+details.region>summary .rcnt{font-size:13px;font-weight:500;color:var(--muted)}details.region>summary .rcnt b{font-weight:600;color:var(--fg)}details.region>summary .rcnt b.new{color:var(--red)}
+details.region[open]>summary .rcnt{display:none}
+.wrow span.rn{cursor:default}.wrow span.rn:hover{text-decoration:none}
 .sec-h{font-size:15px;font-weight:600;margin:6px 0 -6px;display:flex;gap:8px;align-items:baseline}
 .sec-h small{font-weight:500;color:var(--faint);font-size:13px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -1097,7 +1105,8 @@ function watchGroups(){const items=watchItems(),on=ROUTES.filter(r=>!r.off),off=
       if(!Object.keys(box).length||air.every(c=>BS.has(c)))air.forEach(c=>{box[c]=""});/* 2026-12-19 전수 검사로 발견: 국내 공항(GMP 등)만 적힌 항목은 그 공항이 어떤 노선의 교체공항이어도 국내 공항 칸에도 표시 */
       Object.keys(box).forEach(b=>{(A[b]=A[b]||[]).push(box[b]?Object.assign({},e,{_via:box[b]}):e)});return}
     if(fir.length){(F[fir[0]]=F[fir[0]]||[]).push(e)}});
-  /* 2026-12-21 사용자 요청: 자동 수집 NOTAM(data/night-notams.json)은 대시보드에 표시하지 않음. 데이터·수집은 유지(Claude 크로스체크용) */
+  /* 2026-12-25 사용자 요청: 자동 수집 NOTAM 중 특이 NOTAM 5종만 공항 칸에 표시 */
+  autoItems().forEach(x=>{(A[x.box]=A[x.box]||[]).push(x.e)});
   /* 2026-12-18 사용자 요청: 공항 칸 순서 = 공지 → AIP → NOTAM → 자동 NOTAM, 그다음 교체공항 관련(교체공항 칸에서 온 항목, 교체공항 탭 항목)을 같은 순서로(교체공항 탭 항목은 그 맨 뒤). 같은 종류 안에서는 기존 순서 */
   const isAlt=e=>!!e._via||e.type==="altn",rk=e=>e.type==="notice"?0:e.type==="aip"?1:e.auto?3:e.type==="notam"?2:4;
   Object.keys(A).forEach(b=>{A[b]=A[b].map((e,i)=>[e,i]).sort((p,q)=>isAlt(p[0])-isAlt(q[0])||rk(p[0])-rk(q[0])||p[1]-q[1]).map(p=>p[0])});
@@ -1105,36 +1114,83 @@ function watchGroups(){const items=watchItems(),on=ROUTES.filter(r=>!r.off),off=
   const apts=Object.keys(A).sort((a,b)=>order(a)-order(b)||(ICAO2IATA[a]||a).localeCompare(ICAO2IATA[b]||b)).map(c=>{const a=(typeof APT!=="undefined"&&APT[c])||{};
     const rs=on.filter(r=>r.dep===c||r.arr===c).map(r=>r.name);
     const alts=[...new Set(on.filter(r=>r.arr===c).flatMap(r=>r.altns||[]))].map(x=>ICAO2IATA[x]||x);
-    return {code:c,label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(alts.length?" · 교체 "+alts.join(" "):"")+(BS.has(c)?" · 국제선 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&!BS.has(c),items:A[c]}});
+    return {code:c,region:regionOf(c),label:aptLabel(c),sub:(aptName(c)?aptName(c)+" · ":"")+A[c].length+"건"+(alts.length?" · 교체 "+alts.join(" "):"")+(BS.has(c)?" · 국제선 기점":rs.length?"":" · 노선 외"),outside:!rs.length&&!BS.has(c),items:A[c]}});
   const firs=Object.keys(F).sort((a,b)=>(a==="ALL")-(b==="ALL")||a.localeCompare(b)).map(c=>{const rs=c==="ALL"||c==="RKRR"||c==="항로"?[]:on.filter(r=>r.codes.includes(c)).map(r=>r.name);
     const nm={ALL:"전 공항 공통",RKRR:"인천 FIR","ENR-CN":"중국 항로","항로":"항로 변경"}[c]||(c+" FIR");
     return {code:c,label:nm,sub:F[c].length+"건",items:F[c]}});
   return {apts,firs}}
-/* 자동 수집 NOTAM (2026-12-15 야간 노선으로 시작, 2026-12-21부터 대시보드 표시 안 함): 저장소 data/night-notams.json(국토부 AIM, 6시간마다)을 직접 읽음. 메일 NOTAM 저장소에는 넣지 않음.
-   Settings에서 "야간"을 켠 노선(사용 중)의 출발·도착·교체공항만, 해당 공항 칸 맨 아래 보라색 "자동"으로. 숙지함은 comments rec "ack:auto:<공항>:<번호>" */
-let NIGHT={updated:"",locations:[],entries:[]};
-/* 2026-12-21: 주간 노선 공항도 수집(data/day-notams.json, 크로스체크용). 화면엔 수집 대상 목록만 씀 */
+/* 자동 수집 NOTAM: 저장소 data/night-notams.json + data/day-notams.json(국토부 AIM, 하루 4번)을 직접 읽음. 파일 이름은 예전 야간/주간 구분에서 온 것이고 둘 다 같은 용도. 메일 NOTAM 저장소에는 넣지 않음.
+   2026-12-25: 사용 중인 노선의 출발·도착·교체공항 중 특이 NOTAM 5종(specialCat)만 대시보드에 표시. 숙지는 comments rec "ack:auto:<공항>:<번호>" */
+let NIGHT={updated:"",locations:[],entries:[]},DAY={updated:"",locations:[],entries:[]},AUTO_FAIL=new Set();
 let DAYLOC=null;
-async function loadDay(){try{const r=await fetch("data/day-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.locations)){DAYLOC=j.locations;keep(render)}}catch(e){}}
+async function loadAuto(f,set){try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j||!Array.isArray(j.entries))throw new Error("형식");set(j);AUTO_FAIL.delete(f)}catch(e){AUTO_FAIL.add(f)}keep(render)}
+async function loadDay(){return loadAuto("day-notams.json",j=>{DAY=j;if(Array.isArray(j.locations))DAYLOC=j.locations})}
 /* 수집 대상이어야 할 공항 = Settings 모든 노선(꺼진 노선 포함)의 출발·도착 + 야간 노선 교체공항. FIR 제외 */
 function collectMiss(){if(DAYLOC===null||!NIGHT.updated)return [];const have=new Set((NIGHT.locations||[]).concat(DAYLOC)),want=new Set();/* 2026-12-21: 야간 칸 삭제, 모든 노선의 교체공항까지 */ROUTES.forEach(r=>[r.dep,r.arr].concat(r.altns||[]).forEach(c=>{if(c&&!isFir(c))want.add(c)}));return [...want].filter(c=>!have.has(c)).sort()}
-async function loadNight(){try{const r=await fetch("data/night-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){NIGHT=j;keep(render)}}catch(e){}}
-function nightAirports(){const m={},rs=ROUTES.filter(r=>!r.off&&r.night);rs.forEach(r=>[r.dep,r.arr].forEach(c=>{if(c)m[c]=[{box:c,via:""}]}));/* 2026-12-19: 교체공항은 그 공항을 교체공항으로 둔 모든 야간 노선의 도착 칸에 */rs.forEach(r=>(r.altns||[]).forEach(c=>{if(!c||(m[c]&&m[c].some(x=>!x.via)))return;m[c]=m[c]||[];if(!m[c].some(x=>x.box===r.arr))m[c].push({box:r.arr,via:c})}));return m}
-function nightItems(){const m=nightAirports(),now=nowMs(),out=[],dup=new Set(),mailNos=new Set(entries("notam").flatMap(e=>String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]));
-  (NIGHT.entries||[]).forEach(x=>{const a=m[x.loc];if(!a||!x.no)return;const dk=x.loc+"|"+(x.e||"")+"|"+(x.from||"")+"|"+(x.to||"");if(dup.has(dk))return;dup.add(dk);if(mailNos.has(x.no))return;/* 메일 NOTAM에 같은 번호가 있으면 메일 쪽만 *//* A·C 시리즈 같은 내용 중복은 하나만 */if((COMMENTS["ack:auto:"+x.loc+":"+x.no]||[]).length)return;
-    if(x.to&&tMs(x.to)<=now)return;if(x.from&&tMs(x.from)-now>3*864e5)return;
-    a.forEach(bx=>out.push({box:bx.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:((ICAO2IATA[x.loc]||x.loc)+" "+(x.e||"")).slice(0,120),no:x.no,apts:[x.loc],from:x.from||"",to:x.to||"",cat:x.cat||"",d:x.d||"",body:x.full||x.e||"",seen:x.seen||"",isNew:!!x.seen&&Date.now()-Date.parse(x.seen)<864e5&&!(COMMENTS["new:auto:"+x.loc+":"+x.no]||[]).length},bx.via?{_via:bx.via}:{})}))});
-  /* 2026-12-15: 나중에 처음 수집된 NOTAM(seen)이 위로. 숙지함은 공항+번호 기준이라 다시 수집돼도 유지 */
-  return out.map((x,i)=>[x,i]).sort((p,q)=>(q[0].e.seen||"").localeCompare(p[0].e.seen||"")||p[1]-q[1]).map(p=>p[0])}
+async function loadNight(){return loadAuto("night-notams.json",j=>{NIGHT=j})}
+/* 특이 NOTAM 5종 분류(2026-12-25 사용자 결정). 해당 없으면 "". 수집기의 cat과 별개로 여기서 Q코드와 E) 본문으로 판단. 기준은 LOGIC_RULES "특이 NOTAM" */
+const SPECIAL=["공항 폐쇄·운영시간","활주로 폐쇄","활주로 거리 단축","정밀접근","소방·급유"];
+function specialCat(x){const full=String(x.full||""),q=(/Q\)\s*[A-Z]{4}\/Q([A-Z]{4})/.exec(full)||[])[1]||"",sj=q.slice(0,2),cd=q.slice(2);
+  const t=String(x.e||"").toUpperCase().replace(/\s+/g," ").trim();
+  if(!t||/^CNL NOTAM/.test(t)||["AK","AO","CS","CN"].includes(cd))return "";
+  const trig=/^TRIGGER NOTAM/.test(t),BAD=/\b(U\/S|UNSERVICEABLE|OUT OF SERVICE|OTS|NOT (AVBL|AVAILABLE)|UNAVBL|UNAVAILABLE|SUSPENDED|WITHDRAWN|DOWNGRADED|DO NOT USE|CLSD|CLOSED)\b/;
+  /* 1. 공항 폐쇄·운영시간(커퓨 포함) */
+  if(/\b(AD|AP|ARPT|AIRPORT|AERODROME)( IS| WILL BE)? (CLSD|CLOSED)\b/.test(t)||/\bCURFEW\b/.test(t)||(sj==="FA"&&["LC","AH"].includes(cd))||
+    /\b(AD|AP|ARPT|AIRPORT|AERODROME) (OPR |OPS |OPERATING |OPERATIONAL )?(HR|HRS|HOURS)\b/.test(t)||(sj==="FA"&&!trig&&/\b(HR|HRS|HOURS) OF (OPS|OPR|OPERATIONS?|SER|SERVICE)\b|\b(OPR|OPS|OPERATING|OPERATIONAL) (HR|HRS|HOURS)\b/.test(t)))return SPECIAL[0];
+  /* 2. 활주로 폐쇄: 한쪽 방향(이륙·착륙) 사용 불가 포함. A321보다 큰 기종만 막는 제한은 제외 */
+  const big=/\bCODE (LETTER )?[D-F]\b/.test(t)&&!/\b(CLSD|CLOSED)\b/.test(t),seg="(?:(?!\\bTWY|\\bTXL|\\bTAXIWAY)[^.;])";
+  if(!big&&((sj==="MR"&&(cd==="LC"||BAD.test(t)))||
+    new RegExp("^(?:FLW )?(?:RWY|RUNWAY)S?\\b"+seg+"{0,60}\\b(CLSD|CLOSED|NOT AVBL FOR (LDG|LANDING|TKOF|TAKE-?OFF|DEP|ARR))\\b").test(t)))return SPECIAL[1];
+  /* 3. 활주로 거리 단축: 시단 이설, 공시거리 변경. LDA는 접근절차 이름(LDA RWY 22 등)으로도 쓰여 단독으로는 보지 않음 */
+  if(["MD","MT"].includes(sj)||/\b(THR|THRESHOLD)\b[^.;]{0,40}\b(DISPLACED|DSPLCD|MOVED|RELOCATED|SHIFTED)\b|\b(DISPLACED|DSPLCD|RELOCATED|TEMPO?(RARY)?) (THR|THRESHOLD)\b|\b(TORA|TODA|ASDA)\b|\bDECLARED DIST|\bLDA\b[^.;]{0,20}(\d{3,4} ?(M|FT)\b|REDUCED|CHANGED TO|DECREASED)|\b(RWY|RUNWAY)\b[^.;]{0,30}\b(LENGTH|LEN)\b[^.;]{0,30}\b(REDUCED|SHORTENED|CHANGED)/.test(t))return SPECIAL[2];
+  /* 4. 정밀접근: ILS·GLS와 그 구성품(LOC·GP·DME 등), ILS 접근절차, CAT 등급 하향. PAR 단독과 HUD 특별 CAT은 제외 */
+  const ils=/\b(ILS|GLS|GBAS|LOC|LLZ|LOCALIZER|GP|GLIDE ?(PATH|SLOPE)|CAT[ -]?(I{1,3}|[123])[ABC]?)\b/.test(t);
+  if(/\bCAT[ -]?(II|III|2|3)[ABC]?\b[^.;]{0,30}\b(DOWNGRADED|CHG|CHANGED|REDUCED)( TO)?\b/.test(t))return SPECIAL[3];
+  if(ils&&!/\bHUD\b/.test(t)&&(/^I[A-Z]$/.test(sj)&&(BAD.test(t)||["AS","AU","CG","CT","LC","AH","LT","AW"].includes(cd))||["PI","PU","PM","XX","GA"].includes(sj)&&BAD.test(t)&&!/^[^.]{0,200}\b(MDA|DA|OCA|DH)\b/.test(t)||!q&&BAD.test(t)))return SPECIAL[3];
+  if(["IC","IG","IL","IS","ID"].includes(sj)&&BAD.test(t))return SPECIAL[3];
+  /* 5. 소방등급 7 미만(A321 기준 7), 급유 불가. 등급을 못 읽는 하향·중단은 표시 */
+  if(sj==="FF"||/\b(RFFS?|FIRE ?FIGHTING|FIRE CAT)\b/.test(t)&&/\bCAT(EGORY)?\b/.test(t)&&["FA","XX",""].includes(sj)){
+    const m=/\b(?:DOWNGRADED|REDUCED|CHANGED|DECREASED|LOWERED)\b.*?\bTO:? (?:.{0,40}?\bCAT(?:EGORY)? ?:? ?)?(\d{1,2})\b/.exec(t)||/\bCAT(?:EGORY)? ?:? ?(\d{1,2})\b/.exec(t);
+    if(m)return +m[1]<7?SPECIAL[4]:"";return trig?"":BAD.test(t)||/REDUCED|DECREASED|LOWERED/.test(t)?SPECIAL[4]:""}
+  if((sj==="FU"||/\b(FUEL|REFUEL(L?ING)?|JET ?A-?1?)\b/.test(t)&&["FA","XX",""].includes(sj))&&BAD.test(t)&&!(/\bAVGAS\b/.test(t)&&!/\bJET\b/.test(t)))return SPECIAL[4];
+  return ""}
+/* D) 시간대: 수집기의 d 칸은 비어 있어 원문에서 읽음. 야간만 닫는 활주로를 종일 폐쇄로 오해하지 않게 한 줄에 같이 표시 */
+function autoSched(x){return String(x.d||(/\sD\)\s*([\s\S]*?)\s*\bE\)/.exec(String(x.full||""))||[])[1]||"").replace(/\s+/g," ").trim()}
+/* 한 줄 제목: 160자까지. 긴 등화 NOTAM 뒤쪽에 CAT 등급 하향이 있으면 그 부분부터 */
+function autoTitle(t){const i=t.search(/\b(ILS [^.;]{0,25}|LIGHTING SYSTEM )?CAT[ -]?(II|III|2|3)[^.;]{0,40}\b(DOWNGRADED|CHG|CHANGED|REDUCED)\b/);const a=i>110?"… "+t.slice(i):t;return a.length>160?a.slice(0,160)+"…":a}
+/* 사용 중 노선의 공항 → 표시할 칸. 교체공항은 그 공항을 교체공항으로 둔 노선의 도착 칸마다 */
+function autoAirports(){const m={},rs=ROUTES.filter(r=>!r.off);rs.forEach(r=>[r.dep,r.arr].forEach(c=>{if(c)m[c]=[{box:c,via:""}]}));
+  rs.forEach(r=>(r.altns||[]).forEach(c=>{if(!c||!r.arr||(m[c]&&m[c].some(x=>!x.via)))return;m[c]=m[c]||[];if(!m[c].some(x=>x.box===r.arr))m[c].push({box:r.arr,via:c})}));return m}
+function autoItems(){const m=autoAirports(),now=nowMs(),grp={},out=[];
+  /* 같은 번호의 메일 NOTAM이 같은 공항에 있으면(숙지했거나 유효한 것) 메일 쪽만 */
+  const mail=new Set();entries("notam").forEach(e=>{if(!e.ack&&e.to&&tMs(e.to,true)<now)return;const nos=String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[];(e.apts||[]).forEach(a=>nos.forEach(n=>mail.add(toICAO(a)+"|"+n)))});
+  /* 국내용·국제용처럼 번호만 다른 같은 내용은 하나로 */
+  (NIGHT.entries||[]).concat(DAY.entries||[]).forEach(x=>{if(!m[x.loc]||!x.no)return;if(x._sp===undefined)x._sp=specialCat(x);if(!x._sp)return;
+    if(x.to&&!x.est&&tMs(x.to)<=now)return;if(x.from&&tMs(x.from)-now>3*864e5)return;
+    const k=[x.loc,String(x.e||"").replace(/\s+/g," ").trim(),x.from||"",x.to||"",autoSched(x)].join("|"),g=grp[k]=grp[k]||[];if(!g.some(y=>y.no===x.no))g.push(x)});
+  Object.keys(grp).forEach(k=>{const g=grp[k].sort((a,b)=>/^\d/.test(a.no)-/^\d/.test(b.no)||a.no.localeCompare(b.no)),x=g[0],has=p=>g.some(y=>(COMMENTS[p+x.loc+":"+y.no]||[]).length);
+    if(has("ack:auto:")||g.some(y=>mail.has(x.loc+"|"+y.no)))return;
+    const txt=String(x.e||"").replace(/\s+/g," ").trim(),seen=g.map(y=>y.seen||"").sort()[0];
+    m[x.loc].forEach(bx=>out.push({box:bx.box,e:Object.assign({type:"notam",auto:true,id:"auto:"+x.loc+":"+x.no,title:autoTitle(txt),no:x.no,same:g.slice(1).map(y=>y.no),apts:[x.loc],from:x.from||"",to:x.to||"",est:!!x.est,cat:x._sp,d:autoSched(x),body:x.full||x.e||"",seen,isNew:!!seen&&Date.now()-Date.parse(seen)<864e5&&!has("new:auto:")},bx.via?{_via:bx.via}:{})}))});
+  /* 신규 먼저, 그다음 분류 순서, 시작 시각 순서 */
+  return out.map((x,i)=>[x,i]).sort((p,q)=>q[0].e.isNew-p[0].e.isNew||SPECIAL.indexOf(p[0].e.cat)-SPECIAL.indexOf(q[0].e.cat)||p[0].e.from.localeCompare(q[0].e.from)||p[1]-q[1]).map(p=>p[0])}
+/* 대시보드 지역 구분(2026-12-25 사용자 요청): 국내는 처음부터 펼침, 나머지는 접힘. 세 지역에 안 드는 공항(괌·사이판 등)은 기타 */
+const REGIONS=[["KR","국내"],["JP","일본"],["CN","중화권"],["SEA","동남아"],["ETC","기타"]];
+function regionOf(c){c=String(c||"");return /^RK/.test(c)?"KR":/^R[JO]/.test(c)?"JP":/^(Z[^KM]|VH|VM|RC)/.test(c)?"CN":/^(RP|V[VTDLY]|W)/.test(c)?"SEA":"ETC"}
 function nightNote(){if(!NIGHT.updated&&!ROUTES.length)return "";const miss=collectMiss();
-  return '<p class="nnote"><span class="pill auto">자동 수집</span> 국토부 AIM · '+nightTimes()+' · 전체 NOTAM 수집 · 크로스체크용(대시보드에 표시하지 않음)'+
+  return '<p class="nnote"><span class="pill auto">자동 수집</span> 국토부 AIM · '+nightTimes()+' · 특이 NOTAM만 아래에 표시'+autoWarn()+
     (miss.length?' · <b style="color:var(--warn)">수집 대상에 없는 공항: '+esc(miss.map(c=>ICAO2IATA[c]||c).join(" "))+' (Claude에게 알려 주세요)</b>':'')+'</p>'}
+/* 특이 NOTAM이 빠져 보일 수 있는 상태면 알림: 파일을 못 읽음, 9시간 넘게 수집 안 됨, 공항별로 오래된 자료 */
+function autoWarn(){const w=[];if(AUTO_FAIL.size)w.push("수집 자료 "+AUTO_FAIL.size+"개를 읽지 못해 일부 공항이 빠져 있을 수 있습니다");
+  const old=[NIGHT,DAY].map(x=>Date.parse(String(x.updated||"").replace(/Z?$/,"Z"))).filter(x=>!isNaN(x));if(old.length&&Date.now()-Math.min(...old)>9*3600e3)w.push("9시간 넘게 새로 수집되지 않았습니다");
+  const st=[...new Set([NIGHT,DAY].flatMap(x=>Array.isArray(x.stale)?x.stale:Object.keys(x.stale||{})))];if(st.length)w.push("최근 수집에 실패한 공항: "+st.map(c=>ICAO2IATA[c]||c).join(" "));
+  return w.length?' · <b style="color:var(--warn)">'+esc(w.join(" · "))+'</b>':""}
 /* 수집 시각 표시: 최근 수집(KST)과 매일 수집 시각(예약은 KST 05·11·16·21시 7분). 2026-12-22: "다음 수집" 문구 삭제 */
 function nightTimes(){const k=ms=>{const d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
   const last=NIGHT.updated?Date.parse(NIGHT.updated.replace(/Z?$/,"Z")):NaN;
   return '<b style="color:var(--fg)">최근 수집 '+(isNaN(last)?"없음":esc(k(last))+" KST")+'</b> (매일 05·11·16·21시)'}
-function zoomAuto(id){const e=nightItems().map(x=>x.e).find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
-  const meta=["자동 수집(국토부 AIM)",e.cat,e.no,(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"PERM")),e.d&&"D) "+e.d].filter(Boolean);
+function zoomAuto(id){const e=autoItems().map(x=>x.e).find(x=>x.id===id);if(!e)return;const old=$("#zoom");if(old)old.remove();
+  const meta=["자동 수집(국토부 AIM)",aptLabel(e.apts[0]),e.cat,e.no,e.same.length&&"같은 내용 "+e.same.join(", "),(e.from||e.to)&&((fmtD(e.from)||"")+" ~ "+(fmtD(e.to)||"PERM")),e.d&&"D) "+e.d].filter(Boolean);
   const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
   z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(e.title)+'</div><div class="zm">'+meta.map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+'</div><div class="zb">'+esc(e.body)+'\n\n운항 판단은 담당자 공지·브리핑으로 재확인하세요.</div></div>';
   z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus()}
@@ -1409,22 +1465,26 @@ function routeFilters(){
     '<button class="linkbtn" data-menu="settings" type="button">노선 편집</button>'+(ni?'<span class="legend"><i></i>기준일 유효 NOTAM·공지 영향 노선 '+ni+'개</span>':'')+'</div>';
   return h;
 }
+let HOMEFOLD={KR:true,FIR:true};
 function renderHome(){
   const c=counts();
   const todos=entries("todo").filter(e=>!e.done).sort((x,y)=>(x.due||"9999").localeCompare(y.due||"9999"));
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>e.auto?'<div class="witem">'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0;font:inherit">신규</button>':'')+'<span class="pill auto">자동 · '+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc([e.no,e.apts.join(" "),e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to):"PERM"].filter(Boolean).join(" · "))+'</span><button class="linkbtn" data-aack="'+esc(e.id.slice(5).replace(/^/,"auto:"))+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button></div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
+  const item=(e,box)=>e.auto?'<div class="witem">'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0;font:inherit">신규</button>':'')+'<span class="pill auto">'+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" title="누르면 원문을 봅니다" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc([e.no,e.apts.join(" "),e.d&&"D) "+(e.d.length>70?e.d.slice(0,70)+"…":e.d)+" (UTC)",e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to)+(e.est?" EST":""):"PERM"].filter(Boolean).join(" · "))+'</span>'+(canWrite&&MODE!=="wait"?'<button class="linkbtn" data-aack="'+esc(e.id)+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button>':'')+'</div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
-  if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+String(e.no||"").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
+  if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+[e.no].concat(e.same||[],e.cat||"").join(" ").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
   const aptN=W.apts.length,firN=W.firs.length;
-  const grp=(head,sub,attr,arr,code)=>'<div class="wrow"><button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button><div class="witems">'+(arr.length?arr.map((e,i)=>(code&&(e._via||e.type==="altn")&&(i===0||!(arr[i-1]._via||arr[i-1].type==="altn"))?'<div class="altsep" title="이 선 아래는 교체공항 관련 항목"></div>':'')+item(e,code)).join(""):'<span class="hint">주의할 항목 없음</span>')+'</div></div>';
-  const inA=W.apts.filter(g=>!g.outside),outA=W.apts.filter(g=>g.outside),ag=g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'"'+(g.outside?' style="color:var(--fg)"':''),g.items,g.code);
-  const watch=nightNote()+(aptN?'<div class="sec-h">공항 <small>'+inA.length+'</small></div><div class="watch">'+inA.map(ag).join("")+'</div>'+
-      (outA.length?'<details class="ended"><summary>노선 외 공항 '+outA.length+'곳 (Settings 노선에 없는 공항)</summary><div class="watch">'+outA.map(ag).join("")+'</div></details>':''):'')+
-    (firN?'<div class="sec-h">항로 · FIR <small>'+firN+'</small></div><div class="watch">'+W.firs.map(g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join("")+'</div>':'');
+  const grp=(head,sub,attr,arr,code)=>'<div class="wrow">'+(attr?'<button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button>':'<span class="rn">'+head+'<small>'+sub+'</small></span>')+'<div class="witems">'+(arr.length?arr.map((e,i)=>(code&&(e._via||e.type==="altn")&&(i===0||!(arr[i-1]._via||arr[i-1].type==="altn"))?'<div class="altsep" title="이 선 아래는 교체공항 관련 항목"></div>':'')+item(e,code)).join(""):'<span class="hint">주의할 항목 없음</span>')+'</div></div>';
+  const inA=W.apts.filter(g=>!g.outside),outA=W.apts.filter(g=>g.outside),/* 특이 NOTAM만 있는 공항은 옮겨 갈 화면(Flight planning·AIP)에 내용이 없어 이름을 누르지 않게 함 */ag=g=>grp(esc(g.label),esc(g.sub),g.items.every(e=>e.auto)?'':'data-goapt="'+esc(g.code)+'"'+(g.outside?' style="color:var(--fg)"':''),g.items,g.code);
+  /* 지역별 접기: 펼침 상태는 이 화면을 열어 둔 동안만 기억(새로 열면 국내만 펼침). 검색 중에는 모두 펼침. 접힌 지역에만 건수 */
+  const sec=(id,name,gs,unit,body)=>{if(!gs.length)return "";const it=gs.flatMap(g=>g.items),ids=new Set(it.filter(e=>e.auto).map(e=>e.id)),nn=new Set(it.filter(e=>e.isNew).map(e=>e.id)).size,ot=new Set(it.filter(e=>!e.auto).map(e=>e.id)).size;
+    return '<details class="region" data-region="'+id+'"'+(hq.length||HOMEFOLD[id]?" open":"")+'><summary>'+name+' <small>'+unit+' '+gs.length+'곳</small><span class="rcnt">'+[ids.size?'<b>특이 NOTAM '+ids.size+'건</b>':'',ot?'그 외 '+ot+'건':'',nn?'<b class="new">신규 '+nn+'</b>':''].filter(Boolean).join(" · ")+'</span></summary><div class="watch">'+body+'</div></details>'};
+  const watch=nightNote()+REGIONS.map(([id,name])=>{const gs=inA.filter(g=>g.region===id);return sec(id,name,gs,"공항",gs.map(ag).join(""))}).join("")+
+    sec("OUT","노선 외 공항",outA,"Settings 노선에 없는 공항",outA.map(ag).join(""))+
+    sec("FIR","항로 · FIR",W.firs,"공역",W.firs.map(g=>grp(esc(g.label),esc(g.sub),'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join(""));
   const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
   const memos=entries("todo").filter(e=>e.owner==="메모"&&!e.done).sort((x,y)=>(x.at||0)-(y.at||0));
   const memoBox='<div class="memo"><div class="memo-h"><b>메모</b><span class="hint">일하면서 체크할 것. 체크하면 완료되고 Do list에서도 같이 관리됩니다.</span></div>'+
@@ -2042,7 +2102,7 @@ let CHK={open:false,showDone:false,list:[]};
 const CHK_CATS=[["miss","대시보드에 안 뜨는 항목"],["cls","분류 확인"],["tidy","정리 필요"],["route","노선 설정"]];
 function chkKnown(c){if(!c)return false;if(!codeMapInit.done){codeMapInit();codeMapInit.done=1}
   if(ICAO2IATA[c]||(typeof APT!=="undefined"&&APT[c])||FIR_SET.has(c)||APT_NAME_EXTRA[c])return true;
-  if((NIGHT.locations||[]).includes(c))return true;
+  if((NIGHT.locations||[]).concat(DAY.locations||[]).includes(c))return true;
   return ROUTES.some(r=>r.dep===c||r.arr===c||(r.altns||[]).includes(c)||(r.firs||[]).includes(c))}
 function chkTitle(e){return (e.type==="aip"?"AIP ":TYPES[e.type]+" ")+String(e.title||e.no||"(제목 없음)").slice(0,70)}
 function selfCheck(){const out=[],add=(cat,key,title,detail,go)=>out.push({cat,key,title,detail,go,done:!!(COMMENTS["chk:"+key]||[]).length});
@@ -2130,6 +2190,7 @@ function init(){
     if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
+  $("#view").addEventListener("click",e=>{const sm=e.target.closest("details.region>summary");if(!sm||tokens(state.q.home||"").length)return;const d=sm.parentElement;setTimeout(()=>{HOMEFOLD[d.dataset.region]=d.open},0)});
   $("#view").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.fplk;if(k)e.target.open?FPL_OPEN.add(k):FPL_OPEN.delete(k)},true);
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
   $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
@@ -2172,7 +2233,7 @@ function init(){
     if(t.id==="irr-clear"){const sig=irrF().sig;IRR.f=sig?{sig}:{};irrSave();renderIrrDraft();return}
     if(/^irr-cp-/.test(t.id)){const g=id=>{const el=$("#"+id);return el?el.value:""};irrCopy(t.id==="irr-cp-title"?g("irr-title"):t.id==="irr-cp-body"?g("irr-rep"):t.id==="irr-cp-sms"?g("irr-smsta"):g("irr-title")+"\n\n"+g("irr-rep"));return}
     if(t.id==="snow-ex"||t.id==="snow-clr"){const v=t.id==="snow-ex"?SNOW_EX:"",ta=$("#snow-in");state.snowText=v;LS.set("snow-last",v);if(ta){ta.value=v;ta.focus()}renderSnowBody();return}
-    if(t.dataset.goapt){const c=t.dataset.goapt,W=watchGroups(),g=W.apts.concat(W.firs).find(x=>x.code===c),onlyAip=g&&g.items.length&&g.items.every(e=>e.type==="aip");
+    if(t.dataset.goapt){const c=t.dataset.goapt,W=watchGroups(),g=W.apts.concat(W.firs).find(x=>x.code===c),onlyAip=g&&g.items.some(e=>!e.auto)&&g.items.every(e=>e.auto||e.type==="aip");
       if(/^[A-Z]{4}$/.test(c)&&!isFir(c)&&!onlyAip){state.q.plan=c;go("plan")}else{state.q.aip=c==="ALL"?"":c;go("aip")}return}
     if(t.dataset.goroute!==undefined){const ro=ROUTES.find(r=>r.name===t.dataset.goroute);state.q.plan=ro&&ro.arr||"";go("plan");return}
     if(t.dataset.go){go(t.dataset.go,t.dataset.sub);return}
