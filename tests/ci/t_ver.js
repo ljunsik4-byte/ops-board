@@ -10,4 +10,5 @@ fs.writeFileSync(T+'/version.txt',C);await chk();await p.waitForTimeout(1500);aw
 await p.evaluate(()=>{document.getElementById('newver').remove();go('todo')});await chk();ok(await bar()&&await p.evaluate(()=>state.menu)==='todo','다른 화면에 단추가 없음');
 put(C);await p.click('#newver button');await p.waitForTimeout(2500);ok(await ver()===C&&!(await bar()),'새로고침 단추가 안 됨');
 fs.writeFileSync(T+'/version.txt','<html>');await chk();ok(!(await bar()),'이상한 값에 반응함');fs.unlinkSync(T+'/version.txt');await chk();ok(!(await bar()),'파일이 없는데 반응함');
+put('d'.repeat(12));await p.evaluate(()=>{go('check');XR_D.num.VIS_M='900'});await chk();ok(await ver()===C&&await bar(),'검수 기준을 고치는 중에 저절로 새로 열림');
 await b.close();console.log('새 버전 점검 실패',bad.length,errs);bad.forEach(x=>console.log(' ✗',x));fs.rmSync(T,{recursive:true,force:true});process.exit(bad.length||errs.length?1:0)})();

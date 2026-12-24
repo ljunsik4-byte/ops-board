@@ -17,4 +17,4 @@ MOD Check 탭에 새 캡처가 올라왔는지 보고, 있으면 오래된 것�
 - 다시 만들기: 받은 공개 자료를 `fixsrc`에 두고 `python make_fixes.py` (필요한 파일은 스크립트 맨 위). 한국 AIP 등은 배포가 금지되거나 이용 조건이 있으니 이 PC 밖으로 내보내지 않기
 - `airways_*.csv`: `awy,a,b,date` (항공로에서 이웃한 두 지점). 없으면 항로에 적힌 지점끼리 직선으로 이음
 
-기준값(기상, EXTRA, EPLD, 커퓨)은 `chk_check.py` 맨 위에, 구역 대조 기준은 `chk_area.py` 맨 위에 있습니다.
+기준값(기상, EXTRA, EPLD, 커퓨, 구역 대조)의 기본값과 범위는 `chk_rule.py`에 있습니다. 사용자가 Check 탭 "검수 기준"에서 저장한 값이 있으면 검수할 때마다 그것을 읽어 씁니다. 기본값을 바꾸면 `index.html`의 `XR_NUM`도 같이 바꿔야 하며 `tests/ci/t_xrule.js`가 둘을 비교합니다.

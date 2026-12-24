@@ -133,6 +133,13 @@ class Mod:
             out.update({p: L for p, k in (((a, b), "out"), ((b, a), "in")) for L in [C.fpl_parse(j.get(k))] if L})
         return out
 
+    def rule(self):
+        """Check 탭에서 저장한 검수 기준 중 가장 최근 것. 읽지 못하면 기본값으로 검수하고 결과에 적음"""
+        try: L = self.get({"select": "id,created_at,body:data->>body", "data->>owner": "eq.__xrule__"})
+        except (OSError, ValueError) as e: log("검수 기준 조회 실패", type(e).__name__); return C.chk_rule.default("저장된 검수 기준을 불러오지 못해 기본값으로 검수함")
+        if not L: return C.chk_rule.default()
+        r = max(L, key=lambda x: ep(x["created_at"])); return C.chk_rule.read(r["body"] or "", ep(r["created_at"]))
+
     def purge(self, G, res, now):
         """KEEP이 지난 캡처 사진만 지움. 검수 중인 묶음은 건드리지 않음"""
         run = {r["batch"] for r in res if r["state"] == "run"}
@@ -196,7 +203,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs())
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:

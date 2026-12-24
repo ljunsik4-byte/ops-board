@@ -1,0 +1,58 @@
+"""MOD Check 탭의 "검수 기준"에서 사용자가 고친 값 읽기. 값이 이상하면 그 값만 기본값으로 하고 이유를 남김.
+화면(index.html의 XR_NUM, XR_SW)과 이름·기본값·범위가 같아야 함. 저장소의 tests/ci/t_xrule.js가 비교함."""
+import datetime as dt, json, re
+
+KST = dt.timezone(dt.timedelta(hours=9))
+# 이름: (기본값, 가장 작은 값, 가장 큰 값, 화면에 적는 이름)
+NUM = {
+    "MARGIN_MIN": (30, 0, 180, "구역 통과 예상 시각 앞뒤"), "NEAR": (30, 0, 100, "구역 대조에서 빼는 공항 주변"),
+    "VIS_M": (3200, 0, 9000, "시정"), "CEIL_FT": (1000, 0, 5000, "운고"), "WIND_KT": (25, 1, 100, "바람"), "GUST_KT": (30, 1, 100, "돌풍"),
+    "HOURS_AFTER": (2, 0, 6, "교체공항을 보는 시간"), "EXTRA_DISC": (2000, 0, 30000, "DISC 확인 EXTRA"),
+    "EXTRA_MIN": (2000, 0, 30000, "EXTRA 최소"), "EPLD_LOW": (2000, 0, 50000, "EPLD가 작을 때"), "EPLD_GAP": (2000, 0, 50000, "EPLD가 클 때"),
+    "LBS": (191, 50, 400, "성인 무게"), "LBS_CHD": (112, 10, 400, "아이 무게"), "CURFEW_NEAR_MIN": (30, 0, 180, "커퓨 임박"), "VIS_DROP": (5000, 0, 9000, "낮아지는 시정"),
+}
+SWITCH = ("good", "altdiff", "extra", "epld", "curfewnear", "visdrop", "missed", "act", "memo")
+CURFEW = "RKPK 1400-2100\nRKSS 1400-2100"
+SEC = ("first", "wx", "notam", "check")
+MAX_ADD, MAX_LEN = 30, 500
+
+
+def curfew(s):
+    """"RKPK 1400-2100" 줄들 → ({공항: (시작, 끝)}, 교체공항으로는 쓸 수 있는 공항). 읽지 못하는 줄이 있으면 ValueError"""
+    out, alt = {}, set()
+    for l in str(s or "").splitlines():
+        if not l.strip(): continue
+        m = re.fullmatch(r"\s*([A-Z]{4})\s+(\d{4})\s*[-~]\s*(\d{4})Z?(\s+교체\s?가능)?\s*", l.upper())
+        if not m or m[1] in out or any(int(t[:2]) > 24 or int(t[2:]) > 59 or int(t) > 2400 for t in (m[2], m[3])) or m[2] == m[3]: raise ValueError(l)
+        out[m[1]] = (int(m[2]), int(m[3]))
+        if m[4]: alt.add(m[1])
+    return out, alt
+
+
+def default(note=""):
+    c, alt = curfew(CURFEW)
+    return {"num": {k: v[0] for k, v in NUM.items()}, "off": set(), "curfew": c, "curfew_alt": alt, "add": [], "at": "기본값", "note": [note] if note else []}
+
+
+def read(body, saved=None):
+    """저장된 JSON 글자 → 기준. body가 없으면(한 번도 저장하지 않음) 기본값"""
+    r = default()
+    if body is None: return r
+    try:
+        j = json.loads(body)
+        if not isinstance(j, dict): raise ValueError
+    except (TypeError, ValueError): return default("저장된 검수 기준을 읽지 못해 기본값으로 검수함")
+    num = j.get("num") if isinstance(j.get("num"), dict) else {}
+    for k, v in num.items():
+        if k not in NUM: continue
+        d, lo, hi, name = NUM[k]
+        if isinstance(v, int) and not isinstance(v, bool) and lo <= v <= hi: r["num"][k] = v
+        else: r["note"].append("검수 기준의 %s 값이 이상해 기본값 %d으로 검수함" % (name, d))
+    r["off"] = {x for x in (j.get("off") if isinstance(j.get("off"), list) else []) if x in SWITCH}
+    if j.get("curfew") is not None:
+        try: r["curfew"], r["curfew_alt"] = curfew(j["curfew"])
+        except ValueError: r["note"].append("검수 기준의 커퓨 시간을 읽지 못해 기본값으로 검수함")
+    for x in (j.get("add") if isinstance(j.get("add"), list) else [])[:MAX_ADD]:
+        if isinstance(x, dict) and x.get("k") in SEC and str(x.get("t") or "").strip(): r["add"].append((x["k"], " ".join(str(x["t"]).split())[:MAX_LEN]))
+    r["at"] = dt.datetime.fromtimestamp(saved, KST).strftime("%m.%d %H:%M KST에 저장한 기준") if saved is not None else "저장한 기준"
+    return r
