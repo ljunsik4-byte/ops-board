@@ -73,7 +73,7 @@ const res=await p.evaluate((N)=>{
       if(hidden&&got.length)V(e.id+"h","잘못 표시: "+tag(e)+" → 꺼진 노선 공항인데 "+got.join(" ")+"에 나옴 · "+rs());
       got.forEach(bx=>{if(!bx.startsWith("FIR:")&&offOnly(bx))V(e.id+bx+"o","잘못 표시: "+tag(e)+" → 꺼진 노선 공항 칸 "+bx+" · "+rs())})});
     Object.keys(where).forEach(id=>{if(id.startsWith("auto:"))return;if(!candIds.has(id)){const e=ENTRIES.find(x=>x.id===id)||{id};V(id+"x","잘못 표시: 숙지했거나 기간이 지난 항목이 나옴 "+tag(e))}});
-    /* 2026-12-25: 자동 수집 NOTAM은 특이 5종만, 사용 중 노선의 출발·도착 칸(교체공항이면 그 노선 도착 칸마다)에. 같은 내용은 하나로, 숙지·종료·4일 뒤 발효는 안 나옴 */
+    /* 2026-12-25: 자동 수집 NOTAM은 특이 6종만, 사용 중 노선의 출발·도착 칸(교체공항이면 그 노선 도착 칸마다)에. 같은 내용은 하나로, 숙지·종료·4일 뒤 발효는 안 나옴 */
     const autoAt={};W.apts.forEach(g=>g.items.filter(e=>e.auto).forEach(e=>{(autoAt[e.id]=autoAt[e.id]||[]).push(g.code);
       if(!e.cat)V(e.id+"c","잘못 표시: 특이 NOTAM이 아닌데 나옴 "+e.id);if(g.region!==regionOf(g.code))V(g.code+"r","지역 다름 "+g.code)}));
     W.firs.forEach(g=>g.items.forEach(e=>{if(e.auto)V(e.id+"f","잘못 표시: 특이 NOTAM이 항로·FIR 칸에 나옴 "+e.id)}));
