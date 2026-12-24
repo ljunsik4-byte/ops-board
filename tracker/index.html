@@ -53,7 +53,14 @@ h3{font:700 17px/1.35 var(--sans);margin:0 0 6px}
 .row .av{--s:72px;border-radius:8px}
 .row .pg{position:absolute;left:104px;right:14px;bottom:8px;height:2px;border-radius:1px;background:var(--line)}
 .row .pg i{display:block;height:100%;background:var(--grad);border-radius:1px}
-.row .dotn{position:absolute;left:8px;top:14px;width:7px;height:7px;border-radius:50%;background:#7ea8ff}
+.row .dotn{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7ea8ff;margin-right:9px;vertical-align:.12em}
+.row.rd h3{color:var(--soft);font-weight:500}.row.rd .av{opacity:.5}.row.rd .sum,.row.rd .sum3,.row.rd .meta,.row.rd .date{opacity:.72}
+.libtools{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:12px 0 6px}
+.libtools button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--soft);font-weight:600;font-size:14px;cursor:pointer}
+.libtools button:hover{color:var(--ink)}
+.libtools button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn.rdb.on{background:rgba(0,160,90,.22);color:#8fe3b8;border-color:transparent}
 .row h3{font:600 clamp(18px,1.9vw,21px)/1.3 var(--sans);margin:0 0 4px}
 .row ol.sum3{margin:0 0 8px;padding-left:18px;color:var(--soft);font-size:15px;max-width:80ch}.row ol.sum3 li{margin:2px 0}
 .row .sum{margin:0 0 8px;color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;max-width:80ch}
@@ -79,6 +86,7 @@ h3{font:700 17px/1.35 var(--sans);margin:0 0 6px}
 .stop .date{font:700 15px var(--sans)}
 .stop .core{font:600 19px/1.5 var(--sans);margin:6px 0 10px;max-width:62ch}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer}
+.btn[hidden]{display:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
@@ -258,19 +266,20 @@ function menu(){
 
 function row({p,v,pi,ii}){
  const len=v.transcript?.segs.at(-1)?.[0]||0;
- return `<a class="row" href="#read-${pi}-${ii}" style="--c:${col(p.name)}">${av(p)}
- <div><h3>${esc(v.title)}</h3><p class="sum">${esc(v.core)}</p>
- <div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span><span>${esc(v.source)}</span><span class="sep">•</span><span>${v.transcript?dur(len):'요약만'}</span>${v.claims.slice(0,3).map(c=>`<span class="tag">${esc(c.topic)}</span>`).join('')}</div></div>
- <span class="date">${esc(ko(v.date))}</span>${(()=>{const g=store.get('pg:'+v.id,0);return g?`<span class="pg" aria-label="읽은 정도 ${Math.round(g*100)}%"><i style="width:${Math.round(g*100)}%"></i></span>`:'<span class="dotn" title="아직 안 읽음"></span>'})()}</a>`;
+ const doc='iv:'+v.id;
+ return `<a class="row${rdCls(doc)}" href="#read-${pi}-${ii}" style="--c:${col(p.name)}">${av(p)}
+ <div><h3>${rdDot(doc)}${esc(v.title)}</h3><p class="sum">${esc(v.core)}</p>
+ <div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span><span>${esc(v.source)}</span><span class="sep">•</span><span>${v.transcript?dur(len):'요약만'}</span>${v.claims.slice(0,3).map(c=>`<span class="tag">${esc(c.topic)}</span>`).join('')}${rdTag(doc)}</div></div>
+ <span class="date">${esc(ko(v.date))}</span>${(()=>{const g=store.get('pg:'+v.id,0);return g?`<span class="pg" aria-label="읽은 정도 ${Math.round(g*100)}%"><i style="width:${Math.round(g*100)}%"></i></span>`:''})()}</a>`;
 }
 
 const artId=a=>(String(a.url).match(/status\/(\d+)/)||[])[1]||'';
 const artTx=a=>F&&F[artId(a)]||'';
 function artRow(a){
- const n='@'+a.author;
- return `<a class="row" href="#art-${artId(a)}" style="--c:${col(n)}"><span class="av" style="--c:${col(n)}" aria-hidden="true">${PHOTO[n]?`<img src="${PHOTO[n]}" alt="">`:'X'}</span>
- <div><h3>${esc(a.ko||a.title)}</h3><ol class="sum3">${(a.core||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
- <div class="meta"><b style="color:${col(n)}">${esc(n)}</b><span class="sep">•</span><span>X 아티클</span><span class="sep">•</span><span>${artTx(a)?'요약 + 전문':'요약'}</span></div></div>
+ const n='@'+a.author,doc='art:'+artId(a);
+ return `<a class="row${rdCls(doc)}" href="#art-${artId(a)}" style="--c:${col(n)}"><span class="av" style="--c:${col(n)}" aria-hidden="true">${PHOTO[n]?`<img src="${PHOTO[n]}" alt="">`:'X'}</span>
+ <div><h3>${rdDot(doc)}${esc(a.ko||a.title)}</h3><ol class="sum3">${(a.core||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
+ <div class="meta"><b style="color:${col(n)}">${esc(n)}</b><span class="sep">•</span><span>X 아티클</span><span class="sep">•</span><span>${artTx(a)?'요약 + 전문':'요약'}</span>${rdTag(doc)}</div></div>
  <span class="date">${esc(ko(a.date))}</span></a>`;
 }
 /* 아티클 정리(마크다운 일부: ##, ###, -, 1.)를 화면용으로 바꾼다 */
@@ -294,14 +303,14 @@ function article(id){
  const fig=h=>{let o='';for(let i=0;h&&i<left.length;)left[i].at===h?o+=figH(left.splice(i,1)[0]):i++;return o};
  const body=mdHtml(a.body,fig);V.style.setProperty('--c',col(n));
  V.innerHTML=`<p class="tiny"><a href="#home">Interviews</a> / ${esc(n)}</p>
- <div class="rhead"><span class="av" style="--c:${col(n)}" aria-hidden="true">${PHOTO[n]?`<img src="${PHOTO[n]}" alt="">`:'X'}</span><div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(a.ko||a.title)}</h1><div class="meta"><b style="color:${col(n)}">${esc(n)}</b><span class="sep">•</span>X 아티클<span class="sep">•</span>${esc(ko(a.date))}</div>${a.ko&&a.ko!==a.title?`<p class="tiny" style="margin:6px 0 0">${esc(a.title)}</p>`:''}${tx?'<button class="btn ghost" data-tx style="margin-top:12px">전문 보기</button>':''}</div></div>
+ <div class="rhead"><span class="av" style="--c:${col(n)}" aria-hidden="true">${PHOTO[n]?`<img src="${PHOTO[n]}" alt="">`:'X'}</span><div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(a.ko||a.title)}</h1><div class="meta"><b style="color:${col(n)}">${esc(n)}</b><span class="sep">•</span>X 아티클<span class="sep">•</span>${esc(ko(a.date))}</div>${a.ko&&a.ko!==a.title?`<p class="tiny" style="margin:6px 0 0">${esc(a.title)}</p>`:''}<div class="hbtns">${rdBtn('art:'+id)}${tx?'<button class="btn ghost" data-tx>전문 보기</button>':''}</div></div></div>
  <article class="sumv artv" aria-label="요약" data-hl="art:${id}" data-part="sum">
   <h2>핵심</h2><ol>${(a.core||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
   ${body}${left.length?`<h2>차트</h2>${left.map(figH).join('')}`:''}
   <div class="txbar">${tx?'<button class="btn" data-tx>전문 보기</button>':'<span class="muted">이 글은 아직 전문이 없어 요약만 있어요.</span>'}</div>
  </article>
  ${tx?`<dialog id="txd" aria-label="아티클 전문"><div class="dhead"><b>${esc(n)} · ${esc(a.ko||a.title)}</b><button id="txc" aria-label="전문 닫기">✕</button></div><div class="dbody"><div class="sumv artv" data-hl="art:${id}" data-part="full">${mdHtml(tx)}</div></div></dialog>`:''}`;
- paintDoc();
+ paintDoc();rdBind();
  if(!tx)return goHl();
  const d=document.getElementById('txd');
  V.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>d.showModal());
@@ -309,15 +318,20 @@ function article(id){
  goHl();
 }
 function home(){
- const arts=(A?.items||[]).map(a=>({date:a.date,name:'@'+a.author,html:artRow(a)}));
- const list=[...allIv().map(x=>({date:x.v.date,name:x.p.name,html:row(x)})),...arts].sort((a,b)=>b.date.localeCompare(a.date)).filter(x=>libFilter==='All'||x.name===libFilter);
+ const arts=(A?.items||[]).map(a=>({date:a.date,name:'@'+a.author,doc:'art:'+artId(a),html:artRow(a)}));
+ const all=[...allIv().map(x=>({date:x.v.date,name:x.p.name,doc:'iv:'+x.v.id,html:row(x)})),...arts].sort((a,b)=>b.date.localeCompare(a.date)).filter(x=>libFilter==='All'||x.name===libFilter);
+ const un=rdOk?all.filter(x=>!RD.has(x.doc)):[],list=rdOk&&unreadOnly?un:all;
  const anames=[...new Set(arts.map(a=>a.name))];
  V.innerHTML=`<h1>Interviews</h1><p class="lead">팔로업하는 인물들의 인터뷰입니다. 제목을 누르면 요약과 전문을 함께 볼 수 있어요.</p>
  <div class="libbar">${filt(libFilter,'f')}${anames.map(n=>`<button data-f="${esc(n)}" aria-pressed="${n===libFilter}">${esc(n)}</button>`).join('')}<span class="tiny" style="margin-left:auto">최신순 · ${list.length}건</span></div>
- ${list.map(x=>x.html).join('')}
+ ${rdOk?`<div class="libtools"><button id="un-only" aria-pressed="${unreadOnly}">안 읽음만 보기 · ${un.length}</button>${un.length?'<button id="rd-all">모두 읽음으로 표시</button>':''}</div>`:rdErr?'<p class="tiny" role="alert">읽음 표시를 불러오지 못했어요. 새로고침해 주세요.</p>':''}
+ ${list.map(x=>x.html).join('')||'<p class="muted" style="margin:28px 0">안 읽은 글이 없어요.</p>'}
  <h2>업데이트 로그</h2>
  <div class="scroll"><table class="stack"><thead><tr><th>기록일</th><th>인물</th><th>인터뷰</th><th>변화</th></tr></thead><tbody>${D.log.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
  V.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{libFilter=b.dataset.f;home()});
+ const uo=document.getElementById('un-only'),ra=document.getElementById('rd-all');
+ if(uo)uo.onclick=()=>{unreadOnly=!unreadOnly;home();document.getElementById('un-only')?.focus()};
+ if(ra)ra.onclick=async()=>{const docs=un.map(x=>x.doc);if(await rdSet(docs,true))toast(`${docs.length}건을 읽음으로 표시했어요.`,()=>rdSet(docs,false))};
 }
 
 function leaders(){
@@ -398,7 +412,7 @@ function reader(pi,ii){
  const ch=v.charts||[],place=placeCharts(v);
  const figs=l=>l&&l.length?l.map(k=>{const c=ch[k];return `<figure class="chart" data-cf="${k}" tabindex="0" role="button" aria-label="전문에서 이 차트 보기: ${esc(c.cap)}"><img src="${esc(c.img)}" alt="${esc(c.cap)}" loading="lazy"><figcaption>${fmt(c.t)} · ${esc(c.cap)} <span class="go">전문에서 보기 →</span></figcaption></figure>`}).join(''):'';
  V.innerHTML=`<p class="tiny"><a href="#home">Interviews</a> / <a href="#person-${pi}">${esc(p.name)}</a></p>
- <div class="rhead">${av(p)}<div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.title)}</h1><div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span>${esc(v.source)}<span class="sep">•</span>${esc(ko(v.date))}<span class="sep">•</span>${t.none?'전문 없음':dur(t.segs.at(-1)[0])}</div>${t.none?'':'<button class="btn ghost" id="open-tx2" style="margin-top:12px">전문 보기</button>'}</div></div>
+ <div class="rhead">${av(p)}<div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.title)}</h1><div class="meta"><b style="color:${col(p.name)}">${esc(p.name)}</b><span class="sep">•</span>${esc(v.source)}<span class="sep">•</span>${esc(ko(v.date))}<span class="sep">•</span>${t.none?'전문 없음':dur(t.segs.at(-1)[0])}</div><div class="hbtns">${rdBtn(doc)}${t.none?'':'<button class="btn ghost" id="open-tx2">전문 보기</button>'}</div></div></div>
  <article class="sumv" aria-label="요약" data-hl="${esc(doc)}" data-part="sum">
   <p class="core">${esc(v.core)}</p>
   <h2>주요 주장</h2><ul class="items">${v.claims.map((c,i)=>`<li>${c.topic?`<b>${esc(c.topic)}</b>`:''}<p>${esc(c.text)}</p>${figs(place.c[i])}</li>`).join('')}</ul>
@@ -415,7 +429,7 @@ function reader(pi,ii){
   <div id="tx-body"></div></section>
   <aside class="nb" id="side" aria-label="노트북"></aside></div></div></dialog>`}`;
  V.querySelectorAll('.sumv [data-cf]').forEach(f=>{const go=()=>openTx(()=>{const el=document.getElementById('cf-'+f.dataset.cf);el&&el.scrollIntoView({block:'center'})});f.onclick=go;f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
- paintDoc();
+ paintDoc();rdBind();
  if(t.none)return goHl();
  document.getElementById('open-tx').onclick=()=>openTx();document.getElementById('open-tx2').onclick=()=>openTx();
  document.getElementById('txc').onclick=()=>document.getElementById('txd').close();
@@ -513,6 +527,49 @@ function news(){
  <ul class="news">${list.map(x=>`<li><span class="d">${esc(x.date.slice(5).replace('-','/'))}</span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="m"><b style="color:${col(x.person)}">${esc(x.person)}</b>${x.source?` · ${esc(x.source)}`:''}</span></li>`).join('')||'<li class="muted">기사가 없어요.</li>'}</ul>`;
  V.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{newsFilter=b.dataset.nf;news()});
 }
+/* ── 읽음 표시 ──
+   하이라이트처럼 My Ops Desk와 같은 entries 테이블에 읽은 글 하나를 한 줄로 저장한다(줄이 있으면 읽음).
+   data.doc은 하이라이트의 doc과 같다: 'iv:<인터뷰 id>' | 'art:<아티클 id>'. data.img를 채워 My Ops Desk 목록에서는 빠진다. */
+const RDO='__trkread__';
+let RD=new Set(),rdOk=false,rdErr=false,rdVer=0,rdQ=Promise.resolve(),unreadOnly=false;
+const rdCls=doc=>rdOk&&RD.has(doc)?' rd':'';
+const rdDot=doc=>rdOk&&!RD.has(doc)?'<span class="dotn" role="img" aria-label="안 읽음" title="안 읽음"></span>':'';
+const rdTag=doc=>rdOk&&RD.has(doc)?'<span>✓ 읽음</span>':'';
+const rdBtn=doc=>`<button type="button" class="btn ghost rdb" data-rd="${esc(doc)}"></button>`;
+async function rdLoad(){
+ const ver=rdVer,out=[];
+ try{for(let i=0;;i+=1000){
+   const {data,error}=await sb.from('entries').select('id,doc:data->>doc').eq('data->>owner',RDO).order('created_at').order('id').range(i,i+999);
+   if(error)throw error;out.push(...data);if(data.length<1000)break}
+  /* 불러오는 사이에 새로 표시했으면 옛 목록으로 덮지 않는다 */
+  if(ver===rdVer)RD=new Set(out.map(x=>x.doc));rdOk=true;rdErr=false}
+ catch(e){rdErr=true}
+ rdRefresh();
+}
+async function rdWrite(docs,on){
+ if(on){const {error}=await sb.from('entries').insert(docs.map(doc=>({type:'notice',data:{doc,owner:RDO,img:'-',at:new Date().toISOString()}})));if(error)throw error;return}
+ /* 주소가 너무 길어지지 않게 나눠 지운다 */
+ for(let i=0;i<docs.length;i+=20){const {error}=await sb.from('entries').delete().eq('data->>owner',RDO).in('data->>doc',docs.slice(i,i+20));if(error)throw error}
+}
+/* 화면을 먼저 바꾸고 누른 순서대로 저장한다. 저장이 안 되면 되돌리고 알린다. */
+function rdSet(docs,on){
+ docs=docs.filter(d=>RD.has(d)!==on);if(!docs.length)return Promise.resolve(false);
+ const put=v=>{for(const d of docs)v?RD.add(d):RD.delete(d)};
+ rdVer++;put(on);rdRefresh();
+ return rdQ=rdQ.then(()=>rdWrite(docs,on)).then(()=>true,()=>{put(!on);rdRefresh();toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.');return false}).finally(()=>{rdVer++});
+}
+function rdBind(){
+ V.querySelectorAll('[data-rd]').forEach(b=>{
+  const on=RD.has(b.dataset.rd);b.hidden=!rdOk;b.classList.toggle('on',on);b.textContent=on?'✓ 읽음':'읽음으로 표시';b.title=on?'다시 누르면 안 읽음으로 바뀌어요':'';
+  b.onclick=()=>rdSet([b.dataset.rd],!RD.has(b.dataset.rd));
+ });
+}
+function rdRefresh(){
+ if(!D)return;const h=location.hash,m=h.match(/^#person-(\d+)$/);
+ if(h===''||h==='#home')home();else if(m)person(+m[1]);else rdBind();
+}
+/* 다른 기기에서 바꾼 읽음 표시를, 이 화면으로 돌아올 때 다시 받는다 */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)rdLoad()});
 /* ── 하이라이트 ──
    My Ops Desk와 같은 entries 테이블에 하이라이트 하나를 한 줄로 저장해 모든 기기에서 함께 본다.
    data.owner로 구분하고, data.img를 채워 My Ops Desk 목록에서는 빠지게 한다(그쪽은 img가 빈 줄만 읽음).
@@ -746,7 +803,7 @@ async function open(){
  catch(e){D=null;const {data}=await sb.auth.getSession();if(!data.session)return loginForm();
   V.innerHTML='<p>인터뷰 자료를 불러오지 못했어요. 새로고침해 주세요.</p>';document.body.classList.remove('locked');return}
  document.body.classList.remove('locked');showUpd();route();addEventListener('hashchange',route);
- hl.then(()=>{hlRefresh();hlMigrate()});
+ hl.then(()=>{hlRefresh();hlMigrate()});rdLoad();
  const reArt=()=>{if(location.hash==='#predictions')return preds();if(/^(#home|#art-\d+)?$/.test(location.hash)&&!document.querySelector('dialog[open]'))route()};
  getJ('articles.json').then(a=>{A=a;reArt()}).catch(()=>{A={items:[]};reArt()});
  getJ('outlook.json').then(o=>{O=o}).catch(()=>{oErr=true}).then(()=>{if(location.hash==='#predictions')preds()});
