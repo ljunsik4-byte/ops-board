@@ -39,6 +39,8 @@ jobs:
         run: node tests/ci/clickall_supa.js
       - name: Special NOTAM test (t_special)
         run: node tests/ci/t_special.js
+      - name: Route airspace NOTAM test (t_fir)
+        run: node tests/ci/t_fir.js
       - name: Self-check test (t_selfcheck)
         run: node tests/ci/t_selfcheck.js
       - name: Check tab test (t_xchk)
@@ -52,7 +54,9 @@ jobs:
       - name: New version reload test (t_ver)
         run: node tests/ci/t_ver.js
       - name: Auto check script test (ops_check)
-        run: python3 nuc/ops_check/test_watch.py
+        run: |
+          python3 nuc/ops_check/test_watch.py
+          python3 nuc/ops_check/test_fir.py
       - name: Build site folder
         run: |
           mkdir _site
