@@ -118,6 +118,14 @@ ALL = [TF(x, "6+") for x in ("RKSI", "RKPK", "RJFF")]; MA = [MT(x, 3, "6+") for 
 g = wxt([5000], ALL, MA)[3]; ok(g == {("0", "RJFF"): "낮", ("0", "RKPK"): "밤", ("0", "RKSI"): "낮"}, "좋은 기상 판정 이상 %s" % g)
 for w, tf, mt in (("관측 없음", ALL, MA[:2]), ("예보 없음", ALL[:2], MA), ("예보가 짧음", ALL[:2] + [TF("RJFF", "6+", 7.5)], MA), ("예보 나쁨", ALL[:2] + [TF("RJFF", 1.5)], MA), ("관측 나쁨", ALL, MA[:2] + [MT("RJFF", 3, 1)]), ("나빠지는 중", ALL, MA[:2] + [MT("RJFF", 1, "6+"), MT("RJFF", 3, 3)]), ("시정 값 없음", ALL, MA[:2] + [MT("RJFF", 3, None)])):
     g = wxt([5000], tf, mt)[3]; ok(g[("0", "RJFF")] == "" and g[("0", "RKSI")] == "낮", "좋지 않은데 좋음으로 봄: " + w)
+# 운고: 알림은 500ft 미만, NOTAM 생략은 1000ft 이상. 그 사이는 알리지 않지만 좋음도 아님
+CL = lambda x, ft: dict(x, clouds=[{"cover": "BKN", "base": ft}])
+def tcl(ft): x = TF("RJFF", "6+"); x["fcsts"][0] = CL(x["fcsts"][0], ft); return x
+for ft, low, fine in ((400, 1, ""), (500, 0, ""), (700, 0, ""), (900, 0, ""), (1000, 0, "낮")):
+    for w, tf, mt in (("예보", ALL[:2] + [tcl(ft)], MA), ("관측", ALL, MA[:2] + [CL(MA[2], ft)])):
+        a, b, m, g = wxt([1500], tf, mt); ok(len(a) == low and not b and g[("0", "RJFF")] == fine, "운고 기준 이상: %s %dft %s %s" % (w, ft, a, g))
+C.use(C.chk_rule.read('{"num": {"CEIL_FT": 1500}}')); a, b, m, g = wxt([1500], ALL[:2] + [tcl(1200)], MA); ok(len(a) == 1 and g[("0", "RJFF")] == "", "알림 기준이 더 높을 때 좋음으로 봄"); C.use(C.chk_rule.default())
+ok([C.high_minima("E)MDA %dFT" % x) for x in (700, 1000)] == [False, True], "바뀐 최저치 기준 이상")
 NN = {("RJBB", "B0001/26"): "E)RTZL FOR RWY 06L/24R U/S", ("RJBB", "B0002/26"): "E)REDL FOR RWY 06L U/S", ("RJBB", "B0003/26"): "E)ILS RWY 06L U/S", ("RJBB", "B0004/26"): "E)ILS CAT II RWY 06L DOWNGRADED TO CAT I DUE TO WIP", ("RJBB", "B0005/26"): "E)TKOF WX MINIMA CHANGED: CEILLING 200FT / RVR 550M", ("RJBB", "B0006/26"): "E)GP INOP MDA(H) 280M(236M) VIS 3,800M", ("RJBB", "B0007/26"): "E)RWY 06L CLSD", ("RJBB", "B0008/26"): "E)DUE TO VOR/DME U/S, FLW SID PROCEDURE U/S: 1.SID RWY06L"}
 FF = [{"flt": str(i), "dn": "PUS", "an": "KIX"} for i in (1, 2, 3)]; GD = {("1", "RJBB"): "낮", ("2", "RJBB"): "밤", ("3", "RJBB"): ""}
 def wxn(no, kind, **k):
@@ -192,7 +200,7 @@ ok(not ep(200, 35000, 30) and "성인 170×191 + 아이 30×112)보다" in ep(20
 # 사용자가 고친 검수 기준
 U = C.chk_rule; J = lambda **k: json.dumps(k, ensure_ascii=False)
 u = U.read(J(num={"VIS_M": 1500, "CEIL_FT": -5, "WIND_KT": "20", "LBS": True, "ZZZ": 1}, off=["epld", "없는것"], curfew="VTCC 1900-2300 교체가능\nRJAA 2200-0300", add=[{"k": "check", "t": "  가\n나 "}, {"k": "x", "t": "다"}, {"k": "wx", "t": ""}, 5]), 0)
-ok(u["num"]["VIS_M"] == 1500 and u["num"]["CEIL_FT"] == 1000 and u["num"]["WIND_KT"] == 25 and u["num"]["LBS"] == 191 and len(u["note"]) == 3 and u["off"] == {"epld"} and u["curfew"] == {"VTCC": (1900, 2300), "RJAA": (2200, 300)} and u["curfew_alt"] == {"VTCC"} and u["add"] == [("check", "가 나")], "검수 기준 읽기 이상 %s" % u)
+ok(u["num"]["VIS_M"] == 1500 and u["num"]["CEIL_FT"] == 500 and u["num"]["CEIL_OK"] == 1000 and u["num"]["WIND_KT"] == 25 and u["num"]["LBS"] == 191 and len(u["note"]) == 3 and u["off"] == {"epld"} and u["curfew"] == {"VTCC": (1900, 2300), "RJAA": (2200, 300)} and u["curfew_alt"] == {"VTCC"} and u["add"] == [("check", "가 나")], "검수 기준 읽기 이상 %s" % u)
 ok(all(U.read(x)["num"] == U.default()["num"] and U.read(x)["note"] for x in ("", "{", "[1]", "3", J(curfew="RKPK 25"))) and U.read(None)["note"] == [] and U.read(None)["at"] == "기본값" and "09:00 KST" in U.read("{}", 0)["at"], "이상한 기준을 기본값으로 하지 않음")
 C.use(u); ok([C.in_curfew("RJAA", day(h).timestamp(), day(h).timestamp()) for h in (22.5, 26, 27.6, 21.6)] == ["걸림", "걸림", "", "가까움"] and not C.faults({"visib": 1.2}) and not ep(200, 1000) and C.chk_area.MARGIN == 1800, "고친 기준이 쓰이지 않음")
 C.use(U.read(J(num={"EPLD_LOW": 0, "EPLD_GAP": 9000, "MARGIN_MIN": 10}))); ok("작습니다" in ep(200, 38190) and not ep(200, 45000) and C.chk_area.MARGIN == 600, "EPLD 기준을 따로 쓰지 않음"); C.use(U.default()); ok(C.VIS_M == 3200 and "RKPK" in C.CURFEW and not C.OFF and C.chk_area.MARGIN == 1800, "기본값으로 돌아가지 않음")
