@@ -37,6 +37,8 @@ jobs:
         run: node tests/ci/t_invariant.js 400
       - name: Click check (clickall_supa)
         run: node tests/ci/clickall_supa.js
+      - name: Special NOTAM test (t_special)
+        run: node tests/ci/t_special.js
       - name: Self-check test (t_selfcheck)
         run: node tests/ci/t_selfcheck.js
       - name: Check tab test (t_xchk)
