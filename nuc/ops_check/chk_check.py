@@ -215,11 +215,11 @@ WX_KEEP = re.compile(r"\b(AD|RWY|AERODROME|RUNWAY)\b[^\n]*\b(CLSD|CLOSED)\b|\b(S
 
 
 def high_minima(s):
-    """바뀐 최저치가 악기상 기준(시정 3200m, 운고 1000ft)만큼 높으면 True. 이때는 기상이 좋아 보여도 걸릴 수 있음"""
+    """바뀐 최저치가 생략 기준(시정 3200m, 운고 1000ft)만큼 높으면 True. 이때는 기상이 좋아 보여도 걸릴 수 있음"""
     s = re.sub(r"(?<=\d),(?=\d{3})", "", s or "")
     m = [int(x) for x in re.findall(r"\b(\d{3,5})\s?M\b", s)]
     h = [int(x) for x in re.findall(r"(?:MDA|OCA|DA|DH|DH/A)(?:\(H\))?\D{0,30}(\d{2,4})\s?M\b", s)]
-    return any(x >= VIS_M for x in m) or any(x >= CEIL_FT * 0.3048 for x in h) or any(int(x) >= CEIL_FT for x in re.findall(r"\b(\d{3,5})\s?FT\b", s)) or bool(re.search(r"\b\d+(\.\d+)?\s?KM\b", s))
+    return any(x >= VIS_M for x in m) or any(x >= CEIL_OK * 0.3048 for x in h) or any(int(x) >= CEIL_OK for x in re.findall(r"\b(\d{3,5})\s?FT\b", s)) or bool(re.search(r"\b\d+(\.\d+)?\s?KM\b", s))
 
 
 def night(lat, lon, t):
@@ -323,13 +323,13 @@ def vis_m(v):
     return 9999 if "+" in str(v) else round(float(v) * MI / 100) * 100
 
 
-def faults(g):
-    """특이기상 목록. 값이 없으면 판단하지 않음"""
+def faults(g, ceil=None):
+    """특이기상 목록. 값이 없으면 판단하지 않음. 운고는 ceil(없으면 알림 기준 CEIL_FT) 미만"""
     out, v = [], vis_m(g.get("visib"))
     if v is not None and v <= VIS_M: out.append("시정 %dm" % v)
     cl = [c.get("base") for c in g.get("clouds") or [] if c.get("cover") in ("BKN", "OVC", "OVX", "VV") and c.get("base") is not None]
     if g.get("vertVis") is not None: cl.append(g["vertVis"])
-    if cl and min(cl) < CEIL_FT: out.append("운고 %dft" % min(cl))
+    if cl and min(cl) < (CEIL_FT if ceil is None else ceil): out.append("운고 %dft" % min(cl))
     if (g.get("wgst") or 0) >= GUST_KT: out.append("돌풍 %dkt" % g["wgst"])
     elif (g.get("wspd") or 0) >= WIND_KT: out.append("바람 %dkt" % g["wspd"])
     w = g.get("wxString") or ""
@@ -339,7 +339,7 @@ def faults(g):
     return out
 
 
-def taf_faults(taf, a, b):
+def taf_faults(taf, a, b, ceil=None):
     """a~b 사이에 걸리는 예보 구간마다 특이기상. BECMG은 바뀌는 동안 앞뒤 상태를 모두 봄"""
     out, base, spans = [], {}, []
     for f in taf["fcsts"]:
@@ -355,7 +355,7 @@ def taf_faults(taf, a, b):
                 if not x[3]: x[1] = max(x[1], ep(f.get("timeBec") or s)); break
         base = g; spans.append([s, e, g, ""])
     for s, e, g, tag in spans:
-        w = faults(g)
+        w = faults(g, ceil)
         if s < b and e > a and w: out.append((s, e, tag.strip(), w))
     return out
 
@@ -402,9 +402,9 @@ def weather(F, date, raws=None):
         for b, e, f in L:
             if a in tafs and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) < b: late.setdefault(a, set()).add(f["flt"])
             got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in (taf_faults(tafs[a], b, e) if a in tafs else [])]
-            # 좋음: 예보가 시간대를 덮고 특이기상이 없으며, 관측도 있고 나빠지는 중이 아님. 한 공항을 두 역할로 쓰면 둘 다 좋아야 함
+            # 좋음: 예보가 시간대를 덮고 특이기상이 없으며, 운고는 알림 기준보다 높은 CEIL_OK 이상이고, 관측도 있고 나빠지는 중이 아님. 한 공항을 두 역할로 쓰면 둘 다 좋아야 함
             v = [x for x in (vis_m(m.get("visib")) for m in ms) if x is not None]; k = (f["flt"], a)
-            fine = a in tafs and not got and not obs and ms and vis_m(ms[-1].get("visib")) is not None and v[-1] > VIS_DROP and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e
+            fine = a in tafs and not got and not obs and ms and not taf_faults(tafs[a], b, e, CEIL_OK) and not faults(ms[-1], CEIL_OK) and vis_m(ms[-1].get("visib")) is not None and v[-1] > VIS_DROP and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e
             dark = any(night(ms[-1].get("lat"), ms[-1].get("lon"), t) for t in (b, (b + e) / 2, e)) if fine else True
             good[k] = "" if not fine or good.get(k) == "" else "밤" if dark or good.get(k) == "밤" else "낮"
             if got or obs: hit[f["flt"]] = (f, got)
