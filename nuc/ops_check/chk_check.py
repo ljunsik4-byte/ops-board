@@ -113,6 +113,7 @@ def norm(a, now):
     """판독값 정리. t0 출발, t1 도착(ETD·ETA 우선). 못 읽은 칸은 lack에 모음"""
     F, lack = [], []
     for f in a.get("flights") or []:
+        if not str(f.get("rte") or "").strip() and not str(f.get("altn") or "").strip(): continue  # RTE와 교체공항이 다 비면 아직 계획을 만들지 않은 편
         g = {"flt": str(f.get("flt") or "?"), "dep": icao(f.get("dep")), "arr": icao(f.get("arr")), "rte": f.get("rte"), "cd": str(f.get("cd") or "")}
         g["dn"], g["an"] = str(f.get("dep") or "?"), str(f.get("arr") or "?")
         g["t0"], g["t1"] = flight_time(f.get("etd") or f.get("std"), now), flight_time(f.get("eta") or f.get("sta"), now)
@@ -613,4 +614,4 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     try: more = missed(F, notams, first + notam + more, hide + cut, good) + more
     except Exception as e: miss.append("누락 점검 못 함(%s)" % type(e).__name__)
     return {"flights": len(F), "wx": wx, "first": first, "notam": notam, "check": wc + check + more,
-            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["미계획 " + ", ".join(map(str, a["unplanned"]))] if a.get("unplanned") else []) + (["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else [])), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2 + c3
+            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else [])), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2 + c3

@@ -75,7 +75,7 @@ shot("new", 10); W.once(EXE); ok(res("new") is None, "올리는 중에 시작함
 shot("b2", 300); shot("b1", 600); shot("b1", 590); shot("old", 90000)
 W.once(EXE); r = res("old"); ok(r and r["state"] == "fail" and "24시간" in r["msg"], "오래된 캡처 처리 이상")
 ok(W.once(EXE) == 0, "검수 실패"); r = res("b1"); ok(r and res("b2") is None, "올린 순서대로 1건이 아님")
-q = r["res"]; ok(r["state"] == "done" and r["shots"] == 2 and r["img"] == "-" and r["doneAt"] and r["startAt"], "결과 행 이상"); ok(q["flights"] == 3 and q["skip"] == "미계획 9727" and "수집" in q["ok"], "요약 이상")
+q = r["res"]; ok(r["state"] == "done" and r["shots"] == 2 and r["img"] == "-" and r["doneAt"] and r["startAt"], "결과 행 이상"); ok(q["flights"] == 3 and q["skip"] == "" and "수집" in q["ok"], "요약 이상")
 F = [(x["flt"][0], x["text"][:14]) for x in q["first"]]; ok(sorted(x[0] for x in F) == ["102", "103", "103"], "먼저 볼 것 이상 %s" % F)
 ok(any("EXTRA 1500로" in x["text"] and "기본" in x["text"] for x in q["check"]) and any("DCT" in x["text"] for x in q["first"]) and any("가깝" in x["text"] for x in q["check"]) and any("A7777/26" == x.get("no") and x["raw"] for x in q["first"]) and not any("A7777/26" == x.get("no") for x in q["notam"]) and any("교체공항이 비어" in x["text"] for x in q["first"]), "먼저 볼 것 내용 이상")
 ck = " ".join(x["text"] for x in q["check"]); ok("30000" in ck and "큽니다" in ck and "교체공항이 다릅니다: 101 RKPK, 102 RKSS" in ck, "확인만 이상 " + ck)
