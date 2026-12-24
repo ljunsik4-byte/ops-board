@@ -148,13 +148,12 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .ckit{flex-wrap:nowrap}
 .ckit>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .ckit.done>div{color:var(--muted)}
-.xfold{border-top:1px solid var(--line-soft)}.xfold>summary{cursor:pointer;padding:12px 16px;color:var(--muted);font-size:13.5px;font-weight:500}.xfold[open]>summary{border-bottom:1px solid var(--line-soft)}
 .xraw{margin-top:4px;font-size:12px}.xraw summary{cursor:pointer;color:var(--muted)}.xraw pre{margin:6px 0 0;padding:8px 10px;background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:280px;overflow:auto}.xnoraw{margin-top:4px;font-size:12px;color:var(--red)}
 .ckit .btn{flex:none;min-width:84px;justify-content:center}
 .ckit.done .btn{background:var(--ok-soft);color:var(--ok)}
 .ckgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
 .cklist{display:grid;gap:14px;min-width:0}
-.ckp{margin:0;padding:12px 16px;font-size:13.5px;overflow-wrap:anywhere}
+.ckp+.ckp{border-top:1px solid var(--line-soft)}.ckp{margin:0;padding:12px 16px;font-size:13.5px;overflow-wrap:anywhere}
 .ckwarn{background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 12px;font-size:13px;margin:0 14px 14px}
 #xr-box>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:11px 16px;cursor:pointer}#xr-box>summary::before{content:"▸";color:var(--muted)}#xr-box[open]>summary::before{content:"▾"}#xr-box[open]>summary{border-bottom:1px solid var(--line)}#xr-box>summary h3{margin:0;font-size:14.5px;font-weight:600}
 #xr-msg.red,#xr-dirty{color:var(--red)}
@@ -167,6 +166,20 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @media(max-width:560px){.xra{grid-template-columns:minmax(0,1fr) auto}.xra textarea{grid-column:1/-1;grid-row:2}.xrn{grid-template-columns:minmax(0,1fr)}}
 .ckcard .xchk-l{padding:14px}.ckrow .xchk-l{padding:2px 0 0}
 @media (max-width:900px){.ckgrid{grid-template-columns:minmax(0,1fr)}}
+/* 검수 결과 편명별 보기 (2026-12-25) */
+.xt{display:inline-block;flex:none;font-size:12px;font-weight:600;line-height:1.45;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.xt.first{background:var(--red);color:var(--panel)}.xt.wx{background:var(--warn-soft);color:var(--warn)}.xt.notam{background:var(--accent-soft);color:var(--accent)}.xt.check{background:var(--off-soft);color:var(--off)}
+.xsum{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xsum .linkbtn{margin-left:auto;min-height:36px}
+.xf{border-bottom:1px solid var(--line)}.xf:last-child{border-bottom:0}
+.xfb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:60px minmax(0,1fr) 14px;gap:2px 10px;width:100%;padding:12px 14px 12px 16px;align-items:start}
+.xfb:hover,.xf.open>.xfb{background:var(--sub)}.xfb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.xfb .no{font-size:18px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
+.xfb .tp{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-height:24px}.xfb .rt{color:var(--muted);font-size:13.5px;margin-right:auto}
+.xfb .ln{display:flex;gap:7px;align-items:flex-start;margin-top:5px}.xfb .ln>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.xfb .ar{color:var(--muted);line-height:24px}.xf.open .ar{transform:rotate(90deg)}.xf.open .ln{display:none}
+.xf.fin .no,.xf.fin .ln{opacity:.5}.xfb .fin{color:var(--ok);font-size:12.5px;font-weight:600}
+.xf .ckrow,.xall{border-top:1px solid var(--line-soft);border-bottom:0}.xall{padding:10px 16px;text-align:right}
+.ckit .who{display:flex;gap:7px;align-items:flex-start;font-size:13px;color:var(--muted);margin-bottom:3px}
 #zoom .zc{background:var(--panel);color:var(--fg);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(860px,100%);max-height:88vh;overflow:auto;padding:28px 30px;display:grid;gap:14px}
 #zoom .zt{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
 #zoom .zm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:14px}
@@ -1788,8 +1801,8 @@ let XCHK=[],XRES=[],XCHK_MSG="",XCHK_BUSY=false,XCHK_SIG="",XCHK_SEQ=0,XSEL="";c
 /* 미니PC(nuc/ops_check)가 1분마다 새 캡처를 찾아 자동 검수(2026-12-23부터). 10분 넘게 시작하지 않으면 미니PC 문제로 보고 안내함 */
 const XLATE=10*60e3;
 const XSEC=[["first","주의","바로 바꿔야 할 것"],["wx","기상","목적공항(DISC 확인) · 교체공항 · 출발공항"],["notam","NOTAM","편 시간에 걸리는 활주로 폐쇄와 이착륙 최저치 영향"],["check","확인","문제는 아니지만 알아 둘 것"]];
-/* 4. 확인은 접고 건수만 보임(2026-12-24 사용자 요청: 필요한 내용만). 기상·커퓨 항목과 확인하지 못한 것은 접지 않음 */
-const XFOLD=new Set(),xTop=x=>/TAF|METAR/.test(x.src)||/커퓨|^승무원 좌표 입력|^누락 확인|^교체공항이 다릅니다|^EPLD .*작습니다|^항로가 위험|^내 기준/.test(x.text);
+/* 펼친 편: 결과 id → 편명들. 처음에는 주의가 있는 편만 펼침 */
+const XOPEN=new Map();
 /* 검수 기준 (2026-12-24 사용자 요청): Check 탭에서 보고, 숫자를 고치고, 새 기준을 글로 추가. 미니PC가 검수할 때마다 가장 최근에 저장한 것을 읽음(nuc/ops_check/chk_rule.py).
    저장: entries type "notice" + owner "__xrule__" + img:"-"(일반 불러오기에서 빠짐) + body(JSON {num,off,curfew,add}, 기본값과 다른 것만). 저장할 때마다 새 줄을 넣고 최근 20개를 남겨 이전 기준으로 되돌릴 수 있음.
    이름·기본값·범위는 chk_rule.py와 같아야 함(tests/ci/t_xrule.js가 비교) */
@@ -1865,9 +1878,9 @@ function xrBind(n){
 /* 비어 있는 칸의 말. 못 본 자료가 있으면 그냥 "이상 없음"이라고 하지 않음 */
 function xNone(k,r){if(k==="wx"&&!r.hasWx)return "기상을 확인하지 못했습니다.";return (k==="wx"&&/기상 자료|기상을 못 본/.test(r.miss))||(k==="notam"&&/NOTAM (자료 없는|수집이 늦은)/.test(r.miss))?"확인한 공항은 이상 없음":"이상 없음"};
 function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>v==null?"":String(v).slice(0,n||600);
-  const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,120),rt:t(x&&x.rt,80),text:t(x&&x.text),apt:t(x&&x.apt,8),no:t(x&&x.no,40),src:t(x&&x.src,40),eid:t(x&&x.eid,60),raw:t(x&&x.raw,6000)})).filter(x=>x.text);
+  const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({fl:[...new Set((Array.isArray(x&&x.flt)?x.flt:String(x&&x.flt||"").split(" · ")).map(v=>t(v,12).trim()).filter(Boolean))].slice(0,80),flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,600),rt:t(x&&x.rt,80),text:t(x&&x.text),apt:t(x&&x.apt,8),no:t(x&&x.no,40),src:t(x&&x.src,40),eid:t(x&&x.eid,60),raw:t(x&&x.raw,6000)})).filter(x=>x.text);
   return {id:r.id,batch:t(d.batch,80),state:["run","done","fail"].includes(d.state)?d.state:"fail",shots:+d.shots||0,upAt:Date.parse(d.upAt)||Date.parse(r.created_at)||0,startAt:Date.parse(d.startAt)||0,doneAt:Date.parse(d.doneAt)||0,msg:t(d.msg,300),
-    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),rule:t(q.rule,60),miss:t(q.miss,3000),skip:t(q.skip,3000),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(Boolean)}}
+    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,list:(Array.isArray(q.list)?q.list:[]).slice(0,120).map(x=>({flt:t(x&&x.flt,12).trim(),rt:t(x&&x.rt,40)})).filter(x=>x.flt),hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),rule:t(q.rule,60),miss:t(q.miss,3000),skip:t(q.skip,3000),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(Boolean)}}
 async function xchkLoad(){if(MODE!=="supa")return;const seq=++XCHK_SEQ;
   const [a,b,c]=await Promise.all([sb.from("entries").select("id,created_at,batch:data->>batch,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false}),
     sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false}),xrFetch().catch(()=>null)]);
@@ -1896,14 +1909,42 @@ async function xAddRaw(res){const L=[].concat(res&&res.first||[],res&&res.notam|
   L.forEach(x=>{const nos=xNos(x.no),ap=x.apt?toICAO(String(x.apt).toUpperCase()):"";
     const a=A.filter(e=>nos.includes(String(e.no||"").toUpperCase())&&(!ap||e.loc===ap));if(a.length){x.raw=[...new Set(a.map(e=>e.full||e.e))].join("\n\n");x.src="자동 수집";return}
     const m=ENTRIES.find(e=>["notam","notice","altn"].includes(e.type)&&xNos(e.no).some(n=>nos.includes(n))&&(!ap||(e.apts||[]).map(toICAO).includes(ap)));if(m){x.eid=String(m.id);x.src="메일 정리"}});return res}
+/* 편명별 결과 (2026-12-25 사용자 요청). 3편 이상에 똑같이 걸리는 NOTAM·확인은 "여러 편 공통"에 모으고, 주의·기상은 몇 편이든 그 편에 바로 보임.
+   편을 펼치면 공통 항목까지 전부 나옴. 확인 표시는 항목(k:i)마다 하나라서 어느 편에서 눌러도 같은 항목이 함께 바뀜 */
+const XK=XSEC.map(x=>x[0]),XN=Object.fromEntries(XSEC),xTag=(k,n)=>'<span class="xt '+k+'">'+XN[k]+(n||"")+'</span>',xIsWx=x=>/TAF|METAR/.test(x.src);
+function xItems(r){return XK.flatMap(k=>r[k].map((x,i)=>({...x,k,id:k+":"+i,com:!x.fl.length||(x.fl.length>2&&(k==="notam"||k==="check"))})))}
+/* 기상 문장은 여러 편이 섞여 있어 이 편에 해당하는 예보와 EXTRA만 남김. 가려낼 수 없으면 전체를 그대로 */
+function xMine(x,f){if(!f||!xIsWx(x))return x.text;const m=x.text.match(/^([\s\S]*?)(\. (?:DISC 확인: )?EXTRA )([\s\S]*)$/),own=(m?m[1]:x.text).split(" / ").map(p=>{const q=p.match(/^([\s\S]*)\(([\dA-Z]+(?:·[\dA-Z]+)*)\)$/);return !q||!q[2].split("·").every(v=>x.fl.includes(v))?p:q[2].split("·").includes(f)?q[1]:""}).filter(Boolean);
+  if(!own.length)return x.text;const e=m?m[3].split(", "):[],me=e.find(p=>p.startsWith(f+" "));return own.join("\n")+(m?"\n"+m[2].slice(2)+(x.fl.length>1&&me?me.slice(f.length+1):m[3]):"")}
+/* 접었을 때 한 줄: 기상은 가장 나쁜 값만, 나머지는 문장 그대로 */
+function xBrief(x,f){const s=xMine(x,f);if(!xIsWx(x))return (x.apt&&!s.includes(x.apt)?x.apt+" ":"")+s;const w={};
+  (s.match(/(운고|시정|돌풍|바람) \d+(ft|m|kt)/g)||[]).forEach(p=>{const [k,v]=p.split(" "),n=parseInt(v,10);if(!w[k]||(k==="돌풍"||k==="바람"?n>w[k][0]:n<w[k][0]))w[k]=[n,p]});
+  const o=Object.values(w).map(y=>y[1]);(s.split("\n").filter(l=>!/EXTRA/.test(l)).join(", ").match(/뇌우|적란운\(CB\)|어는 비|눈/g)||[]).forEach(v=>{if(!o.includes(v))o.push(v)});return o.length?(x.rt||x.apt)+" "+o.join(" · ")+(/DISC 확인/.test(s)?" · DISC 확인":""):s}
+const xBold=s=>esc(s).replace(/(운고 \d+ft|시정 \d+m|돌풍 \d+kt|바람 \d+kt|뇌우|적란운|커퓨|폐쇄|DISC 확인)/g,"<b>$1</b>").replace(/\n/g,"<br>");
+function xByFlight(r){const m=new Map(r.list.map(v=>[v.flt,{f:v.flt,rt:v.rt,L:[]}]));
+  xItems(r).forEach(x=>x.fl.forEach(f=>{if(!m.has(f))m.set(f,{f,rt:"",L:[]});const o=m.get(f);o.L.push(x);if(!o.rt&&x.fl.length===1&&/→/.test(x.rt))o.rt=x.rt}));
+  return [...m.values()].map((o,i)=>{const own=o.L.filter(x=>!x.com),c=XK.map(k=>own.filter(x=>x.k===k).length),q=c.findIndex(Boolean);return {...o,own,c,i,q:q<0?9:q}}).sort((a,b)=>a.q-b.q||b.c[0]-a.c[0]||b.c[1]-a.c[1]||b.c[2]-a.c[2]||a.i-b.i)}
+function xOpenSet(r){let s=XOPEN.get(r.id);if(!s)XOPEN.set(r.id,s=new Set(xByFlight(r).filter(o=>o.q===0).map(o=>o.f)));return s}
+function xFlights(r){const A=xByFlight(r),F=A.filter(o=>o.q<9),C=A.filter(o=>o.q===9&&o.L.length),Z=A.filter(o=>!o.L.length),S=xOpenSet(r),I=xItems(r),gen=I.filter(x=>!x.fl.length&&(x.k==="first"||x.k==="wx")),com=I.filter(x=>x.com&&!gen.includes(x));
+  const btn=(id,d,t)=>'<button class="btn ghost" type="button" data-xack="'+esc(id)+'" data-xrid="'+esc(r.id)+'" aria-pressed="'+d+'">'+t+'</button>';
+  const row=(x,f)=>{const d=!!r.ack[x.id],w=[f?"":x.flt,/공항|도착$/.test(x.rt)||(!f&&x.fl.length===1)?x.rt:"",x.rt.includes(x.apt)?"":x.apt,x.no,f&&x.com?"공통 "+x.fl.length+"편":""].filter(Boolean).join(" · ");
+    return '<div class="ckrow ckit'+(d?" done":"")+'" data-xk="'+x.k+'"><div><div class="who">'+xTag(x.k)+'<span>'+esc(w)+'</span></div><div>'+xBold(xMine(x,f))+'</div>'+xRawHTML(x.k,x)+'</div>'+btn(x.id,d,d?"✓ 확인함":"확인")+'</div>'};
+  const fl=o=>{const op=S.has(o.f),fin=o.L.every(x=>r.ack[x.id]),big=o.own.filter(x=>x.k!=="check"),sh=(big.length?big:o.own).slice(0,2),n=o.L.length-o.own.length;
+    return '<div class="xf'+(op?" open":"")+(fin?" fin":"")+'" data-xflt="'+esc(o.f)+'"><button class="xfb" type="button" data-xfo="'+esc(o.f)+'" data-xrid="'+esc(r.id)+'" aria-expanded="'+op+'"><span class="no">'+esc(o.f)+'</span><span><span class="tp"><span class="rt">'+esc(o.rt)+'</span>'+
+      (fin?'<span class="fin">✓ 모두 확인</span>':op?"":XK.map(k=>{const m=o.own.filter(x=>x.k===k&&!sh.includes(x)).length;return m?xTag(k," +"+m):""}).join("")+(n?'<span class="hint">공통 '+n+'</span>':""))+'</span>'+
+      sh.map(x=>'<span class="ln">'+xTag(x.k)+'<span>'+esc(xBrief(x,o.f))+'</span></span>').join("")+'</span><span class="ar" aria-hidden="true">›</span></button>'+
+      (op?o.L.map(x=>row(x,o.f)).join("")+'<div class="xall">'+'<button class="btn ghost" type="button" data-xall="'+esc(o.f)+'" data-xrid="'+esc(r.id)+'" aria-pressed="'+fin+'">'+(fin?"✓ 모두 확인함":esc(o.f)+"편 모두 확인")+'</button></div>':"")+'</div>'};
+  const sure=xNone("wx",r)==="이상 없음"&&xNone("notam",r)==="이상 없음",rest=r.list.length?0:Math.max(0,r.n-A.length),names=L=>esc(L.map(o=>o.f).join(" · ")),foot=L=>L.filter(x=>x[1]).map(x=>'<b>'+x[0]+'</b> '+esc(x[1])).join("<br>"),f2=foot([["제외",r.skip],["자료",r.ok],["기준",r.rule]]);
+  return '<div class="xsum" id="xsum">'+XK.map((k,i)=>[k,F.filter(o=>o.q===i).length]).filter(x=>x[1]).map(([k,n])=>xTag(k," "+n+"편")).join("")+(F.length?'<button class="linkbtn" type="button" data-xfall="'+esc(r.id)+'">'+(F.every(o=>S.has(o.f))?"모두 접기":"모두 펼치기")+'</button>':'<span class="hint">편마다 따로 볼 항목이 없습니다.</span>')+'</div>'+
+    (gen.length?'<div class="ckcard" id="xgen"><header><h3 class="red">편이 적히지 않은 항목</h3></header>'+gen.map(x=>row(x)).join("")+'</div>':"")+
+    (F.length?'<div class="ckcard" id="xflts">'+F.map(fl).join("")+'</div>':"")+
+    (com.length?'<div class="ckcard" id="xcom"><header><h3>여러 편 공통</h3><span class="hint">3편 이상에 똑같이 걸리는 NOTAM·확인 '+com.length+'건</span></header>'+com.map(x=>row(x)).join("")+'</div>':"")+
+    '<div class="ckcard" id="xrest">'+(C.length?'<p class="ckp" id="xonly"><b>공통 항목만 있는 편 '+C.length+'</b> '+names(C)+'</p>':"")+
+    '<p class="ckp" id="xclean"><b>'+(sure?"이상 없는 편 ":"확인한 범위에서 이상 없는 편 ")+(Z.length+rest)+'</b> '+(Z.length?names(Z):rest?'<span class="hint">편명이 저장되지 않은 이전 결과입니다.</span>':"")+'</p>'+
+    (r.hasWx?"":'<p class="ckp red" id="xnowx">기상을 확인하지 못했습니다.</p>')+(r.miss?'<p class="ckp" id="xfoot">'+foot([["확인하지 못함",r.miss]])+'</p>':"")+(f2?'<p class="ckp hint" id="xinfo">'+f2+'</p>':"")+'</div>'}
 function xResHTML(g){const r=g.r,n=g.shots.length||r.shots;
   const head='<div class="bar" style="align-items:baseline"><h2 style="margin-right:0">'+(XSEL?"선택한 결과":"최신 결과")+'</h2><span class="hint">'+esc(kstT(g.at))+' 올림'+(n?" · 사진 "+n+"장":"")+(r.n?" · "+r.n+"편":"")+(r.doneAt?" · "+esc(kstT(r.doneAt).slice(6))+(r.state==="done"?" 완료":" 실패"):"")+'</span>'+(XSEL?'<button class="linkbtn" type="button" data-xsel="">최신 결과로</button>':'')+'</div>';
-  const row=(k,x,i)=>{const id=k+":"+i,d=!!r.ack[id];return '<div class="ckrow ckit'+(d?" done":"")+'"><div>'+(x.flt?'<b>'+esc(x.flt)+'</b> ':'')+(x.rt?'<span class="hint">'+esc(x.rt)+'</span>':'')+'<div>'+esc(x.text)+'</div>'+xRawHTML(k,x)+'</div><button class="btn ghost" type="button" data-xack="'+esc(id)+'" data-xrid="'+esc(r.id)+'" aria-pressed="'+d+'">'+(d?"✓ 확인함":"확인")+'</button></div>'};
-  const at=r.check.map((x,i)=>[xTop(x),row("check",x,i)]),rest=at.filter(x=>!x[0]),foot=L=>L.filter(x=>x[1]).map(x=>'<b>'+x[0]+'</b> '+esc(x[1])).join("<br>"),f2=foot([["제외",r.skip],["자료",r.ok],["기준",r.rule]]);
-  const chk=(at.length?at.filter(x=>x[0]).map(x=>x[1]).join(""):'<p class="ckp hint">'+xNone("check",r)+'</p>')+(r.miss?'<p class="ckp" id="xfoot">'+foot([["확인하지 못함",r.miss]])+'</p>':'')+
-    (rest.length||f2?'<details class="xfold" data-xfold="'+esc(r.id)+'"'+(XFOLD.has(String(r.id))?" open":"")+'><summary>'+(rest.length?"참고 "+rest.length+"건 보기":"제외·자료 보기")+'</summary>'+rest.map(x=>x[1]).join("")+(f2?'<p class="ckp">'+f2+'</p>':'')+'</details>':'');
-  const list=r.state==="fail"?'<div class="ckcard"><header><h3 class="red">검수하지 못했습니다</h3></header><p class="ckp">'+esc(r.msg||"이유가 기록되지 않았습니다.")+'</p></div>':
-    XSEC.map(([k,t,sub],n)=>'<div class="ckcard" data-xsec="'+k+'"><header><h3'+((k==="first"||k==="wx")&&r[k].length?' class="red"':'')+'>'+(n+1)+'. '+t+'</h3><span class="hint">'+(r[k].length?r[k].length+"건 · "+sub:sub)+'</span></header>'+(k==="check"?chk:r[k].length?r[k].map((x,i)=>row(k,x,i)).join(""):'<p class="ckp hint">'+xNone(k,r)+'</p>')+'</div>').join("");
+  const list=r.state==="fail"?'<div class="ckcard"><header><h3 class="red">검수하지 못했습니다</h3></header><p class="ckp">'+esc(r.msg||"이유가 기록되지 않았습니다.")+'</p></div>':xFlights(r);
   return head+'<div class="ckgrid"><div class="cklist">'+list+'</div><div class="ckcard"><header><h3>원본 캡처</h3></header>'+(xShots(g)||'<p class="ckp hint">캡처를 삭제했습니다.</p>')+
     (r.unsure.length?'<div class="ckwarn"><b>판독 확인 '+r.unsure.length+'칸</b><br>'+r.unsure.map(esc).join("<br>")+'</div>':'')+'</div></div>'}
 /* 기다리는 건이 있는데 10분 넘게 아무것도 시작하지 않음(검수 중이거나 방금 끝난 건이 있으면 아님) */
@@ -1926,11 +1967,11 @@ function renderCheckBody(){const b=$("#body");if(!b)return;
     (fin.length?'<h2>지난 검수</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>올린 시각</th><th>확인한 편</th><th>주의 · 기상</th><th>NOTAM · 확인</th><th>상태</th><th></th></tr></thead><tbody>'+
       fin.map(g=>{const r=g.r,ok=r.state==="done";return '<tr><td class="nw">'+esc(kstT(g.at))+'</td><td>'+(ok&&r.n?r.n+"편":"-")+'</td><td>'+(ok?(r.wx.length+r.first.length?'<span class="pill imp">'+(r.wx.length+r.first.length)+'건</span>':"없음"):"-")+'</td><td>'+(ok?(r.notam.length+r.check.length)+"건":"-")+'</td><td>'+(ok?'<span class="pill on">완료</span>':'<span class="pill imp">실패</span>')+'</td><td>'+(g===cur?'<span class="hint">보는 중</span>':'<button class="linkbtn" type="button" data-xsel="'+esc(g.id)+'">보기</button>')+'</td></tr>'}).join("")+'</tbody></table></div>':'')}
 /* 확인 표시: 다른 기기에서 바뀐 값을 덮지 않게 최신 행을 읽어 그 표시만 바꿈 */
-async function xresAck(id,key){const {data,error}=await sb.from("entries").select("id,data").eq("id",id).maybeSingle();
-  let er=error;if(!er&&data){const ack=Object.assign({},data.data.ack);if(ack[key])delete ack[key];else ack[key]=true;er=(await sb.from("entries").update({data:Object.assign({},data.data,{ack}),updated_at:new Date().toISOString()}).eq("id",id)).error}
+async function xresAck(id,key,on){/* key가 배열이면 on 값으로 한꺼번에 */const {data,error}=await sb.from("entries").select("id,data").eq("id",id).maybeSingle();
+  let er=error;if(!er&&data){const ack=Object.assign({},data.data.ack);(Array.isArray(key)?key:[key]).forEach(k=>{if(on==null?!ack[k]:on)ack[k]=true;else delete ack[k]});er=(await sb.from("entries").update({data:Object.assign({},data.data,{ack}),updated_at:new Date().toISOString()}).eq("id",id)).error}
   XCHK_SIG="";XCHK_MSG=er?"확인 표시를 저장하지 못했습니다: "+er.message:"";await xchkLoad()}
 /* Claude가 검수 결과를 넣을 때 씀(미니PC 브라우저). batch를 비우면 가장 최근에 올린 묶음.
-   res = {flights:15, wx|first|notam|check:[{flt:["683"],rt:"PUS → TAO",text,apt:"RKPK",no:"A1572/26"}], ok, miss, skip, unsure:["907 EXTRA"]}. state "run"·"fail"(msg에 이유)도 됨. 직원 이름은 넣지 말 것 */
+   res = {flights:15, list:[{flt:"683",rt:"PUS → TAO"}](확인한 편 전부), wx|first|notam|check:[{flt:["683"],rt:"PUS → TAO",text,apt:"RKPK",no:"A1572/26"}], ok, miss, skip, unsure:["907 EXTRA"]}. state "run"·"fail"(msg에 이유)도 됨. 직원 이름은 넣지 말 것 */
 async function xresSave(batch,res,state,msg){const G=xGroups(),g=batch?G.find(x=>x.id===batch):G.find(x=>x.shots.length);if(!g)throw new Error("캡처 묶음이 없습니다");
   if(res)res=await xAddRaw(JSON.parse(JSON.stringify(res)));
   const now=new Date().toISOString(),stt=state||"done",old=g.r;
@@ -2089,12 +2130,15 @@ function init(){
     if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
-  $("#view").addEventListener("toggle",e=>{const f=e.target.dataset&&e.target.dataset.xfold;if(f)e.target.open?XFOLD.add(f):XFOLD.delete(f)},true);
   $("#view").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.fplk;if(k)e.target.open?FPL_OPEN.add(k):FPL_OPEN.delete(k)},true);
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
   $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
   /* 크로스체크 캡처: 열기·삭제·올리기(파일 선택, 끌어 놓기, Check 탭에서 Ctrl+V) */
-  document.addEventListener("click",e=>{if(!e.target.closest)return;const ak=e.target.closest("[data-xack]");if(ak){ak.disabled=true;xresAck(ak.dataset.xrid,ak.dataset.xack);return}const sl=e.target.closest("[data-xsel]");if(sl){XSEL=sl.dataset.xsel;keep(render);return}const o=e.target.closest("[data-xopen]");if(o){xchkOpen(o.dataset.xopen);return}
+  document.addEventListener("click",e=>{if(!e.target.closest)return;const ak=e.target.closest("[data-xack]");if(ak){ak.disabled=true;xresAck(ak.dataset.xrid,ak.dataset.xack);return}
+    const fb=e.target.closest("[data-xfo],[data-xfall],[data-xall]");if(fb){const s=fb.dataset,r=XRES.find(x=>String(x.id)===(s.xrid||s.xfall));if(!r)return;const S=xOpenSet(r);
+      if(s.xall){fb.disabled=true;const K=xItems(r).filter(x=>x.fl.includes(s.xall)).map(x=>x.id),on=!K.every(k=>r.ack[k]);if(on)S.delete(s.xall);xresAck(r.id,K,on);return}
+      if(s.xfo)S.has(s.xfo)?S.delete(s.xfo):S.add(s.xfo);else{const F=xByFlight(r).filter(o=>o.q<9).map(o=>o.f),all=F.every(f=>S.has(f));F.forEach(f=>all?S.delete(f):S.add(f))}
+      keep(render);const n=[...document.querySelectorAll(s.xfo?"[data-xfo]":"[data-xfall]")].find(x=>!s.xfo||x.dataset.xfo===s.xfo);if(n)n.focus({preventScroll:true});return}const sl=e.target.closest("[data-xsel]");if(sl){XSEL=sl.dataset.xsel;keep(render);return}const o=e.target.closest("[data-xopen]");if(o){xchkOpen(o.dataset.xopen);return}
     const d=e.target.closest("[data-xdel],#xchk-delall");if(!d)return;if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent=d.id==="xchk-delall"?"한 번 더 누르면 모두 삭제":"한 번 더 누르면 삭제";setTimeout(()=>{if(d.isConnected){d.dataset.arm="";d.textContent=d.id==="xchk-delall"?"캡처 모두 삭제":"삭제"}},5000);return}
     xchkDelete(d.id==="xchk-delall"?XCHK.map(x=>x.id):[d.dataset.xdel])});
   document.addEventListener("change",e=>{if(e.target.id==="xchk-file"){const f=[...e.target.files];e.target.value="";xchkUpload(f)}});
