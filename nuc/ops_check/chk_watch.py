@@ -3,13 +3,13 @@
 종료 코드: 0 정상(새 캡처 없음 포함), 1 검수 실패(MOD에 이유 기록), 2 감시 자체 오류(로그인 풀림, 접속 실패)
 """
 import argparse, base64, ctypes, datetime as dt, getpass, json, os, re, shutil, sys, tempfile, time, traceback, urllib.error, urllib.parse, urllib.request
-import chk_check as C
+import chk_check as C, chk_fir
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 URL = "https://ebpwucptelaiarwudrxq.supabase.co"
 KEY = "sb_publishable_iM0kXLcS0y3kAMePSdWmVA_CWL2YqOQ"  # 사이트에 공개된 값(비밀 아님)
 DATA = "https://ljunsik4-byte.github.io/ops-board/data/"
-SESSION, LOCK, STATE, LOGS, ALERTS = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts"))
+SESSION, LOCK, STATE, LOGS, ALERTS, FIRT = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts", "fir.time"))
 KST = dt.timezone(dt.timedelta(hours=9))
 SETTLE = 60          # 마지막 사진이 올라온 뒤 기다리는 초(여러 장 올리는 중에 시작하지 않게)
 STUCK = 15 * 60      # "검수 중"이 이보다 오래되면 중간에 멈춘 것으로 봄
@@ -119,6 +119,13 @@ class Mod:
         if not r: raise RuntimeError("결과 행을 쓰지 못했습니다")
         return r[0]["id"], d["startAt"]
 
+    def save_row(self, rid, d):
+        """공역 NOTAM 대조 결과 한 줄. 계산이 길 수 있어 토큰을 다시 확인"""
+        self.t = token(); h = {"Prefer": "return=representation"}
+        if rid: r = http("PATCH", URL + "/rest/v1/entries?id=eq." + urllib.parse.quote(str(rid)), {"data": d, "updated_at": iso(time.time())}, self.t, h)
+        else: r = http("POST", URL + "/rest/v1/entries", {"type": "notice", "data": d}, self.t, h)
+        if not r: raise RuntimeError("결과 행을 쓰지 못했습니다")
+
     def mails(self):
         L = self.get({"select": "id,type,data", "data->img": "is.null", "type": "in.(notam,notice,altn)", "order": "created_at"})
         return [dict(x["data"], id=x["id"]) for x in L if not x["data"].get("hidden") and not str(x["data"].get("owner") or "").startswith("__") and not str(x["data"].get("sid") or "").startswith("auto-")]
@@ -192,7 +199,7 @@ def once(exe=None, wxdate=""):
     mod = Mod(); G, res = mod.groups(); what, b, rid = pick(G, res, time.time())
     if not what: mod.purge(G, res, time.time())
     streak("", "")
-    if not what: return 0
+    if not what: chk_fir.tick(mod, http, URL, DATA, FIRT, log); return 0
     shots = sorted(G.get(b) or [next(r for r in res if r["id"] == rid)], key=lambda s: s["created_at"])
     if what == "stuck": mod.write(b, shots, "fail", rid, msg="검수가 중간에 멈췄습니다. 캡처를 다시 올려 주세요."); log("멈춘 검수 정리", b); alert(b, "검수", "검수가 중간에 멈춤"); return 1
     if what == "old": mod.write(b, shots, "fail", msg="올린 지 24시간이 지나 검수하지 않았습니다. 필요하면 다시 올려 주세요."); log("오래된 캡처", b); return 0

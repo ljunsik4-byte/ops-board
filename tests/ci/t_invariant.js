@@ -76,7 +76,7 @@ const res=await p.evaluate((N)=>{
     /* 2026-12-25: 자동 수집 NOTAM은 특이 6종만, 사용 중 노선의 출발·도착 칸(교체공항이면 그 노선 도착 칸마다)에. 같은 내용은 하나로, 숙지·종료·4일 뒤 발효는 안 나옴 */
     const autoAt={};W.apts.forEach(g=>g.items.filter(e=>e.auto).forEach(e=>{(autoAt[e.id]=autoAt[e.id]||[]).push(g.code);
       if(!e.cat)V(e.id+"c","잘못 표시: 특이 NOTAM이 아닌데 나옴 "+e.id);if(g.region!==regionOf(g.code))V(g.code+"r","지역 다름 "+g.code)}));
-    W.firs.forEach(g=>g.items.forEach(e=>{if(e.auto)V(e.id+"f","잘못 표시: 특이 NOTAM이 항로·FIR 칸에 나옴 "+e.id)}));
+    W.firs.forEach(g=>g.items.forEach(e=>{if(e.auto&&!e.fir)V(e.id+"f","잘못 표시: 특이 NOTAM이 항로·FIR 칸에 나옴 "+e.id)}));
     const raw=NIGHT.entries.concat(DAY.entries),okId=new Set(),norm=x=>x.loc+"|"+x.e.replace(/\s+/g," ").trim()+"|"+x.from+"|"+x.to+"|"+autoSched(x),byKey={};raw.forEach(x=>{(byKey[norm(x)]=byKey[norm(x)]||[]).push(x)});
     const mailAt=new Set(entries("notam").flatMap(e=>(e.apts||[]).flatMap(a=>(String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]).map(n=>T(a)+"|"+n))));
     Object.values(byKey).forEach(g=>{const x=g[0];if(!specialCat(x))return;checks++;

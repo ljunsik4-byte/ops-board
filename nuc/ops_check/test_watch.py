@@ -4,7 +4,8 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import chk_area as G, chk_check as C, chk_watch as W
 T = tempfile.mkdtemp(); now = time.time(); I = W.iso
-for n, v in dict(HERE=T, SESSION=T + "/session.bin", LOCK=T + "/lock", STATE=T + "/state.json", LOGS=T + "/logs", ALERTS=T + "/alerts").items(): setattr(W, n, v)
+for n, v in dict(HERE=T, SESSION=T + "/session.bin", LOCK=T + "/lock", STATE=T + "/state.json", LOGS=T + "/logs", ALERTS=T + "/alerts", FIRT=T + "/fir.time").items(): setattr(W, n, v)
+W.chk_fir.tick = lambda *a: 0  # 공역 NOTAM 대조는 test_fir.py에서 점검
 W.dpapi = lambda n, b: bytes(x ^ 7 for x in b)
 DB, SEQ, REQ, DEL = [], [0], [], [True]
 PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNGx").decode()
