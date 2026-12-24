@@ -28,6 +28,7 @@ r2 = F.build(rmap, J, r, now, nav); ok(len(asked) == 2 and "Z1/26" not in asked[
 J2 = dict(J, entries=[dict(e, full=e["full"].replace("FL390", "FL370")) for e in E]); F.build(rmap, J2, r, now, nav); ok("Z1/26" in asked[2] and "Z3/26" not in asked[2], "원문이 바뀌면 다시 물어야 함")
 reply[0] = C.Fail("한도"); r3 = F.build(rmap, J, {}, now, nav); ok([h["no"] for h in r3["hits"]] == ["P1/26"] and len(r3["pending"]) == 4, "Claude 실패 때 구역만 남아야 함"); reply[0] = None
 r4 = F.build(rmap, J, {}, now, None); ok(not r4["nav"] and "P1/26" not in [h["no"] for h in r4["hits"]], "좌표 없을 때")
+w = F.windows(N("Z9/26", "XXXX", "X", f="2026-12-26T11:34", t="2026-12-26T12:01"), now); ok([[dt.datetime.fromtimestamp(x, dt.timezone.utc).strftime("%H%M") for x in v] for v in w] == [["1134", "1201"]], "분 단위 시각 이상 %s" % w)
 class Mod:
     row, n, fail = None, 0, False
     def routes(self): return rmap
