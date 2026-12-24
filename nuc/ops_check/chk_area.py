@@ -18,7 +18,7 @@ def dist(a, b):
 
 
 def load(folder=HERE):
-    """좌표 파일 → (지점, 항공로). fixes_company.csv(회사 자료)가 있으면 그것을 먼저, 다음은 기준 날짜가 새로운 순.
+    """좌표 파일 → (지점, 항공로). fixes_company.csv(회사 자료)가 있으면 그것을 먼저, 다음은 기준 날짜가 새로운 순(OurAirports는 공식 자료 뒤).
     같은 이름이 500NM 안에 또 있으면 앞의 것만 남김. 파일이 없으면 None"""
     rows = []
     for p in glob.glob(os.path.join(folder, "fixes_*.csv")):
@@ -28,7 +28,7 @@ def load(folder=HERE):
                 except (KeyError, TypeError, ValueError, AttributeError): continue
     if not rows: return None
     P, A = {}, {}
-    for own, date, n, xy, src in sorted(rows, key=lambda r: r[:2], reverse=True):
+    for own, date, n, xy, src in sorted(rows, key=lambda r: (r[0], r[1] >= OLD and "OurAirports" not in r[4], r[1]), reverse=True):
         if not (abs(xy[0]) <= 90 and abs(xy[1]) <= 180): continue
         L = P.setdefault(n, [])
         if all(dist(xy, c[0]) > 500 for c in L): L.append((xy, date, src))

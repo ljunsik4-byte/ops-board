@@ -14,6 +14,7 @@ MOD Check 탭에 새 캡처가 올라왔는지 보고, 있으면 오래된 것�
 
 - `fixes_*.csv`: `name,lat,lon,src,date` (십진수 도, 출처, 기준 날짜). 지점, VOR, 공항(ICAO)을 모두 넣음. 같은 지점이 여러 파일에 있으면 기준 날짜가 새로운 것을 씀
 - `fixes_company.csv`: 회사 좌표 목록을 받으면 이 이름으로 넣기. 날짜와 관계없이 먼저 씀
+- 다시 만들기: 받은 공개 자료를 `fixsrc`에 두고 `python make_fixes.py` (필요한 파일은 스크립트 맨 위). 한국 AIP 등은 배포가 금지되거나 이용 조건이 있으니 이 PC 밖으로 내보내지 않기
 - `airways_*.csv`: `awy,a,b,date` (항공로에서 이웃한 두 지점). 없으면 항로에 적힌 지점끼리 직선으로 이음
 
 기준값(기상, EXTRA, EPLD, 커퓨)은 `chk_check.py` 맨 위에, 구역 대조 기준은 `chk_area.py` 맨 위에 있습니다.
