@@ -1,0 +1,43 @@
+"""chk_fir.py 점검. 가짜 좌표·항로·Claude만 씀(실제 회사 항로를 넣지 말 것). python3 test_fir.py"""
+import datetime as dt, json, os, sys, tempfile
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chk_check as C, chk_fir as F
+T = tempfile.mkdtemp(); now = dt.datetime(2026, 12, 24, 22, 0, tzinfo=dt.timezone.utc).timestamp(); bad = []
+def ok(c, m): bad.append(m) if not c else None
+P = lambda n, la, lo: {n: [((la, lo), "2026-12-24", "x")]}
+nav = ({**P("RKPK", 35, 129), **P("RJBB", 35, 141), **P("AAAAA", 35, 132), **P("BBBBB", 35, 138)}, {})
+rmap = {("RKPK", "RJBB"): C.fpl_parse("J01 AAAAA Y901 BBBBB"), ("RJBB", "RKPK"): C.fpl_parse("J01 BBBBB Y901 AAAAA")}
+def N(no, q, e, d="", f="2026-12-20T00:00", t="2027-01-20T00:00", tail="F)SFC G)UNL"): return {"loc": "RJJJ", "no": no, "from": f, "to": t, "est": False, "seen": "", "full": "(%s NOTAMN\nQ)RJJJ/Q%s/IV/BO/W/000/999/3500N13500E030\nA)RJJJ B)1 C)2\n%sE)%s\n%s)" % (no, q, "D)%s\n" % d if d else "", e, tail)}
+BOX = "DANGER AREA 3530N13430E - 3530N13530E - 3430N13530E - 3430N13430E - 3530N13430E"
+E = [N("P1/26", "RDCA", BOX, "24-31 1930-2200"), N("P2/26", "RDCA", BOX.replace("353", "453").replace("343", "443")), N("P3/26", "RDCA", BOX, f="2027-01-10T00:00"), N("P4/26", "WPLW", BOX.replace("DANGER AREA", "PJE")),
+     N("Z1/26", "PFCA", "FLOW CTL RTE Y901 FL390 NOT AVBL AT AAAAA", "1930-2200"), N("Z2/26", "ARCS", "CDR Y901 AVBL"), N("Z3/26", "ARLC", "Y901 CLSD BTN AAAAA AND BBBBB"), N("Z4/26", "PFCA", "Y555 FL390 NOT AVBL"), N("Z5/26", "PFCA", "AAAAA FL310 NOT AVBL")]
+asked, reply = [], [None]
+def fake(work, prompt, tools, exe=None):
+    asked.append(prompt); ok(tools == "", "Claude에 도구를 줌")
+    if reply[0]: raise reply[0]
+    ids = {no: i for i, no in enumerate([l.split()[0].strip("(") for l in prompt.split("\n") if l.startswith("(")], 1)}; g = lambda no, kind, r, q: {"id": ids[no], "kind": kind, "routes": r, "quote": q, "text": no + " 설명"}
+    return {"items": [x for x in (g("Z1/26", "level", [0], "FL390 NOT  AVBL") if "Z1/26" in ids else 0, g("Z2/26", "", [], "") if "Z2/26" in ids else 0, g("Z3/26", "reroute", [0, 1, 99], "Y901 CLSD") if "Z3/26" in ids else 0, g("Z5/26", "level", [0], "없는 구절") if "Z5/26" in ids else 0, {"id": 77}, {"id": 0, "kind": ""}) if x]}, 0.1
+C.ask = fake; J = {"updated": "u1", "stale": [], "entries": E}
+r = F.build(rmap, J, {}, now, nav); H = {h["no"]: h for h in r["hits"]}
+ok(sorted(H) == ["P1/26", "Z1/26", "Z3/26"], "고른 것 이상 %s" % sorted(H)); ok(r["pending"] == ["RJJJ Z5/26"], "근거 없는 답은 미분류여야 함 %s" % r["pending"])
+ok(H["P1/26"]["cat"] == "위험·제한구역" and H["P1/26"]["text"] == "BBBBB~AAAAA, AAAAA~BBBBB 구간, 전 고도" and len(H["P1/26"]["routes"]) == 2, "구역 설명 이상 %s" % H["P1/26"]["text"])
+w = H["P1/26"]["win"]; ok(len(w) == 7 and all(b - a == 9000 for a, b in w), "적용 시간 이상 %s" % w); ok(H["Z1/26"]["cat"] == "고도 제한" and H["Z1/26"]["routes"] == ["RJBB-RKPK"] and len(H["Z1/26"]["win"]) == 9 or len(H["Z1/26"]["win"]) == 8, "고도 제한 이상 %s" % H["Z1/26"])
+ok(H["Z3/26"]["routes"] == ["RJBB-RKPK", "RKPK-RJBB"], "없는 항로 번호를 받음"); ok("Z4/26" not in asked[0] and "P4/26" not in asked[0] and "P1/26" not in asked[0], "물을 필요 없는 것을 물음")
+r2 = F.build(rmap, J, r, now, nav); ok(len(asked) == 2 and "Z1/26" not in asked[1] and "Z5/26" in asked[1] and len(r2["hits"]) == 3, "나눈 것을 다시 물음")
+J2 = dict(J, entries=[dict(e, full=e["full"].replace("FL390", "FL370")) for e in E]); F.build(rmap, J2, r, now, nav); ok("Z1/26" in asked[2] and "Z3/26" not in asked[2], "원문이 바뀌면 다시 물어야 함")
+reply[0] = C.Fail("한도"); r3 = F.build(rmap, J, {}, now, nav); ok([h["no"] for h in r3["hits"]] == ["P1/26"] and len(r3["pending"]) == 4, "Claude 실패 때 구역만 남아야 함"); reply[0] = None
+r4 = F.build(rmap, J, {}, now, None); ok(not r4["nav"] and "P1/26" not in [h["no"] for h in r4["hits"]], "좌표 없을 때")
+class Mod:
+    row, n, fail = None, 0, False
+    def routes(self): return rmap
+    def get(self, q): return [{"id": "x", "body": self.row["body"]}] if self.row else []
+    def save_row(self, i, d):
+        if self.fail: raise RuntimeError("x")
+        self.row = d; self.n += 1
+m = Mod(); st = T + "/fir.time"; logs = []; F.A.load = lambda: nav; J["entries"] = E[:-1]; go = lambda t: F.tick(m, lambda *a: J, "", "", st, lambda *a: logs.append(" ".join(map(str, a))), t)
+def later(k): os.utime(st, (now + k, now + k))
+ok(go(now) == 1 and m.row["owner"] == "__firhit__" and m.row["img"] == "-", "저장 안 됨 %s" % logs); later(0); ok(go(now + 60) == 0 and go(now + 1300) == 0 and m.n == 1, "바뀐 것이 없는데 다시 저장")
+J["updated"] = "u2"; later(0); k = len(asked); ok(go(now + 1300) == 1 and m.n == 2 and len(asked) == k, "새 수집인데 저장 안 함 또는 다시 물음"); m.fail = True; J["updated"] = "u3"; later(0); ok(go(now + 1300) == 0 and "실패" in logs[-1], "실패가 밖으로 나감")
+ok(not any(x in " ".join(logs) for x in ("AAAAA", "Y901")), "로그에 항로가 남음")
+print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))

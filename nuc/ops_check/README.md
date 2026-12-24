@@ -9,6 +9,9 @@ MOD Check 탭에 새 캡처가 올라왔는지 보고, 있으면 오래된 것�
 - 시험: `python chk_watch.py --try 캡처.png --date 20261221_2300` (MOD 로그인 없이, 결과는 `try_result.json`)
 - 점검: `python test_watch.py` (가짜 서버와 가짜 Claude)
 
+## 항로에 걸리는 공역 NOTAM
+`chk_fir.py`는 검수할 캡처가 없을 때 20분마다 새 공역 수집(`data/fir-notams.json`)이나 바뀐 저장 항로가 있는지 보고, 있으면 항로에 걸리는 위험구역·우회·고도 제한을 골라 MOD(entries owner `__firhit__`)에 저장합니다. 대시보드 "항로 · FIR"이 이것을 읽습니다. 구역은 코드가, 항로 이름이 나온 NOTAM은 Claude가 한 번만 나눕니다. 항로는 로그나 파일에 남기지 않습니다. 점검은 `python test_fir.py`.
+
 ## 항로 지점 좌표
 좌표로 적힌 공역 NOTAM을 항로와 대조할 때 `chk_area.py`가 이 폴더의 아래 파일을 읽습니다. 파일은 미니PC에만 두고 저장소에 올리지 않습니다. 파일이 없으면 이 대조만 빠집니다.
 
