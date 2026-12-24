@@ -159,6 +159,9 @@ ok(ms(ML) == [("B0001/26", ["1", "2"]), ("B0006/26", ["1"]), ("B0003/26", ["1"])
 ok(ms(ML, [{"apt": "RJBB", "no": "B0001/26", "flt": ["1"], "text": "RWY 06L 폐쇄"}, {"apt": "RJBB", "no": "A9999/26", "flt": ["1"], "text": "RWY 24L ILS 사용 불가"}], ["RJBB B0007/26"]) == [("B0006/26", ["1"])], "결과에 있거나 일부러 뺀 것을 누락으로 봄")
 ok(ms(ML[2:3] + [NT("C1/26", "ILS-GP RWY 06L U/S"), ML[0], dict(ML[0], no="0123/26")]) == [("B0001/26", ["1", "2"]), ("B0003/26", ["1"])], "같은 활주로를 여러 번 적음")
 ok(ms(ML, good={("1", "RJBB"): "낮"}) == [("B0001/26", ["1", "2"]), ("B0006/26", ["1"])], "기상 좋은 공항의 접근 중단을 누락으로 봄")
+def ep(pax, epld, chd=None): return " ".join(x["text"] for x in C.rules([{"flt": "1", "dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB", "altn": ["RJGG"], "altn_null": False, "rte": None, "extra": 5000, "cd": "", "pax": pax, "chd": chd, "epld": epld, "t0": None, "t1": None}])[1])
+ok("EPLD 35000이 승객 무게 38200(PAX 200×191, 모두 성인으로 계산)보다 3200 작습니다. 아이" in ep(200, 35000) and "큽니다" in ep(200, 41000) and not ep(200, 36500), "EPLD 계산 이상 " + ep(200, 35000))
+ok(not ep(200, 35000, 30) and "성인 170×191 + 아이 30×112)보다" in ep(200, 33000, 30) and "아이 승객" not in ep(200, 33000, 30), "아이 수를 나눈 EPLD 계산 이상 " + ep(200, 33000, 30))
 KN = C.KNOWN; C.KNOWN = {("3", "RKRR", "Z0005/26")}; ok([x["no"] for x in C.route_check("", FR, RT, (FC, []))[1]] == ["Z0006/26"], "알리지 않기로 한 편과 NOTAM이 나옴"); C.KNOWN = KN
 def boom(*a): raise C.Fail("혼잡")
 C.ask = boom; ok("못 함(혼잡)" in " ".join(C.route_check("", FR, RT, (FN, []))[2]), "항로 대조 실패가 검수를 멈춤"); C.ask = ask0
