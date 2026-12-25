@@ -127,6 +127,12 @@ for ft, low, fine in ((400, 1, ""), (500, 0, ""), (700, 0, ""), (900, 0, ""), (1
         a, b, m, g = wxt([1500], tf, mt); ok(len(a) == low and not b and g[("0", "RJFF")] == fine, "운고 기준 이상: %s %dft %s %s" % (w, ft, a, g))
 C.use(C.chk_rule.read('{"num": {"CEIL_FT": 1500}}')); a, b, m, g = wxt([1500], ALL[:2] + [tcl(1200)], MA); ok(len(a) == 1 and g[("0", "RJFF")] == "", "알림 기준이 더 높을 때 좋음으로 봄"); C.use(C.chk_rule.default())
 ok([C.high_minima("E)MDA %dFT" % x) for x in (700, 1000)] == [False, True], "바뀐 최저치 기준 이상")
+# 출발공항: 시정 800m 이하와 뇌우·CB·눈·어는 비만 알림. 알리지 않아도 목적공항 기준으로 나쁘면 NOTAM은 생략하지 않음
+for name, ch, low, fine in (("시정 800m", {"visib": 0.5}, 1, ""), ("시정 900m", {"visib": 0.56}, 0, ""), ("시정 3200m", {"visib": 2}, 0, ""), ("운고 300ft", {"clouds": [{"cover": "OVC", "base": 300}]}, 0, ""), ("돌풍", {"wspd": 30, "wgst": 45}, 0, ""), ("뇌우", {"wxString": "TSRA"}, 1, ""), ("적란운", {"clouds": [{"cover": "FEW", "base": 3000, "type": "CB"}]}, 1, ""), ("눈", {"wxString": "-SN"}, 1, ""), ("어는 비", {"wxString": "FZRA"}, 1, ""), ("맑음", {}, 0, "낮")):
+    x = TF("RKSI", "6+"); x["fcsts"][0].update(ch)
+    for w, tf, mt in (("예보", [x] + ALL[1:], MA), ("관측", ALL, [dict(MA[0], **ch)] + MA[1:])):
+        a, b, m, g = wxt([1500], tf, mt); ok([y["rt"] for y in a] == ["출발공항 RKSI"] * low and not b and g[("0", "RKSI")] == fine, "출발공항 기준 이상: %s %s %s %s %s" % (w, name, a, b, g))
+a, b, m, g = wxt([1500], ALL, [MT("RKSI", 1, "6+"), MT("RKSI", 3, 2.8)] + MA[1:]); ok(not a and not b and g[("0", "RKSI")] == "", "출발공항의 낮아지는 시정을 알리거나 좋음으로 봄 %s" % b)
 NN = {("RJBB", "B0001/26"): "E)RTZL FOR RWY 06L/24R U/S", ("RJBB", "B0002/26"): "E)REDL FOR RWY 06L U/S", ("RJBB", "B0003/26"): "E)ILS RWY 06L U/S", ("RJBB", "B0004/26"): "E)ILS CAT II RWY 06L DOWNGRADED TO CAT I DUE TO WIP", ("RJBB", "B0005/26"): "E)TKOF WX MINIMA CHANGED: CEILLING 200FT / RVR 550M", ("RJBB", "B0006/26"): "E)GP INOP MDA(H) 280M(236M) VIS 3,800M", ("RJBB", "B0007/26"): "E)RWY 06L CLSD", ("RJBB", "B0008/26"): "E)DUE TO VOR/DME U/S, FLW SID PROCEDURE U/S: 1.SID RWY06L"}
 FF = [{"flt": str(i), "dn": "PUS", "an": "KIX"} for i in (1, 2, 3)]; GD = {("1", "RJBB"): "낮", ("2", "RJBB"): "밤", ("3", "RJBB"): ""}
 def wxn(no, kind, **k):
