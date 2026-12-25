@@ -204,11 +204,19 @@ ok([len(C.norm({"flights": [f], "unsure": u}, dt.datetime.now(dt.timezone.utc))[
 def ep(pax, epld, chd=None): return " ".join(x["text"] for x in C.rules([{"flt": "1", "dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB", "altn": ["RJGG"], "altn_null": False, "rte": None, "extra": 5000, "cd": "", "pax": pax, "chd": chd, "epld": epld, "t0": None, "t1": None}])[1])
 ok("EPLD 35000이 승객 무게 38200(PAX 200×191, 모두 성인으로 계산)보다 3200 작습니다. 아이" in ep(200, 35000) and "큽니다" in ep(200, 41000) and not ep(200, 36500), "EPLD 계산 이상 " + ep(200, 35000))
 ok(not ep(200, 35000, 30) and "성인 170×191 + 아이 30×112)보다" in ep(200, 33000, 30) and "아이 승객" not in ep(200, 33000, 30), "아이 수를 나눈 EPLD 계산 이상 " + ep(200, 33000, 30))
+# 요일이 있는 활주로 정기 폐쇄(기본값의 WBKK 화수 1845-2115Z). 2026-12-22가 화요일
+AT = lambda d, h: dt.datetime(2026, 12, d, h // 100, h % 100, tzinfo=dt.timezone.utc).timestamp()
+ok([C.in_curfew("WBKK", AT(d, h), AT(d, h)) for d, h in ((22, 1845), (22, 2114), (23, 2000), (22, 1830), (22, 2130), (21, 2000), (24, 2000), (22, 1200))] == ["걸림", "걸림", "걸림", "가까움", "가까움", "", "", ""], "요일 폐쇄 계산 이상")
+bk = lambda dep, arr, a, b, alt: C.rules([{"flt": "1", "dep": dep, "arr": arr, "dn": dep, "an": arr, "t0": a, "t1": b, "altn": alt, "altn_null": False, "rte": None, "extra": None, "pax": None, "epld": None, "cd": ""}])
+f1, c1 = bk("WBKK", "RKPK", AT(23, 1900), AT(23, 2300), ["RKSI"]); ok([x["text"] for x in f1] == ["WBKK 출발 시각이 활주로 정기 폐쇄(매주 UTC 화·수 1845~2115Z)에 걸립니다."] and not c1, "정기 폐쇄 표시 이상 %s" % f1)
+f1, c1 = bk("WBKK", "RKPK", AT(24, 1900), AT(24, 2300), ["RKSI"]); ok(not f1 and not c1, "폐쇄 없는 요일에 표시함 %s" % f1)
+f1, c1 = bk("RKPK", "RCTP", AT(22, 1130), AT(22, 1400), ["RCSS"]); ok(["RCSS" in x["text"] and "커퓨(1500~2200Z)" in x["text"] for x in f1] == [True] and not c1, "교체공항 커퓨 표시 이상 %s" % f1)
 # 사용자가 고친 검수 기준
 U = C.chk_rule; J = lambda **k: json.dumps(k, ensure_ascii=False)
 u = U.read(J(num={"VIS_M": 1500, "CEIL_FT": -5, "WIND_KT": "20", "LBS": True, "ZZZ": 1}, off=["epld", "없는것"], curfew="VTCC 1900-2300 교체가능\nRJAA 2200-0300", add=[{"k": "check", "t": "  가\n나 "}, {"k": "x", "t": "다"}, {"k": "wx", "t": ""}, 5]), 0)
 ok(u["num"]["VIS_M"] == 1500 and u["num"]["CEIL_FT"] == 500 and u["num"]["CEIL_OK"] == 1000 and u["num"]["WIND_KT"] == 25 and u["num"]["LBS"] == 191 and len(u["note"]) == 3 and u["off"] == {"epld"} and u["curfew"] == {"VTCC": (1900, 2300), "RJAA": (2200, 300)} and u["curfew_alt"] == {"VTCC"} and u["add"] == [("check", "가 나")], "검수 기준 읽기 이상 %s" % u)
 ok(all(U.read(x)["num"] == U.default()["num"] and U.read(x)["note"] for x in ("", "{", "[1]", "3", J(curfew="RKPK 25"))) and U.read(None)["note"] == [] and U.read(None)["at"] == "기본값" and "09:00 KST" in U.read("{}", 0)["at"], "이상한 기준을 기본값으로 하지 않음")
+v = U.curfew("WBKK 1845-2115 화수 폐쇄\nRJAA 1500-2100 일 교체 가능"); ok(v == ({"WBKK": (1845, 2115), "RJAA": (1500, 2100)}, {"RJAA"}, {"WBKK": {1, 2}, "RJAA": {6}}, {"WBKK"}), "요일·폐쇄 읽기 이상 %s" % (v,))
 C.use(u); ok([C.in_curfew("RJAA", day(h).timestamp(), day(h).timestamp()) for h in (22.5, 26, 27.6, 21.6)] == ["걸림", "걸림", "", "가까움"] and not C.faults({"visib": 1.2}) and not ep(200, 1000) and C.chk_area.MARGIN == 1800, "고친 기준이 쓰이지 않음")
 C.use(U.read(J(num={"EPLD_LOW": 0, "EPLD_GAP": 9000, "MARGIN_MIN": 10}))); ok("작습니다" in ep(200, 38190) and not ep(200, 45000) and C.chk_area.MARGIN == 600, "EPLD 기준을 따로 쓰지 않음"); C.use(U.default()); ok(C.VIS_M == 3200 and "RKPK" in C.CURFEW and not C.OFF and C.chk_area.MARGIN == 1800, "기본값으로 돌아가지 않음")
 GN = C.get; C.get = lambda k, ids, date, extra="": []; ask2 = C.ask; SEEN = []

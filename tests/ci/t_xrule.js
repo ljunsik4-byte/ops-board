@@ -13,17 +13,17 @@ await p.click("#xr-box>summary");ok(await p.evaluate(()=>document.querySelectorA
 // 잘못된 값은 저장하지 않음
 await p.fill('[data-xrn="VIS_M"]',"abc");await p.click("#xr-save");ok(/숫자로/.test(await msg())&&(await db()).length===0,"잘못된 숫자를 저장함");
 await p.fill('[data-xrn="VIS_M"]',"1,500");await p.fill("[data-xrcur]","PUS 1400-2100\nRKSS 25");await p.click("#xr-save");ok(/커퓨/.test(await msg())&&(await db()).length===0,"잘못된 커퓨를 저장함");
-await p.fill("[data-xrcur]","PUS 1400-2100\nVTCC 1900-2300 교체가능");await p.uncheck('[data-xrs="epld"]');
+await p.fill("[data-xrcur]","PUS 1400-2100\nVTCC 1900-2300 교체가능\nBKI 1845-2115z  화수  폐쇄");await p.uncheck('[data-xrs="epld"]');
 await p.click('[data-xradd="check"]');ok(await p.evaluate(()=>document.activeElement.dataset.xra==="0"),"추가한 칸에 커서가 없음");await p.keyboard.type("CTS 편은 EXTRA");
 // 입력하는 중에 화면이 다시 그려져도 커서와 글자가 남음
 await p.evaluate(()=>{XCHK_SIG="x";return xchkLoad()});await p.evaluate(()=>render());await p.keyboard.type(" 4000 미만이면 알려줘");
 ok(await p.inputValue('[data-xra="0"]')==="CTS 편은 EXTRA 4000 미만이면 알려줘"&&await val("VIS_M")==="1,500"&&await p.evaluate(()=>document.querySelector("#xr-box").open&&/저장 안 됨/.test(document.querySelector("#xr-dirty").textContent)),"다시 그릴 때 입력이 사라짐");
 await p.click('[data-xradd="first"]');await p.keyboard.type("<b>첫째</b>");await p.click('[data-xradd="notam"]');
 await p.click("#xr-save");await p.waitForTimeout(300);let d=await db();
-ok(d.length===1&&d[0].type==="notice"&&d[0].data.img==="-"&&d[0].data.body===JSON.stringify({num:{VIS_M:1500},off:["epld"],curfew:"RKPK 1400-2100\nVTCC 1900-2300 교체가능",add:[{k:"first",t:"<b>첫째</b>"},{k:"check",t:"CTS 편은 EXTRA 4000 미만이면 알려줘"}]}),"저장 내용 이상 "+JSON.stringify(d));
+ok(d.length===1&&d[0].type==="notice"&&d[0].data.img==="-"&&d[0].data.body===JSON.stringify({num:{VIS_M:1500},off:["epld"],curfew:"RKPK 1400-2100\nVTCC 1900-2300 교체가능\nWBKK 1845-2115 화수 폐쇄",add:[{k:"first",t:"<b>첫째</b>"},{k:"check",t:"CTS 편은 EXTRA 4000 미만이면 알려줘"}]}),"저장 내용 이상 "+JSON.stringify(d));
 ok(/저장했습니다/.test(await msg())&&await p.evaluate(()=>/저장 · 내가 추가한 기준 2개/.test(document.querySelector("#xr-box summary").textContent)&&!document.querySelector("#xrule .xrs b b")&&[...document.querySelectorAll(".xra>b")].map(x=>x.textContent).join()==="내 기준 1번,내 기준 2번"),"저장 뒤 표시 이상");
-if(d[0]){const r=py("r=R.read(sys.argv[2]);print(json.dumps({'v':r['num']['VIS_M'],'off':sorted(r['off']),'c':r['curfew'],'alt':sorted(r['curfew_alt']),'add':r['add'],'note':r['note']}))",d[0].data.body);
-  ok(r.v===1500&&r.off[0]==="epld"&&r.c.VTCC[0]===1900&&r.alt[0]==="VTCC"&&r.add.length===2&&!r.note.length,"미니PC가 저장한 기준을 다르게 읽음 "+JSON.stringify(r))}
+if(d[0]){const r=py("r=R.read(sys.argv[2]);print(json.dumps({'v':r['num']['VIS_M'],'off':sorted(r['off']),'c':r['curfew'],'alt':sorted(r['curfew_alt']),'day':sorted(r['curfew_days']['WBKK']),'shut':sorted(r['curfew_shut']),'add':r['add'],'note':r['note']}))",d[0].data.body);
+  ok(r.v===1500&&r.off[0]==="epld"&&r.c.VTCC[0]===1900&&r.alt[0]==="VTCC"&&r.alt.length===1&&r.day.join()==="1,2"&&r.shut.join()==="WBKK"&&r.add.length===2&&!r.note.length,"미니PC가 저장한 기준을 다르게 읽음 "+JSON.stringify(r))}
 ok(await p.evaluate(()=>!ENTRIES.some(e=>e.owner==="__xrule__")),"기준이 일반 항목에 섞임");
 await p.click("#xr-save");ok(/바뀐 내용이 없/.test(await msg())&&(await db()).length===1,"바뀐 것 없이 또 저장함");
 // 새로고침 뒤에도 남고, 고친 것 취소·기본값·이전 기준

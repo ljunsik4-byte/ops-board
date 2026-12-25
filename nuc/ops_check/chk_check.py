@@ -11,7 +11,7 @@ MI = 1609.344
 def use(rule):
     """이번 검수에 쓸 기준. 숫자의 뜻과 기본값은 chk_rule.NUM, 사용자는 MOD Check 탭에서 고침"""
     globals().update({k: v for k, v in rule["num"].items() if k not in ("NEAR", "MARGIN_MIN")})
-    globals().update(CURFEW=rule["curfew"], CURFEW_ALT=rule["curfew_alt"], OFF=rule["off"])
+    globals().update(CURFEW=rule["curfew"], CURFEW_ALT=rule["curfew_alt"], CURFEW_DAYS=rule["curfew_days"], CURFEW_SHUT=rule["curfew_shut"], OFF=rule["off"])
     chk_area.NEAR, chk_area.MARGIN = rule["num"]["NEAR"], rule["num"]["MARGIN_MIN"] * 60
 
 
@@ -138,11 +138,18 @@ def in_curfew(apt, a, b):
     if apt not in CURFEW: return ""
     near, day = CURFEW_NEAR_MIN * 60, 86400
     for d in range(int(a // day) - 1, int(b // day) + 2):
+        if apt in CURFEW_DAYS and (d + 3) % 7 not in CURFEW_DAYS[apt]: continue  # 1970-01-01은 목요일
         s, e = [d * day + (x // 100) * 3600 + x % 100 * 60 for x in CURFEW[apt]]
         if e < s: e += day  # 자정을 넘는 커퓨
         if a < e and b >= s: return "걸림"
         if a - near < e and b + near > s: return "가까움"
     return ""
+
+
+def curfew_name(apt):
+    """결과에 적는 이름과 시간. 예: 커퓨(1400~2100Z), 활주로 정기 폐쇄(매주 UTC 화·수 1845~2115Z)"""
+    d = "매주 UTC %s " % "·".join(chk_rule.DAYS[i] for i in sorted(CURFEW_DAYS[apt])) if apt in CURFEW_DAYS else ""
+    return "%s(%s%04d~%04dZ)" % ("활주로 정기 폐쇄" if apt in CURFEW_SHUT else "커퓨", d, *CURFEW[apt])
 
 
 def rte_ok(f, r, routes=None):
@@ -173,9 +180,9 @@ def rules(F, routes=None):
             put(check, "EPLD %d이 승객 무게 %d(%s)보다 %d %s" % (f["epld"], want, how, abs(d), "큽니다. CGO 반영 여부 확인." if d > 0 else "작습니다." + ("" if chd else " 아이 승객 가능성.")))
         for apt, t, w in ((f["dep"], f["t0"], "출발"), (f["arr"], f["t1"], "도착")):
             c = in_curfew(apt, t, t) if t else ""
-            if c == "걸림" or c and "curfewnear" not in OFF: put(first if c == "걸림" else check, "%s %s 시각이 커퓨(%04d~%04dZ)%s." % (apt, w, *CURFEW[apt], "에 걸립니다" if c == "걸림" else "와 %d분 안으로 가깝습니다" % CURFEW_NEAR_MIN))
+            if c == "걸림" or c and "curfewnear" not in OFF: put(first if c == "걸림" else check, "%s %s 시각이 %s%s." % (apt, w, curfew_name(apt), "에 걸립니다" if c == "걸림" else "와 %d분 안으로 가깝습니다" % CURFEW_NEAR_MIN))
         for a in f["altn"]:
-            if f["t1"] and a not in CURFEW_ALT and in_curfew(a, f["t1"], f["t1"] + HOURS_AFTER * 3600) == "걸림": put(first, "교체공항 %s가 회항 시간대에 커퓨(%04d~%04dZ)에 걸립니다." % (a, *CURFEW[a]))
+            if f["t1"] and a not in CURFEW_ALT and in_curfew(a, f["t1"], f["t1"] + HOURS_AFTER * 3600) == "걸림": put(first, "교체공항 %s가 회항 시간대에 %s에 걸립니다." % (a, curfew_name(a)))
     by = {}
     for f in F:
         if f["altn"]: by.setdefault(f["an"], {}).setdefault(" ".join(f["altn"]), []).append(f["flt"])
