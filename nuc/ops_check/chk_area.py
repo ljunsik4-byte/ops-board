@@ -219,7 +219,7 @@ def area_check(plans, entries, nav, active, z):
             sure = sure or not gone
             if gone: note.add("%s 좌표가 없어 앞뒤를 직선으로 이음" % ", ".join(gone))
         lv = levels(e.get("full")); alt = "%s~%s" % ("지상" if lv[0] == 0 else "FL%03d" % lv[0], "무제한" if lv[1] == 999 else "FL%03d" % lv[1])
-        out.append({"flt": [f["flt"] for f, *_ in L], "apt": loc, "no": no, "level": how if sure else "check", "text": "항로가 %s을 지납니다: %s 구간, %s, 통과 예상 %s.%s" % (
+        out.append({"flt": [f["flt"] for f, *_ in L], "apt": loc, "no": no, "level": how if sure else "check", "text": "항로가 %s 통과: %s 구간, %s, 통과 예상 %s%s" % (
             "위험·제한구역" if how == "stop" else "활동 구역", ", ".join(seg), alt, ", ".join("%s편 %s" % (f["flt"], z(t)) for f, _, _, t, *_ in L), " (%s)" % ", ".join(sorted(note)) if note else "")})
     if lost: miss.append("항로 지점 일부의 좌표가 없어 직선으로 이어 구역 NOTAM과 대조 " + ", ".join("%s %d곳" % (k, len(v)) for k, v in lost.items()))
     if bad: miss.append("구역 모양을 읽지 못한 공역 NOTAM " + ", ".join(sorted(bad)))
