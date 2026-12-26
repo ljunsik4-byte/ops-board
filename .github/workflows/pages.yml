@@ -51,6 +51,8 @@ jobs:
         run: node tests/ci/t_xrule.js
       - name: Draft template loading test (t_irrtpl)
         run: node tests/ci/t_irrtpl.js
+      - name: Response procedure list test (t_guide)
+        run: node tests/ci/t_guide.js
       - name: Default route test (t_fpl)
         run: node tests/ci/t_fpl.js
       - name: New version reload test (t_ver)

@@ -278,6 +278,26 @@ details.ended[open] summary{margin-bottom:10px}
 .pill.auto{background:rgba(124,58,237,.13);color:#7c3aed}
 .nnote{font-size:12px;color:var(--muted);margin:2px 0 8px}
 .pill.cmt{background:var(--note);color:var(--note-ink)}
+/* Abnormal 대응 절차: 상황만 보이는 목록, 누르면 절차가 펼쳐짐 */
+.glist{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.gd+.gd{border-top:1px solid var(--line)}
+.gd>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;min-height:52px;padding:12px 16px}
+.gd>summary::-webkit-details-marker{display:none}
+.gd>summary::before{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 2px;flex:none}
+.gd[open]>summary::before{transform:rotate(45deg)}
+.gd>summary:hover,.gd[open]>summary{background:var(--sub)}
+.gd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.gd .gt{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.gd .gs{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--muted)}
+.gd .ga{flex:none}.gd .ga .aptc{margin:0 0 0 4px}
+.gb{border-top:1px solid var(--line-soft);padding:16px 18px 12px 39px}
+.gx{max-width:820px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.gx p{margin:0;padding-left:calc(var(--n,0)*.75em)}
+.gx p.m{padding-left:calc(var(--n,0)*.75em + 1.3em);text-indent:-1.3em}
+.gx p.h{font-weight:600;font-size:14.5px;margin-top:14px;padding-bottom:3px;margin-bottom:4px;border-bottom:1px solid var(--line-soft)}
+.gx p.e{height:8px}.gx p:first-child{margin-top:0}
+.gf{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin-top:14px}
+@media (max-width:640px){.gb{padding:14px 14px 10px 16px}.gd>summary{padding:12px 14px}.rowacts.gr button{padding:8px 10px}}
 .empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 details.region>summary{cursor:pointer;font-size:15px;font-weight:600;padding:8px 2px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;list-style:none}
 details.region>summary::-webkit-details-marker{display:none}
@@ -1379,8 +1399,7 @@ const COLS={
   altn:[["공항"],["내용","min-width:360px"],["확인일"],[""]],
   sys:[["구분","width:70px"],["내용"],["날짜","width:90px"],[""]],
   irreg:[["발생일"],["공항"],["내용·조치"],[""]],
-  prep:[["예상일"],["남은 기간"],["공항"],["예상 상황·대응 계획"],[""]],
-  guide:[["상황"],["공항"],["대응 절차"],[""]]
+  prep:[["예상일"],["남은 기간"],["공항"],["예상 상황·대응 계획"],[""]]
 };
 function sysRow(e){const by='<div class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</div>';
   return '<tr><td><span class="pill soon">'+hl(e.no||"-")+'</span></td><td>'+tb(e)+by+'</td><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+acts(e)+'</td></tr>'}
@@ -1397,7 +1416,6 @@ function rowHTML(e){
     case "irreg":return '<tr><td class="nw">'+esc(fmtD(e.date)||"-")+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td>'+acts(e)+'</td></tr>';
     case "prep":{const d=e.from?dday(e.from):null,past=prepPast(e);
       return '<tr class="'+(past?"done":"")+'"><td class="nw">'+esc(fmtD(e.from)||"미정")+(e.to?'<div class="hint">~ '+esc(fmtD(e.to))+'</div>':'')+'</td><td>'+(past?'<span class="pill off">지남</span>':d!==null&&d<=0?'<span class="pill late">진행 중</span>':ddPill(d,false))+'</td><td>'+aptChips(e)+'</td><td>'+tb(e)+by+'</td><td>'+acts(e)+'</td></tr>'}
-    case "guide":return '<tr><td style="min-width:180px"><div class="t">'+hl(e.title)+'</div>'+by+'</td><td>'+aptChips(e)+'</td><td><div class="b" style="color:var(--fg)">'+hl(e.body||"")+'</div></td><td>'+acts(e)+'</td></tr>';
   }
   return "";
 }
@@ -1407,6 +1425,23 @@ function table(type,arr,emptyMsg,limit){
   return '<div class="tblwrap"><table class="tbl'+(/^(notam|notice|altn)$/.test(type)&&!(state.q&&state.q[state.menu])?' fpc':'')+'"><thead><tr>'+COLS[type].map(c=>'<th'+(c[1]?' style="'+c[1]+'"':'')+'>'+c[0]+'</th>').join("")+'</tr></thead><tbody>'+
     rows.map(e=>(type==='sys'?sysRow(e):rowHTML(e)).replace(/^<tr/,'<tr data-open="'+esc(e.id)+'"')).join("")+'</tbody><tfoot><tr><td colspan="'+COLS[type].length+'">'+(limit&&arr.length>limit?limit+"건 표시 / 전체 "+arr.length+"건":"전체 "+arr.length+"건")+'</td></tr></tfoot></table></div>';
 }
+
+/* Abnormal 대응 절차 (2026-12-26 사용자 요청): 처음에는 상황만 보이고, 누르면 절차가 펼쳐짐. 펼친 상태는 새로고침 전까지 유지 */
+const GOPEN=new Set();
+function guideBody(t){const L=String(t||"").replace(/\s+$/,"").split("\n").map(x=>x.trimEnd()),ind=x=>x.length-x.trimStart().length;
+  return L.map((x,i)=>{if(!x)return '<p class="e"></p>';const n=ind(x),v=x.trim(),nx=L.slice(i+1).find(Boolean);
+    /* 제목: 맨 앞에서 시작하는 "■ …", "[…]" 줄. "1. …"은 바로 아래에 들여 쓴 내용이 있을 때만(단순 번호 목록은 제목이 아님) */
+    if(!n&&(/^■/.test(v)||/^\[[^\]]+\]$/.test(v)||(/^\d+\.\s/.test(v)&&nx&&ind(nx)>0)))return '<p class="h">'+hl(v)+'</p>';
+    return '<p'+(/^([●○•※·*-]|[①-⑳]|\d+[.)]|[가-힣][.)])\s/.test(v)?' class="m"':'')+(n?' style="--n:'+Math.min(n,8)+'"':'')+'>'+hl(v)+'</p>'}).join("")}
+/* 검색어가 상황 이름이 아니라 절차 안에 있으면, 접힌 줄에도 해당 문장을 한 줄 보여 줌 */
+function guideHit(e,q){const ts=tokens(q);if(!ts.length)return "";const T=(e.title||"").toLowerCase();const miss=ts.filter(t=>!T.includes(t));if(!miss.length)return "";
+  const l=String(e.body||"").split("\n").map(x=>x.trim()).find(x=>miss.some(t=>x.toLowerCase().includes(t)));if(!l)return "";
+  const k=l.toLowerCase(),at=Math.min(...miss.map(t=>k.indexOf(t)).filter(x=>x>=0)),a=Math.max(0,at-24);
+  return '<span class="gs">'+(a?"…":"")+hl(l.slice(a,a+80))+(l.length>a+80?"…":"")+'</span>'}
+function guideList(arr,q,emptyMsg){if(!arr.length)return '<div class="empty">'+emptyMsg+'</div>';
+  return '<div class="glist">'+arr.map(e=>'<details class="gd" data-gid="'+esc(e.id)+'"'+(GOPEN.has(e.id)?" open":"")+'><summary><span class="gt">'+hl(e.title||"(제목 없음)")+guideHit(e,q)+'</span>'+((e.apts||[]).length?'<span class="ga">'+aptChips(e)+'</span>':'')+'</summary>'+
+    '<div class="gb"><div class="gx">'+(e.body?guideBody(e.body):'<p class="hint">적어 둔 대응 절차가 없습니다. 수정을 눌러 추가하세요.</p>')+'</div><div class="gf"><span class="hint">'+esc(who(e.by))+' · '+esc(kst(e.upd||e.at))+'</span>'+
+    acts(e).replace('<div class="rowacts">','<div class="rowacts gr"><button data-zoom="'+esc(e.id)+'">크게 보기</button>')+'</div></div></details>').join("")+'</div>'}
 
 /* ===== 화면 ===== */
 const IC={
@@ -1783,11 +1818,9 @@ function renderIrregBody(){
   const q=state.q.irreg,v=state.irregView;
   if(v==="draft"||v==="all"){renderIrrDraft();return}/* 2026-12-19 사용자 요청: 운항 기록 탭 삭제(데이터는 보존), 그 자리에 보고서·문자 초안 */
   const zh='<span class="hint">줄을 더블 클릭하면 크게 볼 수 있습니다.</span>';
-  if(q&&v==="guide"){const g=k=>entries(k).filter(e=>eMatch(e,q));const L=[],G=g("guide");
-    $("#stats").innerHTML="<span>검색 결과: 대응 절차 <b>"+G.length+"</b></span>"+zh;
-    $("#body").innerHTML=table("guide",G,"없음");return}
-  if(v==="guide"){const a=entries("guide").sort((x,y)=>x.title.localeCompare(y.title,"ko"));
-    $("#stats").innerHTML="<span>등록 <b>"+a.length+"</b>건</span>"+zh;$("#body").innerHTML=table("guide",a,"등록된 대응 절차가 없습니다. '대응 절차 등록'으로 상황별 대응 방법을 정리해 두세요.");return}
+  if(v==="guide"){const a=entries("guide").filter(e=>!q||eMatch(e,q)).sort((x,y)=>(x.title||"").localeCompare(y.title||"","ko"));
+    $("#stats").innerHTML="<span>"+(q?"검색 결과":"등록")+" <b>"+a.length+'</b>건</span><span class="hint">상황을 누르면 대응 절차가 펼쳐집니다.</span>';
+    $("#body").innerHTML=guideList(a,q,q?"검색 결과가 없습니다.":"등록된 대응 절차가 없습니다. '대응 절차 등록'으로 상황별 대응 방법을 정리해 두세요.");return}
   if(v==="prep"){const all=entries("prep");const a=all.filter(e=>!prepPast(e)).sort((x,y)=>(x.from||"9999").localeCompare(y.from||"9999")),old=all.filter(prepPast).sort((x,y)=>(y.from||"").localeCompare(x.from||""));
     $("#stats").innerHTML="<span>예정 <b>"+a.length+"</b>건</span><span>7일 이내 <b>"+a.filter(e=>e.from&&dday(e.from)<=7).length+"</b></span>";
     $("#body").innerHTML=table("prep",a,"예정된 사전 대응 계획이 없습니다. 공사, 장비 중단, 기상 등 다가올 상황을 '사전 대응 등록'으로 적어 두세요.")+(old.length?'<div class="sec-h">지난 계획 <small>'+old.length+'</small></div>'+table("prep",old,""):"");return}
@@ -2270,6 +2303,7 @@ function init(){
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
   $("#view").addEventListener("click",e=>{const sm=e.target.closest("details.region>summary");if(!sm||tokens(state.q.home||"").length)return;const d=sm.parentElement;setTimeout(()=>{HOMEFOLD[d.dataset.region]=d.open},0)});
+  $("#view").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.gid;if(g)e.target.open?GOPEN.add(g):GOPEN.delete(g)},true);
   $("#view").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.fplk;if(k)e.target.open?FPL_OPEN.add(k):FPL_OPEN.delete(k)},true);
   $("#view").addEventListener("dblclick",e=>{if(e.target.closest("button,input,textarea,a,label"))return;const tr=e.target.closest("tr[data-open]");if(tr)zoomEntry(tr.dataset.open)});
   $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
