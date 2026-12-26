@@ -412,6 +412,24 @@ mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
   .crumb{position:static}
   .content,.crumb{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 }
+/* Map: 공역 NOTAM 지도 (2026-12-26) */
+.mapctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.mapctl select{font:inherit;font-size:13px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);max-width:100%}
+.mapctl .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.mapctl .chip i{width:11px;height:11px;border-radius:3px;border:1.5px solid var(--mc);background:color-mix(in srgb,var(--mc) 25%,transparent)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.mapbox{position:relative;height:min(68vh,680px);min-height:380px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sub);box-shadow:var(--shadow)}
+.mapbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.mapbox canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mapzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.mapzoom button{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font-size:18px;cursor:pointer;box-shadow:var(--shadow)}
+.mapzoom button.t{font-size:12px}
+.maplist{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);max-height:min(68vh,680px);overflow:auto}
+.maplist h3{margin:0;font-size:13.5px;font-weight:600;padding:11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mapit{padding:10px 14px;border-bottom:1px solid var(--line-soft);font-size:13px;overflow-wrap:anywhere}
+.mapit:last-child{border-bottom:0}.mapit.sel{background:var(--accent-soft)}
+.mapit b{font-weight:600}.mapit .m{color:var(--muted);font-size:12.5px;margin-top:2px}.mapit .a{display:flex;gap:4px;margin:4px 0 0 -4px}.mapit .a .linkbtn{min-height:28px}
+@media (max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.mapbox{height:min(58vh,520px);min-height:320px}.maplist{max-height:none}}
 /* 사이트 자체 점검 (2026-12-21) */
 #chkslot{position:relative;display:inline-flex}
 .chkbtn{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
@@ -1249,7 +1267,113 @@ function firItems(){if(!FIRHIT)return [];const now=nowMs(),on=new Set();ROUTES.f
 function firNote(){if(MODE!=="supa")return "";const F=FIRHIT;if(!F)return '<p class="nnote"><b style="color:var(--warn)">'+(FIRHIT_ERR?"항로에 걸리는 공역 NOTAM을 불러오지 못했습니다":"항로에 걸리는 공역 NOTAM 대조 결과가 아직 없습니다")+'</b></p>';
   const t=Date.parse(F.src.replace(/Z?$/,"Z")),w=[];if(isNaN(t)||Date.now()-t>16*3600e3)w.push("16시간 넘게 새로 대조되지 않았습니다");if(!F.nav)w.push("좌표 자료가 없어 위험구역은 대조하지 못했습니다");
   if(F.pending.length)w.push("아직 확인하지 못한 NOTAM "+F.pending.length+"건: "+F.pending.slice(0,5).join(", ")+(F.pending.length>5?" 등":""));if(F.unread.length)w.push("구역 모양을 읽지 못함: "+F.unread.slice(0,5).join(", "));if(F.stale.length)w.push("최근 수집에 실패한 공역: "+F.stale.join(" "));
-  return '<p class="nnote"><span class="pill auto">자동 대조</span> 저장된 항로에 걸리는 위험구역·우회·고도 제한만 표시 · <b style="color:var(--fg)">공역 수집 '+(isNaN(t)?"없음":esc(kstT(t)))+'</b>'+(w.length?' · <b style="color:var(--warn)">'+esc(w.join(" · "))+'</b>':'')+'</p>'}
+  return '<p class="nnote"><span class="pill auto">자동 대조</span> 저장된 항로에 걸리는 위험구역·우회·고도 제한만 표시 · <b style="color:var(--fg)">공역 수집 '+(isNaN(t)?"없음":esc(kstT(t)))+'</b>'+(w.length?' · <b style="color:var(--warn)">'+esc(w.join(" · "))+'</b>':'')+' · <button class="linkbtn" type="button" data-tomap="" style="padding:0">지도에서 보기</button></p>'}
+/* ===== Map: 공역 NOTAM 지도 (2026-12-26 사용자 요청) =====
+   미니PC(nuc/ops_check/chk_map.py)가 구역 모양과 저장 항로의 지점 좌표를 entries owner "__firmap__" 한 줄에 저장한 것을 읽어 그림. 항로·좌표는 공개 저장소에 두지 않음.
+   바탕 지도는 저장소의 map/land.json(Natural Earth, 공개 자료)이라 외부 지도 서비스에 접속하지 않음. NOTAM 원문은 누를 때 data/fir-notams.json에서 읽음 */
+const MAP={d:null,err:"",land:null,raw:null,at:0,busy:false,t:"24",rt:"",lay:{hit:true,stop:true,check:false,low:false},pick:null,want:null,v:null,seq:0};
+function mapClear(){MAP.d=null;MAP.err="";MAP.at=0;MAP.busy=false;MAP.rt="";MAP.pick=null;MAP.want=null;MAP.v=null;MAP.seq++}
+const mapX=lo=>(lo<-30?lo+360:lo)*Math.PI/180,mapY=la=>Math.log(Math.tan(Math.PI/4+Math.max(-80,Math.min(80,la))*Math.PI/360));
+function mapTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!Array.isArray(j.areas)||!Array.isArray(j.routes))return null;
+  const S=(v,n)=>String(v==null?"":v).slice(0,n),L=v=>(Array.isArray(v)?v:[]).map(x=>S(x,40)),N=p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]),xy=p=>[mapX(+p[1]),mapY(+p[0])];
+  const shape=s=>{if(!Array.isArray(s))return null;
+    if(s[0]==="c"){if(!N(s[1])||!(+s[2]>0))return null;const la=+s[1][0],r=+s[2]/60,c=Math.max(.2,Math.cos(la*Math.PI/180)),p=[];for(let i=0;i<48;i++){const a=i*Math.PI/24;p.push(xy([la+r*Math.cos(a),(+s[1][1]<-30?+s[1][1]+360:+s[1][1])+r*Math.sin(a)/c]))}return {k:"p",p}}
+    const p=(Array.isArray(s[1])?s[1]:[]).filter(N);if(s[0]==="p")return p.length>2?{k:"p",p:p.map(xy)}:null;
+    return s[0]==="b"&&p.length>1&&+s[2]>0?{k:"b",p:p.map(xy),w:+s[2]/60*Math.PI/180/Math.max(.2,Math.cos(+p[0][0]*Math.PI/180))}:null};
+  const box=P=>P.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[9,9,-9,-9]);
+  return {src:S(j.src,40),nav:j.nav!==false,unread:L(j.unread),stale:L(j.stale),
+    routes:j.routes.map((r,i)=>({i,k:S(r.d,8)+"-"+S(r.a,8),n:S(r.n,12),main:!!r.main,pts:(Array.isArray(r.pts)?r.pts:[]).filter(p=>Array.isArray(p)&&N(p.slice(1))).map(p=>({n:S(p[0],8),q:xy(p.slice(1))})),lack:L(r.lack),old:L(r.old)})),
+    areas:j.areas.map(a=>{const sh=(Array.isArray(a.s)?a.s:[]).map(shape).filter(Boolean),lv=Array.isArray(a.lv)?a.lv.map(Number):[0,999];if(!a.l||!a.n||!sh.length)return null;const w=Math.max(0,...sh.map(s=>s.w||0)),b=box(sh.flatMap(s=>s.p));
+      return {id:S(a.l,8)+":"+S(a.n,20),loc:S(a.l,8),no:S(a.n,20),stop:a.k==="stop",lv,to:S(a.to,20),est:!!a.est,hit:(Array.isArray(a.hit)?a.hit:[]).map(Number),sh,b:[b[0]-w,b[1]-w,b[2]+w,b[3]+w],win:(Array.isArray(a.win)?a.win:[]).filter(x=>Array.isArray(x)&&x[1]>x[0]).map(x=>[x[0]*1e3,x[1]*1e3])}}).filter(Boolean)}}
+async function mapLoad(){if(MODE!=="supa"||MAP.busy)return;MAP.busy=true;const seq=MAP.seq;
+  try{if(!MAP.land){const r=await fetch("map/land.json");if(!r.ok)throw new Error("지도 바탕");const j=await r.json(),k=j.scale,un=l=>{const o=[];let x=0,y=0;for(let i=0;i<l.length;i+=2){x+=l[i];y+=l[i+1];o.push([mapX(x/k),mapY(y/k)])}return o};MAP.land={land:j.land.map(un),border:j.border.map(un)}}
+    const q=await sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firmap__").order("created_at");if(seq!==MAP.seq)return;if(q.error)throw q.error;MAP.d=mapTake(q.data);MAP.err=""}
+  catch(e){if(seq!==MAP.seq)return;MAP.err="지도 자료를 불러오지 못했습니다."}
+  finally{if(seq===MAP.seq){MAP.busy=false;MAP.at=Date.now()}}
+  if(state.menu==="map")keep(render)}
+/* 사용 중인 노선의 항로만. 노선을 고르지 않으면 방향마다 기본 항로(저장 목록의 맨 앞), 고르면 그 방향에 저장된 항로 전부 */
+function mapRoutes(){if(!MAP.d)return [];const on=new Set();ROUTES.filter(r=>!r.off&&r.arr).forEach(r=>{on.add(r.dep+"-"+r.arr);on.add(r.arr+"-"+r.dep)});return MAP.d.routes.filter(r=>on.has(r.k)&&(MAP.rt?r.k===MAP.rt:true))}
+const mapDraw1=()=>mapRoutes().filter(r=>r.pts.length>1&&(MAP.rt||r.main));
+const mapRtName=k=>k.split("-").map(c=>ICAO2IATA[c]||c).join(" → ");
+const mapLv=a=>{const [l,h]=a.lv,f=v=>"FL"+String(v).padStart(3,"0");return l<=0&&h>=999?"전 고도":l<=0?f(h)+" 이하":h>=999?f(l)+" 이상":f(l)+"~"+f(h)};
+function mapAreas(){if(!MAP.d)return [];const now=Date.now(),end=now+(+MAP.t)*3600e3,R=new Set(mapRoutes().map(r=>r.i)),y=MAP.lay;
+  return MAP.d.areas.filter(a=>a.win.some(w=>w[1]>now&&w[0]<=end)).map(a=>{const hs=a.hit.filter(i=>R.has(i)),c=a.stop?(hs.length?"hit":"stop"):"check";return Object.assign({},a,{c,hs})})
+    .filter(a=>y[a.c]&&(y.low||a.lv[1]>=240||a.c==="hit"))}
+function mapBounds(P){return P.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[9,9,-9,-9])}
+function mapFit(b,pad){const cv=$("#mapcv");if(!cv){MAP.v=null;return}if(!b){const P=mapDraw1().flatMap(r=>r.pts.map(p=>p.q));b=P.length?mapBounds(P):[mapX(100),mapY(0),mapX(148),mapY(46)]}
+  const w=cv.clientWidth||600,h=cv.clientHeight||400;pad=pad||44;const s=Math.min((w-pad*2)/Math.max(b[2]-b[0],.004),(h-pad*2)/Math.max(b[3]-b[1],.004));MAP.v={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,s:Math.min(s,6000)}}
+function mapCol(){const g=getComputedStyle(document.documentElement),v=n=>g.getPropertyValue(n).trim();return {sea:v("--sub"),land:v("--off-soft"),line:v("--faint"),fg:v("--fg"),muted:v("--muted"),panel:v("--panel"),hit:v("--red"),stop:v("--note-edge"),check:v("--faint"),rt:v("--accent")}}
+function mapPaint(){const cv=$("#mapcv");if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=Math.min(3,window.devicePixelRatio||1);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}if(!MAP.v)mapFit();
+  const g=cv.getContext("2d"),V=MAP.v,C=mapCol(),X=q=>w/2+(q[0]-V.x)*V.s,Y=q=>h/2-(q[1]-V.y)*V.s;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=C.sea;g.fillRect(0,0,w,h);
+  const path=(P,shut)=>{P.forEach((q,i)=>i?g.lineTo(X(q),Y(q)):g.moveTo(X(q),Y(q)));if(shut)g.closePath()},font=(n,b)=>{g.font=(b?"600 ":"500 ")+n+"px "+(getComputedStyle(document.body).fontFamily||"sans-serif")};
+  if(MAP.land){g.beginPath();MAP.land.land.forEach(P=>path(P,true));g.fillStyle=C.land;g.fill("evenodd");g.strokeStyle=C.line;g.lineWidth=.7;g.stroke();g.beginPath();MAP.land.border.forEach(P=>path(P));g.globalAlpha=.55;g.setLineDash([4,3]);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+  /* 위도·경도 10도 간격 */
+  g.strokeStyle=C.line;g.globalAlpha=.18;g.beginPath();for(let lo=80;lo<=200;lo+=10){const x=w/2+(lo*Math.PI/180-V.x)*V.s;g.moveTo(x,0);g.lineTo(x,h)}for(let la=-20;la<=60;la+=10){const y=h/2-(mapY(la)-V.y)*V.s;g.moveTo(0,y);g.lineTo(w,y)}g.stroke();g.globalAlpha=1;
+  const A=mapAreas(),ord={check:0,stop:1,hit:2},sel=new Set(MAP.pick||[]);A.sort((a,b)=>ord[a.c]-ord[b.c]);
+  A.concat(A.filter(a=>sel.has(a.id))).forEach((a,i)=>{const S=i>=A.length,c=C[a.c];a.sh.forEach(s=>{g.beginPath();path(s.p,s.k==="p");g.lineJoin="round";g.lineCap="butt";
+      if(s.k==="p"){if(!S){g.globalAlpha=a.c==="hit"?.22:.1;g.fillStyle=c;g.fill()}g.globalAlpha=1;g.strokeStyle=S?C.fg:c;g.lineWidth=S?2.6:a.c==="hit"?1.8:1;g.stroke()}
+      else{g.globalAlpha=S?.45:a.c==="hit"?.28:.14;g.strokeStyle=c;g.lineWidth=Math.max(2,s.w*2*V.s);g.stroke();g.globalAlpha=1;if(S){g.strokeStyle=C.fg;g.lineWidth=1.6;g.stroke()}}});
+    /* 작아서 안 보이는 구역은 점으로 */
+    if((a.b[2]-a.b[0])*V.s<5&&(a.b[3]-a.b[1])*V.s<5){g.beginPath();g.arc(X([(a.b[0]+a.b[2])/2,0]),Y([0,(a.b[1]+a.b[3])/2]),S?5:a.c==="hit"?4:2.5,0,7);g.fillStyle=S?C.fg:c;g.fill()}});
+  const R=mapDraw1(),used=[],put=(t,x,y,n,b,col)=>{font(n,b);const tw=g.measureText(t).width,B=[x-2,y-n,x+tw+2,y+3];if(B[2]<0||B[0]>w||B[3]<0||B[1]>h||used.some(u=>B[0]<u[2]&&B[2]>u[0]&&B[1]<u[3]&&B[3]>u[1]))return;used.push(B);g.lineWidth=3;g.strokeStyle=C.panel;g.lineJoin="round";g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
+  g.strokeStyle=C.rt;g.lineJoin="round";g.lineWidth=MAP.rt?2.6:1.7;g.globalAlpha=MAP.rt?1:.8;R.forEach(r=>{g.beginPath();path(r.pts.map(p=>p.q));g.stroke()});g.globalAlpha=1;
+  const ap=new Map(),fx=new Map();R.forEach(r=>r.pts.forEach((p,i)=>(i===0||i===r.pts.length-1?ap:fx).set(p.n,p.q)));
+  ap.forEach((q,n)=>{g.beginPath();g.arc(X(q),Y(q),4,0,7);g.fillStyle=C.rt;g.fill();g.lineWidth=1.5;g.strokeStyle=C.panel;g.stroke()});ap.forEach((q,n)=>put(ICAO2IATA[n]||n,X(q)+7,Y(q)+4,12.5,true,C.fg));
+  if(MAP.rt||V.s>2000){fx.forEach(q=>{g.beginPath();g.arc(X(q),Y(q),2.4,0,7);g.fillStyle=C.panel;g.fill();g.strokeStyle=C.rt;g.lineWidth=1.3;g.stroke()});if(V.s>(MAP.rt?420:2000))fx.forEach((q,n)=>put(n,X(q)+5,Y(q)-4,10.5,false,C.muted))}
+  if(V.s>1100||sel.size)A.filter(a=>sel.has(a.id)||(V.s>1100&&a.c==="hit")).reverse().forEach(a=>put(a.no,X([(a.b[0]+a.b[2])/2,0])-22,Y([0,(a.b[1]+a.b[3])/2])+4,11,true,sel.has(a.id)?C.fg:C[a.c]))}
+function mapHit(px,py){const cv=$("#mapcv"),V=MAP.v,x=V.x+(px-cv.clientWidth/2)/V.s,y=V.y-(py-cv.clientHeight/2)/V.s,e=9/V.s,ins=P=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c},
+    near=(P,d)=>P.some((b,i)=>{if(!i)return false;const a=P[i-1],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/((dx*dx+dy*dy)||1)));return Math.hypot(a[0]+t*dx-x,a[1]+t*dy-y)<=d});
+  const sz=a=>(a.b[2]-a.b[0])*(a.b[3]-a.b[1]),o={hit:0,stop:1,check:2};
+  return mapAreas().filter(a=>x>a.b[0]-e&&x<a.b[2]+e&&y>a.b[1]-e&&y<a.b[3]+e&&(((a.b[2]-a.b[0])*V.s<14&&(a.b[3]-a.b[1])*V.s<14)||a.sh.some(s=>s.k==="p"?ins(s.p):near(s.p,Math.max(s.w,e))))).sort((a,b)=>o[a.c]-o[b.c]||sz(a)-sz(b)).map(a=>a.id)}
+function mapItem(a){const h=FIRHIT&&FIRHIT.hits.find(x=>x.loc+":"+x.no===a.id&&x.cat===FIR_CATS[0]),rs=[...new Set(a.hs.map(i=>MAP.d.routes[i].k))],now=Date.now(),on=a.win.some(w=>w[0]<=now&&w[1]>now);
+  return '<div class="mapit'+((MAP.pick||[]).includes(a.id)?" sel":"")+'" data-mapid="'+esc(a.id)+'"><div><span class="pill '+(a.c==="hit"?"imp":a.c==="stop"?"chk":"off")+'">'+(a.stop?"위험·제한구역":"활동 구역")+'</span> <b>'+esc(a.no)+'</b> '+esc(a.loc)+(on?' <span class="pill on">지금 적용</span>':'')+'</div>'+
+    (h?'<div>'+esc(h.text)+'</div>':'')+(rs.length?'<div>'+esc(firRoutes(rs))+'</div>':'')+'<div class="m">'+esc(mapLv(a))+' · '+esc(firWhen(a,now))+'</div><div class="a"><button class="linkbtn" type="button" data-mapa="'+esc(a.id)+'">지도에서 보기</button><button class="linkbtn" type="button" data-mapraw="'+esc(a.id)+'">원문</button></div></div>'}
+function mapNote(){const D=MAP.d,t=Date.parse(D.src.replace(/Z?$/,"Z")),w=[],rs=mapRoutes(),bad=rs.filter(r=>r.pts.length<2),R=mapDraw1();
+  if(isNaN(t)||Date.now()-t>16*3600e3)w.push("16시간 넘게 새로 갱신되지 않았습니다");if(!D.nav)w.push("좌표 자료가 없어 항로를 그리지 못했습니다");else if(bad.length)w.push("그리지 못한 항로: "+[...new Set(bad.map(r=>mapRtName(r.k)))].slice(0,5).join(", "));
+  if(!D.routes.length)w.push("저장된 항로가 없습니다");if(D.unread.length)w.push("모양을 읽지 못한 구역: "+D.unread.slice(0,5).join(", "));if(D.stale.length)w.push("최근 수집에 실패한 공역: "+D.stale.join(" "));
+  const lk=[...new Set(R.flatMap(r=>r.lack))],od=[...new Set(R.flatMap(r=>r.old))],n=[];if(lk.length)n.push("좌표가 없어 직선으로 이은 지점 "+(MAP.rt?lk.join(", "):lk.length+"곳"));if(od.length&&MAP.rt)n.push("2013년 공개 자료 좌표: "+od.join(", "));
+  return '<p class="nnote" style="margin:0">공역 수집 <b style="color:var(--fg)">'+(isNaN(t)?"없음":esc(kstT(t)))+'</b> · 좌표가 적힌 NOTAM만 그립니다. 항공로 폐쇄·고도 제한처럼 이름으로만 적힌 것은 Dashboard의 항로 · FIR에서 보세요.'+(n.length?' · '+esc(n.join(" · ")):'')+(w.length?' · <b style="color:var(--warn)">'+esc(w.join(" · "))+'</b>':'')+'</p>'}
+function renderMapBody(){const B=$("#body");if(!B)return;
+  if(MODE!=="supa"){B.innerHTML='<div class="empty">로그인하면 볼 수 있습니다.</div>';return}
+  if(!MAP.busy&&Date.now()-MAP.at>(MAP.d?10*60e3:60e3))mapLoad();
+  if(!MAP.d){B.innerHTML='<div class="empty">'+(MAP.busy?"지도 자료를 불러오는 중…":esc(MAP.err||"지도 자료가 아직 없습니다. 미니PC가 다음에 공역 NOTAM을 확인할 때(약 20분마다) 만들어집니다."))+'</div>';return}
+  if(MAP.want){const a=MAP.d.areas.find(x=>x.id===MAP.want);MAP.want=null;MAP.rt="";if(a){MAP.pick=[a.id];MAP.go=a.b;if(!a.win.some(w=>w[1]>Date.now()&&w[0]<=Date.now()+(+MAP.t)*3600e3))MAP.t="72";MAP.lay[a.stop?(a.hit.length?"hit":"stop"):"check"]=true;if(a.stop)MAP.lay.stop=true}}
+  if(!$("#mapcv")){B.innerHTML='<div class="mapctl" id="mapctl"></div><div class="mapgrid"><div class="mapbox"><canvas id="mapcv" tabindex="0" role="img" aria-label="공역 NOTAM 구역과 항로 지도. 화살표 키로 이동, 더하기와 빼기 키로 확대·축소"></canvas><div class="mapzoom"><button type="button" data-mapz="in" aria-label="확대">＋</button><button type="button" data-mapz="out" aria-label="축소">－</button><button type="button" class="t" data-mapz="fit">전체</button></div></div><div class="maplist" id="maplist"></div></div><div id="mapnote"></div>';mapBind($("#mapcv"))}
+  const ks=[...new Set(mapRoutes0().map(r=>r.k))].sort((a,b)=>mapRtName(a).localeCompare(mapRtName(b)));if(MAP.rt&&!ks.includes(MAP.rt))MAP.rt="";
+  const A=mapAreas(),ids=new Set(A.map(a=>a.id));if(MAP.pick){MAP.pick=MAP.pick.filter(x=>ids.has(x));if(!MAP.pick.length)MAP.pick=null}
+  const chip=(k,l,c)=>'<button class="chip" type="button" data-mapl="'+k+'" aria-pressed="'+MAP.lay[k]+'">'+(c?'<i style="--mc:'+c+'"></i>':'')+l+'</button>';
+  $("#mapctl").innerHTML='<div class="seg" role="group" aria-label="적용 시간">'+[["0","지금"],["24","24시간 안"],["72","3일 안"]].map(([v,l])=>'<button type="button" data-mapt="'+v+'" aria-pressed="'+(MAP.t===v)+'">'+l+'</button>').join("")+'</div>'+
+    '<select id="map-rt" aria-label="노선"><option value="">전체 노선 (기본 항로)</option>'+ks.map(k=>'<option value="'+esc(k)+'"'+(MAP.rt===k?" selected":"")+'>'+esc(mapRtName(k))+'</option>').join("")+'</select>'+
+    chip("hit","항로에 걸리는 위험·제한구역","var(--red)")+chip("stop","그 밖의 위험·제한구역","var(--note-edge)")+chip("check","무인기·낙하산 등","var(--faint)")+chip("low","FL240 미만 구역도 표시");
+  const P=MAP.pick?MAP.pick.map(id=>A.find(a=>a.id===id)):A.filter(a=>a.c==="hit").sort((a,b)=>Math.min(...a.win.filter(w=>w[1]>Date.now()).map(w=>w[0]))-Math.min(...b.win.filter(w=>w[1]>Date.now()).map(w=>w[0])));
+  $("#maplist").innerHTML='<h3><span>'+(MAP.pick?"고른 구역 ":"항로에 걸리는 구역 ")+P.length+'건</span>'+(MAP.pick?'<button class="linkbtn" type="button" data-mapz="clear">선택 해제</button>':'')+'</h3>'+(P.length?P.slice(0,40).map(mapItem).join(""):'<div class="mapit"><span class="hint">'+(MAP.lay.hit?"이 시간에 항로에 걸리는 구역이 없습니다.":"항로에 걸리는 구역 표시를 꺼 두었습니다.")+'</span></div>')+(P.length>40?'<div class="mapit hint">외 '+(P.length-40)+'건</div>':'');
+  $("#mapnote").innerHTML=mapNote();
+  if(MAP.go){mapFit(MAP.go,110);MAP.go=null}mapPaint()}
+function mapRoutes0(){const s=MAP.rt;MAP.rt="";const r=mapRoutes().filter(x=>x.pts.length>1);MAP.rt=s;return r}
+function mapZoom(f,px,py){const cv=$("#mapcv"),V=MAP.v;if(!cv||!V)return;px=px==null?cv.clientWidth/2:px;py=py==null?cv.clientHeight/2:py;const s=Math.max(120,Math.min(40000,V.s*f)),dx=px-cv.clientWidth/2,dy=py-cv.clientHeight/2;V.x+=dx/V.s-dx/s;V.y-=dy/V.s-dy/s;V.s=s;mapPaint()}
+function mapPan(dx,dy){const V=MAP.v;if(!V)return;V.x=Math.max(mapX(80),Math.min(mapX(200),V.x-dx/V.s));V.y=Math.max(mapY(-25),Math.min(mapY(62),V.y+dy/V.s));mapPaint()}
+function mapClick(t){const s=t.dataset;
+  if(s.mapz){if(s.mapz==="in")mapZoom(1.6);else if(s.mapz==="out")mapZoom(1/1.6);else if(s.mapz==="fit"){mapFit();mapPaint()}else{MAP.pick=null;renderMapBody()}return}
+  if(s.mapt)MAP.t=s.mapt;else if(s.mapl)MAP.lay[s.mapl]=!MAP.lay[s.mapl];
+  else if(s.mapraw){mapRaw(s.mapraw);return}
+  else if(s.mapa){const a=mapAreas().find(x=>x.id===s.mapa);if(!a)return;MAP.pick=[a.id];MAP.go=a.b;renderMapBody();const b=$(".mapbox");if(b.getBoundingClientRect().top<0||b.getBoundingClientRect().bottom>innerHeight)b.scrollIntoView({block:"center"});return}
+  renderMapBody();const f=s.mapt?'[data-mapt="'+s.mapt+'"]':'[data-mapl="'+s.mapl+'"]',n=$(f);if(n)n.focus({preventScroll:true})}
+async function mapRaw(id){const a=MAP.d&&MAP.d.areas.find(x=>x.id===id);if(!a)return;let f="";
+  try{if(!MAP.raw||MAP.raw.src!==MAP.d.src){const r=await fetch("data/fir-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();MAP.raw={src:MAP.d.src,m:new Map(j.entries.map(e=>[e.loc+":"+e.no,e.full]))}}f=MAP.raw.m.get(id)||""}catch(e){}
+  if(!f){const h=FIRHIT&&FIRHIT.hits.find(x=>x.loc+":"+x.no===id);f=h?h.full:"원문을 찾지 못했습니다. 최근 수집에서 빠졌거나 불러오지 못했습니다."}
+  const old=$("#zoom");if(old)old.remove();const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
+  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(a.no)+'</div><div class="zm">'+["자동 수집(국토부 AIM)",aptLabel(a.loc),mapLv(a),firWhen(a,Date.now())].map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+'</div><div class="zb">'+esc(f)+'\n\n운항 판단은 담당자 공지·브리핑으로 재확인하세요.</div></div>';
+  z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus()}
+function mapBind(cv){const P=new Map();let moved=0,gap=0;const at=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]},two=()=>{const [a,b]=[...P.values()];return [Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2]};
+  cv.addEventListener("pointerdown",e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,at(e));if(P.size===1)moved=0;else{moved=99;gap=two()[0]}});
+  cv.addEventListener("pointermove",e=>{const o=P.get(e.pointerId);if(!o)return;const n=at(e);
+    if(P.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);P.set(e.pointerId,n);if(moved>6)mapPan(n[0]-o[0],n[1]-o[1])}
+    else if(P.size===2){const a=two();P.set(e.pointerId,n);const b=two();mapPan(b[1]-a[1],b[2]-a[2]);if(gap>0&&a[0]>0)mapZoom(b[0]/a[0],b[1],b[2])}});
+  const up=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);if(o&&e.type==="pointerup"&&!P.size&&moved<=6){const h=mapHit(o[0],o[1]).slice(0,12);MAP.pick=h.length?h:null;renderMapBody()}};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{e.preventDefault();const p=at(e);mapZoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY))/300),p[0],p[1])},{passive:false});
+  cv.addEventListener("keydown",e=>{const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(m){e.preventDefault();mapPan(m[0],m[1])}else if(e.key==="+"||e.key==="="){e.preventDefault();mapZoom(1.6)}else if(e.key==="-"){e.preventDefault();mapZoom(1/1.6)}});
+  if(window.ResizeObserver)new ResizeObserver(()=>mapPaint()).observe(cv)}
 function nightNote(){if(!NIGHT.updated&&!ROUTES.length)return "";const miss=collectMiss();
   return '<p class="nnote"><span class="pill auto">자동 수집</span> 국토부 AIM · '+nightTimes()+' · 특이 NOTAM만 아래에 표시'+autoWarn()+
     (miss.length?' · <b style="color:var(--warn)">수집 대상에 없는 공항: '+esc(miss.map(c=>ICAO2IATA[c]||c).join(" "))+' (Claude에게 알려 주세요)</b>':'')+'</p>'}
@@ -1459,11 +1583,12 @@ const IC={
   cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   filter:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
+  map:'<path d="M9 4 3.5 6.5v13.5L9 17.5l6 2.5 5.5-2.5V4L15 6.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
   snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/>'
 };
 const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const MENU_INFO={
-  home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],check:["Check","Check · 크로스체크"],plan:["Flight planning","Flight planning · NOTAM·공지"],
+  home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],check:["Check","Check · 크로스체크"],map:["Map","Map · 공역 NOTAM 지도"],plan:["Flight planning","Flight planning · NOTAM·공지"],
   aip:["AIP","AIP · AIRAC 변경사항"],snow:["Flight planning","Flight planning · SNOWTAM 디코드"],sys:["System","System · 시스템"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
 };
 function counts(){
@@ -1482,7 +1607,7 @@ function renderSide(){
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     '<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>'+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+(MODE==="supa"?nav("check","Check"):"")+nav("plan","Flight planning",c.notamOn)+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false)+
+    '<div class="grp">Work</div>'+nav("todo","Do list",c.todos,c.late>0)+(MODE==="supa"?nav("check","Check"):"")+nav("plan","Flight planning",c.notamOn)+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false)+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot">'+(SHOW_TRACKER?'<a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a>':'')+'<div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · 클라우드 저장':MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
@@ -1511,6 +1636,8 @@ function renderShell(){
   }else if(m==="plan"){
     h='<div class="head"><div><h1>Flight planning</h1><p>메일로 받은 NOTAM, 공지사항, 교체공항 정보. 검색하면 세 가지에서 함께 찾습니다. AIRAC 변경사항은 AIP 메뉴에서 찾으세요.</p></div>'+dateBtn()+'</div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("RJBB, KIX, A4173/26, 탱커링…")+addBtn(state.planView==="notice"?"공지 등록":state.planView==="altn"?"교체공항 등록":"NOTAM 등록")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
+  }else if(m==="map"){
+    h='<div class="head"><div><h1>Map</h1><p>좌표로 적힌 공역 NOTAM과 Settings에 저장된 항로를 지도에 같이 봅니다. 구역을 누르면 내용이 나옵니다.</p></div></div><div id="body" style="display:grid;gap:14px"></div>';
   }else if(m==="aip"){
     h='<div class="head"><div><h1>AIP · AIRAC</h1><p>"AIRAC YYMM CYCLE 국내외 변경사항" 결재문서를 1건 단위로 정리했습니다. 검색이나 중요·코멘트 조건은 모든 차수에서 찾습니다.</p></div>'+dateBtn()+'</div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항·공역, SUP 258/26, ILS…")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body"></div>';
@@ -1566,7 +1693,7 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>e.auto?'<div class="witem">'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0;font:inherit">신규</button>':'')+'<span class="pill auto">'+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" title="누르면 원문을 봅니다" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc((e.fir?[e.no,e.rts,e.when]:[e.no,e.apts.join(" "),e.d&&"D) "+(e.d.length>70?e.d.slice(0,70)+"…":e.d)+" (UTC)",e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to)+(e.est?" EST":""):"PERM"]).filter(Boolean).join(" · "))+'</span>'+(canWrite&&MODE!=="wait"?'<button class="linkbtn" data-ncmt="'+esc(e.id)+'" title="원문 창에서 코멘트를 적습니다">코멘트</button><button class="linkbtn" data-aack="'+esc(e.id)+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button>':'')+wcmHTML(e)+'</div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
+  const item=(e,box)=>e.auto?'<div class="witem">'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0;font:inherit">신규</button>':'')+'<span class="pill auto">'+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" title="누르면 원문을 봅니다" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc((e.fir?[e.no,e.rts,e.when]:[e.no,e.apts.join(" "),e.d&&"D) "+(e.d.length>70?e.d.slice(0,70)+"…":e.d)+" (UTC)",e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to)+(e.est?" EST":""):"PERM"]).filter(Boolean).join(" · "))+'</span>'+(canWrite&&MODE!=="wait"?''+(e.cat===FIR_CATS[0]?'<button class="linkbtn" data-tomap="'+esc(e.apts[0]+":"+e.no)+'" title="Map에서 이 구역과 항로를 봅니다">지도</button>':'')+'<button class="linkbtn" data-ncmt="'+esc(e.id)+'" title="원문 창에서 코멘트를 적습니다">코멘트</button><button class="linkbtn" data-aack="'+esc(e.id)+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button>':'')+wcmHTML(e)+'</div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub+" "+fplDef(g.code).join(" ")).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+[e.no].concat(e.same||[],e.cat||"",e.rts||"").join(" ").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
@@ -1953,7 +2080,7 @@ function render(){
   ENTRIES.forEach(e=>{if(Array.isArray(e.apts)&&e.apts.some(c=>/^[A-Za-z]{3}$/.test(c)))e.apts=[...new Set(e.apts.map(c=>toICAO(String(c).toUpperCase())))]});applyEdits();renderSide();renderShell();renderSeg();
   const fs=$("#formslot");if(fs){const want=state.form?JSON.stringify(state.form):"";if(fs.dataset.k!==want){fs.dataset.k=want;fs.innerHTML=formHTML()}}
   const m=state.menu;
-  if(m==="home"){renderHome();linkAuto()}else if(m==="todo")renderTodoBody();else if(m==="check")renderCheckBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
+  if(m==="home"){renderHome();linkAuto()}else if(m==="todo")renderTodoBody();else if(m==="check")renderCheckBody();else if(m==="map")renderMapBody();else if(m==="plan")renderPlanBody();else if(m==="aip")renderAipBody();
   else if(m==="irreg")renderIrregBody();else if(m==="sys")renderSysBody();else if(m==="memo")renderMemoBody();else if(m==="snow")renderSnowBody();else if(m==="settings")renderSettings();else renderHelp();
   renderChk();
 }
@@ -2276,7 +2403,7 @@ document.addEventListener("click",async ev=>{const s=$("#chkslot");if(!s)return;
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&CHK.open){CHK.open=false;CHK.showDone=false;renderChk()}});
 
 /* ===== 이벤트 ===== */
-const MENU_IDS=["home","todo","check","plan","aip","snow","sys","irreg","settings","help"];
+const MENU_IDS=["home","todo","check","plan","map","aip","snow","sys","irreg","settings","help"];
 /* 화면 이동마다 브라우저 기록에 남겨 뒤로 가기·Backspace로 이전 화면(메뉴·탭·검색어)으로 돌아감 */
 function snap(){return {menu:state.menu,sysView:state.sysView,planView:state.planView,irregView:state.irregView,todoView:state.todoView,cycle:state.cycle,q:Object.assign({},state.q)}}
 function go(menu,sub,noPush){if(!noPush){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}}
@@ -2327,6 +2454,7 @@ function init(){
     if(e.target.dataset&&e.target.dataset.irrf){if(e.target.type==="checkbox"){const f=irrF(),k=e.target.dataset.irrf;f[k]=e.target.checked?"1":(/^px/.test(k)?"0":"");irrSave();if(k==="ph"||/^px/.test(k)){renderIrrDraft();return}irrUpdateOut()}return}
     if(e.target.dataset&&e.target.dataset.irrnx!=null){const f=irrF(),k="nx:"+e.target.dataset.irrnx,sel=[...document.querySelectorAll("[data-irrnxk]")].find(x=>x.dataset.irrnxk===e.target.dataset.irrnx);f[k]=e.target.checked?(sel&&sel.value||"지연"):"";if(sel)sel.disabled=!e.target.checked;irrSave();irrUpdateOut();return}
     if(e.target.dataset&&e.target.dataset.irrnxk!=null){const f=irrF(),k="nx:"+e.target.dataset.irrnxk;if(f[k]){f[k]=e.target.value;irrSave();irrUpdateOut()}return}
+    if(e.target.id==="map-rt"){MAP.rt=e.target.value;MAP.pick=null;mapFit();renderMapBody();return}
     if(e.target.id==="irr-ym"){IRR.ym=e.target.value;renderIrrDraft();return}
     if(e.target.id==="irr-tz"){IRR.tz=e.target.value;LS.set("irr-tz",IRR.tz);renderIrrDraft();return}
     if(e.target.id==="irr-file"){const fl=e.target.files&&e.target.files[0];if(!fl)return;IRR.err="";fl.arrayBuffer().then(xlsxRows).then(rows=>{IRR.rows=irrParse(rows);IRR.file=fl.name;IRR.sel=null;IRR.q=""}).catch(er=>{IRR.err="읽지 못했습니다: "+er.message}).finally(()=>renderIrrDraft());return}
@@ -2337,6 +2465,8 @@ function init(){
   });
   $("#view").addEventListener("click",async e=>{
     const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.tomap!=null){MAP.want=t.dataset.tomap;go("map");return}
+    if(t.dataset.mapz||t.dataset.mapt||t.dataset.mapl||t.dataset.mapa||t.dataset.mapraw){mapClick(t);return}
     if(t.dataset.fplsave){t.disabled=true;await fplSave(t.dataset.fplsave);return}
     if(t.dataset.irrsel!=null){IRR.sel=+t.dataset.irrsel;const f=irrF(),r=irrRow(IRR.sel),k=r?irrKey(r):"";/* 다른 편을 고르면 ADT·CHD·INF는 "-"부터 */if(f.pfor!==k){["adt","chd","inf"].forEach(x=>delete f[x]);f.pfor=k;irrSave()}renderIrrDraft();return}
     if(t.dataset.irrrefi!=null){IRR.refi=Math.max(0,+t.dataset.irrrefi);IRR.refdel=null;renderIrrDraft();return}
@@ -2688,7 +2818,7 @@ async function supaCommentDel(id){const {error}=await sb.from("comments").delete
 /* scope "local" = 이 기기만, "global" = 모든 기기(다른 기기의 로그인 갱신 토큰을 모두 폐기. 이미 열린 화면은 최대 1시간 뒤 끊김) */
 async function supaLogout(scope){let err=null;try{const r=await sb.auth.signOut({scope:scope||"local"});err=r&&r.error}catch(e){err=e}
   ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});IRR.f=null;IRT=null;IRT_SIG="";IRR_KINDS={};
-  FPL=null;FIRHIT=null;FPL_OPEN.clear();[FPL_DRAFT,FPL_MSG].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
+  FPL=null;FIRHIT=null;mapClear();FPL_OPEN.clear();[FPL_DRAFT,FPL_MSG].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
   ENTRIES=[];COMMENTS={};XCHK=[];XRES=[];XCHK_SIG="";XCHK_MSG="";XSEL="";XCHK_SEQ++;XRULE=null;XR_D=null;XR_BASE=XR_MSG="";XR_OPEN=false;xrDraw();Object.keys(XCHK_IMG).forEach(k=>delete XCHK_IMG[k]);ROUTES=DEFAULT_ROUTES;MODE="wait";render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
 
 async function connect(){return connectSupa();
