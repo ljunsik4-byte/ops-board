@@ -40,6 +40,17 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  await p.evaluate(()=>{window.__f=sb.from;sb.from=t=>{const q=window.__f(t);q.run=()=>({data:null,error:{message:"x"}});return q}});
  ok(/저장하지 못했습니다/.test(await save())&&await p.inputValue(ta("out"))==="PUSKIX9 GGGGG","저장 실패 처리");
  await p.evaluate(()=>{sb.from=window.__f});ok(await save()==="저장했습니다.","실패 뒤 다시 저장");
+ /* 대시보드 공항 이름 아래: 기본 항로(맨 앞)가 J01이 아닌 방향만. 노선이 여럿이고 서로 다르면 출발공항을 붙임. 꺼진 노선은 뺌 */
+ const def=(rows,routes)=>p.evaluate(([rows,routes])=>{const F=FPL,R=ROUTES;FPL=rows;ROUTES=routes;const o=fplDef("VVCR");FPL=F;ROUTES=R;return o.join("|")},[rows,routes]);
+ const rt=(dep,off)=>({name:dep,dep,arr:"VVCR",off}),row=(dep,out,inn)=>({k:dep+"-VVCR",out,in:inn});
+ const A=row("RKPK","J01 AAAAA\nJ09X BBBBB","J09Y CCCCC\n# 비고\nJ02 DDDDD"),B=row("RKSI","J01 AAAAA","J01 BBBBB");
+ ok(await def([A],[rt("RKPK")])==="올 때 J09Y","기본 항로 표시");ok(await def([A,B],[rt("RKPK"),rt("RKSI")])==="올 때 J09Y (PUS)","출발공항 붙임");
+ ok(await def([A,B],[rt("RKPK"),rt("RKSI",true)])==="올 때 J09Y","꺼진 노선이 섞임");ok(await def([A,B],[rt("RKPK",true),rt("RKSI")])==="","J01인데 표시됨");
+ ok(await def([row("RKPK","J09X A","J09Y B"),row("RKSI","J09X A","J09Y B")],[rt("RKPK"),rt("RKSI")])==="갈 때 J09X|올 때 J09Y","두 방향");ok(await def(null,[rt("RKPK")])==="","항로를 못 읽었을 때");
+ await p.evaluate(()=>{FPL=[{k:"RKPK-VVCR",out:"J01 AAAAA",in:"J09Y ZZZZZ"}];ROUTES=ROUTES.concat({name:"PUS/CXR",dep:"RKPK",arr:"VVCR",firs:[],codes:["RKPK","VVCR"],altns:[]});ENTRIES.push({id:"cx",type:"notice",title:"시험",apts:["VVCR"],date:"2026-01-01"});go("home")});await p.waitForTimeout(150);
+ const cx=await p.$$eval(".wrow .rn",x=>x.map(e=>[e.textContent,[...e.querySelectorAll(".rdef")].map(s=>s.textContent).join("|")]).filter(e=>/VVCR/.test(e[0])));
+ ok(cx.length===1&&cx[0][1]==="올 때 J09Y","대시보드 표시 "+JSON.stringify(cx));ok(!(await p.textContent("#body")).includes("ZZZZZ"),"대시보드에 경로가 나옴");
+ await p.evaluate(()=>supaLoad());await p.waitForTimeout(200);await p.evaluate(()=>go("settings"));await p.waitForTimeout(100);
  /* 노선이 목록에서 빠져도 항로는 남음 */
  await p.evaluate(()=>{ROUTES=ROUTES.filter(r=>r.arr!=="RJBB");renderSettings()});ok(/노선 목록에 없음/.test(await p.textContent(box(K))),"빠진 노선의 항로가 안 보임");
  await p.evaluate(()=>supaLogout("local"));ok(await p.evaluate(()=>FPL===null&&!document.body.textContent.includes("PUSKIX9")),"로그아웃 뒤 항로가 남음");
