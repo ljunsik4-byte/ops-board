@@ -2,7 +2,7 @@
 캡처 판독과 NOTAM·공지 판단만 Claude에 맡기고, 연료·EPLD·교체공항·커퓨·기상·원문 대조는 코드가 직접 계산함.
 run(work, images, notams, mails, now) → MOD Check 탭 결과(res): first 주의, wx 기상, notam NOTAM, check 확인
 """
-import datetime as dt, glob, json, math, os, re, subprocess, urllib.request
+import datetime as dt, glob, json, math, os, re, subprocess, time, urllib.request
 import chk_area, chk_rule
 
 MI = 1609.344
@@ -455,9 +455,9 @@ def fpl_parse(t):
 
 
 def rte_name(f):
-    """캡처의 RTE에서 출발공항을 뗀 항로명(J01RKPK → J01). J01R처럼 글자가 붙은 이름은 출발공항이 없어도 됨. 다른 형식이면 빈칸"""
+    """캡처의 RTE에서 출발공항을 뗀 항로명(J01RKPK → J01). J01R처럼 글자가 붙은 이름은 출발공항이 없어도 되고, IFOCS가 7글자까지만 보여 줘 끝 글자가 빠진 것(J11VRKP)도 됨. 다른 형식이면 빈칸"""
     r = re.sub(r"^JO(?=\d)", "J0", str(f["rte"] or "").strip().upper())
-    m = re.fullmatch(r"(J\d{2}[A-Z]?)" + re.escape(f["dep"]), r) or re.fullmatch(r"(J\d{2}[A-Z])", r)
+    m = re.fullmatch(r"(J\d{2}[A-Z]?)" + re.escape(f["dep"]), r) or re.fullmatch(r"(J\d{2}[A-Z])(?:%s)?" % re.escape(f["dep"][:3]), r)
     return m[1] if m else ""
 
 

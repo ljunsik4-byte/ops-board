@@ -263,4 +263,9 @@ ok(all([rte("PUS", "KIX", "J02RKPK", routes=RT), rte("KIX", "PUS", "J01RRJBB", r
 RB = {("RJBB", "RKPK"): C.fpl_parse("J01R EEEEE\nJ02 FFFFF"), ("RKPK", "RJBB"): C.fpl_parse("J01 EEEEE\nJ02 FFFFF")}
 RQ = lambda r, a="KIX", b="PUS": [[x["text"] for x in L if "RTE" in x["text"]] for L in C.rules([dict(RF("1", r, C.RTE_NEW + 86400, a, b), altn=["RKSS"], altn_null=False, extra=None, cd="", pax=None, epld=None)], RB)]
 ok(RQ("J01RRJBB") == [[], []] and RQ("J02RKPK", "PUS", "KIX") == [[], []] and RQ("J02RJBB") == [[], ["RTE J02RJBB, 이 구간 기본 항로(J01RRJBB)가 아님"]] and RQ("J01RJBB") == [["RTE J01RJBB, 이 구간 기본 항로는 J01RRJBB. 정해진 항로명(J01RRJBB, J02RJBB)과 다름"], []] and RQ("J09RKPK", "PUS", "KIX")[0] == ["RTE J09RKPK, 정해진 항로명(J01RKPK, J02RKPK)과 다름"], "기본 항로 대조 이상 %s" % [RQ("J02RJBB"), RQ("J01RJBB")])
+ok(RQ("J01RRJB") == [[], []] and C.rte_name(RF("1", "J11VRKP")) == "J11V" and C.rte_name(RF("1", "J01RJBB", a="KIX", b="PUS")) == "J01" and [C.rte_name(RF("1", x)) for x in ("J01RKP", "J11VRJB", "J11VRK")] == ["", "", ""], "7글자로 잘린 RTE를 잘못 읽음 %s" % RQ("J01RRJB"))
+NOW = C.time.time(); CZ = lambda h: dt.datetime.fromtimestamp(NOW + h * 3600, dt.timezone.utc); CB, CE = CZ(8), CZ(20)
+CX = {"loc": "RKRR", "no": "Z0104/26", "from": CB.strftime("%Y-%m-%dT%H:%M"), "to": CE.strftime("%Y-%m-%dT%H:%M"), "full": "(Z0104/26 NOTAMN\nA)RKRR B)%s C)%s\nE)CONDITIONAL ROUTE(CDR2) AVBL AS FLW\n2 BBBBB-CCCCC %s %s 11,000FT AMSL FL600)" % (CB.strftime("%y%m%d%H%M"), CE.strftime("%y%m%d%H%M"), CB.strftime("%m%d%H%M"), CE.strftime("%m%d%H%M"))}
+G.load = lambda *a: NAV; a, b, m, c = C.route_check("", [RF("1", "J01RKPK", NOW + 7200)], {("RKPK", "RJBB"): C.fpl_parse("J01 AAAAA Y901 BBBBB CCCCC")}, ([CX], [])); G.load = lambda *a: None
+ok("대조 못 함" not in " ".join(m) and [x["no"] for x in b] == ["Z0104/26"] and "CDR BBBBB-CCCCC 사용 시간 밖" in b[0]["text"], "검수 흐름에서 CDR 대조가 돌지 않음 %s %s" % (b, m))
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
