@@ -12,26 +12,30 @@ NUM = {
     "LBS": (191, 50, 400, "성인 무게"), "LBS_CHD": (112, 10, 400, "아이 무게"), "CURFEW_NEAR_MIN": (30, 0, 180, "커퓨 임박"), "VIS_DROP": (5000, 0, 9000, "낮아지는 시정"),
 }
 SWITCH = ("good", "altdiff", "extra", "epld", "curfewnear", "visdrop", "missed", "act", "memo")
-CURFEW = "RKPK 1400-2100\nRKSS 1400-2100"
+# 매일이 아니면 시작 시각의 UTC 요일을, 커퓨가 아니라 활주로가 닫히는 것이면 "폐쇄"를 적음. AIP로 확인한 것만 넣음(출처는 LOGIC_RULES.md)
+CURFEW = "RKPK 1400-2100\nRKSS 1400-2100\nWBKK 1845-2115 화수 폐쇄\nRCKH 1601-2230\nRCSS 1500-2200"
+DAYS = "월화수목금토일"
 SEC = ("first", "wx", "notam", "check")
 MAX_ADD, MAX_LEN = 30, 500
 
 
 def curfew(s):
-    """"RKPK 1400-2100" 줄들 → ({공항: (시작, 끝)}, 교체공항으로는 쓸 수 있는 공항). 읽지 못하는 줄이 있으면 ValueError"""
-    out, alt = {}, set()
+    """"RKPK 1400-2100", "WBKK 1845-2115 화수 폐쇄" 줄들 → ({공항: (시작, 끝)}, 교체공항으로는 쓸 수 있는 공항, {공항: 요일 번호들}, 활주로 폐쇄인 공항). 읽지 못하는 줄이 있으면 ValueError"""
+    out, alt, days, shut = {}, set(), {}, set()
     for l in str(s or "").splitlines():
         if not l.strip(): continue
-        m = re.fullmatch(r"\s*([A-Z]{4})\s+(\d{4})\s*[-~]\s*(\d{4})Z?(\s+교체\s?가능)?\s*", l.upper())
+        m = re.fullmatch(r"\s*([A-Z]{4})\s+(\d{4})\s*[-~]\s*(\d{4})Z?(?:\s+([%s]+))?(\s+폐쇄)?(\s+교체\s?가능)?\s*" % DAYS, l.upper())
         if not m or m[1] in out or any(int(t[:2]) > 24 or int(t[2:]) > 59 or int(t) > 2400 for t in (m[2], m[3])) or m[2] == m[3]: raise ValueError(l)
         out[m[1]] = (int(m[2]), int(m[3]))
-        if m[4]: alt.add(m[1])
-    return out, alt
+        if m[4]: days[m[1]] = {DAYS.index(x) for x in m[4]}
+        if m[5]: shut.add(m[1])
+        if m[6]: alt.add(m[1])
+    return out, alt, days, shut
 
 
 def default(note=""):
-    c, alt = curfew(CURFEW)
-    return {"num": {k: v[0] for k, v in NUM.items()}, "off": set(), "curfew": c, "curfew_alt": alt, "add": [], "at": "기본값", "note": [note] if note else []}
+    c, alt, days, shut = curfew(CURFEW)
+    return {"num": {k: v[0] for k, v in NUM.items()}, "off": set(), "curfew": c, "curfew_alt": alt, "curfew_days": days, "curfew_shut": shut, "add": [], "at": "기본값", "note": [note] if note else []}
 
 
 def read(body, saved=None):
@@ -50,7 +54,7 @@ def read(body, saved=None):
         else: r["note"].append("검수 기준의 %s 값이 이상해 기본값 %d으로 검수함" % (name, d))
     r["off"] = {x for x in (j.get("off") if isinstance(j.get("off"), list) else []) if x in SWITCH}
     if j.get("curfew") is not None:
-        try: r["curfew"], r["curfew_alt"] = curfew(j["curfew"])
+        try: r["curfew"], r["curfew_alt"], r["curfew_days"], r["curfew_shut"] = curfew(j["curfew"])
         except ValueError: r["note"].append("검수 기준의 커퓨 시간을 읽지 못해 기본값으로 검수함")
     for x in (j.get("add") if isinstance(j.get("add"), list) else [])[:MAX_ADD]:
         if isinstance(x, dict) and x.get("k") in SEC and str(x.get("t") or "").strip(): r["add"].append((x["k"], " ".join(str(x["t"]).split())[:MAX_LEN]))
