@@ -41,6 +41,8 @@ jobs:
         run: node tests/ci/t_special.js
       - name: Route airspace NOTAM test (t_fir)
         run: node tests/ci/t_fir.js
+      - name: Airspace map test (t_map)
+        run: node tests/ci/t_map.js
       - name: Auto NOTAM comment test (t_cmt)
         run: node tests/ci/t_cmt.js
       - name: Self-check test (t_selfcheck)
@@ -61,6 +63,7 @@ jobs:
         run: |
           python3 nuc/ops_check/test_watch.py
           python3 nuc/ops_check/test_fir.py
+          python3 nuc/ops_check/test_map.py
       - name: Build site folder
         run: |
           mkdir _site
