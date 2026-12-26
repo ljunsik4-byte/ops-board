@@ -495,13 +495,57 @@ REP = re.compile(r"\b(?:ON-?\s?REQUEST|(?:NON-?\s?)?COMPULSORY)\s+REP(?:ORTING|O
 REP_ELSE = re.compile(r"CLSD|CLOS|NOT AVBL|NOT AVAIL|U/S|UNSERVICE|SUSPEN|WITHDR|DELET|CANCEL|ESTABLISH|INTRODUC|REALIGN|RENAM|REPLAC|COORD|REVIS|ALTERNAT|RESTRICT|PROHIBIT|DANGER|AVOID|\bETC\b|\bSUP\b|\bF(?:L)?\d{3}|\bLVL|LEVEL|ALTITUDE|\d{4,}N")
 
 
-# 조건부 항로(CDR)는 쓰지 않으므로 뺌(사용자 요청 2026-12-26). 폐쇄·제한이 섞인 것은 남겨 Claude가 CDR 말고 다른 구간만 고르게 함
+# 조건부 항로(CDR) NOTAM은 뺌(사용자 요청 2026-12-26). 저장 항로에 CDR 구간이 들어 있는 편만 cdr_check가 시각을 대조함. 폐쇄·제한이 섞인 것은 남김
 CDR = re.compile(r"\bCDR\s?\d?\b|\bCONDITIONAL (?:RTE|ROUTE)S?\b")
 CDR_ELSE = re.compile(r"CLSD|CLOS|NOT AVBL|NOT AVAIL|U/S|UNSERVICE|SUSPEN|WITHDR|DELET|REALIGN|RESTRICT|PROHIBIT|DANGER|AVOID|FLOW")
 
 
 def cdr_only(full):
     b = body(full); return bool(CDR.search(b) and not CDR_ELSE.search(b))
+
+
+CDR_SEG = re.compile(r"(?:^| )\d{1,2} ([A-Z]{5})\s?-\s?([A-Z]{5})(?= )")
+
+
+def cdr_rows(full):
+    """NOTAM의 조건부 항로 표 → {(시작 지점, 끝 지점): [(시작, 끝, 하한, 상한)]}. 고도(100ft)가 없는 줄은 같은 구간의 앞줄 고도. 연도는 B) 항목 기준"""
+    b = body(full); y = re.search(r"\bB\)\s*(\d\d)(\d\d)\d{6}", full or ""); M = list(CDR_SEG.finditer(b)); out = {}
+    if not y or not CDR.search(b): return out
+    for m, end in zip(M, [n.start() for n in M[1:]] + [len(b)]):
+        lv, L = (0, 999), []
+        for w in re.finditer(r"(\d{8}) (\d{8})((?: (?:FL\d{2,3}|[\d,]+FT(?: AMSL)?)){2})?", b[m.end():end]):
+            if w[3]: lv = tuple(int(q[0]) if q[0] else int(q[1].replace(",", "")) // 100 for q in re.findall(r"FL(\d+)|([\d,]+)FT", w[3]))
+            try: s, t = (dt.datetime(2000 + int(y[1]) + (int(v[:2]) < int(y[2])), int(v[:2]), int(v[2:4]), tzinfo=dt.timezone.utc).timestamp() + int(v[4:6]) * 3600 + int(v[6:]) * 60 for v in (w[1], w[2]))
+            except ValueError: continue
+            L.append((s, t, *lv))
+        if L: out[(m[1], m[2])] = L
+    return out
+
+
+def cdr_check(P, entries, nav, now):
+    """저장 항로에 조건부 항로(CDR) 구간이 바로 이어져 적힌 편만 통과 예상 시각과 대조 → (확인 항목, 확인하지 못함). 쓸 수 있는 편은 알리지 않음(사용자 요청 2026-12-26)"""
+    T, out, miss = {}, [], {}
+    for e in entries:
+        for k, L in cdr_rows(e.get("full")).items(): T.setdefault(k, []).extend((*w, e["loc"], e["no"], ts(e.get("to"))) for w in L)
+    for f, r in P:
+        for (a, b), L in T.items():
+            if not re.search(r"(?<![A-Z0-9])%s(?: DCT)? %s(?![A-Z0-9])" % (a, b), r["rt"]): continue
+            name = "CDR %s-%s" % (a, b); tr = (chk_area.track(r["rt"], f["dep"], f["arr"], nav)[0] if nav else None) or []; D, d = {}, 0
+            for i, (n, xy, _) in enumerate(tr): d += chk_area.dist(tr[i - 1][1], xy) if i else 0; D[n] = d
+            if a not in D or b not in D: miss.setdefault(name + " 통과 시각을 계산하지 못함(지점 좌표 없음)", []).append(f["flt"]); continue
+            s, t = (f["t0"] + (f["t1"] - f["t0"]) * D[n] / d for n in (a, b))
+            if s < now: continue
+            W = []  # 앞뒤로 이어지는 시간(예: 2100Z에 바뀌는 NOTAM 두 건)은 하나로. 순항 고도(FL290~410)를 못 쓰는 줄은 따로
+            for x in sorted(L):
+                v = x[2] <= 290 and x[3] >= 410; y = next((w for w in W if w[2] == v and x[0] <= w[1]), None)
+                if y: y[1] = max(y[1], x[1])
+                else: W.append([x[0], x[1], v])
+            on = [w for w in W if w[0] <= s - 900 and t + 900 <= w[1]]; last = max(max(x[1], x[6] or 0) for x in L)
+            if any(w[2] for w in on): continue
+            if not on and t + 900 > last: miss.setdefault("%s 사용 시간 NOTAM이 %s까지만 나옴, 통과 예상 %s" % (name, z(last), z(s)), []).append(f["flt"]); continue
+            x = min(L, key=lambda x: max(x[0] - s, t - x[1])); use = ", ".join("%s~%s" % (z(w[0]), z(w[1])) for w in sorted(L) if w[5] == x[5])
+            out.append({"flt": [f["flt"]], "apt": x[4], "no": x[5], "level": "check", "text": "%s %s. 통과 예상 %s, 사용 가능 %s, FL%03d~FL%03d" % (name, "고도 제한" if on else "사용 시간 밖", z(s), use, x[2], x[3])})
+    return out, ["%s %s편" % (k, ", ".join(v)) for k, v in miss.items()]
 
 
 def rep_only(full):
@@ -512,12 +556,12 @@ ROUTE_PROMPT = """아래 편의 항로와 공역 NOTAM을 대조하고 JSON 하�
 - NOTAM에 적힌 항공로 구간이나 지점이 그 편의 항로에 실제로 들어 있고, 편의 운항 시간(출발~도착)과 NOTAM 시간(B, C, D 항목)이 겹칠 때만 적습니다. 같은 이름이 다른 뜻(지명, 훈련공역 이름, 다른 나라의 같은 이름 항공로)으로 쓰였거나, 항공로는 같아도 구간이 다르거나, 진행 방향·목적지 조건이 맞지 않으면 적지 않습니다.
 - level은 셋 중 하나입니다. "crew": VOR·VORTAC·DME·NDB 같은 항행시설이 중단됐지만 원문이 대신 쓸 좌표를 준 것. 승무원이 좌표를 입력하면 되고 비행계획에는 문제가 없으므로 stop이나 check로 적지 않고, text는 "(시설 이름) 중단, 대체 좌표 (원문의 좌표)"로만 짧게 적습니다. "stop": 항로의 그 구간이나 지점을 그 시각에 쓸 수 없다고 원문이 분명히 말하는 것(폐쇄, 사용 불가). "check": 고도 제한, 흐름 통제처럼 계획을 확인해야 하는 것과 분명하지 않은 것.
 - 원문에 없는 상태를 단정하지 않습니다. quote는 원문에서 그대로 옮긴 짧은 근거 구절입니다. 같은 NOTAM에 여러 편이 걸리면 한 줄로 묶고, text는 어느 지점·구간에 무슨 제한인지 한국어 한 줄로 적습니다. "~입니다", "~합니다"로 끝내지 말고 명사나 "~음", "~함"으로 짧게 끝내되 고도, 시간, 조건은 빼지 않습니다. 걸리는 것이 없으면 빈 목록입니다.
-- 지점이 필수 보고에서 요청 시 보고로(또는 그 반대로) 바뀐 것뿐이면 비행계획에 영향이 없으므로 적지 않습니다. 조건부 항로(CDR)는 쓰지 않으므로 CDR의 사용 시간, 고도, 설정은 적지 않습니다. 편의 항로에 실제로 들어 있는 구간이 폐쇄되거나 사용 불가인 것은 그대로 적습니다.
+- 지점이 필수 보고에서 요청 시 보고로(또는 그 반대로) 바뀐 것뿐이면 비행계획에 영향이 없으므로 적지 않습니다. 조건부 항로(CDR)의 사용 시간, 고도, 설정은 프로그램이 따로 보므로 적지 않습니다. 편의 항로에 실제로 들어 있는 구간이 폐쇄되거나 사용 불가인 것은 그대로 적습니다.
 {"route":[{"flt":["780"],"apt":"RKRR","no":"Z0001/26","quote":"FL390 NOT AVBL","level":"check","text":"한 문장"}]}
 """
 
 
-def route_check(work, F, routes, firs, exe=None):
+def route_check(work, F, routes, firs, exe=None, now=None):
     """항로와 공역 NOTAM 대조 → (주의, 확인, 확인하지 못함, 비용). firs는 (NOTAM 목록, 수집이 늦은 FIR), 못 받았으면 None"""
     P = [(f, plan(f, routes)) for f in F]; uniq = lambda L: " ".join(dict.fromkeys(L))
     no = uniq("%s/%s" % (f["dn"], f["an"]) for f, r in P if not (routes or {}).get((f["dep"], f["arr"])))
@@ -531,15 +575,17 @@ def route_check(work, F, routes, firs, exe=None):
     if firs[1]: miss.append("수집이 늦은 공역 " + ", ".join(sorted(firs[1])))
     gap = sorted({"ZYSH" for f, _ in P if "ZY" in (f["dep"][:2], f["arr"][:2])} - {e["loc"] for e in firs[0]})  # 수집 목록에 들어가면 저절로 사라짐
     if gap: miss.append("NOTAM 자료 없는 공역 " + ", ".join(gap))
-    area = []
+    area, cdr, nav = [], [], None
     try:
         nav = chk_area.load()
         if nav: area, m = chk_area.area_check(P, firs[0], nav, active, z); miss += m
         else: miss.append("좌표로만 적힌 공역 NOTAM은 항로와 대조하지 못함(지점 좌표 파일 없음)")
     except Exception as x: miss.append("좌표로 적힌 공역 NOTAM 대조 못 함(%s)" % type(x).__name__)
+    try: cdr, m = cdr_check(P, firs[0], nav, now or time.time()); miss += m
+    except Exception as x: miss.append("조건부 항로(CDR) 대조 못 함(%s)" % type(x).__name__)
     if "act" in OFF: area = [x for x in area if not x["text"].startswith("항로가 활동")]
     A = {(e["loc"], e["no"]): e.get("full") for e in firs[0]}; sides = lambda L, N: [tidy([x for x in L if (x.get("level") == "stop") == v], [f for f, _ in P], N, {}, False) for v in (True, False)]
-    a1, a2 = sides(area, A)
+    a1, a2 = sides(area + cdr, A)
     N, G = {}, {}
     for f, r in P: G.setdefault((f["dep"], f["arr"], r["name"], r["rt"]), []).append(f)
     for e in firs[0]:
