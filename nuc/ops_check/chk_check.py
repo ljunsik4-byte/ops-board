@@ -146,8 +146,8 @@ def in_curfew(apt, a, b):
 
 
 def rte_ok(f, r, routes=None):
-    """이름은 MOD Settings에 저장된 항로와 비교. 저장된 항로가 없는 구간은 형식만 봄"""
-    n, L = rte_name(dict(f, rte=r)), (routes or {}).get((f["dep"], f["arr"]))
+    """앞의 항로명만 MOD Settings에 저장된 항로와 비교. 저장된 항로가 없는 구간은 형식만 봄"""
+    L = (routes or {}).get((f["dep"], f["arr"])); n = rte_name(dict(f, rte=r), [x["name"] for x in L or []])
     if n and (not L or any(x["name"] == n for x in L)): return True
     return bool(f["t0"] and f["t0"] < RTE_NEW and r.startswith((f["dn"] + f["an"]).upper()))
 
@@ -164,8 +164,8 @@ def rules(F, routes=None):
             L = [x["name"] for x in (routes or {}).get((f["dep"], f["arr"]), []) if x["name"]]
             base = L[0] if L and L[0] != "J01" else ""  # 기본 항로(맨 앞)가 J01이 아닌 구간(메일 공지, 예: J01R). 다른 저장 항로로 계획해도 알림(사용자 요청 2026-12-26)
             if r and f["dep"] and not rte_ok(f, r, routes):
-                put(first, "RTE %s, " % r + ("이 구간 기본 항로는 %s. " % (base + f["dep"]) if base else "") + "정해진 항로명(%s)과 다름" % (", ".join(x + f["dep"] for x in L) if L else "J01%s 형식" % f["dep"]))
-            elif base and rte_name(f) in L[1:]: put(check, "RTE %s, 이 구간 기본 항로(%s)가 아님" % (r, base + f["dep"]))
+                put(first, "RTE %s, " % r + ("이 구간 기본 항로는 %s. " % base if base else "") + "정해진 항로명(%s)과 다름" % (", ".join(L) if L else "J01 형식"))
+            elif base and rte_name(f, L) in L[1:]: put(check, "RTE %s, 이 구간 기본 항로(%s)가 아님" % (r, base))
         if not f["altn"] and not f["altn_null"]: put(first, "교체공항 빈칸")
         if "extra" not in OFF and f["extra"] is not None and f["extra"] < EXTRA_MIN: put(check, "EXTRA %d, %d 미만%s" % (f["extra"], EXTRA_MIN, "(CD %s %s)" % (f["cd"], CD.get(f["cd"], "")) if f["cd"] else ""))
         chd = min(f.get("chd") or 0, f["pax"] or 0); want = ((f["pax"] or 0) - chd) * LBS + chd * LBS_CHD
@@ -454,16 +454,20 @@ def fpl_parse(t):
     return out
 
 
-def rte_name(f):
-    """캡처의 RTE에서 출발공항을 뗀 항로명(J01RKPK → J01). J01R처럼 글자가 붙은 이름은 출발공항이 없어도 되고, IFOCS가 7글자까지만 보여 줘 끝 글자가 빠진 것(J11VRKP)도 됨. 다른 형식이면 빈칸"""
-    r = re.sub(r"^JO(?=\d)", "J0", str(f["rte"] or "").strip().upper())
-    m = re.fullmatch(r"(J\d{2}[A-Z]?)" + re.escape(f["dep"]), r) or re.fullmatch(r"(J\d{2}[A-Z])(?:%s)?" % re.escape(f["dep"][:3]), r)
-    return m[1] if m else ""
+def rte_name(f, names=()):
+    """캡처의 RTE 앞부분인 항로명(J01RKPK → J01, J11VRKP → J11V). J01 꼴이 아니면 빈칸. 뒤쪽 공항 글자는 IFOCS가 7글자까지만 보여 줘 잘리므로 맞는지 보지 않고(사용자 요청 2026-12-26),
+    공항이 R 등으로 시작할 때 J01+RKPK와 J01R을 가려내는 데만 씀. 그래도 모르면 그 구간에 저장된 이름(names) 쪽"""
+    m = re.fullmatch(r"(J\d{2})([A-Z]{0,5})", re.sub(r"^JO(?=\d)", "J0", str(f["rte"] or "").strip().upper()))
+    if not m: return ""
+    a, t = m[1], m[2]; b, dep = a + t[:1], f["dep"] or "?"
+    if not t or len(t) > 1 and dep.startswith(t): return a
+    if dep.startswith(t[1:]): return b
+    return next((x for x in (a, b) if x in names), a if len(t) == 4 else b)
 
 
 def plan(f, routes):
     """그 편이 계획한 저장 항로. 없으면 None"""
-    n = rte_name(f); return next((r for r in (routes or {}).get((f["dep"], f["arr"]), []) if n and r["name"] == n), None)
+    L = (routes or {}).get((f["dep"], f["arr"]), []); n = rte_name(f, [r["name"] for r in L]); return next((r for r in L if n and r["name"] == n), None)
 
 
 def route_memo(F, routes):
