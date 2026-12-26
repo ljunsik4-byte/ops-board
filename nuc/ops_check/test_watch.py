@@ -206,6 +206,11 @@ ok("EPLD 35000, 승객 무게 38200(PAX 200×191, 모두 성인으로 계산)보
 ok(not ep(200, 35000, 30) and "성인 170×191 + 아이 30×112)보다" in ep(200, 33000, 30) and "아이 승객" not in ep(200, 33000, 30), "아이 수를 나눈 EPLD 계산 이상 " + ep(200, 33000, 30))
 # 사용자가 고친 검수 기준
 ok([C.short(x) for x in ("RWY 16L 폐쇄됩니다.", "ILS가 고장입니다. 원문 확인 필요", "쓸 수 없습니다", "시간이 다릅니다(원문 확인 필요)", "RWY 02 폐쇄", "제한합니다, 고도 FL290", None)] == ["RWY 16L 폐쇄됨", "ILS가 고장임. 원문 확인 필요", "쓸 수 없음", "시간이 다릅니다(원문 확인 필요)".replace("다릅니다", "다름"), "RWY 02 폐쇄", "제한함, 고도 FL290", ""], "짧은 말투로 바꾸기 이상")
+RP = lambda t: C.rep_only("(A0001/26 NOTAMN\nQ) RCAA/QAPTT/IV/BO/E/000/999/2502N12039E299\nA) RCAA B) 2612240000 C) 2701062359\nE) " + t + ")")
+ok([RP(x) for x in ("TRIGGER NOTAM-PERM AIRAC AIP AMDT 06/26,\nWEF 24 DEC 2026, 0000UTC.\nCRP AAAAA ON ROUTE Y901 IS CHANGED TO\nAN ON-REQUEST REPORTING POINT.", "AAAAA CHANGED TO COMPULSORY REPORTING POINT")] == [True, True], "보고 방식만 바뀐 NOTAM을 빼지 않음")
+ok(not any(RP(x) for x in ("CRP AAAAA CHANGED TO ON-REQUEST REPORTING POINT. Y901 CLSD BTN AAAAA AND BBBBB", "CRP AAAAA CHANGED TO BBBBB 352000N1351000E", "TEMPORARY CHANGE OF REPORTING POINT", "CRP AAAAA IS CHANGED, FL390 NOT AVBL", "RTE Y901 CHANGED")), "다른 내용이 있는 NOTAM을 뺌")
+CR = lambda t: C.cdr_only("(Z0001/26 NOTAMN\nQ)RKRR/QARCS/I/NBO/E/000/999/3535N12700E999\nA)RKRR B)2612242100 C)2612252100\nE)" + t + ")")
+ok([CR(x) for x in ("CONDITIONAL ROUTE(CDR2) AVBL AS FLW, NEW\n1 AAAAA-BBBBB 12242100 12252100 FL150 FL600", "CDR ARE ESTABLISHED AS FLW, 1) Y901 2612251500/2612252100 MEA", "CDR Y901 (RNAV 2) AVBL FOR FLIGHT PLANNING", "Y901 CLSD BTN AAAAA AND BBBBB. CDR Y902 AVBL", "FL390 NOT AVBL AT AAAAA")] == [True, True, True, False, False], "조건부 항로 NOTAM 구분 이상")
 U = C.chk_rule; J = lambda **k: json.dumps(k, ensure_ascii=False)
 u = U.read(J(num={"VIS_M": 1500, "CEIL_FT": -5, "WIND_KT": "20", "LBS": True, "ZZZ": 1}, off=["epld", "없는것"], curfew="VTCC 1900-2300 교체가능\nRJAA 2200-0300", add=[{"k": "check", "t": "  가\n나 "}, {"k": "x", "t": "다"}, {"k": "wx", "t": ""}, 5]), 0)
 ok(u["num"]["VIS_M"] == 1500 and u["num"]["CEIL_FT"] == 500 and u["num"]["CEIL_OK"] == 1000 and u["num"]["WIND_KT"] == 25 and u["num"]["LBS"] == 191 and len(u["note"]) == 3 and u["off"] == {"epld"} and u["curfew"] == {"VTCC": (1900, 2300), "RJAA": (2200, 300)} and u["curfew_alt"] == {"VTCC"} and u["add"] == [("check", "가 나")], "검수 기준 읽기 이상 %s" % u)
