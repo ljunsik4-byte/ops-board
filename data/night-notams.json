@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-25T20:07Z",
+ "updated": "2026-12-26T02:07Z",
  "locations": [
   "RKPK",
   "RKTU",
@@ -63,34 +63,34 @@
  ],
  "failed": [],
  "last_ok": {
-  "RKPK": "2026-12-25T20:07Z",
-  "RKTU": "2026-12-25T20:07Z",
-  "RKSS": "2026-12-25T20:07Z",
-  "RKSI": "2026-12-25T20:07Z",
-  "ZGGG": "2026-12-25T20:07Z",
-  "ZGSZ": "2026-12-25T20:07Z",
-  "VHHH": "2026-12-25T20:07Z",
-  "VMMC": "2026-12-25T20:07Z",
-  "RCTP": "2026-12-25T20:07Z",
-  "VVCR": "2026-12-25T20:07Z",
-  "VVTS": "2026-12-25T20:07Z",
-  "VVDN": "2026-12-25T20:07Z",
-  "VVPB": "2026-12-25T20:07Z",
-  "VTBS": "2026-12-25T20:07Z",
-  "VTBD": "2026-12-25T20:07Z",
-  "VTBU": "2026-12-25T20:07Z",
-  "VTCC": "2026-12-25T20:07Z",
-  "VLVT": "2026-12-25T20:07Z",
-  "RPVM": "2026-12-25T20:07Z",
-  "RPSP": "2026-12-25T20:07Z",
-  "WADD": "2026-12-25T20:07Z",
-  "WADL": "2026-12-25T20:07Z",
-  "WARR": "2026-12-25T20:07Z",
-  "PGUM": "2026-12-25T20:07Z",
-  "PGSN": "2026-12-25T20:07Z",
-  "RJBB": "2026-12-25T20:07Z",
-  "WBKK": "2026-12-25T20:07Z",
-  "WBSB": "2026-12-25T20:07Z"
+  "RKPK": "2026-12-26T02:07Z",
+  "RKTU": "2026-12-26T02:07Z",
+  "RKSS": "2026-12-26T02:07Z",
+  "RKSI": "2026-12-26T02:07Z",
+  "ZGGG": "2026-12-26T02:07Z",
+  "ZGSZ": "2026-12-26T02:07Z",
+  "VHHH": "2026-12-26T02:07Z",
+  "VMMC": "2026-12-26T02:07Z",
+  "RCTP": "2026-12-26T02:07Z",
+  "VVCR": "2026-12-26T02:07Z",
+  "VVTS": "2026-12-26T02:07Z",
+  "VVDN": "2026-12-26T02:07Z",
+  "VVPB": "2026-12-26T02:07Z",
+  "VTBS": "2026-12-26T02:07Z",
+  "VTBD": "2026-12-26T02:07Z",
+  "VTBU": "2026-12-26T02:07Z",
+  "VTCC": "2026-12-26T02:07Z",
+  "VLVT": "2026-12-26T02:07Z",
+  "RPVM": "2026-12-26T02:07Z",
+  "RPSP": "2026-12-26T02:07Z",
+  "WADD": "2026-12-26T02:07Z",
+  "WADL": "2026-12-26T02:07Z",
+  "WARR": "2026-12-26T02:07Z",
+  "PGUM": "2026-12-26T02:07Z",
+  "PGSN": "2026-12-26T02:07Z",
+  "RJBB": "2026-12-26T02:07Z",
+  "WBKK": "2026-12-26T02:07Z",
+  "WBSB": "2026-12-26T02:07Z"
  },
  "stale": [],
  "entries": [
@@ -1140,18 +1140,6 @@
   },
   {
    "loc": "RJBB",
-   "no": "3510/26",
-   "cat": "",
-   "from": "2026-12-25T14:00",
-   "to": "2026-12-25T22:30",
-   "est": false,
-   "d": "",
-   "e": "TWY J4(BTN S1 AND S4), S2 CLSD DUE TO MAINT",
-   "full": "(3510/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612251400 C)2612252230\nE)TWY J4(BTN S1 AND S4), S2 CLSD DUE TO MAINT)",
-   "seen": "2026-12-22T19:39Z"
-  },
-  {
-   "loc": "RJBB",
    "no": "3528/26",
    "cat": "",
    "from": "2026-12-27T14:00",
@@ -1232,18 +1220,6 @@
    "d": "",
    "e": "TWY J4(BTN L AND S2), S1(BTN J3 AND J4) CLSD DUE TO MAINT",
    "full": "(3568/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612281400 C)2612282100\nE)TWY J4(BTN L AND S2), S1(BTN J3 AND J4) CLSD DUE TO MAINT)",
-   "seen": "2026-12-25T15:12Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3575/26",
-   "cat": "",
-   "from": "2026-12-25T15:30",
-   "to": "2026-12-25T21:30",
-   "est": false,
-   "d": "",
-   "e": "TWY R(FM SPOT 35 TO SPOT 41), R(FM SPOT 101 TO SPOT 102), R(INT OF S1), S1(BTN J3 AND U), U(BTN S1 AND R), R(INT OF U), S1(INT OF U) CLSD DUE TO MAINT",
-   "full": "(3575/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612251530 C)2612252130\nE)TWY R(FM SPOT 35 TO SPOT 41), R(FM SPOT 101 TO SPOT 102), R(INT OF\nS1), S1(BTN J3 AND U), U(BTN S1 AND R), R(INT OF U), S1(INT OF U)\nCLSD DUE TO MAINT)",
    "seen": "2026-12-25T15:12Z"
   },
   {
@@ -1512,18 +1488,6 @@
   },
   {
    "loc": "RJBB",
-   "no": "B3523/26",
-   "cat": "",
-   "from": "2026-12-25T14:00",
-   "to": "2026-12-25T22:30",
-   "est": false,
-   "d": "",
-   "e": "TWY J4(BTN S1 AND S4), S2 CLSD DUE TO MAINT",
-   "full": "(B3523/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612251400 C)2612252230\nE)TWY J4(BTN S1 AND S4), S2 CLSD DUE TO MAINT)",
-   "seen": "2026-12-22T19:39Z"
-  },
-  {
-   "loc": "RJBB",
    "no": "B3541/26",
    "cat": "",
    "from": "2026-12-27T14:00",
@@ -1604,18 +1568,6 @@
    "d": "",
    "e": "TWY J4(BTN L AND S2), S1(BTN J3 AND J4) CLSD DUE TO MAINT",
    "full": "(B3581/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612281400 C)2612282100\nE)TWY J4(BTN L AND S2), S1(BTN J3 AND J4) CLSD DUE TO MAINT)",
-   "seen": "2026-12-25T15:12Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3588/26",
-   "cat": "",
-   "from": "2026-12-25T15:30",
-   "to": "2026-12-25T21:30",
-   "est": false,
-   "d": "",
-   "e": "TWY R(FM SPOT 35 TO SPOT 41), R(FM SPOT 101 TO SPOT 102), R(INT OF S1), S1(BTN J3 AND U), U(BTN S1 AND R), R(INT OF U), S1(INT OF U) CLSD DUE TO MAINT",
-   "full": "(B3588/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612251530 C)2612252130\nE)TWY R(FM SPOT 35 TO SPOT 41), R(FM SPOT 101 TO SPOT 102), R(INT OF\nS1), S1(BTN J3 AND U), U(BTN S1 AND R), R(INT OF U), S1(INT OF U)\nCLSD DUE TO MAINT)",
    "seen": "2026-12-25T15:12Z"
   },
   {
@@ -2148,18 +2100,6 @@
   },
   {
    "loc": "VHHH",
-   "no": "A2948/26",
-   "cat": "",
-   "from": "2026-12-25T18:01",
-   "to": "2026-12-25T23:30",
-   "est": false,
-   "d": "",
-   "e": "THE FLW TWY CLSD DUE WIP: TWY B12 TWY F BTN TWY F3 AND TWY E3 TWY B BTN TWY N AND TWY A6",
-   "full": "(A2948/26 NOTAMN\nQ) VHHK/QMXLC/IV/BO /A /000/999/2219N11355E005\nA) VHHH B) 2612251801 C) 2612252330\nE) THE FLW TWY CLSD DUE WIP:\nTWY B12\nTWY F BTN TWY F3 AND TWY E3\nTWY B BTN TWY N AND TWY A6)",
-   "seen": "2026-12-22T19:39Z"
-  },
-  {
-   "loc": "VHHH",
    "no": "A2949/26",
    "cat": "",
    "from": "2026-12-26T18:01",
@@ -2484,18 +2424,6 @@
   },
   {
    "loc": "VTBD",
-   "no": "A5165/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-25T17:22",
-   "to": "2026-12-25T22:00",
-   "est": false,
-   "d": "",
-   "e": "ILS RWY 03L/21R U/S",
-   "full": "(A5165/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2612251722 C) 2612252200\nE) ILS RWY 03L/21R U/S)",
-   "seen": "2026-12-25T19:03Z"
-  },
-  {
-   "loc": "VTBD",
    "no": "C5504/26",
    "cat": "",
    "from": "2026-09-25T09:30",
@@ -2580,18 +2508,6 @@
   },
   {
    "loc": "VTBD",
-   "no": "C7525/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-25T17:22",
-   "to": "2026-12-25T22:00",
-   "est": false,
-   "d": "",
-   "e": "ILS RWY 03L/21R U/S",
-   "full": "(C7525/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2612251722 C) 2612252200\nE) ILS RWY 03L/21R U/S)",
-   "seen": "2026-12-25T19:03Z"
-  },
-  {
-   "loc": "VTBD",
    "no": "J0107/26",
    "cat": "",
    "from": "2026-01-07T07:58",
@@ -2664,18 +2580,6 @@
   },
   {
    "loc": "VTBS",
-   "no": "A5088/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-22T19:00",
-   "to": "2026-12-25T23:15",
-   "est": false,
-   "d": "",
-   "e": "RWY 02R/20L AND RWY 02L/20R CLSD DUE TO WIP",
-   "full": "(A5088/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612221900 C) 2612252315\nD) 22 1900-2330, 25 1900-2315\nE) RWY 02R/20L AND RWY 02L/20R CLSD DUE TO WIP)",
-   "seen": "2026-12-21T07:07Z"
-  },
-  {
-   "loc": "VTBS",
    "no": "A5089/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2026-12-23T19:00",
@@ -2724,18 +2628,6 @@
   },
   {
    "loc": "VTBS",
-   "no": "A5149/26",
-   "cat": "",
-   "from": "2026-12-25T19:00",
-   "to": "2026-12-25T23:00",
-   "est": false,
-   "d": "",
-   "e": "TWY CLSD DUE TO WIP DETAIL AS FLW: -TWY D BTN TWY D10 AND TWY D17 -TWY D11 TO TWY D14 -TWY D16 -TWY E BTN TWY D10 AND TWY D14 -TWY E BTN TWY D16 AND TWY E21 -TWY E15 -TWY E17 -TWY E19",
-   "full": "(A5149/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612251900 C) 2612252300\nE) TWY CLSD DUE TO WIP DETAIL AS FLW:\n-TWY D BTN TWY D10 AND TWY D17\n-TWY D11 TO TWY D14\n-TWY D16\n-TWY E BTN TWY D10 AND TWY D14\n-TWY E BTN TWY D16 AND TWY E21\n-TWY E15\n-TWY E17\n-TWY E19)",
-   "seen": "2026-12-25T12:07Z"
-  },
-  {
-   "loc": "VTBS",
    "no": "A5150/26",
    "cat": "",
    "from": "2026-12-25T07:19",
@@ -2744,18 +2636,6 @@
    "d": "",
    "e": "TWY CLSD DUE TO WIP DETAIL AS FLW: -TWY E BTN TWY E17 AND TWY E19 -TWY D15",
    "full": "(A5150/26 NOTAMR A5083/26\nQ) VTBB/QMXLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612250719 C) 2701061000\nE) TWY CLSD DUE TO WIP DETAIL AS FLW:\n-TWY E BTN TWY E17 AND TWY E19\n-TWY D15)",
-   "seen": "2026-12-25T12:07Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "A5151/26",
-   "cat": "",
-   "from": "2026-12-25T19:00",
-   "to": "2026-12-25T23:00",
-   "est": false,
-   "d": "",
-   "e": "ACFT STAND NR D5 TO D8 CLSD DUE TO WIP",
-   "full": "(A5151/26 NOTAMN\nQ) VTBB/QMPLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612251900 C) 2612252300\nE) ACFT STAND NR D5 TO D8 CLSD DUE TO WIP)",
    "seen": "2026-12-25T12:07Z"
   },
   {
@@ -2820,18 +2700,6 @@
   },
   {
    "loc": "VTBS",
-   "no": "C7406/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-22T19:00",
-   "to": "2026-12-25T23:15",
-   "est": false,
-   "d": "",
-   "e": "RWY 02R/20L AND RWY 02L/20R CLSD DUE TO WIP",
-   "full": "(C7406/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612221900 C) 2612252315\nD) 22 1900-2330, 25 1900-2315\nE) RWY 02R/20L AND RWY 02L/20R CLSD DUE TO WIP)",
-   "seen": "2026-12-21T07:07Z"
-  },
-  {
-   "loc": "VTBS",
    "no": "C7407/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2026-12-23T19:00",
@@ -2880,18 +2748,6 @@
   },
   {
    "loc": "VTBS",
-   "no": "C7499/26",
-   "cat": "",
-   "from": "2026-12-25T19:00",
-   "to": "2026-12-25T23:00",
-   "est": false,
-   "d": "",
-   "e": "TWY CLSD DUE TO WIP DETAIL AS FLW: -TWY D BTN TWY D10 AND TWY D17 -TWY D11 TO TWY D14 -TWY D16 -TWY E BTN TWY D10 AND TWY D14 -TWY E BTN TWY D16 AND TWY E21 -TWY E15 -TWY E17 -TWY E19",
-   "full": "(C7499/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612251900 C) 2612252300\nE) TWY CLSD DUE TO WIP DETAIL AS FLW:\n-TWY D BTN TWY D10 AND TWY D17\n-TWY D11 TO TWY D14\n-TWY D16\n-TWY E BTN TWY D10 AND TWY D14\n-TWY E BTN TWY D16 AND TWY E21\n-TWY E15\n-TWY E17\n-TWY E19)",
-   "seen": "2026-12-25T12:07Z"
-  },
-  {
-   "loc": "VTBS",
    "no": "C7500/26",
    "cat": "",
    "from": "2026-12-25T07:19",
@@ -2900,18 +2756,6 @@
    "d": "",
    "e": "TWY CLSD DUE TO WIP DETAIL AS FLW: -TWY E BTN TWY E17 AND TWY E19 -TWY D15",
    "full": "(C7500/26 NOTAMR C7395/26\nQ) VTBB/QMXLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612250719 C) 2701061000\nE) TWY CLSD DUE TO WIP DETAIL AS FLW:\n-TWY E BTN TWY E17 AND TWY E19\n-TWY D15)",
-   "seen": "2026-12-25T12:07Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "C7501/26",
-   "cat": "",
-   "from": "2026-12-25T19:00",
-   "to": "2026-12-25T23:00",
-   "est": false,
-   "d": "",
-   "e": "ACFT STAND NR D5 TO D8 CLSD DUE TO WIP",
-   "full": "(C7501/26 NOTAMN\nQ) VTBB/QMPLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612251900 C) 2612252300\nE) ACFT STAND NR D5 TO D8 CLSD DUE TO WIP)",
    "seen": "2026-12-25T12:07Z"
   },
   {
@@ -3096,18 +2940,6 @@
   },
   {
    "loc": "VTCC",
-   "no": "A5156/26",
-   "cat": "",
-   "from": "2026-12-25T13:00",
-   "to": "2026-12-25T23:00",
-   "est": false,
-   "d": "",
-   "e": "TWY Q BTN TWY F AND ACFT STAND NR 20R CLSD DUE TO TEMPO ACFT PRKG",
-   "full": "(A5156/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1846N09858E005\nA) VTCC B) 2612251300 C) 2612252300\nE) TWY Q BTN TWY F AND ACFT STAND NR 20R CLSD\nDUE TO TEMPO ACFT PRKG)",
-   "seen": "2026-12-25T12:07Z"
-  },
-  {
-   "loc": "VTCC",
    "no": "C5883/26",
    "cat": "",
    "from": "2026-10-12T02:26",
@@ -3141,18 +2973,6 @@
    "e": "OBST MOBILE CRANE HGT 36FT AGL ERECTED AT 184445.10N0985748.00E DIST 795M BFR THR RWY 36 AND 50M RIGHT SIDE OF EXTD RCL, MARK RED LGT AND FLAG ON TOP",
    "full": "(C7178/26 NOTAMN\nQ) VTBB/QOBCE/IV/M/A/000/999/1845N09858E001\nA) VTCC B) 2612101048 C) 2612301659\nE) OBST MOBILE CRANE HGT 36FT AGL ERECTED AT 184445.10N0985748.00E\nDIST 795M BFR THR RWY 36 AND 50M RIGHT SIDE OF EXTD RCL,\nMARK RED LGT AND FLAG ON TOP)",
    "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "VTCC",
-   "no": "C7514/26",
-   "cat": "",
-   "from": "2026-12-25T13:00",
-   "to": "2026-12-25T23:00",
-   "est": false,
-   "d": "",
-   "e": "TWY Q BTN TWY F AND ACFT STAND NR 20R CLSD DUE TO TEMPO ACFT PRKG",
-   "full": "(C7514/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1846N09858E005\nA) VTCC B) 2612251300 C) 2612252300\nE) TWY Q BTN TWY F AND ACFT STAND NR 20R CLSD\nDUE TO TEMPO ACFT PRKG)",
-   "seen": "2026-12-25T12:07Z"
   },
   {
    "loc": "VTCC",
@@ -3452,18 +3272,6 @@
    "d": "",
    "e": "UAS ACT WILL TAKE PLACE AT THE FLW COORDS: 075331.17N 1160510.68E- 071307.72N 1164117.64E- 060915.44N 1152610.99E- 064959.55N 1144031.52E- 075331.17N 1160510.68E",
    "full": "(D1557/26 NOTAMN\nQ) WBFC/QWULW/IV/BO /AW/000/006/0701N11540E062\nA) WBKK B) 2612070100 C) 2612310900\nD) DLY 0100-0900\nE) UAS ACT WILL TAKE PLACE AT THE FLW COORDS:\n075331.17N 1160510.68E-\n071307.72N 1164117.64E-\n060915.44N 1152610.99E-\n064959.55N 1144031.52E-\n075331.17N 1160510.68E\nF) SFC                             G) 560FT AMSL)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "WBKK",
-   "no": "D1628/26",
-   "cat": "",
-   "from": "2026-12-18T05:38",
-   "to": "2026-12-25T23:00",
-   "est": false,
-   "d": "",
-   "e": "WDI RWY 02 U/S DUE TO WIP",
-   "full": "(D1628/26 NOTAMN\nQ) WBFC/QFWAS/  /M  /A /000/999/0555N11603E005\nA) WBKK B) 2612180538 C) 2612252300\nE)WDI RWY 02 U/S DUE TO WIP)",
    "seen": "2026-12-21T12:07Z"
   },
   {
@@ -4065,18 +3873,6 @@
    "e": "DUE TO LONGMEN VOR/DME 'LMN' 116.3 MHZ/CH 110X U/S,FLW PROCEDURE U/S: 1.ZGGG-3V-3(SUP):SID RWY01L/01R/02L/02R/03(LMN):LMN-1.",
    "full": "(G5572/26 NOTAMN\nQ)ZGZU/QPDAU/I/NBO/A/000/999/2324N11319E005\nA)ZGGG B)2612160900 C)2703101559 EST\nE) DUE TO LONGMEN VOR/DME 'LMN' 116.3 MHZ/CH 110X U/S,FLW\nPROCEDURE U/S:\n1.ZGGG-3V-3(SUP):SID RWY01L/01R/02L/02R/03(LMN):LMN-1.\n)",
    "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "ZGGG",
-   "no": "G5643/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-25T16:00",
-   "to": "2026-12-25T21:30",
-   "est": false,
-   "d": "",
-   "e": "RWY01R/19L CLSD DUE TO MAINT.",
-   "full": "(G5643/26 NOTAMN\nQ)ZGZU/QMRLC/IV/NBO/A/000/999/2324N11319E005\nA)ZGGG B)2612251600 C)2612252130\nE) RWY01R/19L CLSD DUE TO MAINT.\n)",
-   "seen": "2026-12-22T19:39Z"
   },
   {
    "loc": "ZGGG",
