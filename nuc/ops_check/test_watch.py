@@ -260,4 +260,7 @@ def rte(dep, arr, r, t=C.RTE_NEW, routes=None): return C.rte_ok({"dep": C.icao(d
 ok(all([rte("PUS", "FUK", "J01RKPK"), rte("NRT", "ICN", "J01RJAA"), rte("CXR", "PUS", "J01RVVCR"), rte("PUS", "CEB", "J11V"), rte("CEB", "PUS", "J11RRPVM"), rte("ICN", "FUK", "ICNFUK1", C.RTE_NEW - 1), rte("ICN", "FUK", "J01RKSI", None)]), "정상 RTE를 표시함")
 ok(not any([rte("PUS", "FUK", "J01RJFF"), rte("ICN", "FUK", "ICNFUK1"), rte("ICN", "FUK", "ICNFUK1", None), rte("PUS", "FUK", "J01"), rte("PUS", "FUK", "DCT ABC", C.RTE_NEW - 1), rte("PUS", "KIX", "J03RKPK", routes=RT), rte("KIX", "PUS", "J01RJBB", routes=RT)]), "틀린 RTE를 놓침")
 ok(all([rte("PUS", "KIX", "J02RKPK", routes=RT), rte("KIX", "PUS", "J01RRJBB", routes=RT), rte("PUS", "FUK", "J02RKPK", routes=RT)]), "저장된 항로명을 틀렸다고 함")
+RB = {("RJBB", "RKPK"): C.fpl_parse("J01R EEEEE\nJ02 FFFFF"), ("RKPK", "RJBB"): C.fpl_parse("J01 EEEEE\nJ02 FFFFF")}
+RQ = lambda r, a="KIX", b="PUS": [[x["text"] for x in L if "RTE" in x["text"]] for L in C.rules([dict(RF("1", r, C.RTE_NEW + 86400, a, b), altn=["RKSS"], altn_null=False, extra=None, cd="", pax=None, epld=None)], RB)]
+ok(RQ("J01RRJBB") == [[], []] and RQ("J02RKPK", "PUS", "KIX") == [[], []] and RQ("J02RJBB") == [[], ["RTE J02RJBB, 이 구간 기본 항로(J01RRJBB)가 아님"]] and RQ("J01RJBB") == [["RTE J01RJBB, 이 구간 기본 항로는 J01RRJBB. 정해진 항로명(J01RRJBB, J02RJBB)과 다름"], []] and RQ("J09RKPK", "PUS", "KIX")[0] == ["RTE J09RKPK, 정해진 항로명(J01RKPK, J02RKPK)과 다름"], "기본 항로 대조 이상 %s" % [RQ("J02RJBB"), RQ("J01RJBB")])
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))

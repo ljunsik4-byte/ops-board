@@ -161,9 +161,11 @@ def rules(F, routes=None):
         if f["rte"] is not None:
             r = str(f["rte"]).strip().upper()
             if not r: put(first, "RTE 빈칸")
-            elif f["dep"] and not rte_ok(f, r, routes):
-                L = [x["name"] for x in (routes or {}).get((f["dep"], f["arr"]), []) if x["name"]]
-                put(first, "RTE %s, 정해진 항로명(%s)과 다름" % (r, ", ".join(x + f["dep"] for x in L) if L else "J01%s 형식" % f["dep"]))
+            L = [x["name"] for x in (routes or {}).get((f["dep"], f["arr"]), []) if x["name"]]
+            base = L[0] if L and L[0] != "J01" else ""  # 기본 항로(맨 앞)가 J01이 아닌 구간(메일 공지, 예: J01R). 다른 저장 항로로 계획해도 알림(사용자 요청 2026-12-26)
+            if r and f["dep"] and not rte_ok(f, r, routes):
+                put(first, "RTE %s, " % r + ("이 구간 기본 항로는 %s. " % (base + f["dep"]) if base else "") + "정해진 항로명(%s)과 다름" % (", ".join(x + f["dep"] for x in L) if L else "J01%s 형식" % f["dep"]))
+            elif base and rte_name(f) in L[1:]: put(check, "RTE %s, 이 구간 기본 항로(%s)가 아님" % (r, base + f["dep"]))
         if not f["altn"] and not f["altn_null"]: put(first, "교체공항 빈칸")
         if "extra" not in OFF and f["extra"] is not None and f["extra"] < EXTRA_MIN: put(check, "EXTRA %d, %d 미만%s" % (f["extra"], EXTRA_MIN, "(CD %s %s)" % (f["cd"], CD.get(f["cd"], "")) if f["cd"] else ""))
         chd = min(f.get("chd") or 0, f["pax"] or 0); want = ((f["pax"] or 0) - chd) * LBS + chd * LBS_CHD
