@@ -130,6 +130,16 @@ class Mod:
         L = self.get({"select": "id,type,data", "data->img": "is.null", "type": "in.(notam,notice,altn)", "order": "created_at"})
         return [dict(x["data"], id=x["id"]) for x in L if not x["data"].get("hidden") and not str(x["data"].get("owner") or "").startswith("__") and not str(x["data"].get("sid") or "").startswith("auto-")]
 
+    def comments(self):
+        """NOTAM과 메일 항목에 단 코멘트 → {대상: [글]}. 숙지·신규·확인·수정 기록은 뺌. 못 읽으면 None(비교만 빠지고 검수는 계속)"""
+        try: L = http("GET", URL + "/rest/v1/comments?select=rec,text&order=created_at", token=self.t)
+        except (OSError, ValueError) as e: log("코멘트 조회 실패", type(e).__name__); return None
+        out = {}
+        for x in L or []:
+            r = str(x.get("rec") or "")
+            if r and x.get("text") and not re.match(r"(ack|new|chk|edit):", r): out.setdefault(r, []).append(str(x["text"]))
+        return out
+
     def routes(self):
         """Settings의 노선별 기본 항로 → {(출발, 도착): [{name, rt, note}]}. 회사 자료라 로그나 파일에 남기지 않음"""
         out = {}
@@ -210,7 +220,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule())
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:

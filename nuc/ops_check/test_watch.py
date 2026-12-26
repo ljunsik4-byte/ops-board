@@ -12,7 +12,7 @@ PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNGx").decode()
 def day(h): return dt.datetime.fromtimestamp(now, dt.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0) + dt.timedelta(hours=h)
 def add(typ, d, at=None): SEQ[0] += 1; DB.append({"id": "id%d" % SEQ[0], "type": typ, "data": d, "created_at": I(at or now)}); return DB[-1]
 def shot(b, age): return add("notice", {"owner": "__xchk__", "batch": b, "img": PNG}, now - age)
-REFRESH = ["r0"]
+REFRESH = ["r0"]; CMT = [{"rec": "auto:RPSP:B1/26", "text": "확인"}, {"rec": "ack:auto:RPSP:B1/26", "text": "숙지함"}, {"rec": "edit:x", "text": "{}"}]
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def out(self, j, code=200): b = json.dumps(j).encode(); self.send_response(code); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -21,6 +21,7 @@ class H(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
         if "notams.json" in u.path: return self.out({"updated": "2026-12-23T07:07Z", "stale": ["RKSS"] if "night" in u.path else [], "entries": NOTAMS if "night" in u.path else []})
         if self.headers.get("Authorization") != "Bearer a-" + REFRESH[0]: return self.out({}, 401)
+        if u.path.endswith("/comments"): return self.out(CMT) if CMT is not None else self.out({}, 500)
         L = DB
         if "data->>owner" in q: L = [x for x in L if x["data"].get("owner") == q["data->>owner"][3:]]
         if q.get("data->img") == "is.null": L = [x for x in L if "img" not in x["data"] and x["type"] in ("notam", "notice", "altn")]
@@ -221,6 +222,25 @@ ok(CK(DT(28, 15), [C1]) == ([], []) and CK(DT(28, 20), [C1, C2]) == ([], []) and
 o, m = CK(DT(28, 9), [C1]); ok(not m and [(x["no"], x["level"]) for x in o] == [("Z0101/26", "check")] and "사용 시간 밖" in o[0]["text"] and "28일 1300Z~28일 2100Z" in o[0]["text"], "CDR 사용 시간 밖을 놓침 %s %s" % (o, m))
 o, m = CK(DT(28, 15), [C3]); ok(not m and "고도 제한" in o[0]["text"] and "FL150~FL280" in o[0]["text"], "CDR 고도 제한을 놓침 %s" % o)
 o, m = CK(DT(28, 22), [C1]); ok(not o and "28일 2100Z까지만" in m[0] and C.cdr_check(CP(DT(28, 9)), [C1], None, 0)[1][0].startswith("CDR BBBBB-CCCCC 통과 시각을"), "CDR 확인하지 못함 이상 %s %s" % (o, m))
+# 메일 공지·코멘트와 비교(가짜 공지)
+ask2 = C.ask
+ok(W.Mod().comments() == {"auto:RPSP:B1/26": ["확인"]}, "코멘트 읽기 이상"); CMT = None; ok(W.Mod().comments() is None, "코멘트 조회 실패가 검수를 멈춤"); CMT = []
+HB = "(B0101/26 NOTAMN\nE)AD OPR HR 2200-1900)"; NM1 = {"id": "m1", "title": "TAG 교체공항 사용", "apts": ["TAG"], "body": "운영시간 외에도 교체공항으로 사용 가능, 회항 시 통보", "from": "2026-12-01", "to": "2026-12-31"}
+def NT(verdict="ok", quote="교체공항으로 사용 가능", raw=HB, text="운영시간 밖", t=DT(28, 15), M=NM1, com=None, no="B0101/26", note="K1", flt=(), extra=()):
+    r = {"first": [{"flt": ["1", "2"], "apt": "RPSP", "no": no, "raw": raw, "text": text}, {"flt": ["1"], "text": "RTE 빈칸"}], "wx": [], "notam": [], "check": [{"flt": ["1", "2"], "eid": "m1", "text": "TAG 공지"}]}
+    C.ask = lambda w, p, x, e=None: (SENT.append(p), ({"match": [{"item": "first:0", "note": note, "flt": list(flt), "verdict": verdict, "quote": quote}, *extra]}, 0.1))[1]; del SENT[:]
+    q = C.notes("", [RF("1", "J01RKPK", t), RF("2", "J01RKPK", t)], r, {"M1": M} if M else {}, com); return r, q[0]
+r, q = NT(); ok([x["text"] for x in r["first"]] == ["RTE 빈칸"] and not r["check"] and len(q) == 1 and "1·2편 RPSP B0101/26 운영시간 밖 (메일 공지: TAG 교체공항 사용)" in q[0] and "RTE 빈칸" not in SENT[0], "해결된 항목을 빼지 않음 %s %s" % (r, q))
+r, q = NT(flt=["2"]); ok(r["first"][0]["flt"] == ["1"] and r["check"][0]["flt"] == ["1"] and q[0].count("2편") == 1, "일부 편만 빼지 않음 %s" % r)
+r, q = NT("see"); ok(r["first"][0]["flt"] == ["1", "2"] and r["first"][0]["text"] == "운영시간 밖 (관련 메일 공지: TAG 교체공항 사용)" and r["check"] and not q, "애매한 항목 처리 이상 %s" % r)
+r, q = NT(note="K1", quote="사용 가능 확인", com={"auto:RPSP:B0101/26": ["교체공항 사용 가능 확인"]}, extra=[{"item": "first:0", "note": "K2", "flt": [], "verdict": "ok", "quote": "교체공항으로 사용 가능"}]); ok(len(r["first"]) == 1 and not r["check"] and q[0].count("편 RPSP") == 1 and "(코멘트: 교체공항 사용 가능 확인)" in q[0], "코멘트와 공지가 모두 맞을 때 이상 %s %s" % (r, q))
+for w, k in (("근거 구절 없음", dict(quote="언제나 사용 가능")), ("공지 기간 뒤", dict(t=DT(31, 15) + 86400)), ("공지 기간 전", dict(M=dict(NM1, **{"from": "2026-12-30"}))), ("없는 기록", dict(note="K9"))):
+    r, q = NT(**k); ok(r["first"][0]["flt"] == ["1", "2"] and r["first"][0]["text"] == "운영시간 밖" and r["check"] and not q, "빼면 안 되는데 뺌: %s %s" % (w, r))
+for w, k in (("활주로 폐쇄", dict(raw="(B0101/26 E)RWY 05/23 CLSD)", text="활주로 사용 불가")), ("공항 폐쇄", dict(raw="", text="공항 폐쇄"))):
+    r, q = NT(**k); ok(r["first"][0]["flt"] == ["1", "2"] and "관련 메일 공지" in r["first"][0]["text"] and not q, "폐쇄를 뺌: %s %s" % (w, r))
+r, q = NT(M=dict(NM1, apts=["CEB"])); ok(not SENT and r["first"][0]["text"] == "운영시간 밖", "다른 공항 공지와 비교함")
+r, q = NT(M=None, quote="회사 확인 완료", raw="(B0101/26 NOTAMR B0100/26\nE)AD OPR HR)", com={"link:auto:RPSP:B0100/26": ["B0099/26"], "auto:RPSP:B0099/26": ["회사 확인 완료, 사용 가능 010-1234-5678"], "auto:RPSP:B0555/26": ["다른 것"]}); ok(len(r["first"]) == 1 and "(코멘트: 회사 확인 완료, 사용 가능 (생략))" in q[0] and "다른 것" not in SENT[0], "코멘트 비교 이상 %s %s" % (r, q))
+C.ask = ask2
 U = C.chk_rule; J = lambda **k: json.dumps(k, ensure_ascii=False)
 u = U.read(J(num={"VIS_M": 1500, "CEIL_FT": -5, "WIND_KT": "20", "LBS": True, "ZZZ": 1}, off=["epld", "없는것"], curfew="VTCC 1900-2300 교체가능\nRJAA 2200-0300", add=[{"k": "check", "t": "  가\n나 "}, {"k": "x", "t": "다"}, {"k": "wx", "t": ""}, 5]), 0)
 ok(u["num"]["VIS_M"] == 1500 and u["num"]["CEIL_FT"] == 500 and u["num"]["CEIL_OK"] == 1000 and u["num"]["WIND_KT"] == 25 and u["num"]["LBS"] == 191 and len(u["note"]) == 3 and u["off"] == {"epld"} and u["curfew"] == {"VTCC": (1900, 2300), "RJAA": (2200, 300)} and u["curfew_alt"] == {"VTCC"} and u["add"] == [("check", "가 나")], "검수 기준 읽기 이상 %s" % u)
