@@ -4,7 +4,10 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F
 
-FMT = "1"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "2"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+
+
+HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 근처 구역을 볼 국내공항. 화면은 이 가운데 사용 중인 노선의 공항만 씀
 
 
 def windows(e, now):
@@ -23,6 +26,26 @@ def windows(e, now):
 def r4(p): return [round(p[0], 4), round(p[1], 4)]
 
 
+def rings(full):
+    """SODO 연락 NOTAM의 구역: 금지구역과, "FM OUTSIDE OF PROHIBITED AREA TO 10NM"처럼 적힌 완충구역(금지구역 바깥에서 그 거리까지). 모양을 못 읽으면 Q)의 중심과 반경"""
+    S = A.shapes(full); m = re.search(r"BUFFER ZONE [^.]*?OUTSIDE OF[^.]*? TO (\d+(?:\.\d+)?) ?NM", A.text(full))
+    out = [(s, "") for s in S] + [(("원", s[1], s[2] + float(m[1])), "buffer") for s in S if m and s[0] == "원"]
+    q = re.search(r"Q\)[^)]*?/(\d{4})([NS])(\d{5})([EW])(\d{3})", re.sub(r"\s+", "", full))
+    if not out and q: out = [(("원", (A.deg(q[1], 2) * (1 if q[2] == "N" else -1), A.deg(q[3], 3) * (1 if q[4] == "E" else -1)), float(q[5])), "")]
+    return out
+
+
+def away(p, S):
+    """공항에서 구역 가장자리까지 NM(안에 있으면 0). 변 위의 점은 A.STEP마다 봄"""
+    if any(A.inside(p, s) for s in S): return 0
+    d = []
+    for s in S:
+        if s[0] == "원": d.append(A.dist(p, s[1]) - s[2]); continue
+        L = s[1] + s[1][:1] if s[0] == "면" else s[1]; tr = [("", q, "") for q in L]
+        d += [A.dist(p, q) - (s[2] if s[0] == "띠" else 0) for q, *_ in A.points(tr)]
+    return max(0, min(d))
+
+
 def build(rmap, j, now, nav):
     routes, P = [], []
     for (d, a), L in sorted(rmap.items()):
@@ -31,20 +54,35 @@ def build(rmap, j, now, nav):
             if not tr: routes.append({"d": d, "a": a, "n": r["name"], "main": i == 0, "pts": [], "lack": lack}); P.append([]); continue
             routes.append({"d": d, "a": a, "n": r["name"], "main": i == 0, "pts": [[n, *r4(xy)] for n, xy, _ in tr], "lack": lack, "old": sorted({n for n, _, date in tr if date < A.OLD})})
             P.append(A.points(tr))
-    areas, bad = [], []
+    areas, bad = [], []; apt = {c: nav[0][c][0][0] for c in HOME if nav and c in nav[0]}
     for e in j["entries"]:
-        full = e.get("full") or ""; how = A.kind(full)
-        if not how or not A.COORD.search(A.text(full)) or not F.soon(e, now): continue
-        S = A.shapes(full)
+        full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full)
+        if not how or not F.is_sodo(e) and not A.COORD.search(A.text(full)) or not F.soon(e, now): continue
+        sodo = F.is_sodo(e); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)]; S = [s for s, _ in K]
         if not S:
             if how == "stop" and A.levels(full)[1] >= 240 and not re.search(r"MISSILES MAY BE LAUNCHED", A.text(full)): bad.append("%s %s" % (e["loc"], e["no"]))
             continue
         w = windows(e, now)
         if not w: continue
         lv = A.levels(full); hit = [i for i, p in enumerate(P) if p and lv[1] >= 60 and A.cross(p, p[-1][1], S, lv)]
-        areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit,
-                      "s": [["c", r4(s[1]), round(s[2], 2)] if s[0] == "원" else ["p", [r4(p) for p in s[1]]] if s[0] == "면" else ["b", [r4(p) for p in s[1]], round(s[2], 2)] for s in S]})
-    return {"src": j.get("updated") or "", "nav": bool(nav), "routes": routes, "areas": areas, "unread": bad, "stale": sorted(j.get("stale") or [])}
+        areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit, "near": {c: round(d) for c, p in apt.items() for d in [away(p, S)] if d <= A.NEAR} if how == "stop" and e["loc"] == "RKRR" else {}, **({"sodo": F.sodo_text(full)} if sodo else {}),
+                      "s": [(["c", r4(s[1]), round(s[2], 2)] if s[0] == "원" else ["p", [r4(p) for p in s[1]]] if s[0] == "면" else ["b", [r4(p) for p in s[1]], round(s[2], 2)]) + ([t] if t else []) for s, t in K]})
+    return {"src": j.get("updated") or "", "nav": bool(nav), "routes": routes, "areas": areas, "unread": bad, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
+
+
+def poke(mod, seen, states, log):
+    """Settings에서 항로가 새로 저장되었으면 다음 확인 시각을 기다리지 않게 함(1분마다 부름). seen에는 마지막으로 본 저장 시각만 남김"""
+    try:
+        r = mod.get({"select": "updated_at", "data->>owner": "eq.__fpl__", "order": "updated_at.desc", "limit": "1"}); new = str(r[0]["updated_at"]) if r else ""
+        try:
+            with open(seen) as f: old = f.read()
+        except OSError: old = None
+        if new == old: return 0
+        for p in states if old is not None else ():
+            if os.path.exists(p): os.remove(p)
+        with open(seen, "w") as f: f.write(new)
+        return 1
+    except Exception as e: log("항로 변경 확인 실패", type(e).__name__, getattr(e, "code", "") or ""); return 0
 
 
 def tick(mod, http, url, data, state, log, now=None):

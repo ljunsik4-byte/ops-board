@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 URL = "https://ebpwucptelaiarwudrxq.supabase.co"
 KEY = "sb_publishable_iM0kXLcS0y3kAMePSdWmVA_CWL2YqOQ"  # 사이트에 공개된 값(비밀 아님)
 DATA = "https://ljunsik4-byte.github.io/ops-board/data/"
-SESSION, LOCK, STATE, LOGS, ALERTS, FIRT, MAPT = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts", "fir.time", "map.time"))
+SESSION, LOCK, STATE, LOGS, ALERTS, FIRT, MAPT, SEEN = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts", "fir.time", "map.time", "map.seen"))
 KST = dt.timezone(dt.timedelta(hours=9))
 SETTLE = 60          # 마지막 사진이 올라온 뒤 기다리는 초(여러 장 올리는 중에 시작하지 않게)
 STUCK = 15 * 60      # "검수 중"이 이보다 오래되면 중간에 멈춘 것으로 봄
@@ -209,7 +209,7 @@ def once(exe=None, wxdate=""):
     mod = Mod(); G, res = mod.groups(); what, b, rid = pick(G, res, time.time())
     if not what: mod.purge(G, res, time.time())
     streak("", "")
-    if not what: chk_fir.tick(mod, http, URL, DATA, FIRT, log); chk_map.tick(mod, http, URL, DATA, MAPT, log); return 0
+    if not what: chk_map.poke(mod, SEEN, (FIRT, MAPT), log); chk_map.tick(mod, http, URL, DATA, MAPT, log); chk_fir.tick(mod, http, URL, DATA, FIRT, log); return 0
     shots = sorted(G.get(b) or [next(r for r in res if r["id"] == rid)], key=lambda s: s["created_at"])
     if what == "stuck": mod.write(b, shots, "fail", rid, msg="검수가 중간에 멈췄습니다. 캡처를 다시 올려 주세요."); log("멈춘 검수 정리", b); alert(b, "검수", "검수가 중간에 멈춤"); return 1
     if what == "old": mod.write(b, shots, "fail", msg="올린 지 24시간이 지나 검수하지 않았습니다. 필요하면 다시 올려 주세요."); log("오래된 캡처", b); return 0
