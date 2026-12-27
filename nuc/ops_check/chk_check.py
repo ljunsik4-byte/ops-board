@@ -783,7 +783,7 @@ def notice_only(x, M):
     """NOTAM 칸에 올라온 안내성 회사 공지(NOTAM 번호가 없고 못 쓰거나 제한된다는 말이 없음, 예: 운영시간 외에도 교체공항 사용 가능). 확인에서 뺀 공지가 이쪽으로 나오지 않게 함"""
     m = M.get(str(x.get("no") or "").strip()); t = str(x.get("text") or "")
     if not m or re.search(NO, str(m.get("no") or "")) or x.get("stop") is True: return False
-    return not re.search(r"불가|폐쇄|중단|고장|하향|만 (?:\S+ )?가능|CLSD|CLOSED|U/S|NOT AVBL", t) and ("사용 가능" in t or not re.search(r"제한|커퓨|운영 ?시간|최저치", t))
+    return not re.search(r"불가|폐쇄|중단|고장|하향|만 (?:\S+ )?가능|제한|커퓨|CLSD|CLOSED|U/S|NOT AVBL", t) and ("사용 가능" in t or not re.search(r"운영 ?시간|최저치", t))
 
 
 def note_link(apt, no, full, comments):
