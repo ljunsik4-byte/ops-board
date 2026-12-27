@@ -4,7 +4,7 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, math, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F
 
-FMT = "6"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "7"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
 HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. Settings 노선에 저장된 공항은 따로 더함(Mod.settings). 화면은 사용 중인 노선의 공항만 씀
@@ -29,14 +29,21 @@ def windows(e, now):
 def r4(p): return [round(p[0], 4), round(p[1], 4)]
 
 
-def spots(full):
-    """위치만 적히고 반경이 원문에 없는 낙하산·기구 NOTAM → (종류, 적힌 지점 모두). 화면에서 "낙하산·기구"로 점만 찍음(2026-12-27 사용자 요청). 해당하지 않으면 ("", [])"""
-    b = A.text(full); P = []; q = re.search(r"Q\)\s*\w{4}\s*/\s*Q(WP|WL)", full or "")
-    if not q or re.search(A.SIZE, b): return "", []
+def spots(full, how):
+    """위치만 적히고 반경이 원문에 없는 공역 NOTAM → (종류, 적힌 지점 모두). 화면에서 "기타"로 점만 찍음(2026-12-27 사용자: 종류로 고르지 않고 반경 없는 것 모두).
+    장애물·시설 NOTAM은 kind에서 빠지므로 부르지 않음. 거리나 반경이 적혔는데 모양을 못 읽은 것은 ("", [])"""
+    b = A.text(full); P = []; q = re.search(r"Q\)\s*\w{4}\s*/\s*Q(\w{2})", full or "")
+    if re.search(A.SIZE, b): return "", []
     for m in A.COORD.finditer(b):
         g = m.groups(); la, ns, lo, ew = g[:4] if g[0] else (g[5], g[4], g[7], g[6]); p = r4((A.deg(la, 2) * (1 if ns == "N" else -1), A.deg(lo, 3) * (1 if ew == "E" else -1)))
         if p not in P: P.append(p)
-    return {"WP": "낙하산", "WL": "기구"}[q[1]], P
+    return {"WP": "낙하산", "WL": "기구", "WW": "화산", "WU": "무인기", "WM": "미사일"}.get(q[1] if q else "", "위험·제한구역" if how == "stop" else "활동"), P
+
+
+def volcano(full):
+    """화산 NOTAM의 이름과 경보 단계(예: "TAAL 화산 · 경보 1단계"). 원문에 없는 것은 적지 않음"""
+    b = A.text(full); n = re.search(r"\b([A-Z][A-Z'-]+) VOLCANO\b", b) or re.search(r"\bVOLCANO ([A-Z][A-Z'-]+)\b(?= ?\(| \d)", b); v = re.search(r"\bALERT (?:LVL|LEVEL) ?(\d)\b", b)
+    return " · ".join(([n[1] + " 화산"] if n else []) + (["경보 %s단계" % v[1]] if v else []))
 
 
 def rings(full):
@@ -110,10 +117,9 @@ def build(rmap, j, now, nav, more=()):
         full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full); how = how or ("check" if other(full) else "")
         if not F.soon(e, now): continue
         sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
-        pt, dots = spots(full) if xy and not S and how == "check" else ("", [])
+        pt, dots = spots(full, how) if xy and not S and how else ("", [])
         if not S and not men and not dots:
             if not how or not xy: continue
-            if re.search(r"MISSILES MAY BE LAUNCHED", A.text(full)): continue
             bad.append("%s %s" % (e["loc"], e["no"]))
             continue
         w = windows(e, now)
@@ -121,7 +127,7 @@ def build(rmap, j, now, nav, more=()):
         lv = A.levels(full); nr = {c: 0 for c, p in apt.items() if any(A.inside(p, s) for s in S)}; how = how or "info"
         way = {i: v for i, p in enumerate(P) if p for v in [over(G[i], p[-1][1], S)] if v}  # A.cross에 걸리는 항로는 모두 way 2에 듦
         hit = [i for i, v in way.items() if v == 2 and lv[1] >= 60 and A.cross(P[i], P[i][-1][1], S, lv)]
-        areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit, "near": nr, **({"men": men} if men else {}), **({"pt": pt} if dots else {}), "low": [i for i, v in way.items() if v == 2 and i not in hit], "apr": [i for i, v in way.items() if v == 1], **({"sodo": F.sodo_text(full)} if sodo else {}), **({"tag": x} if (x := tag(full)) else {}), **({"exc": x} if (x := exc(full)) else {}),
+        areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit, "near": nr, **({"men": men} if men else {}), **({"pt": pt} if dots else {}), **({"txt": x} if pt == "화산" and (x := volcano(full)) else {}), "low": [i for i, v in way.items() if v == 2 and i not in hit], "apr": [i for i, v in way.items() if v == 1], **({"sodo": F.sodo_text(full)} if sodo else {}), **({"tag": x} if (x := tag(full)) else {}), **({"exc": x} if (x := exc(full)) else {}),
                       "s": [(["c", r4(s[1]), round(s[2], 2)] if s[0] == "원" else ["p", [r4(p) for p in s[1]]] if s[0] == "면" else ["b", [r4(p) for p in s[1]], round(s[2], 2)]) + ([t] if t else []) for s, t in K] + [["d", p] for p in dots]})
     return {"src": j.get("updated") or "", "nav": bool(nav), "routes": routes, "areas": areas, "apts": sorted(apt), "unread": bad, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
 
