@@ -57,7 +57,7 @@ READ = {"flights": [
     {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "J01RJFF", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
     "unplanned": ["9727"], "unsure": ["102 EXTRA"], "cut_off": ""}
 JUDGE = {"notam": [{"flt": ["101", "999"], "apt": "RKPK", "no": "A1572/26", "quote": "ILS RWY 36R U/S DUE", "text": "ILS 36R 불가"}, {"flt": ["101"], "apt": "RJFF", "no": "1262/26", "quote": "GP U/S", "text": "등화"},
-                   {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}, {"flt": ["103"], "apt": "RKPK", "no": "A7777/26", "quote": "AD CLSD", "text": "공항 폐쇄", "stop": True}], "check": [], "maybe": ["M2"]}
+                   {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}, {"flt": ["103"], "apt": "RKPK", "no": "A7777/26", "quote": "AD CLSD", "text": "공항 폐쇄", "stop": True}], "check": [], "maybe": ["M2", "M3"]}
 FAKE = T + "/fake.py"
 def fake(read=READ, judge=JUDGE, err=None, raw=None):
     open(FAKE, "w").write("import sys,json,os\np=sys.stdin.read()\nopen(%r,'a').write(json.dumps([sys.argv[1:],p,os.listdir('.')])+'\\n')\nr=%r\nerr=%r\nraw=%r\n"
@@ -70,7 +70,7 @@ def res(b): L = [x["data"] for x in DB if x["data"].get("owner") == "__xres__" a
 def alerts(): return [json.load(open(x, encoding="utf-8")) for x in sorted(glob.glob(T + "/alerts/*.json"))]
 
 W.save({"refresh": "r0", "access": "x", "exp": 0}); fake()
-add("notam", {"title": "GMP 32L", "no": "A1492/26", "apts": ["RKSS"], "body": "ILS RWY 32L U/S 02-123-4567", "to": "2099-01-01"}); add("notice", {"title": "공통 공지", "apts": [], "body": ""}); add("notam", {"title": "다른 공항", "apts": ["VMMC"], "body": ""})
+add("notam", {"title": "GMP 32L", "no": "A1492/26", "apts": ["RKSS"], "body": "ILS RWY 32L U/S 02-123-4567", "to": "2099-01-01"}); add("notice", {"title": "공통 공지", "apts": [], "body": ""}); add("notam", {"title": "다른 공항", "apts": ["VMMC"], "body": ""}); add("notice", {"title": "가짜 커퓨 변경", "apts": [], "body": ""})
 add("notam", {"title": "숨김", "apts": ["RKSS"], "hidden": True}); add("notice", {"title": "메모", "owner": "__memo__", "apts": []})
 ok(W.once(EXE) == 0 and not os.path.exists(T + "/calls"), "캡처가 없는데 Claude를 부름"); ok(W.load()["refresh"] == "r1", "바뀐 토큰 저장 안 됨")
 shot("new", 10); W.once(EXE); ok(res("new") is None, "올리는 중에 시작함")
@@ -83,7 +83,7 @@ ok(any("DCT" in x["text"] for x in q["first"]) and any("분 이내" in x["text"]
 ck = " ".join(x["text"] for x in q["check"]); ok("EPLD" not in ck and "미만" not in ck and "교체공항 다름: 101 RKPK, 102 RKSS" in ck, "확인만 이상 " + ck)
 n = q["notam"]; ok(len(n) == 4 and n[0]["flt"] == ["101"] and "확인" not in n[0]["text"] and n[0]["raw"].startswith("(A1572"), "NOTAM 원문 이상"); ok("근거 구절" in n[1]["text"] and n[1]["raw"], "근거 구절 검사 이상")
 ok(n[2]["eid"] and "raw" not in n[2] and n[2]["no"] == "A1492/26" and "a@b" not in n[2]["text"], "메일 연결 이상 %s" % n[2]); ok("이 번호가 없음" in n[3]["text"], "없는 번호 표시 안 됨")
-ok("102 EXTRA" in q["miss"] and "공통 공지" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok([(x["rt"], x["flt"]) for x in q["wx"]] == [("교체공항 RKPK", ["101"]), ("출발공항 RKPK", ["101"])] and "시정 800m" in q["wx"][0]["text"], "기상 이상 %s" % q["wx"])
+ok("102 EXTRA" in q["miss"] and "공통 공지" not in q["miss"] and "가짜 커퓨 변경" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok([(x["rt"], x["flt"]) for x in q["wx"]] == [("교체공항 RKPK", ["101"]), ("출발공항 RKPK", ["101"])] and "시정 800m" in q["wx"][0]["text"], "기상 이상 %s" % q["wx"])
 w = [x for x in q["check"] if x.get("rt") == "목적공항 RKPK"]; ok(len(w) == 1 and w[0]["flt"] == ["103"] and "EXTRA 3000(CD EC 기장 요청)" in w[0]["text"] and "DISC" not in w[0]["text"], "EXTRA가 충분한 목적공항 기상 이상 %s" % w); ok("기본 항로 미입력" in q["miss"], "항로 미입력 표시 없음")
 calls = [json.loads(x) for x in open(T + "/calls")]; ok(len(calls) == 2 and calls[0][2] == ["capture1.png", "capture2.png"] or sorted(calls[0][2]) == ["capture1.png", "capture2.png"], "캡처 전달 이상")
 p = calls[1][1]; ok("지난 것" not in p and "다른 공항" not in p and "숨김" not in p and "메모" not in p and "123-4567" not in p and "GMP 32L" in p and "1262/26" in p, "NOTAM 입력 이상"); ok(calls[1][0][calls[1][0].index("--tools") + 1] == "", "두 번째 호출에 도구가 있음")
