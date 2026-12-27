@@ -54,7 +54,11 @@ NOTAM_PROMPT = """아래 편과 자료를 대조하고 JSON 하나만 출력하�
 - notam: 편의 출발공항(출발 시각), 도착공항(도착 시각), 교체공항(적힌 시간대)에 실제로 걸리는 활주로 폐쇄, ILS 등 접근시설 불가, 활주로·진입 등화, 접근·이륙 최저치 변경, 공항 운영시간 제한만 적습니다. 출발만 하는 공항의 접근시설, 도착만 하는 공항의 이륙 최저치는 적지 않습니다. D) 시간대가 있으면 그 시간대로 판단합니다. 우리 항공기는 모두 A320·A321(ICAO 코드 C)이니 다른 크기 항공기에만 해당하는 제한은 적지 않습니다.
 - 원문이 말하는 것만 적고 원문에 없는 상태를 단정하지 않습니다. 고장이라는 말은 원문이 그 시설을 U/S, CLSD, NOT AVBL, WITHDRAWN 등으로 직접 말할 때만 씁니다. "GP INOP", "WITH ALS OUT"처럼 최저치 표의 조건으로 나온 말은 고장이 아니라 "그럴 때 적용할 값"입니다.
 - quote에는 근거가 된 원문 구절을 한 글자도 바꾸지 않고 옮깁니다(12단어 이내, 이어진 한 구절). 뜻이 확실하지 않으면 text 끝에 "원문 확인 필요"를 붙입니다.
-- [M1]처럼 번호가 있는 것은 회사 메일을 정리한 항목입니다. 같은 기준으로 편에 걸리면 notam에 넣고 no에 "M1"처럼 적습니다. 같은 NOTAM이 양쪽에 있으면 NOTAM 번호로 한 번만 적습니다. 공항 사용 조건, 교체공항 제한, 연료 지침처럼 편에 해당하는 공지는 check에 넣고 no에 번호를 적습니다. 해당하는지 모르면 넣지 말고 maybe에 번호만 적습니다.
+- [M1]처럼 번호가 있는 것은 회사 메일을 정리한 항목입니다. 같은 기준으로 편에 걸리면 notam에 넣고 no에 "M1"처럼 적습니다. 같은 NOTAM이 양쪽에 있으면 NOTAM 번호로 한 번만 적습니다. 
+- check: 회사 공지([M1] 같은 번호)가 정한 값과 "편"에 적힌 비행계획 값이 서로 다를 때만 적습니다. 안내, 참고, 유의, 업무 요청, 권장처럼 꼭 지키지 않아도 되는 것이거나 값이 공지대로이면 적지 않습니다. 비교하는 것은 세 가지뿐이고 field에 적습니다. 항로(RTE)는 따로 보므로 적지 않습니다.
+  "noaltn": 공지가 교체공항으로 쓰지 말라고 한 공항이 ALTN에 있음(want에 공항 코드). "extra": 공지가 정한 최소 DISC·EXTRA보다 EXTRA가 적음(want에 숫자). "notc": 공지가 탱커링을 하지 말라고 했는데 CD가 TC임(want는 빈칸).
+  어느 교체공항을 쓰라는 공지는 계획할 때 이미 보므로 적지 않습니다. quote는 공지에서 그 값을 정한 구절을 그대로 옮깁니다. "사용 가능", "예정"처럼 정하지 않고 알려 주기만 한 것은 적지 않습니다. text는 공지 내용만 짧게 적습니다.
+- maybe: 공항 폐쇄·운영시간·커퓨를 다룬 메일 항목 중 편에 걸리는지 알 수 없는 것의 번호만 적습니다. 다른 공지는 적지 않습니다.
 - 그 시각에 그 공항을 쓸 수 없는 것에만 stop을 true로 붙입니다: 공항 전체 폐쇄, 쓸 수 있는 활주로가 하나도 없음, 공항 운영시간 밖. 활주로가 폐쇄되어도 다른 활주로를 쓸 수 있으면 붙이지 않습니다. 다른 활주로가 있는지 모르면 붙이고 text 끝에 "다른 활주로 확인 필요"를 붙입니다.
 - 등화는 이착륙 기상 최저치에 영향이 있는 것만 적습니다. NOTAM, AIP, [M1] 같은 메일 항목에 모두 적용합니다.
   영향 있음: 진입등(PALS, ALS), 활주로등(REDL), 활주로 중심선등(RCLL), 접지구역등(RTZL, TDZL), 활주로 시단등·종단등, 등화 등급 하향(CAT-2/3에서 CAT-1 등), 미국식 RAIL(MALSR의 일부), 원문이 최저치 변경을 직접 말하는 것. 일부만 고장이어도 영향 있음으로 봅니다.
@@ -67,9 +71,9 @@ NOTAM_PROMPT = """아래 편과 자료를 대조하고 JSON 하나만 출력하�
   "light": 그 밖의 등화 고장(진입등, 중심선등, 접지구역등)과 등화 등급 하향
   "navaid": ILS·LOC·GP·VOR·DME·NDB 등 접근시설이나 계기접근절차(IAP)의 사용 불가
   "minima": 시설은 쓸 수 있고 이착륙 최저치나 ILS 등급(CAT)만 바뀐 것
-- 사람 이름과 이메일, 전화번호는 적지 않습니다. EXTRA, EPLD, 교체공항 차이, PUS·GMP 커퓨, 기상은 따로 계산하므로 적지 않습니다.
+- 사람 이름과 이메일, 전화번호는 적지 않습니다. EXTRA, EPLD, 교체공항 차이, PUS·GMP 커퓨, 기상은 따로 계산하므로 적지 않습니다(check의 공지 비교만 예외).
 - 같은 NOTAM에 여러 편이 걸리면 한 줄로 묶습니다. text는 한국어 한 줄입니다. text는 짧게 씁니다. "~입니다", "~합니다"로 끝내지 말고 명사나 "~음", "~함"으로 끝내고 끝에 마침표를 찍지 않습니다(예: "RWY 16L PALS 일부 고장", "RWY 02R/20L 폐쇄, 02L/20R 사용 가능"). 짧게 쓰더라도 활주로·시설 이름, 시간, 조건, "원문 확인 필요" 같은 단서는 빼지 않습니다.
-{"notam":[{"flt":["780"],"apt":"RKPK","no":"A1572/26","quote":"ILS RWY 36R U/S","kind":"navaid","text":"한 문장"}],"check":[{"flt":["223"],"no":"M4","text":"한 문장"}],"maybe":[]}
+{"notam":[{"flt":["780"],"apt":"RKPK","no":"A1572/26","quote":"ILS RWY 36R U/S","kind":"navaid","text":"한 문장"}],"check":[{"flt":["223"],"no":"M4","field":"extra","want":"5000","quote":"기본 DISC 5000 탑재","text":"기본 DISC 5000 탑재"}],"maybe":[]}
 """
 
 
@@ -212,6 +216,18 @@ def par_only(full):
     return bool(m and (re.match(r"\s*(PAR|PRECISION APPROACH RADAR)\b", m[1]) or re.search(r"\bRADAR\s+PROC\w*\s+NOT\s+AVBL\s+FOR\s+CIV", m[1])) and not re.search(r"\b(ILS|LOC|LLZ|GP|VOR|DME|NDB|RNP|RNAV|ASR|SSR|MINIM\w+|CLSD|CLOSED|L(IGH)?TS?)\b", m[1]))
 
 
+# AIP가 바뀌었다고 알리기만 하는 TRIGGER NOTAM은 뺌(사용자 요청 2026-12-27). 폐쇄, 사용 불가, 운영시간, 활주로 거리, CAT, 최저치처럼 운항에 영향을 주는 말이 있으면 남김
+TRIG_KEEP = re.compile(r"CLSD|CLOS(?:ED|URE|ING)|\bU/S\b|UNSERVICEAB|NOT AVBL|NOT AVAIL|UNAVAIL|SUSPEN|CURFEW|\bH(?:OU)?RS?\b|\bH24\b|OPERATING|DISPLAC|SHORTEN|REDUC|DISTANCE|\b(?:TORA|TODA|ASDA|LDA)\b|DOWNGRAD|\bCAT(?:EGORY)?[ -]?(?:I|[1-3])|MINIM|\bRVR\b|PROHIBIT|(?<!SPEED )RESTRICT|NOT (?:PERMIT|ALLOW|AUTH)|\bFUEL|\bPPR\b|SLOT"
+                       r"|\b(?:WITHDRAW\w*|DELET\w*|ABOLI\w*|DECOMMISSION\w*)\b[^.]{0,40}\b(?:RWY|RUNWAY|ILS|LOC|GP|GLS|VOR|DME|NDB|RNP|RNAV|IAP|IAC)\b|\b(?:RWY|RUNWAY|ILS|LOC|GP|GLS|VOR|DME|NDB|RNP|RNAV|IAP|IAC)\b[^.]{0,40}\b(?:WITHDRAW|DELET|ABOLI|DECOMMISSION)")
+
+
+def trigger_info(full):
+    b = body(full)
+    if not b.startswith("TRIGGER NOTAM") or TRIG_KEEP.search(b): return False
+    # 무엇이 바뀌는지 적히지 않은 AIP SUP는 내용을 알 수 없으므로 빼지 않음
+    return bool(re.search(r"\bAMDT\b", b) or len(re.findall(r"[A-Z]{4,}", re.sub(r"TRIGGER NOTAM|AIRAC|EFFECTIVE DATE|\bPERM\b|\bQSP FROM.*", "", b))) >= 2)
+
+
 # kind가 등화·최저치·접근시설이라도 원문에 이런 말이 있으면 기상이 좋아도 빼지 않음(폐쇄, 출발·도착 절차)
 WX_KEEP = re.compile(r"\b(AD|RWY|AERODROME|RUNWAY)\b[^\n]*\b(CLSD|CLOSED)\b|\b(SID|STAR)S?\b", re.I)
 
@@ -250,7 +266,7 @@ def notam_input(F, notams, mails):
     for f in F:
         for apt, a, b, w in [(f["dep"], f["t0"], f["t0"], "출발"), (f["arr"], f["t1"], f["t1"], "도착")] + [(x, f["t1"], f["t1"] and f["t1"] + HOURS_AFTER * 3600, "교체공항") for x in f["altn"]]:
             if apt and a: use.setdefault(apt, []).append((a, b, "%s %s %s" % (f["flt"], w, z(a) if a == b else z(a) + "~" + z(b))))
-    N, out = {}, ["## 편"] + ["%s %s→%s" % (f["flt"], f["dep"], f["arr"]) for f in F] + ["\n## 공항별 사용 시각과 NOTAM"]
+    N, out = {}, ["## 편"] + ["%s %s→%s ALTN %s, EXTRA %s, CD %s" % (f["flt"], f["dep"], f["arr"], " ".join(f["altn"]) or "-", "-" if f.get("extra") is None else f["extra"], f.get("cd") or "-") for f in F] + ["\n## 공항별 사용 시각과 NOTAM"]
     have = {e["loc"] for e in notams}
     for apt, L in sorted(use.items()):
         lo, hi = min(x[0] for x in L) - 3600, max(x[1] for x in L) + 3600
@@ -258,7 +274,7 @@ def notam_input(F, notams, mails):
         for e in notams:
             s, t = ts(e.get("from")), ts(e.get("to"))
             if e["loc"] != apt or (s and s > hi) or (t and t < lo and not e.get("est")): continue
-            if light_only(e.get("full")) or par_only(e.get("full")): continue
+            if light_only(e.get("full")) or par_only(e.get("full")) or trigger_info(e.get("full")): continue
             full = re.sub(r"\s+", " ", e.get("full") or e.get("e") or "").strip()
             N[(apt, e["no"])] = e.get("full") or full; out.append(full)
     M, day = {}, z8(min([x[0] for L in use.values() for x in L] or [0]))
@@ -429,7 +445,7 @@ def weather(F, date, raws=None):
             if role == "목적공항":
                 ex = ", ".join("%s%s" % (k + " " if len(G) > 1 else "", "못 읽음" if f["extra"] is None else "%d%s" % (f["extra"], "(CD %s %s)" % (f["cd"], CD.get(f["cd"], "")) if f["cd"] else "")) for k, (f, _) in G.items())
                 t += ". DISC %s: EXTRA " % low + ex if low else ". EXTRA " + ex
-            (wx if low else check).append({"flt": list(G), "apt": a, "rt": role + " " + a, "text": t, "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR"})
+            (wx if low else check).append({"flt": list(G), "apt": a, "rt": role + " " + a, "text": t, "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR", **({} if low else {"fit": True})})
     if lack: miss.append("기상 자료 " + ", ".join(lack))
     if late: miss.append("기상 자료 " + ", ".join("%s 예보 기간 밖(%s)" % (a, "·".join(sorted(x))) for a, x in late.items()))
     return wx, check, miss, good
@@ -672,7 +688,7 @@ def missed(F, notams, res, done, good):
     out, dup = [], set()
     for e in sorted(notams, key=lambda e: not MISS_CLOSE.search(body(e.get("full")))):  # 폐쇄 먼저. 폐쇄된 활주로의 접근 중단은 따로 적지 않음
         k, b = "%s %s" % (e["loc"], e["no"]), body(e.get("full"))
-        if k in seen or " " + e["no"] in seen or k in dup or par_only(e.get("full")): continue
+        if k in seen or " " + e["no"] in seen or k in dup or par_only(e.get("full")) or trigger_info(e.get("full")): continue
         kind = "폐쇄" if MISS_CLOSE.search(b) else "접근" if MISS_APP.search(b) else ""
         if not kind: continue
         fl = []
@@ -741,6 +757,42 @@ NOTE_PROMPT = """아래 "결과"는 비행계획 검수에서 걸린 항목이�
 """
 
 
+def notice_check(items, F, M):
+    """회사 공지가 정한 값과 비행계획이 실제로 다른 편만 남김(사용자 요청 2026-12-27: 정상으로 짠 계획에는 알리지 않음). Claude가 다르다고 해도 값을 코드로 다시 봄.
+    제목이 "PUS/CAN … DISC 5000"처럼 구간과 최소 DISC를 정한 공지는 Claude가 놓쳐도 코드가 바로 비교함"""
+    by, out, had = {f["flt"]: f for f in F}, [], set()
+    for k, m in M.items():
+        a = re.search(r"\b([A-Z]{3})/([A-Z]{3})\b.*?DISC\D{0,5}(\d{1,2},?\d{3})\b", str(m.get("title") or ""))
+        if not a: continue
+        n = num(a[3])
+        for f in F:
+            if (f["dep"], f["arr"]) == (icao(a[1]), icao(a[2])) and f["extra"] is not None and f["extra"] < n:
+                had.add(f["flt"]); out.append({"flt": [f["flt"]], "no": k, "text": "EXTRA %d, 공지와 다름: %s/%s 최소 DISC %d" % (f["extra"], a[1], a[2], n)})
+    for x in items or []:
+        m = M.get(str(x.get("no") or "").strip()) if isinstance(x, dict) else None
+        if not m or not x.get("text"): continue
+        q, k, w, G = squash(x.get("quote")), x.get("field"), str(x.get("want") or ""), {}
+        if len(q) < 4 or q not in squash(str(m.get("title")) + "\n" + str(m.get("body") or "")): continue
+        for v in dict.fromkeys(str(v) for v in x.get("flt") or []):
+            f = by.get(v)
+            if not f or k == "extra" and v in had: continue
+            ap = {a for a in (icao(c) for c in re.findall(r"[A-Z]{3,4}", w.upper())) if a}; n = num(w)
+            if k == "noaltn" and ap & set(f["altn"]): t = "교체공항 " + " ".join(f["altn"])
+            elif k == "extra" and n and f["extra"] is not None and f["extra"] < n: t = "EXTRA %d" % f["extra"]
+            elif k == "notc" and f["cd"].upper() == "TC": t = "EXTRA 사유 TC(탱커링)"
+            else: continue
+            G.setdefault(t, []).append(v)
+        out += [{"flt": fl, "no": x["no"], "text": "%s, 공지와 다름: %s" % (t, x["text"])} for t, fl in G.items()]
+    return out
+
+
+def notice_only(x, M):
+    """NOTAM 칸에 올라온 안내성 회사 공지(NOTAM 번호가 없고 못 쓰거나 제한된다는 말이 없음, 예: 운영시간 외에도 교체공항 사용 가능). 확인에서 뺀 공지가 이쪽으로 나오지 않게 함"""
+    m = M.get(str(x.get("no") or "").strip()); t = str(x.get("text") or "")
+    if not m or re.search(NO, str(m.get("no") or "")) or x.get("stop") is True: return False
+    return not re.search(r"불가|폐쇄|중단|고장|하향|만 (?:\S+ )?가능|제한|커퓨|CLSD|CLOSED|U/S|NOT AVBL", t) and ("사용 가능" in t or not re.search(r"운영 ?시간|최저치", t))
+
+
 def note_link(apt, no, full, comments):
     """그 NOTAM에 단 코멘트. 교체(NOTAMR)된 것은 이전 번호의 코멘트까지(사이트의 autoCmts와 같은 규칙)"""
     m = re.match(r"\s*\(?\s*[A-Z]?\d{1,4}/\d\d\s+NOTAMR\s+([A-Z]?\d{1,4}/\d\d)", full or ""); todo, seen, out = [no] + ([m[1]] if m else []), set(), []
@@ -802,16 +854,18 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     try: wx, wc, miss, good = weather(F, wxdate, raws)
     except Exception as e: wx, wc, good, miss = None, [], {}, ["기상 전체(조회 실패: %s)" % type(e).__name__]
     miss = rule["note"] + miss
+    told = notice_check(b.get("check"), F, M)
+    fit = [x for x in wc if x.pop("fit", False)]; wc = [x for x in wc if x not in fit]  # 악기상이지만 EXTRA를 충분히 실은 편은 확인에 올리지 않고 아래 생략 줄에만 적음(사용자 요청 2026-12-27)
     if "good" in OFF: good = {}
     if nodata: miss.append("NOTAM 자료 없는 공항 " + ", ".join(nodata))
     old = sorted(set(stale) & ({f["dep"] for f in F} | {f["arr"] for f in F} | {x for f in F for x in f["altn"]}))
     if old: miss.append("NOTAM 수집이 늦은 공항 " + ", ".join(old))
     if lack: miss.append("못 읽은 칸 " + ", ".join(lack))
     if a.get("cut_off"): miss.append("목록이 %s편 아래로 이어짐" % a["cut_off"])
-    maybe = [M[k] for k in b.get("maybe") or [] if k in M]
+    maybe = [M[k] for k in b.get("maybe") or [] if k in M and (re.search(NO, str(M[k].get("no") or "")) or re.search(r"폐쇄|운영 ?시간|커퓨|CLSD|CLOSED|CURFEW", str(M[k].get("title")), re.I))]
     if maybe: miss.append("해당 여부가 불확실한 공지 " + ", ".join(str(m.get("title"))[:40] for m in maybe))
     rf, rc, rm, c3 = route_check(work, F, routes, firs, exe); first += rf; check += ([] if "memo" in OFF else route_memo(F, routes)) + rc; miss += rm; cut, hide = [], []
-    notam, more = tidy(b.get("notam"), F, N, M, True, cut, first, good, hide), tidy(b.get("check"), F, N, M, False, cut, first)
+    notam, more = tidy([x for x in b.get("notam") or [] if not notice_only(x, M)], F, N, M, True, cut, first, good, hide), tidy(told, F, N, M, False, cut, first)
     try: more = ([] if "missed" in OFF else missed(F, notams, first + notam + more, hide + cut, good)) + more
     except Exception as e: miss.append("누락 점검 못 함(%s)" % type(e).__name__)
     res, skip, c4 = {"first": first, "wx": wx or [], "notam": notam, "check": wc + check + more}, [], 0
@@ -822,4 +876,4 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
         try: m, skip, c4 = mine(work, F, rule["add"], res, text, raws, N, M, routes, exe); miss += m
         except Exception as e: miss.append("내가 추가한 기준 %d개를 적용하지 못함(%s)" % (len(rule["add"]), e if isinstance(e, Fail) else type(e).__name__))
     return {**res, "flights": len(F), "list": [{"flt": f["flt"], "rt": "%s → %s" % (f["dn"], f["an"])} for f in F], "wx": None if wx is None and not res["wx"] else res["wx"], "rule": rule["at"],
-            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else []) + said + skip), "unsure": [scrub(x) for x in a.get("unsure") or [] if "epld" not in OFF or "EPLD" not in str(x).upper()], "cut": cut, "hide": hide}, c1 + c2 + c3 + c4 + c5
+            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else []) + (["악기상이지만 EXTRA가 충분해 생략 " + ", ".join("%s %s편" % (x["apt"], "·".join(x["flt"])) for x in fit)] if fit else []) + said + skip), "unsure": [scrub(x) for x in a.get("unsure") or [] if "epld" not in OFF or "EPLD" not in str(x).upper()], "cut": cut, "hide": hide}, c1 + c2 + c3 + c4 + c5

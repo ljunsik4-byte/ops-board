@@ -57,7 +57,7 @@ READ = {"flights": [
     {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "J01RJFF", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
     "unplanned": ["9727"], "unsure": ["102 EXTRA"], "cut_off": ""}
 JUDGE = {"notam": [{"flt": ["101", "999"], "apt": "RKPK", "no": "A1572/26", "quote": "ILS RWY 36R U/S DUE", "text": "ILS 36R 불가"}, {"flt": ["101"], "apt": "RJFF", "no": "1262/26", "quote": "GP U/S", "text": "등화"},
-                   {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}, {"flt": ["103"], "apt": "RKPK", "no": "A7777/26", "quote": "AD CLSD", "text": "공항 폐쇄", "stop": True}], "check": [], "maybe": ["M2"]}
+                   {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}, {"flt": ["103"], "apt": "RKPK", "no": "A7777/26", "quote": "AD CLSD", "text": "공항 폐쇄", "stop": True}], "check": [], "maybe": ["M2", "M3"]}
 FAKE = T + "/fake.py"
 def fake(read=READ, judge=JUDGE, err=None, raw=None):
     open(FAKE, "w").write("import sys,json,os\np=sys.stdin.read()\nopen(%r,'a').write(json.dumps([sys.argv[1:],p,os.listdir('.')])+'\\n')\nr=%r\nerr=%r\nraw=%r\n"
@@ -70,21 +70,21 @@ def res(b): L = [x["data"] for x in DB if x["data"].get("owner") == "__xres__" a
 def alerts(): return [json.load(open(x, encoding="utf-8")) for x in sorted(glob.glob(T + "/alerts/*.json"))]
 
 W.save({"refresh": "r0", "access": "x", "exp": 0}); fake()
-add("notam", {"title": "GMP 32L", "no": "A1492/26", "apts": ["RKSS"], "body": "ILS RWY 32L U/S 02-123-4567", "to": "2099-01-01"}); add("notice", {"title": "공통 공지", "apts": [], "body": ""}); add("notam", {"title": "다른 공항", "apts": ["VMMC"], "body": ""})
+add("notam", {"title": "GMP 32L", "no": "A1492/26", "apts": ["RKSS"], "body": "ILS RWY 32L U/S 02-123-4567", "to": "2099-01-01"}); add("notice", {"title": "공통 공지", "apts": [], "body": ""}); add("notam", {"title": "다른 공항", "apts": ["VMMC"], "body": ""}); add("notice", {"title": "가짜 커퓨 변경", "apts": [], "body": ""})
 add("notam", {"title": "숨김", "apts": ["RKSS"], "hidden": True}); add("notice", {"title": "메모", "owner": "__memo__", "apts": []})
 ok(W.once(EXE) == 0 and not os.path.exists(T + "/calls"), "캡처가 없는데 Claude를 부름"); ok(W.load()["refresh"] == "r1", "바뀐 토큰 저장 안 됨")
 shot("new", 10); W.once(EXE); ok(res("new") is None, "올리는 중에 시작함")
 shot("b2", 300); shot("b1", 600); shot("b1", 590); shot("old", 90000)
 W.once(EXE); r = res("old"); ok(r and r["state"] == "fail" and "24시간" in r["msg"], "오래된 캡처 처리 이상")
 ok(W.once(EXE) == 0, "검수 실패"); r = res("b1"); ok(r and res("b2") is None, "올린 순서대로 1건이 아님")
-q = r["res"]; ok(r["state"] == "done" and r["shots"] == 2 and r["img"] == "-" and r["doneAt"] and r["startAt"], "결과 행 이상"); ok(q["flights"] == 3 and [x["flt"] for x in q["list"]] == ["101", "102", "103"] and all(" → " in x["rt"] for x in q["list"]) and q["skip"] == "" and "수집" in q["ok"], "요약 이상")
+q = r["res"]; ok(r["state"] == "done" and r["shots"] == 2 and r["img"] == "-" and r["doneAt"] and r["startAt"], "결과 행 이상"); ok(q["flights"] == 3 and [x["flt"] for x in q["list"]] == ["101", "102", "103"] and all(" → " in x["rt"] for x in q["list"]) and q["skip"] == "악기상이지만 EXTRA가 충분해 생략 RKPK 103편" and "수집" in q["ok"], "요약 이상")
 F = [(x["flt"][0], x["text"][:14]) for x in q["first"]]; ok(sorted(x[0] for x in F) == ["102", "103", "103"], "먼저 볼 것 이상 %s" % F)
 ok(any("DCT" in x["text"] for x in q["first"]) and any("분 이내" in x["text"] for x in q["check"]) and any("A7777/26" == x.get("no") and x["raw"] for x in q["first"]) and not any("A7777/26" == x.get("no") for x in q["notam"]) and any("교체공항 빈칸" in x["text"] for x in q["first"]), "먼저 볼 것 내용 이상")
 ck = " ".join(x["text"] for x in q["check"]); ok("EPLD" not in ck and "미만" not in ck and "교체공항 다름: 101 RKPK, 102 RKSS" in ck, "확인만 이상 " + ck)
 n = q["notam"]; ok(len(n) == 4 and n[0]["flt"] == ["101"] and "확인" not in n[0]["text"] and n[0]["raw"].startswith("(A1572"), "NOTAM 원문 이상"); ok("근거 구절" in n[1]["text"] and n[1]["raw"], "근거 구절 검사 이상")
 ok(n[2]["eid"] and "raw" not in n[2] and n[2]["no"] == "A1492/26" and "a@b" not in n[2]["text"], "메일 연결 이상 %s" % n[2]); ok("이 번호가 없음" in n[3]["text"], "없는 번호 표시 안 됨")
-ok("102 EXTRA" in q["miss"] and "공통 공지" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok([(x["rt"], x["flt"]) for x in q["wx"]] == [("교체공항 RKPK", ["101"]), ("출발공항 RKPK", ["101"])] and "시정 800m" in q["wx"][0]["text"], "기상 이상 %s" % q["wx"])
-w = [x for x in q["check"] if x.get("rt") == "목적공항 RKPK"]; ok(len(w) == 1 and w[0]["flt"] == ["103"] and "EXTRA 3000(CD EC 기장 요청)" in w[0]["text"] and "DISC" not in w[0]["text"], "EXTRA가 충분한 목적공항 기상 이상 %s" % w); ok("기본 항로 미입력" in q["miss"], "항로 미입력 표시 없음")
+ok("102 EXTRA" in q["miss"] and "공통 공지" not in q["miss"] and "가짜 커퓨 변경" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok([(x["rt"], x["flt"]) for x in q["wx"]] == [("교체공항 RKPK", ["101"]), ("출발공항 RKPK", ["101"])] and "시정 800m" in q["wx"][0]["text"], "기상 이상 %s" % q["wx"])
+ok(not any(str(x.get("rt")).startswith("목적공항 RKPK") for x in q["check"]) and "악기상이지만 EXTRA가 충분해 생략 RKPK 103편" in q["skip"], "EXTRA가 충분한 목적공항 기상이 확인에 나옴 " + q["skip"]); ok("기본 항로 미입력" in q["miss"], "항로 미입력 표시 없음")
 calls = [json.loads(x) for x in open(T + "/calls")]; ok(len(calls) == 2 and calls[0][2] == ["capture1.png", "capture2.png"] or sorted(calls[0][2]) == ["capture1.png", "capture2.png"], "캡처 전달 이상")
 p = calls[1][1]; ok("지난 것" not in p and "다른 공항" not in p and "숨김" not in p and "메모" not in p and "123-4567" not in p and "GMP 32L" in p and "1262/26" in p, "NOTAM 입력 이상"); ok(calls[1][0][calls[1][0].index("--tools") + 1] == "", "두 번째 호출에 도구가 있음")
 ok(not any("dangerously" in a for c in calls for a in c[0]), "권한 건너뛰기 사용"); ok(not glob.glob(tempfile.gettempdir() + "/chk-*"), "임시 캡처가 남음"); ok(not alerts(), "정상인데 알림")
@@ -194,7 +194,7 @@ ok(act("NOV 30-DEC 03 06-10 24 2142/2330", "24T22:00", "23T22:00", "02T22:00", b
 ok(act("WED FRI 1000-1100, THU 0100-0200", "24T01:30", "24T10:30", "25T10:30") == [True, False, True] and act("1800-2200 ON DEC 23 25", "25T19:00", "24T19:00") == [True, False] and act("SR-SS", "24T10:00") == [True] and act("24 2027 JAN 04 1530/2020", "24T16:00", "26T16:00") == [True, False], "요일·뒤 날짜 읽기 이상")
 MF = [{"flt": "1", "dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB", "altn": ["RJGG"], "t0": Z("24T01:00"), "t1": Z("24T02:30")}, {"flt": "2", "dn": "KIX", "an": "PUS", "dep": "RJBB", "arr": "RKPK", "altn": [], "t0": Z("24T03:30"), "t1": Z("24T05:00")}]
 def ms(L, res=(), done=(), good=None): return [(x["no"], x["flt"]) for x in C.missed(MF, L, list(res), list(done), good or {})]
-ML = [NT("B1/26", "RWY 06L/24R CLSD DUE TO WIP"), NT("B2/26", "RWY 06R/24L CLSD", "1300/2100"), NT("B3/26", "ILS RWY 24L U/S DUE TO MAINT"), NT("B4/26", "TWY A (BTN P AND RWY 06R/24L) CLSD"), NT("B5/26", "RWY 06L/24R NOT AVBL FOR ACFT ICAO CODE LETTER E"), NT("B6/26", "RWY 18/36 CLSD", "0400-0430", loc="RJGG"), NT("B7/26", "TRIGGER NOTAM\n- WITHDRAWAL OF MISSED\nAPPROACH PROCEDURES."), NT("B8/26", "PAR RWY 24L U/S"), NT("B9/26", "AIP SUP 1/26 WEF 09 JAN 2027, IAP VOR RWY 24L NOT AVAILABLE.")]
+ML = [NT("B1/26", "RWY 06L/24R CLSD DUE TO WIP"), NT("B2/26", "RWY 06R/24L CLSD", "1300/2100"), NT("B3/26", "ILS RWY 24L U/S DUE TO MAINT"), NT("B4/26", "TWY A (BTN P AND RWY 06R/24L) CLSD"), NT("B5/26", "RWY 06L/24R NOT AVBL FOR ACFT ICAO CODE LETTER E"), NT("B6/26", "RWY 18/36 CLSD", "0400-0430", loc="RJGG"), NT("B7/26", "WITHDRAWAL OF MISSED\nAPPROACH PROCEDURES."), NT("B8/26", "PAR RWY 24L U/S"), NT("B9/26", "AIP SUP 1/26 WEF 09 JAN 2027, IAP VOR RWY 24L NOT AVAILABLE.")]
 ML = [dict(e, no="B000%s/26" % e["no"][1]) for e in ML]
 ok(ms(ML) == [("B0001/26", ["1", "2"]), ("B0006/26", ["1"]), ("B0003/26", ["1"]), ("B0007/26", ["1"])], "누락 찾기 이상 %s" % ms(ML))
 ok(ms(ML, [{"apt": "RJBB", "no": "B0001/26", "flt": ["1"], "text": "RWY 06L 폐쇄"}, {"apt": "RJBB", "no": "A9999/26", "flt": ["1"], "text": "RWY 24L ILS 사용 불가"}], ["RJBB B0007/26"]) == [("B0006/26", ["1"])], "결과에 있거나 일부러 뺀 것을 누락으로 봄")
@@ -203,12 +203,28 @@ ok(ms(ML, good={("1", "RJBB"): "낮"}) == [("B0001/26", ["1", "2"]), ("B0006/26"
 HF = {"flt": "7", "dep": "PUS", "arr": "KIX", "rte": None, "altn": None}
 ok([len(C.norm({"flights": [f], "unsure": u}, dt.datetime.now(dt.timezone.utc))[0]) for f, u in ((HF, []), (HF, ["7 RTE"]), (dict(HF, dep=None), ["7 RTE"]), (dict(HF, rte="", altn=""), ["7 EXTRA"]))] == [0, 1, 0, 0], "못 읽은 편과 미계획 편 구분 이상")
 HOLD, U0 = C.chk_rule.HOLD, C.chk_rule.default
-ok("epld" in C.OFF and HOLD == {"epld"}, "EPLD 점검이 꺼져 있지 않음"); C.chk_rule.HOLD = set(); C.use(U0())  # 쉬는 동안에도 계산은 시험함
+ok("epld" in C.OFF and HOLD == {"epld", "memo"}, "EPLD·항로 비고 점검이 꺼져 있지 않음"); C.chk_rule.HOLD = set(); C.use(U0())  # 쉬는 동안에도 계산은 시험함
 def ep(pax, epld, chd=None): return " ".join(x["text"] for x in C.rules([{"flt": "1", "dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB", "altn": ["RJGG"], "altn_null": False, "rte": None, "extra": 5000, "cd": "", "pax": pax, "chd": chd, "epld": epld, "t0": None, "t1": None}])[1])
 ok("EPLD 35000, 승객 무게 38200(PAX 200×191, 모두 성인으로 계산)보다 3200 작음. 아이" in ep(200, 35000) and "큼" in ep(200, 41000) and not ep(200, 36500), "EPLD 계산 이상 " + ep(200, 35000))
 ok(not ep(200, 35000, 30) and "성인 170×191 + 아이 30×112)보다" in ep(200, 33000, 30) and "아이 승객" not in ep(200, 33000, 30), "아이 수를 나눈 EPLD 계산 이상 " + ep(200, 33000, 30))
 # 사용자가 고친 검수 기준
 ok([C.short(x) for x in ("RWY 16L 폐쇄됩니다.", "ILS가 고장입니다. 원문 확인 필요", "쓸 수 없습니다", "시간이 다릅니다(원문 확인 필요)", "RWY 02 폐쇄", "제한합니다, 고도 FL290", None)] == ["RWY 16L 폐쇄됨", "ILS가 고장임. 원문 확인 필요", "쓸 수 없음", "시간이 다릅니다(원문 확인 필요)".replace("다릅니다", "다름"), "RWY 02 폐쇄", "제한함, 고도 FL290", ""], "짧은 말투로 바꾸기 이상")
+TN = lambda t: C.trigger_info("(Z0001/26 NOTAMN\nQ)RKRR/QFATT/IV/BO/A/000/999/3643N12730E005\nA)RKTU B)2612231600 C)2701061600\nE)TRIGGER NOTAM - " + t + ")")
+AM = "PERM AIRAC AIP AMDT 12/26 WEF 1600 UTC 23 DEC 2026\n- "
+ok(all(TN(x) for x in (AM + "INFORMATION OF AIRPORT REGULATIONS AND WITHDRAWAL OF MISSED\nAPPROACH PROCEDURES.", AM + "INFORMATION OF SPEED RESTRICTIONS AND INITIAL RADIO CALL\nPROCEDURES", AM + "WITHDRAWAL OF ACFT STAND\nNR 711.", AM + "REVISION TO INSTR APCH CHART RWY 02 (CAT A, B, C, D)", "AIRAC AIP SUP 084/26 WEF 24 DEC 2026.\nOBST ERECTED WI THE VCY OF AP.")), "AIP 개정을 알리기만 하는 NOTAM을 빼지 않음")
+ok(not any(TN(x) for x in (AM + "ILS OPERATION CATEGORY(CAT II CHG TO CAT I)", "AIRAC AIP SUP 068/26 WEF 24 DEC 2026. ILS CAT I RWY 04R U/S.", AM + "RWY 18/36 CLSD", AM + "CHANGE OF AD OPERATIONAL HOURS", AM + "UPDATES OF LDA", AM + "WITHDRAWAL OF ILS RWY 24", "AIRAC AIP SUP A02/26 EFFECTIVE DATE 24 DEC 2026.")) and not C.trigger_info("(Z1/26 NOTAMN\nA)RKTU\nE)MISSED APPROACH PROCEDURES WITHDRAWN)"), "운항에 영향이 있는 TRIGGER NOTAM을 뺌")
+TX = [NT("Z0002/26", "TRIGGER NOTAM - " + AM + "WITHDRAWAL OF MISSED\nAPPROACH PROCEDURES.")]
+ok(ms(TX) == [] and "Z0002/26" not in C.notam_input(MF, TX, [])[0], "AIP 개정 안내가 결과나 누락 확인에 들어감")
+# 회사 공지는 비행계획 값과 다를 때만(가짜 공지)
+NF = [{"flt": a, "dep": "RKPK", "arr": "ZGGG", "altn": [b], "extra": e, "cd": c} for a, b, e, c in (("1", "VVCR", 4000, "EP"), ("2", "VVPB", 5000, "TC"), ("3", "VVCR", None, ""))]
+NM = {"M1": {"id": "n1", "title": "기상 양호할 경우 교체공항 HUI 사용", "body": ""}, "M2": {"id": "n2", "title": "기본 DISC 5000 탑재", "body": "탱커링 없이 계획"}, "M3": {"id": "n3", "title": "결항 지양", "body": "보항편 투입 필요"}}
+def NC(no, field, want, quote, M=NM): return [(x["flt"], x["text"]) for x in C.notice_check([{"flt": ["1", "2", "3", "9"], "no": no, "field": field, "want": want, "quote": quote, "text": "공지 내용"}], NF, M)]
+ok(NC("M1", "altn", "HUI", "교체공항 HUI 사용") == [], "계획할 때 이미 보는 교체공항 공지가 확인에 나옴")
+CAN = {"M1": {"id": "n4", "title": "PUS/CAN 정기편 조기 도착, 기본 DISC 5,000 탑재", "body": ""}}
+ok(NC("M1", "extra", "5000", "기본 DISC 5,000", CAN) == [(["1"], "EXTRA 4000, 공지와 다름: PUS/CAN 최소 DISC 5000")] and not C.notice_check([], [dict(NF[0], dep="ZGGG", arr="RKPK"), dict(NF[0], extra=5000)], CAN), "구간 최소 DISC 비교 이상")
+ok(NC("M2", "extra", "5,000", "기본 DISC 5000") == [(["1"], "EXTRA 4000, 공지와 다름: 공지 내용")] and NC("M2", "notc", "", "탱커링 없이") == [(["2"], "EXTRA 사유 TC(탱커링), 공지와 다름: 공지 내용")] and [x[0] for x in NC("M1", "noaltn", "CXR", "교체공항 HUI")] == [["1", "3"]], "공지와 다른 값을 놓침")
+ok([C.notice_only({"no": n, "text": t}, {"M1": {"no": ""}, "M2": {"no": "A0001/26"}}) for n, t in (("M1", "운영시간 외에도 교체공항 사용 가능, 사전 통보 필요"), ("M1", "결항 지양"), ("M1", "1900-2300Z 비상 항공편만 운항 가능"), ("M1", "RWY 32L ILS 사용 불가"), ("M1", "RWY 09 이륙 제한, 다른 활주로 사용 가능"), ("M2", "사용 가능"), ("A0002/26", "사용 가능"))] == [True, True, False, False, False, False, False], "안내성 공지가 NOTAM 칸에 나옴")
+ok(NC("M3", None, "", "보항편 투입 필요") == [] and NC("M2", "extra", "5000", "없는 구절입니다") == [] and NC("M9", "extra", "5000", "기본 DISC 5000") == [] and NC("M2", "extra", "3000", "기본 DISC 5000") == [], "안내성 공지가 확인에 나옴")
 RP = lambda t: C.rep_only("(A0001/26 NOTAMN\nQ) RCAA/QAPTT/IV/BO/E/000/999/2502N12039E299\nA) RCAA B) 2612240000 C) 2701062359\nE) " + t + ")")
 ok([RP(x) for x in ("TRIGGER NOTAM-PERM AIRAC AIP AMDT 06/26,\nWEF 24 DEC 2026, 0000UTC.\nCRP AAAAA ON ROUTE Y901 IS CHANGED TO\nAN ON-REQUEST REPORTING POINT.", "AAAAA CHANGED TO COMPULSORY REPORTING POINT")] == [True, True], "보고 방식만 바뀐 NOTAM을 빼지 않음")
 ok(not any(RP(x) for x in ("CRP AAAAA CHANGED TO ON-REQUEST REPORTING POINT. Y901 CLSD BTN AAAAA AND BBBBB", "CRP AAAAA CHANGED TO BBBBB 352000N1351000E", "TEMPORARY CHANGE OF REPORTING POINT", "CRP AAAAA IS CHANGED, FL390 NOT AVBL", "RTE Y901 CHANGED")), "다른 내용이 있는 NOTAM을 뺌")
