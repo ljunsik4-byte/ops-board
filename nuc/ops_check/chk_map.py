@@ -4,7 +4,7 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, math, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F
 
-FMT = "4"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "5"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
 HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. Settings 노선에 저장된 공항은 따로 더함(Mod.settings). 화면은 사용 중인 노선의 공항만 씀
@@ -95,14 +95,16 @@ def build(rmap, j, now, nav, more=()):
             if not tr: routes.append({"d": d, "a": a, "n": r["name"], "main": i == 0, "pts": [], "lack": lack}); P.append([]); continue
             routes.append({"d": d, "a": a, "n": r["name"], "main": i == 0, "pts": [[n, *r4(xy)] for n, xy, _ in tr], "lack": lack, "old": sorted({n for n, _, date in tr if date < A.OLD})})
             P.append(A.points(tr))
-    G = [cut(p) for p in P]; areas, bad = [], []; want = {*HOME, *more, *(c for k in rmap for c in k)}; apt = {c: nav[0][c][0][0] for c in sorted(want) if nav and c in nav[0]}
+    G = [cut(p) for p in P]; areas, bad, wide = [], [], {}; want = {*HOME, *more, *(c for k in rmap for c in k)}; apt = {c: nav[0][c][0][0] for c in sorted(want) if nav and c in nav[0]}
     for e in j["entries"]:
         full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full); how = how or ("check" if other(full) else "")
         if not F.soon(e, now): continue
         sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
         if not S and not men:
             if not how or not xy: continue
-            if not re.search(r"MISSILES MAY BE LAUNCHED", A.text(full)): bad.append("%s %s" % (e["loc"], e["no"]))
+            if re.search(r"MISSILES MAY BE LAUNCHED", A.text(full)): continue
+            bad.append("%s %s" % (e["loc"], e["no"]))
+            if how == "check" and not re.search(A.SIZE, A.text(full)): wide[bad[-1]] = {"WP": "낙하산", "WL": "풍선", "WW": "화산", "WU": "무인기"}.get((re.search(r"Q\)\s*\w{4}\s*/\s*Q(\w{2})", full) or " ")[1].strip(), "")  # 위치만 적히고 반경이 원문에 없는 것. 화면에서 종류별로 보여 줌
             continue
         w = windows(e, now)
         if not w: continue
@@ -111,7 +113,7 @@ def build(rmap, j, now, nav, more=()):
         hit = [i for i, v in way.items() if v == 2 and lv[1] >= 60 and A.cross(P[i], P[i][-1][1], S, lv)]
         areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit, "near": nr, **({"men": men} if men else {}), "low": [i for i, v in way.items() if v == 2 and i not in hit], "apr": [i for i, v in way.items() if v == 1], **({"sodo": F.sodo_text(full)} if sodo else {}), **({"tag": x} if (x := tag(full)) else {}), **({"exc": x} if (x := exc(full)) else {}),
                       "s": [(["c", r4(s[1]), round(s[2], 2)] if s[0] == "원" else ["p", [r4(p) for p in s[1]]] if s[0] == "면" else ["b", [r4(p) for p in s[1]], round(s[2], 2)]) + ([t] if t else []) for s, t in K]})
-    return {"src": j.get("updated") or "", "nav": bool(nav), "routes": routes, "areas": areas, "apts": sorted(apt), "unread": bad, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
+    return {"src": j.get("updated") or "", "nav": bool(nav), "routes": routes, "areas": areas, "apts": sorted(apt), "unread": bad, "wide": wide, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
 
 
 def poke(mod, seen, states, log):
