@@ -7,11 +7,12 @@ KST = dt.timezone(dt.timedelta(hours=9))
 NUM = {
     "MARGIN_MIN": (30, 0, 180, "구역 통과 예상 시각 앞뒤"), "NEAR": (30, 0, 100, "구역 대조에서 빼는 공항 주변"),
     "VIS_M": (3200, 0, 9000, "시정"), "VIS_DEP": (800, 0, 9000, "출발공항 시정"), "CEIL_FT": (500, 0, 5000, "운고"), "CEIL_OK": (1000, 0, 5000, "NOTAM을 생략하는 운고"), "WIND_KT": (25, 1, 100, "바람"), "GUST_KT": (30, 1, 100, "돌풍"),
-    "HOURS_AFTER": (2, 0, 6, "교체공항을 보는 시간"), "EXTRA_DISC": (2000, 0, 30000, "DISC 확인 EXTRA"),
-    "EXTRA_MIN": (2000, 0, 30000, "EXTRA 최소"), "EPLD_LOW": (2000, 0, 50000, "EPLD가 작을 때"), "EPLD_GAP": (2000, 0, 50000, "EPLD가 클 때"),
+    "HOURS_AFTER": (2, 0, 6, "교체공항을 보는 시간"), "EXTRA_DISC": (2000, 0, 30000, "DISC 부족 EXTRA"),
+    "EPLD_LOW": (2000, 0, 50000, "EPLD가 작을 때"), "EPLD_GAP": (2000, 0, 50000, "EPLD가 클 때"),
     "LBS": (191, 50, 400, "성인 무게"), "LBS_CHD": (112, 10, 400, "아이 무게"), "CURFEW_NEAR_MIN": (30, 0, 180, "커퓨 임박"), "VIS_DROP": (5000, 0, 9000, "낮아지는 시정"),
 }
-SWITCH = ("good", "altdiff", "extra", "epld", "curfewnear", "visdrop", "missed", "act", "memo")
+SWITCH = ("good", "altdiff", "epld", "curfewnear", "visdrop", "missed", "act", "memo")
+HOLD = {"epld"}  # 저장한 기준과 관계없이 쉬는 점검(2026-12-27 사용자 요청: EPLD는 보완할 때까지 뺌). 다시 켜려면 비우고 index.html의 XR_HOLD도 비움
 CURFEW = "RKPK 1400-2100\nRKSS 1400-2100"
 SEC = ("first", "wx", "notam", "check")
 MAX_ADD, MAX_LEN = 30, 500
