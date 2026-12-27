@@ -234,12 +234,24 @@ def trigger_info(full):
 WX_KEEP = re.compile(r"\b(AD|RWY|AERODROME|RUNWAY)\b[^\n]*\b(CLSD|CLOSED)\b|\b(SID|STAR)S?\b", re.I)
 
 
+MIN_WORD = re.compile(r"MINIM|\b(?:MDA|MDH|OCA|OCH|DA|DH|HAT|HAA|VIS|VISIBILITY|RVR)\b|\bWX MIN\b|\bCEIL", re.I)
+# 최저치가 아닌 숫자: 거리, 장애물·지형 높이, 고도, 활주로 길이, FT로 적은 RVR
+MIN_NOT = re.compile(r"\b(?:AGL|A?MSL|ELEV(?:ATION)?|TOWER|ANTENNA|TREES?|CRANES?|OBST(?:ACLES?)?|RADIUS|DIST(?:ANCE)?|LENGTH|TORA|TODA|ASDA|LDA|(?:AT OR )?ABOVE|CLIMB TO|ALT(?:ITUDE)?|MOCA|MSA)(?:\s+OF)?[ :]*\d+(?:\.\d+)?\s?(?:M|FT|KM)\b"
+                     r"|\b\d+(?:\.\d+)?\s?(?:M|FT|KM)\s+(?:(?:LEFT|RIGHT|NORTH|SOUTH|EAST|WEST|OUTSIDE|INSIDE)\b|OF\b|AGL|A?MSL|BEFORE|BEYOND|PRIOR|RADIUS|DIST|LONG\b|WIDE\b|TREE|TOWER|CRANE|ANTENNA|(?:FROM|FM)\s+(?:THE\s+)?(?:RWY|THR|ARP|DER|CENT|RCL))"
+                     r"|\bRVR\s*\d+\s?FT\b", re.I)
+
+
 def high_minima(s):
-    """바뀐 최저치가 생략 기준(시정 3200m, 운고 1000ft)만큼 높으면 True. 이때는 기상이 좋아 보여도 걸릴 수 있음"""
+    """바뀐 최저치가 생략 기준(시정 3200m, 운고 1000ft)만큼 높으면 True. 이때는 기상이 좋아 보여도 걸릴 수 있음. 최저치를 다루지 않은 NOTAM의 거리·높이는 보지 않음"""
     s = re.sub(r"(?<=\d),(?=\d{3})", "", s or "")
-    m = [int(x) for x in re.findall(r"\b(\d{3,5})\s?M\b", s)]
+    if not MIN_WORD.search(s): return False
+    s = re.sub(r"\b(?:MDA|DA)\s*\d+\s?(?:FT)?\s?/\s?(?=HA[TA]\b)", "", MIN_NOT.sub(" ", s))   # 공항 표고가 섞인 MDA보다 HAT를 봄
+    m = [int(x) for x in re.findall(r"\b(\d{3,5})\s?M\b", s)] + [float(x) * 1000 for x in re.findall(r"\b(\d+(?:\.\d+)?)\s?KM\b", s)]
+    # 미국식 시정(마일, 단위 없음): VIS ALL CATS 1. / VIS CAT C 2 1/2
+    m += [(int(n) + (int(u) / int(d) if u and int(d) else 0)) * 1609.344 for n, u, d in re.findall(r"\b(?:VIS(?:IBILITY)?|CATS|CAT\s?[A-E](?:\s?(?:[/,&]|AND)?\s?[A-E]\b)*)\s+(\d)(?:\s+(\d)/(\d))?(?![\d/]|\.\d|\s?(?:M|FT|KM)\b)", s)]
     h = [int(x) for x in re.findall(r"(?:MDA|OCA|DA|DH|DH/A)(?:\(H\))?\D{0,30}(\d{2,4})\s?M\b", s)]
-    return any(x >= VIS_M for x in m) or any(x >= CEIL_OK * 0.3048 for x in h) or any(int(x) >= CEIL_OK for x in re.findall(r"\b(\d{3,5})\s?FT\b", s)) or bool(re.search(r"\b\d+(\.\d+)?\s?KM\b", s))
+    f = [int(x) for x in re.findall(r"\b(\d{3,5})\s?FT\b", s)] + [int(x) for x in re.findall(r"\b(?:MDA|MDH|OCA|OCH|DA|DH|HAT|HAA)(?:\(H\)|/H)?\s*(\d{3,4})\b(?!\s?(?:M\b|\())", s)] + [int(x) for x in re.findall(r"\b\d{3,4}\s?\((\d{3,4})\)", s)]
+    return any(x >= VIS_M for x in m) or any(x >= CEIL_OK * 0.3048 for x in h) or any(x >= CEIL_OK for x in f)
 
 
 def night(lat, lon, t):

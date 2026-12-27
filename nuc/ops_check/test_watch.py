@@ -128,6 +128,15 @@ for ft, low, fine in ((400, 1, ""), (500, 0, ""), (700, 0, ""), (900, 0, ""), (1
         a, b, m, g = wxt([1500], tf, mt); ok(len(a) == low and not b and g[("0", "RJFF")] == fine, "운고 기준 이상: %s %dft %s %s" % (w, ft, a, g))
 C.use(C.chk_rule.read('{"num": {"CEIL_FT": 1500}}')); a, b, m, g = wxt([1500], ALL[:2] + [tcl(1200)], MA); ok(len(a) == 1 and g[("0", "RJFF")] == "", "알림 기준이 더 높을 때 좋음으로 봄"); C.use(C.chk_rule.default())
 ok([C.high_minima("E)MDA %dFT" % x) for x in (700, 1000)] == [False, True], "바뀐 최저치 기준 이상")
+for w, t in ((False, "RNAV (GPS) RWY 7, AMDT 1... LNAV MDA 580/HAT 366 ALL CATS, VIS ALL CATS 1. TOWER/ANTENNA 329 MSL 1800FT LEFT OF RWY CENTERLINE"), (True, "LNAV MDA 580/HAT 366 ALL CATS, VIS ALL CATS 2 1/2."), (True, "CIRCLING VIS CAT C 1 1/2, CAT D 3."), (False, "CIRCLING VIS CAT C 1 1/2, CAT D 1 3/4."),
+             (False, "LNAV MDA 5580/HAT 366 ALL CATS"), (True, "LNAV MDA 1580/HAT 1366 ALL CATS"), (True, "MDA(H) 280M(236M) VIS 3,800M"), (True, "MDA(H) 380M(336M) VIS 2000M"), (False, "CAT A/B/C/D OCA(H) CHANGED TO 460 (446)FT VISIBILITY NO ALS CHANGED TO 2500M"), (True, "OCA/H READ 1660(1653) INSTEAD OF 590(583)"), (True, "VIS CHANGED TO 3800M FROM 3200M"), (True, "VIS 5KM"),
+             (False, "RWY 06 3000FT DISTANCE REMAINING SIGN LGT U/S"), (False, "CRANE 319/5,800 69.6 LGT WITHIN A RADIUS OF 15KM OF ARP"), (False, "ILS CAT 3 MINIMA NOT AVBL. RVR 4000FT"), (True, "CEILING 1000FT, VIS 3 SM")):
+    ok(C.high_minima("E)" + t) == w, "최저치 읽기 이상: " + t)
+import precheck
+AA = {("AAAA", "A1/26"): "E)TWY-CL-LGT FOR A U/S)", ("AAAA", "A2/26"): "E)TRIGGER NOTAM - AIRAC AIP AMDT 1/26. ILS RWY 01 PROCEDURE REVISED. LOC RWY 01 U/S)", ("AAAA", "A3/26"): "E)RWY 01/19 CLSD DUE TO WIP)"}
+OLD = precheck.load(C.__file__); OLD.high_minima = lambda s: "CLSD" in s
+n, d, r = precheck.check(AA, OLD); ok(n["무관한 등화라 뺌"] == 1 and n["누락 점검: 폐쇄"] == 1 and [x[1:4] for x in d] == [("이제 안 걸림", "AAAA", "A3/26")], "사전 점검 이상 %s %s" % (n, d))
+OLD.trigger_info = C.trigger_info; keep = C.trigger_info; C.trigger_info = lambda f: "TRIGGER" in f; ok([x[2] for x in precheck.check(AA)[2]] == ["A2/26"], "잘못 뺀 것을 사전 점검이 못 잡음"); C.trigger_info = keep
 # 출발공항: 시정 800m 이하와 뇌우·CB·눈·어는 비만 알림. 알리지 않아도 목적공항 기준으로 나쁘면 NOTAM은 생략하지 않음
 for name, ch, low, fine in (("시정 800m", {"visib": 0.5}, 1, ""), ("시정 900m", {"visib": 0.56}, 0, ""), ("시정 3200m", {"visib": 2}, 0, ""), ("운고 300ft", {"clouds": [{"cover": "OVC", "base": 300}]}, 0, ""), ("돌풍", {"wspd": 30, "wgst": 45}, 0, ""), ("뇌우", {"wxString": "TSRA"}, 1, ""), ("적란운", {"clouds": [{"cover": "FEW", "base": 3000, "type": "CB"}]}, 1, ""), ("눈", {"wxString": "-SN"}, 1, ""), ("어는 비", {"wxString": "FZRA"}, 1, ""), ("맑음", {}, 0, "낮")):
     x = TF("RKSI", "6+"); x["fcsts"][0].update(ch)
