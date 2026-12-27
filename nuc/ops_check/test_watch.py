@@ -144,6 +144,18 @@ for name, ch, low, fine in (("시정 800m", {"visib": 0.5}, 1, ""), ("시정 900
     for w, tf, mt in (("예보", [x] + ALL[1:], MA), ("관측", ALL, [dict(MA[0], **ch)] + MA[1:])):
         a, b, m, g = wxt([1500], tf, mt); ok([y["rt"] for y in a] == ["출발공항 RKSI"] * low and not b and g[("0", "RKSI")] == fine, "출발공항 기준 이상: %s %s %s %s %s" % (w, name, a, b, g))
 a, b, m, g = wxt([1500], ALL, [MT("RKSI", 1, "6+"), MT("RKSI", 3, 2.8)] + MA[1:]); ok(not a and not b and g[("0", "RKSI")] == "", "출발공항의 낮아지는 시정을 알리거나 좋음으로 봄 %s" % b)
+# 출발공항 특이기상 예보가 출발(05시) 30분 전까지 끝나고 관측에도 없으면 알리지 않음. 30분 안이거나 출발 뒤 1시간 안에 시작하거나 관측이 없으면 알림
+def snow(h0, h1): x = TF("RKSI", "6+"); x["fcsts"].append({"fcstChange": "TEMPO", "timeFrom": day(h0).timestamp(), "timeTo": day(h1).timestamp(), "visib": 1.5, "wxString": "-SN", "clouds": []}); return x
+for w, h0, h1, mt, low in (("30분 전 끝남", 1, 4.5, MA, 0), ("20분 전 끝남", 1, 4.67, MA, 1), ("관측 없음", 1, 4.5, MA[1:], 1), ("관측에 눈", 1, 4.5, [dict(MA[0], wxString="-SN")] + MA[1:], 1), ("출발 50분 뒤 시작", 5.83, 9, MA, 1)):
+    a, b, m, g = wxt([1500], [snow(h0, h1)] + ALL[1:], mt); ok([y["rt"] for y in a] == ["출발공항 RKSI"] * low and (h1 < 4.1 or g[("0", "RKSI")] == ""), "출발 전 끝난 눈 처리 이상: %s %s %s" % (w, a, g))
+# CAT-3 → CAT-2 하향: 시정 1600m, 운고 500ft 이상이면 영향이 없음
+C2 = "(C1/26 NOTAMN\nQ)RJJJ/QIUCG\nA)RJFF B)1 C)2\nE)ILS CAT-3 FOR RWY 19R DOWNGRADED TO CAT-2 DUE TO SN)"
+ok(C.cat2_only(C2) and not any(C.cat2_only(t) for t in (C2.replace("CAT-2", "CAT-1"), C2.replace("CAT-2 DUE TO SN)", "CAT-2.\nRWY 19R CLSD)"), C2 + "\n\n" + C2.replace("CAT-2", "CAT-1"), C2.replace("SN)", "SN\nRMK/RVR U/S)"), "(A1/26 E)ILS CAT II RWY 36L DOWNGRADED TO CAT I DUE TO WIP)", "", None)), "CAT-2 하향 구분 이상")
+def abl(ch, mt=MA, e=30):
+    x = TF("RJFF", "6+", e); x["fcsts"][0].update(ch); C.get = lambda k, ids, date, extra="": ALL[:2] + [x] if k == "taf" else list(mt); s = set(); C.weather([{"flt": "0", "dep": "RKSI", "arr": "RJFF", "altn": ["RKPK"], "t0": day(5).timestamp(), "t1": day(7).timestamp(), "extra": 1500, "cd": "EP"}], "", None, s); return ("0", "RJFF") in s
+for w, k, y in (("눈 3000m", dict(ch={"visib": 1.86, "wxString": "-SN"}), True), ("1600m", dict(ch={"visib": 1}), True), ("1500m", dict(ch={"visib": 0.93}), False), ("운고 400ft", dict(ch={"clouds": [{"cover": "OVC", "base": 400}]}), False), ("강한 눈", dict(ch={"wxString": "+SN"}), False), ("안개", dict(ch={"wxString": "FZFG"}), False), ("얕은 안개", dict(ch={"wxString": "MIFG"}), True),
+                ("관측 안개", dict(ch={}, mt=MA[:2] + [MT("RJFF", 3, 0.5)]), False), ("관측 없음", dict(ch={}, mt=MA[:2]), False), ("예보가 짧음", dict(ch={}, e=7.5), False)): ok(abl(**k) == y, "CAT-2 하향을 뺄 기상 판단 이상: " + w)
+r = C.drop_cat2([{"flt": ["1", "2"], "apt": "RJCC", "no": "C1/26", "raw": C2}, {"flt": ["1"], "apt": "RJCC", "no": "C2/26", "raw": C2.replace("CAT-2", "CAT-1")}, {"flt": ["1"], "apt": "RJCC", "eid": "7"}], {("1", "RJCC")}); ok([x["flt"] for x in r[0]] == [["2"], ["1"], ["1"]] and not r[1], "CAT-2 하향 빼기 이상 %s" % (r,)); ok(C.drop_cat2([{"flt": ["1"], "apt": "RJCC", "no": "C1/26", "raw": C2}], {("1", "RJCC")}) == ([], ["RJCC C1/26"]), "뺀 번호가 없음")
 NN = {("RJBB", "B0001/26"): "E)RTZL FOR RWY 06L/24R U/S", ("RJBB", "B0002/26"): "E)REDL FOR RWY 06L U/S", ("RJBB", "B0003/26"): "E)ILS RWY 06L U/S", ("RJBB", "B0004/26"): "E)ILS CAT II RWY 06L DOWNGRADED TO CAT I DUE TO WIP", ("RJBB", "B0005/26"): "E)TKOF WX MINIMA CHANGED: CEILLING 200FT / RVR 550M", ("RJBB", "B0006/26"): "E)GP INOP MDA(H) 280M(236M) VIS 3,800M", ("RJBB", "B0007/26"): "E)RWY 06L CLSD", ("RJBB", "B0008/26"): "E)DUE TO VOR/DME U/S, FLW SID PROCEDURE U/S: 1.SID RWY06L"}
 FF = [{"flt": str(i), "dn": "PUS", "an": "KIX"} for i in (1, 2, 3)]; GD = {("1", "RJBB"): "낮", ("2", "RJBB"): "밤", ("3", "RJBB"): ""}
 def wxn(no, kind, **k):

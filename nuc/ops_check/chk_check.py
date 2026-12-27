@@ -253,6 +253,30 @@ def high_minima(s):
     return any(x >= VIS_M for x in m) or any(x >= CEIL_OK * 0.3048 for x in h) or any(x >= CEIL_OK for x in f)
 
 
+CAT2_VIS, CAT2_CEIL = 1600, 500   # 이만큼 좋으면 CAT-1(550m, 200ft)로도 내릴 수 있어 CAT-3이 CAT-2로 내려가도 영향이 없음. 최저치의 약 2.5배 이상으로 여유를 둠
+
+
+def cat2_only(full):
+    """내용이 ILS CAT-3을 CAT-2로 낮춘다는 것뿐인 NOTAM. CAT-1로 낮추는 것은 해당하지 않음"""
+    return len(re.findall(r"\bE\)", full or "")) == 1 and "RMK" not in full and bool(re.fullmatch(r"ILS CAT[- ]?(?:3|III)[A-C]? (?:FOR )?RWY ?\d\d[LRC]? DOWNGRADED TO CAT[- ]?(?:2|II)(?: DUE TO [A-Z /-]+)?[.)]*", body(full)))
+
+
+def cat2_poor(g):
+    """CAT-2 하향을 알려야 할 만큼 시정·운고가 낮으면 True"""
+    v = vis_m(g.get("visib")); c = [c.get("base") for c in g.get("clouds") or [] if c.get("cover") in ("BKN", "OVC", "OVX", "VV") and c.get("base") is not None] + ([g["vertVis"]] if g.get("vertVis") is not None else [])
+    return ["낮음"] if v is not None and v < CAT2_VIS or c and min(c) < max(CAT2_CEIL, CEIL_FT) or re.search(r"\+\w*SN|(?<!MI)(?<!BC)(?<!PR)FG", g.get("wxString") or "") else []
+
+
+def drop_cat2(items, able):
+    """CAT-2 하향 항목에서 able에 있는 (편, 공항)을 뺌 → (남은 항목, 모두 빠진 '공항 번호')"""
+    out, gone = [], []
+    for x in items:
+        if cat2_only(x.get("raw")): x["flt"] = [n for n in x["flt"] if (n, x.get("apt")) not in able]
+        if x["flt"]: out.append(x)
+        else: gone.append("%s %s" % (x.get("apt"), x.get("no")))
+    return out, gone
+
+
 def night(lat, lon, t):
     """해가 떠 있지 않으면 True. 좌표를 모르면 밤으로 봄(빼지 않는 쪽)"""
     if lat is None or lon is None: return True
@@ -378,8 +402,8 @@ def faults(g, ceil=None, dep=False):
     return out
 
 
-def taf_faults(taf, a, b, ceil=None, dep=False):
-    """a~b 사이에 걸리는 예보 구간마다 특이기상. BECMG은 바뀌는 동안 앞뒤 상태를 모두 봄"""
+def taf_faults(taf, a, b, ceil=None, dep=False, test=None):
+    """a~b 사이에 걸리는 예보 구간마다 특이기상(test를 주면 그 판단). BECMG은 바뀌는 동안 앞뒤 상태를 모두 봄"""
     out, base, spans = [], {}, []
     for f in taf["fcsts"]:
         ch, s, e = f.get("fcstChange"), ep(f["timeFrom"]), ep(f["timeTo"])
@@ -394,7 +418,7 @@ def taf_faults(taf, a, b, ceil=None, dep=False):
                 if not x[3]: x[1] = max(x[1], ep(f.get("timeBec") or s)); break
         base = g; spans.append([s, e, g, ""])
     for s, e, g, tag in spans:
-        w = faults(g, ceil, dep)
+        w = test(g) if test else faults(g, ceil, dep)
         if s < b and e > a and w: out.append((s, e, tag.strip(), w))
     return out
 
@@ -414,9 +438,12 @@ def flight_time(ddhhmm, ref):
 NO_WX = {"RPSP"}
 
 
-def weather(F, date, raws=None):
+DEP_BEFORE = 1800   # 출발공항 특이기상 예보가 출발 30분 전까지 끝나고 최근 관측에도 없으면 알리지 않음
+
+
+def weather(F, date, raws=None, able=None):
     """출발(출발 1시간 전후)·목적(도착 1시간 전후)·교체공항(도착~2시간 뒤) 예보와 최근 관측 → (기상, 확인, 자료 없음, 기상이 좋은 (편, 공항): 낮·밤)
-    목적공항이 악기상이어도 EXTRA가 EXTRA_DISC(2000)를 넘으면 확인으로 보냄"""
+    목적공항이 악기상이어도 EXTRA가 EXTRA_DISC(2000)를 넘으면 확인으로 보냄. able에는 ILS가 CAT-2로 내려가도 영향이 없는 (편, 공항)을 담음"""
     use, bad = {}, []
     for f in F:
         for role, a, t, b, e in [("목적공항", f["arr"], f["t1"], -1, 1)] + [("교체공항", x, f["t1"], 0, HOURS_AFTER) for x in f["altn"]] + [("출발공항", f["dep"], f["t0"], -1, 1)]:
@@ -438,15 +465,16 @@ def weather(F, date, raws=None):
             fl = list(dict.fromkeys(x["flt"] for (r, b), L in use.items() if b == a and r != "출발공항" for _, _, x in L))
             if fl: check.append({"flt": fl, "apt": a, "rt": a, "text": "최근 관측 %s 시정 %dm로 낮아지는 중(5시간 안 최고 %s)" % (z(ep(ms[-1]["obsTime"])), v[-1], "10000m 이상" if max(v) == 9999 else "%dm" % max(v)), "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR"})
     if raws is not None: raws.update({a: wx_raw(tafs.get(a), mets[a]) for a in ids})
-    late, good = {}, {}
+    late, good, cat = {}, {}, {}
     for (role, a), L in sorted(use.items(), key=lambda x: (["목적공항", "교체공항", "출발공항"].index(x[0][0]), x[0][1])):
         ms = mets[a]; dep = role == "출발공항"; w = faults(ms[-1], dep=dep) if ms else []
         obs, hit = "최근 관측 %s %s" % (z(ep(ms[-1]["obsTime"])), ", ".join(w)) if w else "", {}
         for b, e, f in L:
             if a in tafs and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) < b: late.setdefault(a, set()).add(f["flt"])
-            got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in (taf_faults(tafs[a], b, e, dep=dep) if a in tafs else [])]
+            got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in (taf_faults(tafs[a], b + (3600 - DEP_BEFORE if dep and ms else 0), e, dep=dep) if a in tafs else [])]
             # 좋음: 예보가 시간대를 덮고 특이기상이 없으며, 운고는 알림 기준보다 높은 CEIL_OK 이상이고(출발공항도 알림을 줄인 기준이 아니라 목적공항과 같은 기준으로 봄), 관측도 있고 나빠지는 중이 아님. 한 공항을 두 역할로 쓰면 둘 다 좋아야 함
             v = [x for x in (vis_m(m.get("visib")) for m in ms) if x is not None]; k = (f["flt"], a)
+            cat[k] = cat.get(k, True) and a in tafs and bool(ms) and vis_m(ms[-1].get("visib")) is not None and not cat2_poor(ms[-1]) and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e and not taf_faults(tafs[a], b, e, test=cat2_poor)
             fine = a in tafs and not got and not obs and ms and not taf_faults(tafs[a], b, e, max(CEIL_OK, CEIL_FT)) and not faults(ms[-1], max(CEIL_OK, CEIL_FT)) and vis_m(ms[-1].get("visib")) is not None and v[-1] > VIS_DROP and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e
             dark = any(night(ms[-1].get("lat"), ms[-1].get("lon"), t) for t in (b, (b + e) / 2, e)) if fine else True
             good[k] = "" if not fine or good.get(k) == "" else "밤" if dark or good.get(k) == "밤" else "낮"
@@ -463,6 +491,7 @@ def weather(F, date, raws=None):
                 ex = ", ".join("%s%s" % (k + " " if len(G) > 1 else "", "못 읽음" if f["extra"] is None else "%d%s" % (f["extra"], "(CD %s %s)" % (f["cd"], CD.get(f["cd"], "")) if f["cd"] else "")) for k, (f, _) in G.items())
                 t += ". DISC %s: EXTRA " % low + ex if low else ". EXTRA " + ex
             (wx if low else check).append({"flt": list(G), "apt": a, "rt": role + " " + a, "text": t, "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR", **({} if low else {"fit": True})})
+    if able is not None: able.update(k for k, v in cat.items() if v)
     if lack: miss.append("기상 자료 " + ", ".join(lack))
     if late: miss.append("기상 자료 " + ", ".join("%s 예보 기간 밖(%s)" % (a, "·".join(sorted(x))) for a, x in late.items()))
     return wx, check, miss, good
@@ -989,7 +1018,7 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
 
 # ---------- 전체 ----------
 def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_at="", routes=None, firs=None, rule=None, comments=()):
-    rule = rule or chk_rule.default(); use(rule); raws = {}
+    rule = rule or chk_rule.default(); use(rule); raws, able = {}, set()
     a, c1 = ask(work, READ_PROMPT % ", ".join(images), "Read", exe)
     if a.get("error"): raise Fail("국제선 목록 캡처로 읽지 못했습니다: " + scrub(a["error"])[:120])
     F, lack = norm(a, now)
@@ -997,12 +1026,12 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     first, check = rules(F, routes)
     text, N, M, nodata = notam_input(F, notams, mails)
     b, c2 = ask(work, NOTAM_PROMPT + "\n" + text, "", exe)
-    try: wx, wc, miss, good = weather(F, wxdate, raws)
+    try: wx, wc, miss, good = weather(F, wxdate, raws, able)
     except Exception as e: wx, wc, good, miss = None, [], {}, ["기상 전체(조회 실패: %s)" % type(e).__name__]
     miss = rule["note"] + miss
     told = notice_check(b.get("check"), F, M)
     fit = [x for x in wc if x.pop("fit", False)]; wc = [x for x in wc if x not in fit]  # 악기상이지만 EXTRA를 충분히 실은 편은 확인에 올리지 않고 아래 생략 줄에만 적음(사용자 요청 2026-12-27)
-    if "good" in OFF: good = {}
+    if "good" in OFF: good, able = {}, set()
     if nodata: miss.append("NOTAM 자료 없는 공항 " + ", ".join(nodata))
     old = sorted(set(stale) & ({f["dep"] for f in F} | {f["arr"] for f in F} | {x for f in F for x in f["altn"]}))
     if old: miss.append("NOTAM 수집이 늦은 공항 " + ", ".join(old))
@@ -1020,6 +1049,7 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     more = [y for y in more if not (y.get("eid") and "교체공항" in y["text"] and any(x.get("eid") == y["eid"] and set(y["flt"]) <= set(x["flt"]) for x in first))]   # 1 주의에 이미 있는 공지를 또 적지 않음
     try: more = ([] if "missed" in OFF else missed(F, notams, first + notam + more, hide + cut, good)) + more
     except Exception as e: miss.append("누락 점검 못 함(%s)" % type(e).__name__)
+    notam, g1 = drop_cat2(notam, able); more, g2 = drop_cat2(more, able); hide += [x for x in g1 + g2 if x not in hide]
     res, skip, c4 = {"first": first, "wx": wx or [], "notam": notam, "check": wc + check + more}, [], 0
     try: said, c5 = notes(work, F, res, M, comments, exe)
     except Exception as e: said, c5 = [], 0; miss.append("메일 공지·코멘트와 비교 못 함(%s)" % (e if isinstance(e, Fail) else type(e).__name__))
