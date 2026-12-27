@@ -215,6 +215,13 @@ ok(all(TN(x) for x in (AM + "INFORMATION OF AIRPORT REGULATIONS AND WITHDRAWAL O
 ok(not any(TN(x) for x in (AM + "ILS OPERATION CATEGORY(CAT II CHG TO CAT I)", "AIRAC AIP SUP 068/26 WEF 24 DEC 2026. ILS CAT I RWY 04R U/S.", AM + "RWY 18/36 CLSD", AM + "CHANGE OF AD OPERATIONAL HOURS", AM + "UPDATES OF LDA", AM + "WITHDRAWAL OF ILS RWY 24", "AIRAC AIP SUP A02/26 EFFECTIVE DATE 24 DEC 2026.")) and not C.trigger_info("(Z1/26 NOTAMN\nA)RKTU\nE)MISSED APPROACH PROCEDURES WITHDRAWN)"), "운항에 영향이 있는 TRIGGER NOTAM을 뺌")
 TX = [NT("Z0002/26", "TRIGGER NOTAM - " + AM + "WITHDRAWAL OF MISSED\nAPPROACH PROCEDURES.")]
 ok(ms(TX) == [] and "Z0002/26" not in C.notam_input(MF, TX, [])[0], "AIP 개정 안내가 결과나 누락 확인에 들어감")
+# 회사 공지는 비행계획 값과 다를 때만(가짜 공지)
+NF = [{"flt": a, "arr": "VVDN", "altn": [b], "extra": e, "cd": c} for a, b, e, c in (("1", "VVCR", 4000, "EP"), ("2", "VVPB", 5000, "TC"), ("3", "VVCR", None, ""))]
+NM = {"M1": {"id": "n1", "title": "기상 양호할 경우 교체공항 HUI 사용", "body": ""}, "M2": {"id": "n2", "title": "기본 DISC 5000 탑재", "body": "탱커링 없이 계획"}, "M3": {"id": "n3", "title": "결항 지양", "body": "보항편 투입 필요"}}
+def NC(no, field, want, quote, good={("1", "VVDN"): "낮"}, **k): return [(x["flt"], x["text"]) for x in C.notice_check([dict({"flt": ["1", "2", "3", "9"], "no": no, "field": field, "want": want, "quote": quote, "text": "공지 내용"}, **k)], NF, NM, good)]
+ok(NC("M1", "altn", "HUI", "교체공항 HUI 사용", fine=True) == [(["1"], "교체공항 VVCR, 공지와 다름: 공지 내용")] and NC("M1", "altn", "HUI", "교체공항 HUI 사용", {}, fine=True) == [], "기상 조건이 붙은 교체공항 공지 비교 이상")
+ok(NC("M2", "extra", "5,000", "기본 DISC 5000") == [(["1"], "EXTRA 4000, 공지와 다름: 공지 내용")] and NC("M2", "notc", "", "탱커링 없이") == [(["2"], "EXTRA 사유 TC(탱커링), 공지와 다름: 공지 내용")] and [x[0] for x in NC("M1", "noaltn", "CXR", "교체공항 HUI")] == [["1", "3"]], "공지와 다른 값을 놓침")
+ok(NC("M3", None, "", "보항편 투입 필요") == [] and NC("M2", "extra", "5000", "없는 구절입니다") == [] and NC("M9", "extra", "5000", "기본 DISC 5000") == [] and NC("M2", "extra", "3000", "기본 DISC 5000") == [], "안내성 공지가 확인에 나옴")
 RP = lambda t: C.rep_only("(A0001/26 NOTAMN\nQ) RCAA/QAPTT/IV/BO/E/000/999/2502N12039E299\nA) RCAA B) 2612240000 C) 2701062359\nE) " + t + ")")
 ok([RP(x) for x in ("TRIGGER NOTAM-PERM AIRAC AIP AMDT 06/26,\nWEF 24 DEC 2026, 0000UTC.\nCRP AAAAA ON ROUTE Y901 IS CHANGED TO\nAN ON-REQUEST REPORTING POINT.", "AAAAA CHANGED TO COMPULSORY REPORTING POINT")] == [True, True], "보고 방식만 바뀐 NOTAM을 빼지 않음")
 ok(not any(RP(x) for x in ("CRP AAAAA CHANGED TO ON-REQUEST REPORTING POINT. Y901 CLSD BTN AAAAA AND BBBBB", "CRP AAAAA CHANGED TO BBBBB 352000N1351000E", "TEMPORARY CHANGE OF REPORTING POINT", "CRP AAAAA IS CHANGED, FL390 NOT AVBL", "RTE Y901 CHANGED")), "다른 내용이 있는 NOTAM을 뺌")
