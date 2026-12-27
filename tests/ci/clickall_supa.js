@@ -4,7 +4,7 @@ const home=async()=>{await p.evaluate(()=>{state.q.home="";go("home");document.q
 await home();
 const targets=await p.evaluate(()=>[...document.querySelectorAll("#view [data-goapt],#view [data-aipq],#view [data-eopen],#view [data-nzoom]")].map(el=>({k:el.dataset.nzoom?"nzoom":el.dataset.aipq?"aipq":el.dataset.eopen?"eopen":"goapt",v:el.dataset.nzoom||el.dataset.aipq||el.dataset.eopen||el.dataset.goapt,txt:el.textContent.trim().slice(0,40)})));
 const fails=[];let n=0;
-for(const t of targets){await home();const sel='#view [data-'+t.k+'="'+t.v.replace(/"/g,'\\"')+'"]';const el=await p.$(sel);if(!el){fails.push([t,"버튼 없음"]);continue}
+for(const t of targets){await home();const sel='#view [data-'+t.k+'="'+t.v.replace(/"/g,'\\"')+'"]';await p.evaluate(s=>{const e=document.querySelector(s),r=e&&e.closest("div.region");if(r&&r.hidden)document.querySelector('[data-rtab="'+r.dataset.region+'"]').click()},sel);const el=await p.$(sel);if(!el){fails.push([t,"버튼 없음"]);continue}
   await el.click();await p.waitForTimeout(t.k==="goapt"?60:120);n++;
   const res=await p.evaluate(t=>{const v=document.getElementById("view");
     if(t.k==="nzoom"){const z=document.getElementById("zoom");if(!z)return "원문 창 안 열림";const ok=z.textContent.includes(t.v.split(":")[2]);z.remove();return ok?"":"다른 NOTAM 원문"}
