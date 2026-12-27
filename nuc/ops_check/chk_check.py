@@ -212,6 +212,18 @@ def par_only(full):
     return bool(m and (re.match(r"\s*(PAR|PRECISION APPROACH RADAR)\b", m[1]) or re.search(r"\bRADAR\s+PROC\w*\s+NOT\s+AVBL\s+FOR\s+CIV", m[1])) and not re.search(r"\b(ILS|LOC|LLZ|GP|VOR|DME|NDB|RNP|RNAV|ASR|SSR|MINIM\w+|CLSD|CLOSED|L(IGH)?TS?)\b", m[1]))
 
 
+# AIP가 바뀌었다고 알리기만 하는 TRIGGER NOTAM은 뺌(사용자 요청 2026-12-27). 폐쇄, 사용 불가, 운영시간, 활주로 거리, CAT, 최저치처럼 운항에 영향을 주는 말이 있으면 남김
+TRIG_KEEP = re.compile(r"CLSD|CLOS(?:ED|URE|ING)|\bU/S\b|UNSERVICEAB|NOT AVBL|NOT AVAIL|UNAVAIL|SUSPEN|CURFEW|\bH(?:OU)?RS?\b|\bH24\b|OPERATING|DISPLAC|SHORTEN|REDUC|DISTANCE|\b(?:TORA|TODA|ASDA|LDA)\b|DOWNGRAD|\bCAT\b|CATEGORY|MINIM|\bRVR\b|PROHIBIT|(?<!SPEED )RESTRICT|NOT (?:PERMIT|ALLOW|AUTH)|\bFUEL|\bPPR\b|SLOT"
+                       r"|\b(?:WITHDRAW\w*|DELET\w*|ABOLI\w*|DECOMMISSION\w*)\b[^.]{0,40}\b(?:RWY|RUNWAY|ILS|LOC|GP|GLS|VOR|DME|NDB|RNP|RNAV|IAP|IAC)\b|\b(?:RWY|RUNWAY|ILS|LOC|GP|GLS|VOR|DME|NDB|RNP|RNAV|IAP|IAC)\b[^.]{0,40}\b(?:WITHDRAW|DELET|ABOLI|DECOMMISSION)")
+
+
+def trigger_info(full):
+    b = body(full)
+    if not b.startswith("TRIGGER NOTAM") or TRIG_KEEP.search(b): return False
+    # 무엇이 바뀌는지 적히지 않은 AIP SUP는 내용을 알 수 없으므로 빼지 않음
+    return bool(re.search(r"\bAMDT\b", b) or len(re.findall(r"[A-Z]{4,}", re.sub(r"TRIGGER NOTAM|AIRAC|EFFECTIVE DATE|\bPERM\b|\bQSP FROM.*", "", b))) >= 2)
+
+
 # kind가 등화·최저치·접근시설이라도 원문에 이런 말이 있으면 기상이 좋아도 빼지 않음(폐쇄, 출발·도착 절차)
 WX_KEEP = re.compile(r"\b(AD|RWY|AERODROME|RUNWAY)\b[^\n]*\b(CLSD|CLOSED)\b|\b(SID|STAR)S?\b", re.I)
 
@@ -258,7 +270,7 @@ def notam_input(F, notams, mails):
         for e in notams:
             s, t = ts(e.get("from")), ts(e.get("to"))
             if e["loc"] != apt or (s and s > hi) or (t and t < lo and not e.get("est")): continue
-            if light_only(e.get("full")) or par_only(e.get("full")): continue
+            if light_only(e.get("full")) or par_only(e.get("full")) or trigger_info(e.get("full")): continue
             full = re.sub(r"\s+", " ", e.get("full") or e.get("e") or "").strip()
             N[(apt, e["no"])] = e.get("full") or full; out.append(full)
     M, day = {}, z8(min([x[0] for L in use.values() for x in L] or [0]))
@@ -672,7 +684,7 @@ def missed(F, notams, res, done, good):
     out, dup = [], set()
     for e in sorted(notams, key=lambda e: not MISS_CLOSE.search(body(e.get("full")))):  # 폐쇄 먼저. 폐쇄된 활주로의 접근 중단은 따로 적지 않음
         k, b = "%s %s" % (e["loc"], e["no"]), body(e.get("full"))
-        if k in seen or " " + e["no"] in seen or k in dup or par_only(e.get("full")): continue
+        if k in seen or " " + e["no"] in seen or k in dup or par_only(e.get("full")) or trigger_info(e.get("full")): continue
         kind = "폐쇄" if MISS_CLOSE.search(b) else "접근" if MISS_APP.search(b) else ""
         if not kind: continue
         fl = []
