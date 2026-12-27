@@ -1045,7 +1045,7 @@ let COMMENTS={},ENTRIES=[],ROUTES=DEFAULT_ROUTES;
 let db=null,user=null,myId=null,canWrite=true,names={},MODE="wait";
 /* 팀 공용 계정(2026-12-27 사용자 요청): 아래 메뉴만 보고, 수정은 못 함. Check에 캡처를 올려 검수하는 것만 됨.
    계정의 app_metadata.mod_role이 "team"이면 켜짐(본인이 바꿀 수 없는 값). 여기는 화면만 가리는 것이고, 실제로 막는 것은 Supabase 권한(supabase/team-account.sql) */
-let TEAM=false;const TEAM_MENUS=["home","check","map","aip","settings","help"];
+let TEAM=false;const TEAM_MENUS=["home","check","snow","map","aip","settings","help"];
 
 RECORDS.forEach(r=>{r.cat=r.label.replace(/\s+[\d\/]+$/,"").trim()});
 RECORDS.forEach(r=>(r.refs||[]).forEach(x=>{if(!/대체|정정|수정/.test(x.rel))return;const k=x.no.replace(/^.*?(SUP|AMDT)\s*/,"$1 ");
@@ -1670,7 +1670,7 @@ const IC={
 const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const MENU_INFO={
   home:["Dashboard","Dashboard"],todo:["Do list","Do list · 마감 업무"],check:["Check","Check · 크로스체크"],map:["Map","Map · 공역 NOTAM 지도"],plan:["Flight planning","Flight planning · NOTAM·공지"],
-  aip:["AIP","AIP · AIRAC 변경사항"],snow:["Flight planning","Flight planning · SNOWTAM 디코드"],sys:["System","System · 시스템"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
+  aip:["AIP","AIP · AIRAC 변경사항"],snow:["SNOWTAM","SNOWTAM · 디코드"],sys:["System","System · 시스템"],irreg:["Abnormal","Abnormal · 비정상"],memo:["Memo","Memo · 메모장"],settings:["Settings","Settings"],help:["도움말","도움말"]
 };
 function counts(){
   const todos=entries("todo").filter(e=>!e.done),late=todos.filter(e=>e.due&&dday(e.due)<0).length;
@@ -1684,14 +1684,14 @@ function counts(){
 const SHOW_TRACKER=true;
 function renderSide(){
   const c=counts();
-  const nav=(id,label,cnt,red)=>'<button class="nav" data-menu="'+id+'" aria-current="'+(state.menu===id||(id==="plan"&&state.menu==="snow"))+'">'+ic(id)+'<span>'+label+'</span>'+(cnt?'<span class="cnt'+(red?" red":"")+'">'+cnt+'</span>':'')+'</button>';
+  const nav=(id,label,cnt,red)=>'<button class="nav" data-menu="'+id+'" aria-current="'+(state.menu===id)+'">'+ic(id)+'<span>'+label+'</span>'+(cnt?'<span class="cnt'+(red?" red":"")+'">'+cnt+'</span>':'')+'</button>';
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     (TEAM?"":'<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>')+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check"):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?"":nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
+    '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check"):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+nav("snow","SNOWTAM")+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?"":nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot">'+(SHOW_TRACKER&&!TEAM?'<a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a>':'')+'<div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · '+(TEAM?"팀 공용 계정":"클라우드 저장"):MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
-    (TEAM?'보기와 Check 검수만 됩니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">새로 불러오기</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
+    (TEAM?'보기와 Check 검수, SNOWTAM 풀이만 됩니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">새로 불러오기</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
 }
 function seg(key,items){return '<div class="seg" role="group">'+items.map(([v,l,n])=>'<button data-seg="'+key+'" data-v="'+v+'" aria-pressed="'+(state[key]===v)+'">'+l+(n!==undefined?'<span class="n">'+n+'</span>':'')+'</button>').join("")+'</div>'}
 function sbox(ph){return '<label class="sbox" for="q">'+ic("search")+'<input id="q" type="search" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(curQ())+'"></label>'}
@@ -1724,8 +1724,8 @@ function renderShell(){
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항·공역, SUP 258/26, ILS…")+'</div><div class="filters" id="filters"></div><div class="stats" id="stats"></div><div id="body"></div>';
   }else if(m==="snow"){
     if(state.snowText==null)state.snowText=LS.get("snow-last","")||"";
-    h='<div class="head"><div><h1>Flight planning</h1><p>SNOWTAM 디코드: SNOWTAM 전문을 그대로 복사해 붙여 넣으면 항목별로 풀어 줍니다. 일본(ICAO GRF 형식) 기준이며 여러 건을 한 번에 붙여도 됩니다. 시각은 UTC와 한국·일본 시간(UTC+9)으로 봅니다.</p></div></div>'+
-      '<div class="bar"><span id="segslot"></span></div><div class="snow-in"><textarea id="snow-in" spellcheck="false" aria-label="SNOWTAM 원문" placeholder="SNOWTAM 전문을 여기에 붙여 넣으세요">'+esc(state.snowText)+'</textarea><div class="row"><button class="btn ghost" type="button" id="snow-ex">예시 넣기</button><button class="btn ghost" type="button" id="snow-clr">지우기</button><span class="hint">붙여 넣는 즉시 풀이합니다. 마지막 원문은 이 브라우저에 남습니다.</span></div></div><div id="body" style="display:grid;gap:16px"></div>';
+    h='<div class="head"><div><h1>SNOWTAM</h1><p>SNOWTAM 전문을 그대로 복사해 붙여 넣으면 항목별로 풀어 줍니다. 일본(ICAO GRF 형식) 기준이며 여러 건을 한 번에 붙여도 됩니다. 시각은 UTC와 한국·일본 시간(UTC+9)으로 봅니다.</p></div></div>'+
+      '<div class="snow-in"><textarea id="snow-in" spellcheck="false" aria-label="SNOWTAM 원문" placeholder="SNOWTAM 전문을 여기에 붙여 넣으세요">'+esc(state.snowText)+'</textarea><div class="row"><button class="btn ghost" type="button" id="snow-ex">예시 넣기</button><button class="btn ghost" type="button" id="snow-clr">지우기</button><span class="hint">붙여 넣는 즉시 풀이합니다. 마지막 원문은 이 브라우저에만 남고 로그아웃하면 지워집니다.</span></div></div><div id="body" style="display:grid;gap:16px"></div>';
   }else if(m==="sys"){
     h='<div class="head"><div><h1>System</h1><p>시스템 관련 메일을 모아 둡니다. JPP(JetPlanner Pro), FB(Flight Brief)로 나눠 보고, 이벤트가 있을 때 검색해서 찾습니다. 줄을 더블 클릭하면 크게 봅니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("RoutePlot, 써클, Enroute Extras…")+addBtn("System 등록")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
@@ -1746,8 +1746,7 @@ function renderShell(){
 function renderSeg(){
   const s=$("#segslot");if(!s)return;const m=state.menu;
   if(m==="todo"){const a=entries("todo");s.innerHTML=seg("todoView",[["open","할 일",a.filter(e=>!e.done).length],["late","기한 지남",a.filter(e=>!e.done&&e.due&&dday(e.due)<0).length],["done","완료",a.filter(e=>e.done).length],["all","전체",a.length]])}
-  /* 2026-12-19 사용자 요청: SNOWTAM 디코드는 Flight planning 안의 탭(사이드바 메뉴에서 뺌, 화면은 menu "snow" 그대로) */
-  if(m==="plan"||m==="snow")s.innerHTML='<div class="seg" role="group">'+[["notam","NOTAM",entries("notam").length],["notice","공지사항",entries("notice").length],["altn","교체공항",entries("altn").length]].map(([v,l,n])=>'<button '+(m==="plan"?'data-seg="planView" data-v="'+v+'" aria-pressed="'+(state.planView===v)+'"':'data-plan="'+v+'" aria-pressed="false"')+'>'+l+'<span class="n">'+n+'</span></button>').join("")+'<button data-menu="snow" aria-pressed="'+(m==="snow")+'">SNOWTAM</button></div>';
+  if(m==="plan")s.innerHTML=seg("planView",[["notam","NOTAM",entries("notam").length],["notice","공지사항",entries("notice").length],["altn","교체공항",entries("altn").length]]);
   if(m==="aip")s.innerHTML='<div class="seg cycles" role="group">'+Object.keys(CYCLES).sort().reverse().map(c=>'<button data-cy="'+c+'" aria-pressed="'+(!airacAll()&&state.cycle===c)+'" title="EFF '+CYCLES[c].eff+'">'+c+'<span class="n">'+cycleStats(c).n+'</span></button>').join("")+'</div>';
   if(m==="sys"){const a=entries("sys");s.innerHTML=seg("sysView",[["all","전체",a.length]].concat(SYS_CATS.map(([k])=>[k,k,a.filter(e=>e.no===k).length])))}
   if(m==="irreg"){if(state.irregView==="all")state.irregView="draft";s.innerHTML=seg("irregView",[["draft","보고서·문자 초안"],["guide","대응 절차",entries("guide").length]])}
@@ -2959,7 +2958,7 @@ async function supaComment(rec,text){const {error}=await sb.from("comments").ins
 async function supaCommentDel(id){const {error}=await sb.from("comments").delete().eq("id",id);if(error)throw error;await supaLoad()}
 /* scope "local" = 이 기기만, "global" = 모든 기기(다른 기기의 로그인 갱신 토큰을 모두 폐기. 이미 열린 화면은 최대 1시간 뒤 끊김) */
 async function supaLogout(scope){let err=null;try{const r=await sb.auth.signOut({scope:scope||"local"});err=r&&r.error}catch(e){err=e}
-  ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});IRR.f=null;IRT=null;IRT_SIG="";IRR_KINDS={};
+  ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});state.snowText=null;IRR.f=null;IRT=null;IRT_SIG="";IRR_KINDS={};
   FPL=null;FIRHIT=null;mapClear();FPL_OPEN.clear();[FPL_DRAFT,FPL_MSG].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
   ENTRIES=[];COMMENTS={};XCHK=[];XRES=[];XCHK_SIG="";XCHK_MSG="";XSEL="";XCHK_SEQ++;XRULE=null;XR_D=null;XR_BASE=XR_MSG="";XR_OPEN=false;xrDraw();Object.keys(XCHK_IMG).forEach(k=>delete XCHK_IMG[k]);ROUTES=DEFAULT_ROUTES;MODE="wait";TEAM=false;canWrite=true;const z=$("#zoom");if(z)z.remove();render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
 

@@ -10,11 +10,11 @@ const seed={entries:[e("n1","notam",{title:"메일 노탐 제목",no:"A9001/26",
   e("r1","notice",{owner:"__xres__",img:"-",batch:"b1",state:"done",shots:1,upAt:now,startAt:now,doneAt:now,ack:{"notam:0":true},res:{flights:2,list:[{flt:"101",rt:"PUS → KIX"},{flt:"103",rt:"PUS → KIX"}],wx:[],first:[it("101","교체공항 빈칸")],notam:[it("103","활주로 폐쇄",{apt:"RJBB",no:"A9001/26",eid:"n1",src:"메일 정리"})],check:[]}})],
  comments:[{id:"c9",rec:"n1",text:"담당 코멘트",created_at:now},{id:"c8",rec:"chk:zz",text:"확인함",created_at:now}],settings:[{owner:"u-test",routes:[{name:"PUS/KIX",dep:"RKPK",arr:"RJBB",firs:["RKRR","RJJJ"],altns:["RJGG"]}]}]};
 (async()=>{const {b,p,errs}=await open({seed,team:true,w:1300});p.setDefaultTimeout(5000);const fails=[],ok=(c,m)=>{if(!c)fails.push(m)},w=ms=>p.waitForTimeout(ms||150);
- const M=["home","check","map","aip","settings","help"];
+ const M=["home","check","snow","map","aip","settings","help"];
  ok(await p.evaluate(()=>TEAM&&!canWrite),"팀 계정으로 알아보지 못함");
  ok(await p.evaluate(()=>[...document.querySelectorAll("#side [data-menu]")].map(x=>x.dataset.menu).join())===M.join(),"사이드바 메뉴 "+await p.evaluate(()=>$("#side").textContent));
  ok(await p.evaluate(()=>!$("#gq")&&!$("#logoutall")&&!!$("#logout")&&!$("#side a[href^=tracker]")&&!$("#chkbtn")),"전체 검색·모든 기기 로그아웃·트래커·점검이 남아 있음");
- for(const m of ["todo","plan","snow","sys","irreg"]){await p.evaluate(x=>go(x),m);await w(50);ok(await p.evaluate(()=>state.menu==="home"&&/^Dashboard/.test($("#crumb").textContent)),"막힌 메뉴가 열림 "+m)}
+ for(const m of ["todo","plan","sys","irreg"]){await p.evaluate(x=>go(x),m);await w(50);ok(await p.evaluate(()=>state.menu==="home"&&/^Dashboard/.test($("#crumb").textContent)),"막힌 메뉴가 열림 "+m)}
  await p.evaluate(()=>{go("settings");FPL_OPEN.add("RKPK-RJBB");renderFpl(true)});ok(await p.evaluate(()=>/PUS\/KIX/.test($("#rtbl").textContent)&&/J01 AAAAA BBBBB/.test($("#fplbox").textContent)&&!/노선 저장|항로 저장|가져오기/.test($("#body").textContent)),"Settings 보기 "+await p.evaluate(()=>$("#body").textContent.slice(0,300)));await p.evaluate(()=>go("home"));
  await p.evaluate(()=>{location.hash="#irreg"});await w();ok(await p.evaluate(()=>state.menu)==="home","주소로 Abnormal이 열림");
  ok(await p.evaluate(()=>/메일 노탐 제목/.test($("#body").textContent)&&/담당 코멘트/.test($("#body").textContent)),"대시보드에 항목이나 코멘트가 없음");
@@ -27,10 +27,12 @@ const seed={entries:[e("n1","notam",{title:"메일 노탐 제목",no:"A9001/26",
    ok(done.size>0,"누를 것이 없음 "+m)}
  await p.evaluate(()=>{go("check");XRES.forEach(r=>xByFlight(r).forEach(o=>xOpenSet(r).add(o.f)));render()});await w();ok(await p.evaluate(()=>/✓ 확인함/.test($("#body").textContent)&&XR_NODE.hidden),"확인 표시가 안 보이거나 검수 기준이 보임");
  ok(await p.evaluate(()=>{go("help");return !/숙지하기|검수 기준/.test($("#body").textContent)}),"도움말에 쓸 수 없는 기능이 있음");
+ await p.click('#side [data-menu="snow"]');await p.fill("#snow-in","(0000/26 NOTAMN\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2612160535 C)2612161335\nE)SNOWTAM\n12160530 01L 5/3/3 100/100/100 NR/03/03 WET/SLUSH/SLUSH)");await w();
+ ok(await p.evaluate(()=>/^SNOWTAM/.test($("#crumb").textContent)&&document.querySelectorAll("#body .snow-card").length===1&&/RJCC/.test($("#body").textContent)&&/RWY 01L/.test($("#body").textContent)&&!$("#segslot")),"SNOWTAM 풀이 "+await p.evaluate(()=>$("#body").textContent.slice(0,200)));
  await p.evaluate(()=>go("check"));
  const png=await p.evaluate(()=>{const c=document.createElement("canvas");c.width=900;c.height=500;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,900,500);g.fillStyle="#000";g.font="14px sans-serif";for(let y=20;y<500;y+=18)g.fillText("BX 9836 ICN-HKG RTE ICNHKG1 ALTN VMMC EXTRA 2300 EP BX 9836 ICN-HKG RTE",10,y);return c.toDataURL("image/png").split(",")[1]});
  await p.setInputFiles("#xchk-file",[{name:"team.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")}]);await w(1000);
  ok(await p.evaluate(()=>/1장 올렸습니다/.test(XCHK_MSG)&&XCHK.length===2&&!!document.querySelector("[data-xgrp]")),"팀 계정 캡처 올리기 "+await p.evaluate(()=>XCHK_MSG));
  const wr=await p.evaluate(()=>window.__writes);ok(!wr.length,"쓰기를 보냄 "+wr.join());
- await p.click("#logout");await w();ok(await p.evaluate(()=>!TEAM&&!!$("#loginform")&&!ENTRIES.length),"로그아웃 뒤 상태");
+ await p.click("#logout");await w();ok(await p.evaluate(()=>!TEAM&&!!$("#loginform")&&!ENTRIES.length&&localStorage.getItem("snow-last")===null&&state.snowText===null),"로그아웃 뒤 상태");
  ok(!errs.length,"오류 "+errs.join(" / "));await b.close();console.log(fails.length?"실패 "+fails.length+"\n"+fails.join("\n"):"팀 계정 검사 통과 (단추 "+n+"개)");process.exit(fails.length?1:0)})();
