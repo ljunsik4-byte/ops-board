@@ -13,8 +13,11 @@ BOX = "DANGER AREA 3530N13430E - 3530N13530E - 3430N13530E - 3430N13430E - 3530N
 E = [N("P1/26", "RDCA", BOX, "24-31 1930-2200"), N("P2/26", "RDCA", BOX.replace("353", "453").replace("343", "443")), N("P3/26", "RDCA", BOX, f="2027-01-10T00:00"), N("P4/26", "WPLW", "PJE WI RADIUS 5NM OF 3500N13500E"),
      N("P5/26", "RDCA", "DANGER AREA 10NM EITHER SIDE OF LINE 3400N13500E 3600N13500E"), N("P6/26", "RDCA", BOX, tail="F)SFC G)FL050"), N("P7/26", "RDCA", "DANGER AREA NEAR 3500N13500E"), N("Z1/26", "PFCA", "Y901 FL390 NOT AVBL"),
      N("P8/26", "RDCA", BOX, "24 2300-2359, 25-26 0000-0200 2300-2359"), N("P9/26", "RDCA", BOX, t="2026-12-24T21:00", est=True), N("P10/26", "RDCA", BOX, t="2026-12-24T21:00")]
+K = lambda no, e, **k: dict(N(no, "RTCA", e, **k), loc="RKRR")
+SODO = "TEMPO PROHIBITED AREA ACT AS FLW: 1. AREA : A CIRCLE RADIUS 2NM CENTERED ON 373428N1265938E 2. BUFFER ZONE : TEMPO BUFFER ZONE FM OUTSIDE OF PROHIBITED AREA TO\n10NM 3. RMK : CTC ROKAF SODO AT 031-000-0000/1\nOR 031-000-0001 THEN CTC MCRC ON FREQ"
+E += [K("R1/26", "TEMPO RESTRICTED AREA A CIRCLE RADIUS 3NM CENTERED ON 352000N1290000E", tail="F)SFC G)1000FT AMSL"), K("R2/26", "TEMPO RESTRICTED AREA A CIRCLE RADIUS 3NM CENTERED ON 330000N1240000E"), K("S1/26", SODO), K("R3/26", "TEMPO RESTRICTED AREA 3520N12800E - 3520N13000E - 3600N13000E - 3600N12800E")]
 J = {"updated": "u1", "stale": [], "entries": E}; r = M.build(rmap, J, now, nav); A = {a["n"]: a for a in r["areas"]}
-ok(sorted(A) == ["P1/26", "P2/26", "P4/26", "P5/26", "P6/26", "P8/26", "P9/26"], "담은 구역 이상 %s" % sorted(A)); ok(r["unread"] == ["RJJJ P7/26"], "모양을 못 읽은 구역 %s" % r["unread"])
+ok(sorted(A) == ["P1/26", "P2/26", "P4/26", "P5/26", "P6/26", "P8/26", "P9/26", "R1/26", "R2/26", "R3/26", "S1/26"], "담은 구역 이상 %s" % sorted(A)); ok(r["unread"] == ["RJJJ P7/26"], "모양을 못 읽은 구역 %s" % r["unread"])
 ok(A["P1/26"]["s"][0][0] == "p" and A["P1/26"]["s"][0][1][0] == [35.5, 134.5] and A["P4/26"]["s"] == [["c", [35.0, 135.0], 5.0]] and A["P5/26"]["s"][0][0] == "b" and A["P5/26"]["s"][0][2] == 10, "모양 이상")
 ok(A["P4/26"]["k"] == "check" and A["P1/26"]["k"] == "stop", "종류 이상"); R = r["routes"]
 ok([(x["d"], x["a"], x["n"], x["main"], len(x["pts"])) for x in R] == [("RJBB", "RKPK", "J01", True, 4), ("RKPK", "RJBB", "J01", True, 4), ("RKPK", "RJBB", "J02", False, 3), ("RKPK", "ZZZZ", "J01", True, 0)], "항로 이상 %s" % R)
@@ -23,7 +26,7 @@ ok(A["P1/26"]["hit"] == [0, 1, 2] and A["P5/26"]["hit"] == [0, 1, 2] and not A["
 hits = {h["no"] for h in F.build(rmap, dict(J, entries=[e for e in E if e["no"][0] == "P"]), {}, now, nav)["hits"]}; ok(hits == {a["n"] for a in r["areas"] if a["hit"] and a["k"] == "stop"}, "대시보드와 다름 %s" % hits)
 for e in E:
     if F.soon(e, now): ok(M.windows(e, now) == F.windows(e, now), "적용 시간이 chk_fir와 다름 %s %s %s" % (e["no"], M.windows(e, now)[:3], F.windows(e, now)[:3]))
-ok(not any("full" in a for a in r["areas"]), "원문을 넣음"); r0 = M.build(rmap, J, now, None); ok(not r0["nav"] and len(r0["areas"]) == 7 and not any(x["pts"] for x in r0["routes"]), "좌표 파일이 없을 때")
+ok(not any("full" in a for a in r["areas"]), "원문을 넣음"); r0 = M.build(rmap, J, now, None); ok(not r0["nav"] and len(r0["areas"]) == 11 and not any(x["pts"] for x in r0["routes"]), "좌표 파일이 없을 때")
 class Mod:
     row, n, fail = None, 0, False
     def routes(self): return rmap
@@ -32,7 +35,15 @@ class Mod:
         if self.fail: raise RuntimeError("x")
         ok(i == ("x" if self.row else None), "행 번호"); self.row = d; self.n += 1
 m = Mod(); st = T + "/map.time"; logs = []; M.A.load = lambda: nav; go = lambda t: M.tick(m, lambda *a: J, "", "", st, lambda *a: logs.append(" ".join(map(str, a))), t); later = lambda: os.utime(st, (now, now))
-ok(go(now) == 1 and m.row["owner"] == "__firmap__" and m.row["img"] == "-" and len(json.loads(m.row["body"])["areas"]) == 7, "저장 안 됨 %s" % logs); later(); ok(go(now + 60) == 0 and go(now + 1300) == 0 and m.n == 1, "바뀐 것이 없는데 다시 저장")
+ok(go(now) == 1 and m.row["owner"] == "__firmap__" and m.row["img"] == "-" and len(json.loads(m.row["body"])["areas"]) == 11, "저장 안 됨 %s" % logs); later(); ok(go(now + 60) == 0 and go(now + 1300) == 0 and m.n == 1, "바뀐 것이 없는데 다시 저장")
 J["updated"] = "u2"; later(); ok(go(now + 1300) == 1 and m.n == 2, "새 수집인데 저장 안 함"); rmap[("RJBB", "RKPK")][0]["rt"] = "AAAAA"; later(); ok(go(now + 1300) == 1, "항로가 바뀌었는데 저장 안 함")
+rmap[("RKPK", "RKSI")] = C.fpl_parse("J01 AAAAA"); h = [x for x in F.build(rmap, dict(J, entries=E), {}, now, nav)["hits"] if x["no"] == "S1/26"]; ok(len(h) == 1 and h[0]["cat"] == "부정기편 연락" and h[0]["routes"] == ["RKPK-RKSI"] and "031-000-0000/1, 031-000-0001" in h[0]["text"], "SODO 대시보드 %s" % h); del rmap[("RKPK", "RKSI")]
+ok(A["R1/26"]["near"] == {"RKPK": 17} and not A["R2/26"]["near"] and A["R3/26"]["near"] == {"RKPK": 20} and not A["P1/26"]["near"], "공항 근처 거리 %s %s" % (A["R1/26"]["near"], A["R3/26"]["near"]))
+ok("SODO" in A["S1/26"]["sodo"] and [s[2:] for s in A["S1/26"]["s"]] == [[2.0], [12.0, "buffer"]] and "sodo" not in A["R1/26"], "SODO 구역 %s" % A["S1/26"])
+class Q:
+    t = "a"
+    def get(self, q): return [{"updated_at": self.t}] if self.t else []
+q, sn, ss = Q(), T + "/seen", [T + "/a", T + "/b"]; mk = lambda: [open(x, "w").close() for x in ss]; left = lambda: sum(os.path.exists(x) for x in ss); mk(); pk = lambda: M.poke(q, sn, ss, lambda *a: logs.append(" ".join(map(str, a))))
+ok(pk() == 1 and left() == 2, "처음에는 기록만"); ok(pk() == 0 and left() == 2, "바뀐 것이 없음"); q.t = "b"; ok(pk() == 1 and left() == 0, "항로가 바뀌면 바로 다시"); q.get = None; ok(pk() == 0 and "실패" in logs[-1], "확인 실패가 밖으로 나감")
 m.fail = True; J["updated"] = "u3"; later(); ok(go(now + 1300) == 0 and "실패" in logs[-1], "실패가 밖으로 나감"); ok(not any(x in " ".join(logs) for x in ("AAAAA", "Y901")), "로그에 항로가 남음")
 print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))

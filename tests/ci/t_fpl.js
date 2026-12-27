@@ -20,7 +20,7 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  /* 저장 전 메뉴를 옮기거나 동기화해도 입력이 남음 */
  await p.evaluate(()=>go("home"));await p.waitForTimeout(100);await p.evaluate(()=>go("settings"));await p.evaluate(()=>supaLoad());await p.waitForTimeout(150);
  ok((await p.inputValue(ta("in")))==="KIXPUS1 EEEEE DDDDD","메뉴 이동 뒤 입력이 사라짐");
- ok(await save()==="저장했습니다.","저장");ok((await fpl()).length===1,"행 수");
+ ok((await save()).startsWith("저장했습니다."),"저장");ok((await fpl()).length===1,"행 수");
  const l=await p.evaluate(()=>fplList("PUS","KIX"));ok(JSON.stringify(l)===JSON.stringify({out:[{name:"PUSKIX1",rt:"AAAAA A1 BBBBB B2 CCCCC"},{name:"PUSKIX2",rt:"DDDDD DCT EEEEE"}],in:[{name:"KIXPUS1",rt:"EEEEE DDDDD"}]}),"fplList "+JSON.stringify(l));
  ok(await p.evaluate(()=>ENTRIES.length===1&&entries("notice").length===1),"항로가 일반 항목에 섞임");
  /* 노선 저장과 분리: 노선 저장은 항로를 안 건드리고, 항로 저장은 노선을 안 건드림 */
@@ -29,17 +29,17 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  await p.fill("#rtbl .r-firs >> nth=0","RKRR RJJJ RCAA");await p.click("#rsave");await p.waitForTimeout(200);
  ok(JSON.stringify(await fpl())===f0,"노선 저장이 항로를 바꿈");ok(JSON.stringify((await db()).settings)!==r0,"노선 저장 안 됨");
  ok(await p.inputValue(ta("out","RKPK-RCTP"))==="PUSTPE1 FFFFF","노선 저장 뒤 항로 입력이 사라짐");
- const r1=JSON.stringify((await db()).settings);ok(await save("RKPK-RCTP")==="저장했습니다.","두 번째 노선 저장");ok(JSON.stringify((await db()).settings)===r1,"항로 저장이 노선을 바꿈");
+ const r1=JSON.stringify((await db()).settings);ok((await save("RKPK-RCTP")).startsWith("저장했습니다."),"두 번째 노선 저장");ok(JSON.stringify((await db()).settings)===r1,"항로 저장이 노선을 바꿈");
  /* 다른 화면이 먼저 바꾼 경우: 한 번은 막고, 두 번째에 저장 */
  await p.fill(ta("out"),"PUSKIX9 GGGGG");await other({out:"PUSKIX5 HHHHH",in:"KIXPUS1 EEEEE DDDDD"});
  ok(/다른 화면에서.*PUSKIX5 HHHHH/.test(await save()),"충돌을 알리지 않음");ok(/PUSKIX5/.test((await fpl())[0].data.body),"충돌인데 덮어씀");
- ok(await save()==="저장했습니다."&&/PUSKIX9/.test((await fpl())[0].data.body),"두 번째 누름에 저장 안 됨");
+ ok((await save()).startsWith("저장했습니다.")&&/PUSKIX9/.test((await fpl())[0].data.body),"두 번째 누름에 저장 안 됨");
  /* 비우기는 한 번 더 확인 */
  await p.fill(ta("in"),"");ok(/올 때 항로가 지워집니다/.test(await save()),"비우기 확인 없음");ok(/KIXPUS1/.test((await fpl())[0].data.body),"확인 전에 지워짐");
  /* 저장 실패: 입력 유지 */
  await p.evaluate(()=>{window.__f=sb.from;sb.from=t=>{const q=window.__f(t);q.run=()=>({data:null,error:{message:"x"}});return q}});
  ok(/저장하지 못했습니다/.test(await save())&&await p.inputValue(ta("out"))==="PUSKIX9 GGGGG","저장 실패 처리");
- await p.evaluate(()=>{sb.from=window.__f});ok(await save()==="저장했습니다.","실패 뒤 다시 저장");
+ await p.evaluate(()=>{sb.from=window.__f});ok((await save()).startsWith("저장했습니다."),"실패 뒤 다시 저장");
  /* 대시보드 공항 이름 아래: 기본 항로(맨 앞)가 J01이 아닌 방향만. 노선이 여럿이고 서로 다르면 출발공항을 붙임. 꺼진 노선은 뺌 */
  const def=(rows,routes)=>p.evaluate(([rows,routes])=>{const F=FPL,R=ROUTES;FPL=rows;ROUTES=routes;const o=fplDef("VVCR");FPL=F;ROUTES=R;return o.join("|")},[rows,routes]);
  const rt=(dep,off)=>({name:dep,dep,arr:"VVCR",off}),row=(dep,out,inn)=>({k:dep+"-VVCR",out,in:inn});
