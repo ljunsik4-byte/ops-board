@@ -1523,7 +1523,7 @@ function prepPast(e){return e.to?dday(e.to)<0:!!(e.from&&dday(e.from)<0)}
 function vzD(v,d){const t=fmtD(v)||"";if(!t)return esc(d);const m=t.match(/^(.*?)\s(\(.*\))$/);return m?esc(m[1])+'<div class="hint">'+esc(m[2])+'</div>':esc(t)}
 function aptChips(e){return (e.apts||[]).map(a=>'<span class="aptc">'+hl(a)+"</span>").join("")||'<span class="hint">-</span>'}
 function tb(e){return '<div class="t">'+(e.ack?'<span class="pill off" style="margin-right:6px">숙지됨</span>':'')+hl(e.title||"")+'</div>'+(e.body?'<div class="b">'+hl(e.body)+'</div>'+(/^(notam|notice|altn)$/.test(e.type)&&e.owner!=="__sys__"&&(e.body.split("\n").length>4||e.body.length>240)?'<button class="more" data-zoom="'+esc(e.id)+'">전체 보기</button>':''):'')}
-function acts(e){return '<div class="rowacts">'+((e.type==="notam"||e.type==="notice"||e.type==="altn")&&e.owner!=="__sys__"?'<button data-ack="'+esc(e.id)+'" title="숙지하기를 누르면 Dashboard 주의할 것에서 빠집니다. ✓ 숙지됨을 다시 누르면 해제됩니다">'+(e.ack?"✓ 숙지됨":"숙지하기")+'</button>':"")+
+function acts(e){return '<div class="rowacts">'+((e.type==="notam"||e.type==="notice"||e.type==="altn")&&e.owner!=="__sys__"?'<button data-ack="'+esc(e.id)+'" title="숙지하기를 누르면 Dashboard에서 빠집니다. ✓ 숙지됨을 다시 누르면 해제됩니다">'+(e.ack?"✓ 숙지됨":"숙지하기")+'</button>':"")+
   '<button data-edit="'+esc(e.id)+'">수정</button><button class="danger" data-del="'+esc(e.id)+'">삭제</button></div>'}
 function ddPill(d,done){if(done)return '<span class="pill off">완료</span>';if(d===null)return '<span class="hint">-</span>';
   return d<0?'<span class="pill late">'+(-d)+'일 지남</span>':d===0?'<span class="pill late">오늘</span>':'<span class="pill '+(d<=3?"chk":"soon")+'">D-'+d+'</span>'}
@@ -1733,8 +1733,7 @@ function renderHome(){
   const memoBox='<div class="memo"><div class="memo-h"><b>메모</b><span class="hint">일하면서 체크할 것. 체크하면 완료되고 Do list에서도 같이 관리됩니다.</span></div>'+
     '<form class="memo-f" id="memoform"><input id="memo-in" maxlength="300" placeholder="예: 14시 CAN 슬롯 재확인" aria-label="메모 입력"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><button class="btn" type="submit">추가</button></form>'+
     (memos.length?'<div class="memo-l">'+memos.map(e=>'<label class="memo-i"><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" aria-label="완료"><span>'+esc(e.title)+'</span></label>').join("")+'</div>':'')+'</div>';
-  $("#body").innerHTML='<div class="bar"><h2>기준일 '+esc(fmtD(state.ref))+' 주의할 것</h2><button class="linkbtn" data-go="plan">Flight planning에서 보기</button></div>'+
-    (hq.length?'<div class="stats"><span>검색 결과: 공항 <b>'+aptN+'</b>곳</span><span>항로·FIR <b>'+firN+'</b></span><span>항목 <b>'+W.apts.concat(W.firs).reduce((n,g)=>n+g.items.length,0)+'</b>건</span></div>':'')+
+  $("#body").innerHTML=(hq.length?'<div class="stats"><span>검색 결과: 공항 <b>'+aptN+'</b>곳</span><span>항로·FIR <b>'+firN+'</b></span><span>항목 <b>'+W.apts.concat(W.firs).reduce((n,g)=>n+g.items.length,0)+'</b>건</span></div>':'')+
     (watch||'<div class="empty">'+(hq.length?"검색어에 맞는 주의 항목이 없습니다.":"기준일에 주의할 NOTAM·공지·AIP가 없습니다.")+'</div>');
 }
 function endedBlock(type,arr){return arr.length?'<details class="ended"><summary>종료된 '+(type==="notam"?"NOTAM":"공지")+' '+arr.length+'건 (기준일 지남, 검색하면 함께 나옵니다)</summary>'+table(type,arr,"")+'</details>':""}
