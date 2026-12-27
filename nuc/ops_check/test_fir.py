@@ -29,6 +29,11 @@ J2 = dict(J, entries=[dict(e, full=e["full"].replace("FL390", "FL370")) for e in
 reply[0] = C.Fail("한도"); r3 = F.build(rmap, J, {}, now, nav); ok([h["no"] for h in r3["hits"]] == ["P1/26"] and len(r3["pending"]) == 4, "Claude 실패 때 구역만 남아야 함"); reply[0] = None
 r4 = F.build(rmap, J, {}, now, None); ok(not r4["nav"] and "P1/26" not in [h["no"] for h in r4["hits"]], "좌표 없을 때")
 w = F.windows(N("Z9/26", "XXXX", "X", f="2026-12-26T11:34", t="2026-12-26T12:01"), now); ok([[dt.datetime.fromtimestamp(x, dt.timezone.utc).strftime("%H%M") for x in v] for v in w] == [["1134", "1201"]], "분 단위 시각 이상 %s" % w)
+CR = lambda no, seg, d0, d1: dict(N(no, "ARCS", "X"), full="(%s NOTAMN\nA)RKRR B)26122%d2100 C)26122%d2100\nE)CONDITIONAL ROUTE(CDR2) AVBL AS FLW, NEW\nNR ROUTE TIME FM TIME TO LOWER LVL UPPER LVL\n1 CCCCC-DDDDD 122%d2100 122%d2100 FL150 FL600\n2 %s 122%d1300 122%d2100 11,000FT AMSL FL600)" % (no, d0, d1, d0, d1, seg, d1, d1), seen="x")
+rm2 = {("RKPK", "RJBB"): C.fpl_parse("J01 AAAAA Y901 BBBBB"), ("RJBB", "RKPK"): C.fpl_parse("J01 BBBBB AAAAA")}
+r5 = F.build(rm2, dict(J, entries=[CR("Z6/26", "BBBBB-AAAAA", 4, 5), CR("Z7/26", "AAAAA-BBBBB", 4, 5), CR("Z8/26", "BBBBB-AAAAA", 3, 4)]), {}, now, nav)
+ok([(h["no"], h["cat"], h["text"], h["routes"], h["seen"]) for h in r5["hits"]] == [("Z6/26", "조건부 항로", "CDR BBBBB-AAAAA (FL110~FL600) 사용 가능", ["RJBB-RKPK"], "")], "조건부 항로 이상(반대 방향·항공로로 이어진 것·끝난 것은 빠져야 함) %s" % r5["hits"])
+ok([[dt.datetime.fromtimestamp(x, dt.timezone.utc).strftime("%d%H%M") for x in v] for v in r5["hits"][0]["win"]] == [["251300", "252100"]], "조건부 항로 시간 이상 %s" % r5["hits"][0]["win"])
 class Mod:
     row, n, fail = None, 0, False
     def routes(self): return rmap

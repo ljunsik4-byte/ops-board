@@ -1250,7 +1250,7 @@ const REGIONS=[["KR","국내"],["JP","일본"],["CN","중화권"],["SEA","동남
 function regionOf(c){c=String(c||"");return /^RK/.test(c)?"KR":/^R[JO]/.test(c)?"JP":/^(Z[^KM]|VH|VM|RC)/.test(c)?"CN":/^(RP|V[VTDLY]|W)/.test(c)?"SEA":"ETC"}
 /* 항로에 걸리는 공역 NOTAM(2026-12-25 사용자 요청). 미니PC(nuc/ops_check/chk_fir.py)가 Settings의 저장 항로와 대조해 entries owner "__firhit__" 한 줄에 저장한 결과만 읽음.
    항로를 알 수 있는 내용이라 공개 저장소에는 두지 않는다. win = 적용 시간 [[시작, 끝]](초). 숙지는 다른 자동 NOTAM처럼 comments rec "ack:auto:<FIR>:<번호>" */
-let FIRHIT=null,FIRHIT_ERR=false;const FIR_CATS=["위험·제한구역","우회·폐쇄","고도 제한","부정기편 연락"];
+let FIRHIT=null,FIRHIT_ERR=false;const FIR_CATS=["위험·제한구역","우회·폐쇄","고도 제한","부정기편 연락","조건부 항로"];
 function firTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!Array.isArray(j.hits))return null;const S=(v,n)=>String(v==null?"":v).slice(0,n),L=v=>(Array.isArray(v)?v:[]).map(x=>S(x,40));
   return {src:S(j.src,40),pending:L(j.pending),unread:L(j.unread),stale:L(j.stale),nav:j.nav!==false,hits:j.hits.filter(h=>h&&h.loc&&h.no&&FIR_CATS.includes(h.cat)).map(h=>({loc:S(h.loc,8),no:S(h.no,20),cat:h.cat,text:S(h.text,300),routes:L(h.routes),win:(Array.isArray(h.win)?h.win:[]).filter(w=>Array.isArray(w)&&w[1]>w[0]).map(w=>[+w[0]*1e3,+w[1]*1e3]),from:S(h.from,20),to:S(h.to,20),est:!!h.est,seen:S(h.seen,40),full:S(h.full,8000)}))}}
 /* 적용 시간(KST): 매일 같은 시각이면 "매일 ○~○", 아니면 다음 두 번까지. 계속 유효하면 종료일 */
@@ -2136,7 +2136,7 @@ function renderHelp(){
       ["특이 NOTAM","공항 폐쇄·운영시간, 활주로 폐쇄, 활주로 거리 단축, 정밀접근(ILS·진입등 고장, CAT 하향), 착륙·이륙 최저치에 영향을 주는 등화 고장이나 최저치 변경, 소방등급 7 미만·급유 불가입니다. 유도로, PAPI, 장애물, 조류, 주기장은 나오지 않습니다."],
       ["지역 탭","누른 지역의 공항만 보입니다. 새로 수집된 NOTAM이 있는 지역은 이름이 빨간색이고, \"신규\" 표시를 모두 누르거나 24시간이 지나면 원래 색으로 돌아옵니다."],
       ["교체공항","노선의 교체공항에 걸리는 것은 도착공항 칸에 \"교체공항\" 표시와 함께 나옵니다."],
-      ["항로 · FIR","저장된 항로에 걸리는 위험·제한구역, 우회·폐쇄, 고도 제한과 부정기편 SODO 연락이 나옵니다. 항행시설 중단, 무인기·낙하산은 나오지 않습니다. 조건부 항로(CDR) 시간은 여기가 아니라 Check에서 편마다 대조합니다. 편별 출발 시각은 보지 않습니다."],
+      ["항로 · FIR","저장된 항로에 걸리는 위험·제한구역, 우회·폐쇄, 고도 제한과 부정기편 SODO 연락이 나옵니다. 조건부 항로(CDR)는 저장된 항로에 그 구간이 있는 노선만 사용 가능한 시간과 고도가 나옵니다. 항행시설 중단, 무인기·낙하산은 나오지 않습니다. 편별 출발 시각은 보지 않습니다."],
       ["숙지하기","누르면 Dashboard에서 빠집니다. NOTAM 번호가 바뀌어 새로 나오면 다시 보입니다."],
       ["수집 시각","공항 NOTAM은 매일 05·11·16·21시, 공역 NOTAM은 매일 05·16시(KST)에 국토부 AIM에서 받습니다. 공역은 받은 뒤 약 20분 안에 항로와 대조합니다."]])+
     sec("Check","국제선 비행계획 목록 캡처를 올리면 자동으로 검수해 편명별로 보여 줍니다. 마지막 사진을 올리고 1분쯤 뒤에 시작합니다.",[
