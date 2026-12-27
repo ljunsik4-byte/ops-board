@@ -55,13 +55,13 @@ READ = {"flights": [
     {"flt": "101", "dep": "PUS", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": hm(7), "rte": "J01RKPK", "altn": "RKPK", "extra": 1500, "cd": "EP", "pax": 180, "epld": 34000},
     {"flt": "102", "dep": "ICN", "arr": "FUK", "std": hm(5), "etd": None, "sta": hm(6), "eta": None, "rte": "DCT ABC", "altn": "RKSS", "extra": None, "cd": "EP", "pax": 100, "epld": 30000},
     {"flt": "103", "dep": "FUK", "arr": "PUS", "std": hm(12), "etd": None, "sta": hm(13, 45), "eta": None, "rte": "J01RJFF", "altn": "", "extra": 3000, "cd": "EC", "pax": 200, "epld": 37000}],
-    "unplanned": ["9727"], "unsure": ["102 EXTRA"], "cut_off": ""}
+    "unplanned": ["9727"], "unsure": ["102 EXTRA"], "cut_off": "783"}
 JUDGE = {"notam": [{"flt": ["101", "999"], "apt": "RKPK", "no": "A1572/26", "quote": "ILS RWY 36R U/S DUE", "text": "ILS 36R 불가"}, {"flt": ["101"], "apt": "RJFF", "no": "1262/26", "quote": "GP U/S", "text": "등화"},
                    {"flt": ["102"], "apt": "RKSS", "no": "M1", "quote": "ILS RWY 32L U/S", "text": "GMP 32L a@b.com"}, {"flt": ["999"], "apt": "RKPK", "no": "A1572/26", "text": "없는 편"}, {"flt": ["103"], "apt": "RKPK", "no": "A9999/26", "quote": "x", "text": "없는 번호"}, {"flt": ["103"], "apt": "RKPK", "no": "A7777/26", "quote": "AD CLSD", "text": "공항 폐쇄", "stop": True}], "check": [], "maybe": ["M2", "M3"]}
 FAKE = T + "/fake.py"
 def fake(read=READ, judge=JUDGE, err=None, raw=None):
     open(FAKE, "w", encoding="utf-8").write("import sys,json,os,re\np=sys.stdin.read()\nopen(%r,'a').write(json.dumps([sys.argv[1:],p,os.listdir('.')])+'\\n')\nr=%r\nerr=%r\nraw=%r\n"
-        "if raw is not None: print(raw); sys.exit(0)\nif err: print(json.dumps({'is_error':True,'result':err})); sys.exit(1)\nprint(json.dumps({'result':json.dumps({'items':[{'item':i,'verdict':'ok'} for i in re.findall(r'(?m)^((?:first|wx|notam|check):\\d+) ',p)]} if '화면에 띄우려는' in p[:90] else r[0] if 'capture' in p[:60] else r[1]),'total_cost_usd':0.4}))" % (T + "/calls", [read, judge], err, raw))
+        "if raw is not None: print(raw); sys.exit(0)\nif err: print(json.dumps({'is_error':True,'result':err})); sys.exit(1)\nprint(json.dumps({'result':json.dumps({'items':[{'item':i,'verdict':'ok'} for i in re.findall(r'(?m)^((?:first|wx|notam|check|maybe):\\d+) ',p)]} if '화면에 띄우려는' in p[:90] else r[0] if 'capture' in p[:60] else r[1]),'total_cost_usd':0.4}))" % (T + "/calls", [read, judge], err, raw))
 EXE = [sys.executable, "-I", FAKE]
 C.get = lambda k, ids, date, extra="": [{"icaoId": "RKPK", "rawTAF": "TAF RKPK", "fcsts": [{"timeFrom": day(-12).timestamp(), "timeTo": day(30).timestamp(), "visib": 0.5, "clouds": []}]}] if k == "taf" else []
 bad = []
@@ -83,9 +83,9 @@ ok(any("DCT" in x["text"] for x in q["first"]) and any("분 이내" in x["text"]
 ck = " ".join(x["text"] for x in q["check"]); ok("EPLD" not in ck and "미만" not in ck and "교체공항 다름: 101 RKPK, 102 RKSS" in ck, "확인만 이상 " + ck)
 n = q["notam"]; ok(len(n) == 4 and n[0]["flt"] == ["101"] and "확인" not in n[0]["text"] and n[0]["raw"].startswith("(A1572"), "NOTAM 원문 이상"); ok("근거 구절" in n[1]["text"] and n[1]["raw"], "근거 구절 검사 이상")
 ok(n[2]["eid"] and "raw" not in n[2] and n[2]["no"] == "A1492/26" and "a@b" not in n[2]["text"], "메일 연결 이상 %s" % n[2]); ok("이 번호가 없음" in n[3]["text"], "없는 번호 표시 안 됨")
-ok("102 EXTRA" in q["miss"] and "공통 공지" not in q["miss"] and "가짜 커퓨 변경" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok([(x["rt"], x["flt"]) for x in q["wx"]] == [("교체공항 RKPK", ["101"]), ("출발공항 RKPK", ["101"])] and "시정 800m" in q["wx"][0]["text"], "기상 이상 %s" % q["wx"])
+ok("이어짐" not in q["miss"] and "9727" not in q["miss"], "캡처에 없는 편이나 계획 전 편을 언급함"); ok("102 EXTRA" in q["miss"] and "공통 공지" not in q["miss"] and "가짜 커퓨 변경" in q["miss"] and "RKSS" in q["miss"] and "RKSI" in q["miss"], "못 본 것 이상 " + q["miss"]); ok([(x["rt"], x["flt"]) for x in q["wx"]] == [("교체공항 RKPK", ["101"]), ("출발공항 RKPK", ["101"])] and "시정 800m" in q["wx"][0]["text"], "기상 이상 %s" % q["wx"])
 ok(not any(str(x.get("rt")).startswith("목적공항 RKPK") for x in q["check"]) and "악기상이지만 EXTRA가 충분해 생략 RKPK 103편" in q["skip"], "EXTRA가 충분한 목적공항 기상이 확인에 나옴 " + q["skip"]); ok("기본 항로 미입력" in q["miss"], "항로 미입력 표시 없음")
-calls = [json.loads(x) for x in open(T + "/calls")]; ok(len(calls) == 3 and sorted(calls[0][2]) == ["capture1.png", "capture2.png"], "캡처 전달 이상 %d" % len(calls))
+vl = q["verify"]; ok(vl["items"] == vl["ok"] + 1 and vl["unsure"] == 1 and vl["calls"] == 1 and not vl["lost"] and not vl["drop"] and not vl["fix"] and "sec" in vl, "사전 검수 기록 이상 %s" % vl); calls = [json.loads(x) for x in open(T + "/calls")]; ok(len(calls) == 3 and sorted(calls[0][2]) == ["capture1.png", "capture2.png"], "캡처 전달 이상 %d" % len(calls))
 ok("재확인" not in q["miss"] and "재확인" not in q["skip"] and calls[2][0][calls[2][0].index("--tools") + 1] == "Read" and "다시 읽어" in calls[2][1] and "ILS RWY 36R U/S\nDUE" in calls[2][1] and "TAF RKPK" in calls[2][1], "재확인에 보내는 자료 이상")
 p = calls[1][1]; ok("지난 것" not in p and "다른 공항" not in p and "숨김" not in p and "메모" not in p and "123-4567" not in p and "GMP 32L" in p and "1262/26" in p, "NOTAM 입력 이상"); ok(calls[1][0][calls[1][0].index("--tools") + 1] == "", "두 번째 호출에 도구가 있음")
 ok(not any("dangerously" in a for c in calls for a in c[0]), "권한 건너뛰기 사용"); ok(not glob.glob(tempfile.gettempdir() + "/chk-*"), "임시 캡처가 남음"); ok(not alerts(), "정상인데 알림")
@@ -275,7 +275,7 @@ ok(u["num"]["VIS_M"] == 1500 and u["num"]["CEIL_FT"] == 500 and u["num"]["CEIL_O
 ok(all(U.read(x)["num"] == U.default()["num"] and U.read(x)["note"] for x in ("", "{", "[1]", "3", J(curfew="RKPK 25"))) and U.read(None)["note"] == [] and U.read(None)["at"] == "기본값" and "09:00 KST" in U.read("{}", 0)["at"], "이상한 기준을 기본값으로 하지 않음")
 C.use(u); ok([C.in_curfew("RJAA", day(h).timestamp(), day(h).timestamp()) for h in (22.5, 26, 27.6, 21.6)] == ["걸림", "걸림", "", "가까움"] and not C.faults({"visib": 1.2}) and not ep(200, 1000) and C.chk_area.MARGIN == 1800, "고친 기준이 쓰이지 않음")
 C.use(U.read(J(num={"EPLD_LOW": 0, "EPLD_GAP": 9000, "MARGIN_MIN": 10}))); ok("작음" in ep(200, 38190) and not ep(200, 45000) and C.chk_area.MARGIN == 600, "EPLD 기준을 따로 쓰지 않음"); C.use(U.default()); ok(C.VIS_M == 3200 and "RKPK" in C.CURFEW and not C.OFF and C.chk_area.MARGIN == 1800, "기본값으로 돌아가지 않음")
-VOK = lambda p: {"items": [{"item": i, "verdict": "ok"} for i in re.findall(r"(?m)^((?:first|wx|notam|check):\d+) ", p)]}
+VOK = lambda p: {"items": [{"item": i, "verdict": "ok"} for i in re.findall(r"(?m)^((?:first|wx|notam|check|maybe):\d+) ", p)]}
 GN = C.get; C.get = lambda k, ids, date, extra="": []; ask2 = C.ask; SEEN = []
 MINE = {"add": [{"rule": 1, "to": "", "flt": ["101", "999"], "text": "EXTRA 1500"}, {"rule": 1, "to": "first", "flt": ["102"], "apt": "RKPK", "no": "A1572/26", "quote": "ILS RWY 36R U/S", "text": "나"}, {"rule": 9, "flt": ["101"], "text": "없는 기준"}],
         "hide": [{"rule": 2, "item": "first:0", "flt": ["102"]}, {"rule": 2, "item": "check:99"}, {"rule": 2, "item": "check:0"}, {"rule": 2, "item": "first:1", "flt": ["777"]}], "cannot": [{"rule": 2, "why": "자료 없음"}]}
@@ -296,27 +296,36 @@ r3 = go(U.read(J(off=list(U.SWITCH))))[0]; ok(not any(re.search("EPLD|교체공�
 ask3 = C.ask; T1 = day(6).timestamp(); GOOD = {("1", "PGSN"): "낮", ("2", "PGSN"): ""}
 VF = [{"flt": "1", "dep": "RKSI", "arr": "PGSN", "dn": "ICN", "an": "SPN", "t0": T1 - 9000, "t1": T1, "altn": ["PGUM"], "rte": "J01RKSI", "extra": 3000, "cd": "EP"}]; VF.append(dict(VF[0], flt="2"))
 RAWN = "(A0040/26 NOTAMN\nE)LNAV MDA 580/HAT 366 ALL CATS)"; on, off = (f0, f9, None), (f0, day(-100).strftime("%Y-%m-%dT%H:%M"), None)
+LG = {}
 def vf(ans, items=None, fails=0, **kw):
     n = [0]; R = {"first": [], "wx": [], "check": [], "notam": items or [dict({"flt": ["1", "2"], "apt": "PGSN", "no": "A0040/26", "text": "RWY 7 최저치 변경", "raw": RAWN, "src": "자동 수집", "_when": on}, **kw)]}
     def a(w, p, t, e=None):
         n[0] += 1; SEEN.append((p, t))
         if n[0] <= fails: raise C.Fail("혼잡")
         return {"items": ans}, 0.1
-    C.ask = a; m, k, c = C.verify("", ["capture1.png"], VF, R, {"PGSN": "TAF PGSN P6SM"}, GOOD, {}); return R["notam"], " ".join(m), " ".join(k), n[0]
+    C.ask = a; m, k, c = C.verify("", ["capture1.png"], VF, R, {"PGSN": "TAF PGSN P6SM"}, GOOD, {}, None, (), LG); return R["notam"], " ".join(m), " ".join(k), n[0]
 V = lambda **k: [dict({"item": "notam:0", "verdict": "drop", "why": "wrong", "quote": "MDA 580/HAT 366", "note": "이유"}, **k)]
-r = vf(V()); ok(r[0] == [] and "재확인에서 뺌 1·2편 PGSN A0040/26" in r[2] and r[3] == 1 and SEEN[-1][1] == "", "재확인에서 빼지 못함 %s" % (r,))
+r = vf(V()); ok(r[0] == [] and "재확인에서 뺌 1·2편 PGSN A0040/26" in r[2] and r[3] == 1 and SEEN[-1][1] == "", "재확인에서 빼지 못함 %s" % (r,)); ok(LG["drop"][0]["note"] == "이유" and LG["drop"][0]["flt"] == ["1", "2"] and LG["items"] == 1 and not LG["fix"], "뺀 기록 이상 %s" % LG)
 r = vf(V(why="wx")); ok(r[0][0]["flt"] == ["2"], "기상이 나쁜 편까지 뺌")
 r = vf(V(flt=["1"])); ok(r[0][0]["flt"] == ["2"], "일부 편만 빼지 못함")
 for w, k in (("근거 없음", dict(quote="없는 구절")), ("이유 없음", dict(why="")), ("애매함", dict(verdict="unsure")), ("맞음", dict(verdict="ok"))): r = vf(V(**k)); ok(r[0][0]["flt"] == ["1", "2"] and not r[2] and "재확인" not in r[0][0]["text"], "빼면 안 되는데 뺌: " + w)
 CL1 = dict(text="RWY 7/25 폐쇄", raw="(A1/26 E)RWY 07/25 CLSD)")
 for y in ("time", "wx", "wrong", "none"): r = vf(V(why=y, quote="RWY 07/25 CLSD"), **CL1); ok(r[0][0]["flt"] == ["1", "2"], "시간에 걸리는 폐쇄를 뺌: " + y)
-r = vf(V(why="none", quote="ILS RWY 07 U/S"), text="ILS 불가", raw="(A1/26 E)ILS RWY 07 U/S)"); ok(len(r[0]) == 1, "접근시설 불가를 영향 없다고 뺌")
+r = vf(V(why="none", quote="ILS RWY 07 U/S"), text="ILS 불가", raw="(A1/26 E)ILS RWY 07 U/S)"); ok(len(r[0]) == 1, "접근시설 불가를 영향 없다고 뺌"); r = vf(V(why="none", quote="PALS FOR RWY 07"), text="진입등 고장", raw="(A1/26 E)PALS FOR RWY 07 PARTLY U/S)"); ok(len(r[0]) == 1, "진입등 고장을 영향 없다고 뺌")
 r = vf(V(why="time", quote="RWY 07/25 CLSD"), _when=off, **CL1); ok(r[0] == [], "시간이 지난 폐쇄가 남음")
 r = vf(V(verdict="fix", text="RWY 7 LNAV MDA 580ft로 변경됨")); ok(r[0][0]["text"].startswith("RWY 7 LNAV MDA 580ft"), "문구를 고치지 못함"); r = vf(V(verdict="fix", text="틀린 문구", quote="없는 구절")); ok(r[0][0]["text"] == "RWY 7 최저치 변경", "근거 없이 문구를 고침")
 one = [{"flt": ["1"], "rt": "ICN → SPN", "text": "RTE DCT, 정해진 항로명과 다름"}]; r = vf(V(quote="J01RKSI"), items=one); ok(r[0] and "값이 다르게 보임" in r[0][0]["text"] and SEEN[-1][1] == "Read", "캡처 값 항목 처리 이상 %s" % (r,))
 r = vf(V(), fails=1); ok(r[0] == [] and r[3] == 2 and not r[1], "실패한 뒤 다시 묻지 않음")
-r = vf([], fails=9); ok(r[0][0]["text"].startswith("[재확인 못 함]") and "하지 못한 항목 1건(혼잡)" in r[1] and r[3] == 2, "재확인 실패를 표시하지 않음 %s" % (r,))
-r = vf([]); ok("하지 못한 항목 1건" in r[1] and r[3] == 2, "답이 빠진 항목을 그냥 올림"); C.ask = lambda *a: 1 / 0; ok(C.verify("", [], VF, {"first": [], "wx": [], "notam": [], "check": []}, {}, {}, {}) == ([], [], 0), "항목이 없는데 부름"); C.ask = ask3
+r = vf([], fails=9); ok(r[0][0]["text"].startswith("[재확인 못 함]") and "하지 못한 항목 1건(혼잡)" in r[1] and r[3] == 2, "재확인 실패를 표시하지 않음 %s" % (r,)); ok(LG["lost"] == 1 and LG["fail"] == ["혼잡", "혼잡"] and LG["calls"] == 2, "실패 기록 이상 %s" % LG)
+r = vf([]); ok("하지 못한 항목 1건" in r[1] and r[3] == 2, "답이 빠진 항목을 그냥 올림"); 
+def mb(a):
+    C.ask = lambda w, p, t, e=None: (a if isinstance(a, dict) else {"items": a}, 0.1); R = {"first": [], "wx": [], "notam": [], "check": []}
+    m = C.verify("", [], VF, R, {}, {}, {"M1": {"id": 7, "title": "CNX 커퓨", "body": "1900-2300Z 운항 불가"}}, None, [{"flt": ["1", "2"], "apt": "VTCC", "no": "메일 공지", "eid": "7", "text": "편에 걸리는지 판단하지 못한 공지: CNX 커퓨 : 1900-2300Z 비상·의료 항공편만 운항 가능 (교체공항 사용 불가)"}])[0]; return R["notam"], " ".join(m)
+r = mb([{"item": "maybe:0", "verdict": "fix", "flt": ["2"], "text": "커퓨 1900~2300Z 걸림", "quote": "1900-2300Z"}]); ok(r[0][0]["flt"] == ["2"] and r[0][0]["eid"] == "7" and not r[1], "걸리는 공지를 올리지 않음 %s" % (r,))
+r = mb([{"item": "maybe:0", "verdict": "drop", "why": "time", "quote": "1900-2300Z"}]); ok(not r[0] and not r[1], "안 걸리는 공지가 남음 %s" % (r,))
+for a in ([], [{"item": "maybe:0", "verdict": "unsure"}], [{"item": "maybe:0", "verdict": "drop", "why": "time", "quote": "없는 구절"}]): r = mb(a); ok(not r[0] and r[1].endswith("(교체공항 사용 불가)"), "판단하지 못한 공지가 사라지거나 잘림 %s" % (r,))
+C.ask = lambda *a: 1 / 0; ok(C.verify("", [], VF, {"first": [], "wx": [], "notam": [], "check": []}, {}, {}, {}) == ([], [], 0), "항목이 없는데 부름"); C.ask = ask3
+GN = C.get; C.get = lambda k, ids, date, extra="": []; m = " ".join(C.weather([dict(VF[0], arr="RPVM", altn=["RPSP"])], "")[2]); ok("RPVM TAF·METAR 없음" in m and "RPSP" not in m, "기상 자료가 원래 없는 공항을 알림 " + m); C.get = GN
 REFRESH[0] = "r80"; W.save({"refresh": "r80", "access": "x", "exp": 0}); md = W.Mod(); ok(md.rule()["at"] == "기본값" and not md.rule()["note"], "저장한 기준이 없을 때 이상")
 for t, v in ((-50, 2222), (-10, 1111), (-90, 3333)): add("notice", {"owner": "__xrule__", "img": "-", "body": J(num={"VIS_M": v})}, now + t)
 ok(md.rule()["num"]["VIS_M"] == 1111, "가장 최근 기준을 쓰지 않음"); g0 = md.get; md.get = lambda q: 1 / 0 if False else (_ for _ in ()).throw(OSError()); ok("불러오지 못해" in md.rule()["note"][0], "기준 조회 실패 처리 이상")

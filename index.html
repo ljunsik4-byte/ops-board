@@ -2159,9 +2159,11 @@ function renderHelp(){
       ["수집 시각","공항 NOTAM은 매일 05·11·16·21시, 공역 NOTAM은 매일 05·16시(KST)에 국토부 AIM에서 받습니다. 공역은 받은 뒤 약 20분 안에 항로와 대조합니다."]])+
     sec("Check","국제선 비행계획 목록 캡처를 올리면 자동으로 검수해 편명별로 보여 줍니다. 마지막 사진을 올리고 1분쯤 뒤에 시작합니다.",[
       ["1. 주의","바로 바꿔야 할 것입니다. RTE 오류(아래 설명), 교체공항 빈칸, 커퓨에 걸림, 그 시각에 공항을 쓸 수 없음, 항로 폐쇄나 위험구역 통과가 해당합니다."],
-      ["2. 기상","출발·도착·교체공항의 예보(TAF)와 관측(METAR)을 편 시간에 맞춰 봅니다. 출발공항은 저시정, 뇌우, 눈·어는 비만 알립니다. 목적공항이 악기상인데 EXTRA가 2000 이하이면 \"DISC 부족\"으로 표시합니다."],
+      ["2. 기상","출발·도착·교체공항의 예보(TAF)와 관측(METAR)을 편 시간에 맞춰 봅니다. 출발공항은 저시정, 뇌우, 눈·어는 비만 알립니다. 목적공항이 악기상인데 EXTRA가 2000 이하이면 \"DISC 부족\"으로 표시합니다. 보홀(RPSP)은 예보와 관측을 내지 않는 공항이라 기상을 볼 수 없습니다. 다른 공항에서 자료를 받지 못하면 확인하지 못했다고 적습니다."],
       ["3. NOTAM","편 시간에 걸리는 활주로 폐쇄와 이착륙 최저치에 영향이 있는 것입니다. 기상이 좋으면 등화·최저치·접근시설 관련 NOTAM은 뺍니다."],
       ["4. 확인","정상으로 짠 계획에는 아무것도 나오지 않습니다. 공지에 정해진 DISC(예: CAN 5000)를 싣지 않은 편처럼 계획이 정해진 것과 다를 때와, 같은 목적지의 교체공항 차이, 고도 제한 같은 항로 NOTAM, 자료가 없어 확인하지 못한 것입니다."],
+      ["띄우기 전 재확인","검수가 끝나면 띄울 항목마다 원문, 기상, 비행계획과 다시 대조해 맞는 것만 올립니다. 폐쇄나 운영시간처럼 안전과 관련된 것은 애매하면 남깁니다. 다시 대조하지 못한 항목에는 \"재확인 못 함\"이라고 적습니다."],
+      ["검수하는 편","캡처에 보이고 RTE나 교체공항이 채워진 편만 봅니다. 둘 다 비어 있으면 아직 계획 전으로 보고 언급하지 않습니다."],
       ["RTE 오류",'<dl>'+[["뜻","JPP(JetPlanner Pro)에 저장된 항로가 아닌 항로로 비행계획을 돌렸다는 표시입니다."],
         ["알리는 이유","저장된 항로는 위험구역, 항로 폐쇄, 고도 제한 같은 공역 NOTAM을 자동으로 대조합니다. 저장되지 않은 항로는 어디로 지나는지 알 수 없어 이 대조를 하지 못합니다. 출발·도착·교체공항의 NOTAM과 기상은 그대로 봅니다."],
         ["비교 방법","IFOCS 목록의 RTE 칸에서 앞의 항로 이름만 봅니다. J01RKPK이면 J01입니다. 이 이름을 Settings의 \"노선별 기본 항로\"에 적어 둔 그 구간의 JPP 저장 항로 이름과 비교합니다."],
@@ -2304,10 +2306,14 @@ function xrBind(n){
     XR_BAD=false;xrDraw();if(s.xradd){const a=n.querySelector('[data-xra="'+(XR_D.add.length-1)+'"]');if(a)a.focus()}})}
 /* 비어 있는 칸의 말. 못 본 자료가 있으면 그냥 "이상 없음"이라고 하지 않음 */
 function xNone(k,r){if(k==="wx"&&!r.hasWx)return "기상을 확인하지 못했습니다.";return (k==="wx"&&/기상 자료|기상을 못 본/.test(r.miss))||(k==="notam"&&/NOTAM (자료 없는|수집이 늦은)/.test(r.miss))?"확인한 공항은 이상 없음":"이상 없음"};
-function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>v==null?"":String(v).slice(0,n||600);
+/* 이미 저장된 결과의 "확인하지 못함"에서 이제 적지 않는 것을 뺌(2026-12-27 사용자 요청): 목록이 이어진다는 말, 잘린 공지 제목, 원래 기상 자료가 없는 RPSP */
+function xMiss(s){
+  s=s.replace(/(^| \/ )해당 여부가 불확실한 공지 .*?(?= \/ (?:항로 |기상 |수집이|NOTAM |좌표|조건부|누락|메일 공지|코멘트|내 기준|저장|못 읽은|목록이|띄우기)|$)/,"");
+  return s.split(" / ").filter(x=>x&&!/^목록이 .*아래로 이어짐$/.test(x)).map(x=>/^기상 자료 /.test(x)?x.replace(/RPSP TAF·METAR 없음(, )?/,"").replace(/, $/,"").replace(/^기상 자료 ?$/,""):x).filter(Boolean).join(" / ")}
+function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>{v=v==null?"":String(v);n=n||2000;return v.length>n?v.slice(0,n-1)+"…":v};
   const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({fl:[...new Set((Array.isArray(x&&x.flt)?x.flt:String(x&&x.flt||"").split(" · ")).map(v=>t(v,12).trim()).filter(Boolean))].slice(0,80),flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,600),rt:t(x&&x.rt,80),text:t(x&&x.text),apt:t(x&&x.apt,8),no:t(x&&x.no,40),src:t(x&&x.src,40),eid:t(x&&x.eid,60),raw:t(x&&x.raw,6000)})).filter(x=>x.text);
   return {id:r.id,batch:t(d.batch,80),state:["run","done","fail"].includes(d.state)?d.state:"fail",shots:+d.shots||0,upAt:Date.parse(d.upAt)||Date.parse(r.created_at)||0,startAt:Date.parse(d.startAt)||0,doneAt:Date.parse(d.doneAt)||0,msg:t(d.msg,300),
-    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,list:(Array.isArray(q.list)?q.list:[]).slice(0,120).map(x=>({flt:t(x&&x.flt,12).trim(),rt:t(x&&x.rt,40)})).filter(x=>x.flt),hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),rule:t(q.rule,60),miss:t(q.miss,3000),skip:t(q.skip,3000),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(x=>x&&!xHeld(x))}}
+    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,list:(Array.isArray(q.list)?q.list:[]).slice(0,120).map(x=>({flt:t(x&&x.flt,12).trim(),rt:t(x&&x.rt,40)})).filter(x=>x.flt),hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),rule:t(q.rule,60),miss:xMiss(t(q.miss,6000)),skip:t(q.skip,6000),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(x=>x&&!xHeld(x))}}
 async function xchkLoad(){if(MODE!=="supa")return;const seq=++XCHK_SEQ;
   const [a,b,c]=await Promise.all([sb.from("entries").select("id,created_at,batch:data->>batch,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false}),
     sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false}),xrFetch().catch(()=>null)]);
