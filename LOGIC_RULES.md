@@ -348,6 +348,7 @@
 2. **바로 가기**: "로그인됨 · 클라우드 저장" 카드 바로 위에 인물 트래커 바로 가기, 이름은 영어 "People Tracker"(새 탭). 웹사이트는 같은 저장소의 /tracker/ 사본(회사망용), 회사 파일은 github.io의 같은 주소, 아티팩트는 claude.ai 링크(https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8). "새 인터뷰 알림" 링크는 사용자 요청으로 뺌(2026-12-18). 웹사이트에서 숨기거나 표시하려면 index.html의 SHOW_TRACKER를 false/true로 바꿈(현재 표시).
 
 ## 변경 기록
+- 2026-12-27: 도움말에서 "로직 규칙" 아래(메뉴, 다음 AIRAC 차수 추가, 저장 위치, 단축키, SNOWTAM 디코드 설명)를 지움(사용자 요청, 기능은 그대로). 조건부 항로(CDR) 시간은 Dashboard가 아니라 Check에서 대조한다고 적음.
 - 2026-12-27: Map 기준 설명을 도움말의 Map 부분에 적고(청록이 되는 이유, 순항고도 어림 포함) "적용 기준" 단추는 뺌. 지도 아래 문구는 쉽게 고쳐 그대로 두고, 반경이 없어 그리지 못한 NOTAM은 번호를 누르면 원문이 나오게 함(사용자 요청). 검사 test_map, t_map.
 - 2026-12-27: Settings에서 노선·교체공항만 저장해도 미니PC가 바로 다시 대조. 공항 목록을 Settings에서 직접 읽음. 검사 test_map.
 - 2026-12-27: PUS/GUM(야간 노선) 교체공항에 ROAH(OKA, 나하)가 추가됨에 따라 data/night-locations.json에 ROAH 추가(대시보드·크로스체크 표시 대상).
