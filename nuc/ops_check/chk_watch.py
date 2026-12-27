@@ -140,6 +140,11 @@ class Mod:
             if r and x.get("text") and not re.match(r"(ack|new|chk|edit):", r): out.setdefault(r, []).append(str(x["text"]))
         return out
 
+    def settings(self):
+        """Settings에 저장된 노선 → (마지막 저장 시각, {출발·도착·교체공항})"""
+        r = (http("GET", URL + "/rest/v1/settings?select=routes,updated_at", token=self.t) or [{}])[0]
+        return str(r.get("updated_at") or ""), {str(c) for x in r.get("routes") or [] for c in [x.get("dep"), x.get("arr"), *(x.get("altns") or [])] if c}
+
     def routes(self):
         """Settings의 노선별 기본 항로 → {(출발, 도착): [{name, rt, note}]}. 회사 자료라 로그나 파일에 남기지 않음"""
         out = {}
