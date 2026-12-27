@@ -1,4 +1,4 @@
-/* 특이 NOTAM(2026-12-25) 검사: 6종 분류, 같은 내용 합치기, 메일 NOTAM과 중복, 지역 접기·펼치기, 접힌 지역 건수, 숙지·신규, 검색, 자료를 못 읽었을 때 알림.
+/* 특이 NOTAM(2026-12-25) 검사: 6종 분류, 같은 내용 합치기, 메일 NOTAM과 중복, 지역 탭 전환과 건수, 신규 지역 이름 색, 숙지·신규, 검색, 자료를 못 읽었을 때 알림.
    실행: node tests/ci/t_special.js → 실패 0이어야 배포 */
 const open=require('./live.js');
 const T=h=>new Date(Date.now()+h*36e5).toISOString().slice(0,16),now=new Date().toISOString(),old=new Date(Date.now()-5*864e5).toISOString();
@@ -35,17 +35,19 @@ const CAT=[ /* [Q코드, 본문, 기대 분류("" = 표시 안 함)] */
    N("VMMC","A0388/26","ICAS","ILS RWY34 U/S"),N("VTBS","A5087/26","MRLC","RWY 01/19 CLSD",{seen:now}),N("VTBS","C7404/26","MRLC","RWY 01/19 CLSD",{seen:now}),N("PGUM","A0100/26","MRLC","RWY 06L CLSD"),N("VTBD","A6000/26","MRLC","RWY 03L CLSD FUTURE",{from:T(100),to:T(200)}),N("VTBD","A6001/26","MRLC","RWY 03L CLSD PAST",{to:T(-1)})];
  const day=[N("RJBB","3507/26","MRLC","RWY 06L/24R CLSD"),N("RJBB","B3520/26","MRLC","RWY 06L/24R CLSD"),N("ZLXY","L1000/26","MRLC","RWY 06 CLSD OFF ROUTE")];
  const set=()=>p.evaluate(([n,d])=>{NIGHT={updated:new Date().toISOString(),locations:[],entries:n};DAY={updated:new Date().toISOString(),locations:[],entries:d};AUTO_FAIL.clear();state.ref=todayISO();go("home")},[night,day]);await set();
- const view=()=>p.evaluate(()=>Object.fromEntries([...document.querySelectorAll("details.region")].map(d=>[d.dataset.region,{open:d.open,cnt:d.querySelector(".rcnt").textContent,vis:getComputedStyle(d.querySelector(".rcnt")).display!=="none",rows:[...d.querySelectorAll(".witem")].filter(x=>x.querySelector("[data-nzoom]")).map(x=>x.textContent)}])));
+ const view=()=>p.evaluate(()=>Object.fromEntries([...document.querySelectorAll(".region")].map(d=>{const t=document.querySelector('[data-rtab="'+d.dataset.region+'"]');return [d.dataset.region,{open:d.tagName==="DETAILS"?d.open:!d.hidden&&d.offsetHeight>0,on:!!t&&t.getAttribute("aria-pressed")==="true",hot:!!t&&getComputedStyle(t.querySelector(".nm")).color===getComputedStyle(Object.assign(document.body.appendChild(document.createElement("i")),{style:"color:var(--red)"})).color,cnt:(t||d).querySelector(".rcnt").textContent,rows:[...d.querySelectorAll(".witem")].filter(x=>x.querySelector("[data-nzoom]")).map(x=>x.textContent)}]})));
  let v=await view();
- ok(v.KR&&v.KR.open&&!v.KR.vis,"국내 기본 펼침");["JP","CN","SEA","ETC"].forEach(k=>ok(v[k]&&!v[k].open&&v[k].vis,"기본 접힘과 건수 표시 "+k));
+ ok(v.KR&&v.KR.open&&v.KR.on,"처음은 국내 탭");["JP","CN","SEA","ETC"].forEach(k=>ok(v[k]&&!v[k].open&&!v[k].on&&v[k].cnt,"다른 지역은 탭에 건수만 "+k));
+ ok(await p.evaluate(()=>{const y=[...document.querySelectorAll("[data-rtab]")].map(x=>x.getBoundingClientRect().top);return y.length>=5&&y.every(t=>t===y[0])}),"탭이 가로 한 줄");
+ ok(v.SEA.hot&&!v.KR.hot&&!v.JP.hot&&!v.CN.hot,"신규 있는 지역만 이름 색 변경");
  ok(v.KR.rows.length===1&&v.KR.rows[0].includes("18L/36R")&&v.KR.rows[0].includes("1400-2100"),"국내 내용과 D) 시간대: "+JSON.stringify(v.KR.rows));
- ok(v.JP.rows.length===1&&v.JP.rows[0].includes("B3520/26")&&v.JP.cnt.includes("특이 NOTAM 1건"),"같은 내용 합치기: "+JSON.stringify(v.JP));
- ok(v.CN.rows.filter(x=>x.includes("A0388")).length===2&&v.CN.cnt.includes("특이 NOTAM 2건"),"교체공항은 도착 칸마다, 건수는 한 번: "+JSON.stringify(v.CN));
+ ok(v.JP.rows.length===1&&v.JP.rows[0].includes("B3520/26")&&v.JP.cnt.includes("특이 1"),"같은 내용 합치기: "+JSON.stringify(v.JP));
+ ok(v.CN.rows.filter(x=>x.includes("A0388")).length===2&&v.CN.cnt.includes("특이 2"),"교체공항은 도착 칸마다, 건수는 한 번: "+JSON.stringify(v.CN));
  ok(!v.CN.rows.some(x=>x.includes("G0009")),"메일에 있는 번호는 메일 쪽만");ok(!v.CN.rows.some(x=>x.includes("L1000")),"꺼진 노선 공항이 나옴");
  ok(v.SEA.rows.length===1&&v.SEA.cnt.includes("신규 1"),"기간 밖 제외와 신규: "+JSON.stringify(v.SEA));ok(v.ETC.rows.length===1,"기타(괌)");
  /* 펼치면 내용이 보이고, 다시 그려도 펼친 상태 유지 */
- await p.click('details.region[data-region="SEA"]>summary');await p.waitForTimeout(80);await p.evaluate(()=>keep(render));v=await view();ok(v.SEA.open&&!v.SEA.vis,"펼침 유지");
- ok(!(await p.$('details.region[data-region="ETC"] [data-goapt]')),"특이 NOTAM만 있는 공항은 이름을 눌러 옮겨 가지 않음");
+ await p.click('[data-rtab="SEA"]');await p.waitForTimeout(80);await p.evaluate(()=>keep(render));v=await view();ok(v.SEA.open&&v.SEA.on&&!v.KR.open,"고른 탭 유지, 한 지역만 보임");
+ ok(!(await p.$('.region[data-region="ETC"] [data-goapt]')),"특이 NOTAM만 있는 공항은 이름을 눌러 옮겨 가지 않음");
  /* 원문 창, 신규 확인, 숙지 */
  await p.click('[data-nzoom="auto:VTBS:A5087/26"]');ok(await p.evaluate(()=>!!$("#zoom")&&$("#zoom").textContent.includes("C7404/26")),"원문 창의 같은 내용 번호");await p.click("#zclose");
  await p.click('[data-anew="auto:VTBS:A5087/26"]');await p.waitForTimeout(300);ok(!(await p.$("[data-anew]")),"신규 확인");

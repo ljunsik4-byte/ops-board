@@ -306,6 +306,15 @@ details.region[open]>summary::before{transform:rotate(45deg) translateY(-2px)}
 details.region>summary small{font-weight:500;color:var(--faint);font-size:13px}
 details.region>summary .rcnt{font-size:13px;font-weight:500;color:var(--muted)}details.region>summary .rcnt b{font-weight:600;color:var(--fg)}details.region>summary .rcnt b.new{color:var(--red)}
 details.region[open]>summary .rcnt{display:none}
+.rtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--line);margin:0 0 -8px}
+.rtab{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;display:grid;gap:3px;align-content:start;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:8px 8px 0 0}
+.rtab:hover{background:var(--sub)}.rtab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rtab[aria-pressed="true"]{border-bottom-color:var(--accent);background:var(--accent-soft)}
+.rtab .nm{font-size:15px;font-weight:600}.rtab .nm small{font-weight:500;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.rtab.hasnew .nm{color:var(--red)}
+.rtab .rcnt{font-size:12.5px;color:var(--muted);line-height:1.45}.rtab .rcnt span{white-space:nowrap}.rtab .rcnt b{font-weight:600;color:var(--fg)}.rtab .rcnt b.new{color:var(--red)}
+.region[hidden]{display:none}
+@media (max-width:760px){.rtabs{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.rtab{padding:9px 8px}}
 .wrow span.rn{cursor:default}.wrow span.rn:hover{text-decoration:none}
 .sec-h{font-size:15px;font-weight:600;margin:6px 0 -6px;display:flex;gap:8px;align-items:baseline}
 .sec-h small{font-weight:500;color:var(--faint);font-size:13px}
@@ -1686,7 +1695,8 @@ function routeFilters(){
     '<button class="linkbtn" data-menu="settings" type="button">노선 편집</button>'+(ni?'<span class="legend"><i></i>기준일 유효 NOTAM·공지 영향 노선 '+ni+'개</span>':'')+'</div>';
   return h;
 }
-let HOMEFOLD={KR:true,FIR:true};
+/* 2026-12-27 사용자 요청: 공항 지역은 가로 탭, 처음은 국내. 고른 탭은 화면을 열어 둔 동안만 기억 */
+let HOMETAB="KR",HOMEFOLD={FIR:true};
 function renderHome(){
   const c=counts();
   const todos=entries("todo").filter(e=>!e.done).sort((x,y)=>(x.due||"9999").localeCompare(y.due||"9999"));
@@ -1700,11 +1710,16 @@ function renderHome(){
   const aptN=W.apts.length,firN=W.firs.length;
   const grp=(head,sub,attr,arr,code)=>'<div class="wrow">'+(attr?'<button class="rn" '+attr+'>'+head+'<small>'+sub+'</small></button>':'<span class="rn">'+head+'<small>'+sub+'</small></span>')+'<div class="witems">'+(arr.length?arr.map((e,i)=>(code&&(e._via||e.type==="altn")&&(i===0||!(arr[i-1]._via||arr[i-1].type==="altn"))?'<div class="altsep" title="이 선 아래는 교체공항 관련 항목"></div>':'')+item(e,code)).join(""):'<span class="hint">주의할 항목 없음</span>')+'</div></div>';
   const inA=W.apts.filter(g=>!g.outside),outA=W.apts.filter(g=>g.outside),/* 특이 NOTAM만 있는 공항은 옮겨 갈 화면(Flight planning·AIP)에 내용이 없어 이름을 누르지 않게 함 */ag=g=>grp(esc(g.label)+fplDef(g.code).map(t=>'<span class="rdef">'+esc(t)+'</span>').join(""),esc(g.sub),g.items.every(e=>e.auto)?'':'data-goapt="'+esc(g.code)+'"'+(g.outside?' style="color:var(--fg)"':''),g.items,g.code);
-  /* 지역별 접기: 펼침 상태는 이 화면을 열어 둔 동안만 기억(새로 열면 국내만 펼침). 검색 중에는 모두 펼침. 접힌 지역에만 건수 */
-  const sec=(id,name,gs,unit,body,lab)=>{if(!gs.length&&!body)return "";const it=gs.flatMap(g=>g.items),ids=new Set(it.filter(e=>e.auto).map(e=>e.id)),nn=new Set(it.filter(e=>e.isNew).map(e=>e.id)).size,ot=new Set(it.filter(e=>!e.auto).map(e=>e.id)).size;
-    return '<details class="region" data-region="'+id+'"'+(hq.length||HOMEFOLD[id]?" open":"")+'><summary>'+name+' <small>'+unit+' '+gs.length+'곳</small><span class="rcnt">'+[ids.size?'<b>'+(lab||'특이 NOTAM')+' '+ids.size+'건</b>':'',ot?'그 외 '+ot+'건':'',nn?'<b class="new">신규 '+nn+'</b>':''].filter(Boolean).join(" · ")+'</span></summary><div class="watch">'+body+'</div></details>'};
-  const watch=nightNote()+REGIONS.map(([id,name])=>{const gs=inA.filter(g=>g.region===id);return sec(id,name,gs,"공항",gs.map(ag).join(""))}).join("")+
-    sec("OUT","노선 외 공항",outA,"Settings 노선에 없는 공항",outA.map(ag).join(""))+
+  /* 공항 지역은 가로 탭으로 하나씩, 검색 중에는 결과가 있는 지역을 모두 아래로 펼침. 항로·FIR은 탭 아래에 따로. 건수는 여러 칸에 나오는 항목도 한 번만 */
+  const cnt=gs=>{const it=gs.flatMap(g=>g.items),n=f=>new Set(it.filter(f).map(e=>e.id)).size;return {sp:n(e=>e.auto),ot:n(e=>!e.auto),nn:n(e=>e.isNew)}};
+  const sec=(id,name,gs,unit,body,lab)=>{if(!gs.length&&!body)return "";const c=cnt(gs);
+    return '<details class="region" data-region="'+id+'"'+(hq.length||HOMEFOLD[id]?" open":"")+'><summary>'+name+' <small>'+unit+' '+gs.length+'곳</small><span class="rcnt">'+[c.sp?'<b>'+(lab||'특이 NOTAM')+' '+c.sp+'건</b>':'',c.ot?'그 외 '+c.ot+'건':'',c.nn?'<b class="new">신규 '+c.nn+'</b>':''].filter(Boolean).join(" · ")+'</span></summary><div class="watch">'+body+'</div></details>'};
+  const regs=REGIONS.map(([id,name])=>[id,name,inA.filter(g=>g.region===id),"공항"]).concat([["OUT","노선 외 공항",outA,"Settings 노선에 없는 공항"]]).filter(x=>x[2].length);
+  const tab=regs.some(x=>x[0]===HOMETAB)?HOMETAB:(regs[0]||[])[0];
+  const aptSec=hq.length?regs.map(([id,name,gs,unit])=>sec(id,name,gs,unit,gs.map(ag).join(""))).join(""):!regs.length?"":
+    '<div class="rtabs" role="group" aria-label="지역">'+regs.map(([id,name,gs,unit])=>{const c=cnt(gs);return '<button type="button" class="rtab'+(c.nn?" hasnew":"")+'" data-rtab="'+id+'" aria-pressed="'+(id===tab)+'" title="'+esc(unit+" "+gs.length+"곳"+(c.nn?" · 새로 수집된 NOTAM "+c.nn+"건":""))+'"><span class="nm">'+name+' <small>'+gs.length+'곳</small></span><span class="rcnt">'+[c.sp?'<span>특이 <b>'+c.sp+'</b></span>':'',c.ot?'<span>그 외 '+c.ot+'</span>':'',c.nn?'<span><b class="new">신규 '+c.nn+'</b></span>':''].filter(Boolean).join(" · ")+'</span></button>'}).join("")+'</div>'+
+    regs.map(([id,,gs])=>'<div class="region" data-region="'+id+'"'+(id===tab?"":" hidden")+'><div class="watch">'+gs.map(ag).join("")+'</div></div>').join("");
+  const watch=nightNote()+aptSec+
     sec("FIR","항로 · FIR",W.firs,"공역",(hq.length?"":firNote())+W.firs.map(g=>grp(esc(g.label),esc(g.sub),g.items.every(e=>e.auto)?'':'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join(""),"공역 NOTAM");
   const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
   const memos=entries("todo").filter(e=>e.owner==="메모"&&!e.done).sort((x,y)=>(x.at||0)-(y.at||0));
@@ -2429,6 +2444,8 @@ function init(){
     if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
+  $("#view").addEventListener("click",e=>{const t=e.target.closest("[data-rtab]");if(!t)return;HOMETAB=t.dataset.rtab;
+    $("#view").querySelectorAll("[data-rtab]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));$("#view").querySelectorAll("div.region").forEach(d=>{d.hidden=d.dataset.region!==HOMETAB})});
   $("#view").addEventListener("click",e=>{const sm=e.target.closest("details.region>summary");if(!sm||tokens(state.q.home||"").length)return;const d=sm.parentElement;setTimeout(()=>{HOMEFOLD[d.dataset.region]=d.open},0)});
   $("#view").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.gid;if(g)e.target.open?GOPEN.add(g):GOPEN.delete(g)},true);
   $("#view").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.fplk;if(k)e.target.open?FPL_OPEN.add(k):FPL_OPEN.delete(k)},true);
