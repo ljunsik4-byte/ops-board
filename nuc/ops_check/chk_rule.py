@@ -12,7 +12,7 @@ NUM = {
     "LBS": (191, 50, 400, "성인 무게"), "LBS_CHD": (112, 10, 400, "아이 무게"), "CURFEW_NEAR_MIN": (30, 0, 180, "커퓨 임박"), "VIS_DROP": (5000, 0, 9000, "낮아지는 시정"),
 }
 SWITCH = ("good", "altdiff", "epld", "curfewnear", "visdrop", "missed", "act", "memo")
-HOLD = {"epld"}  # 저장한 기준과 관계없이 쉬는 점검(2026-12-27 사용자 요청: EPLD는 보완할 때까지 뺌). 다시 켜려면 비우고 index.html의 XR_HOLD도 비움
+HOLD = {"epld", "memo"}  # 저장한 기준과 관계없이 쉬는 점검(2026-12-27 사용자 요청: EPLD는 보완할 때까지, 항로 비고(NDB 미등재 등)는 계획할 때 이미 보므로 뺌). 다시 켜려면 비우고 index.html의 XR_HOLD도 비움
 CURFEW = "RKPK 1400-2100\nRKSS 1400-2100"
 SEC = ("first", "wx", "notam", "check")
 MAX_ADD, MAX_LEN = 30, 500
