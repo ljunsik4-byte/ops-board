@@ -15,7 +15,7 @@
   --bg:#ffffff; --side:#f6f7f9; --panel:#ffffff; --sub:#f9fafb; --fg:#111827; --muted:#6b7280; --faint:#9ca3af; --line:#e5e7eb; --line-soft:#f0f1f4;
   --accent:#1570cd; --accent-ink:#ffffff; --accent-soft:#e8f1fb;
   --ok:#15803d; --ok-soft:#e6f5ec; --warn:#c2410c; --warn-soft:#fff1e6; --red:#dc2626; --red-soft:#fdecec;
-  --sup:#a21caf; --sup-soft:#f7e8fb; --note:#fff6d6; --note-edge:#eab308; --note-ink:#713f12; --off:#6b7280; --off-soft:#f1f2f4;
+  --sup:#a21caf; --sup-soft:#f7e8fb; --note:#fff6d6; --note-edge:#eab308; --note-ink:#713f12; --off:#6b7280; --off-soft:#f1f2f4; --msea:#e4eef7; --mland:#fbfbf8; --mcoast:#a3afbc; --mother:#2b8a7f;
   --shadow:0 1px 2px rgba(16,24,40,.05);
   --font:"Inter","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
@@ -23,13 +23,13 @@
   --bg:#0f1115; --side:#15181e; --panel:#16191f; --sub:#1b1f26; --fg:#e8eaee; --muted:#9aa3af; --faint:#6b7280; --line:#262b33; --line-soft:#1f232a;
   --accent:#4c9bf0; --accent-ink:#0b1220; --accent-soft:#16263b;
   --ok:#4ade80; --ok-soft:#132a1c; --warn:#fb923c; --warn-soft:#33200f; --red:#f87171; --red-soft:#3a1717;
-  --sup:#e879f9; --sup-soft:#33173a; --note:#352d10; --note-edge:#ca9a0a; --note-ink:#fde68a; --off:#9aa3af; --off-soft:#20242b;
+  --sup:#e879f9; --sup-soft:#33173a; --note:#352d10; --note-edge:#ca9a0a; --note-ink:#fde68a; --off:#9aa3af; --off-soft:#20242b; --msea:#0f1620; --mland:#262c35; --mcoast:#566171; --mother:#55b3a6;
   --shadow:none; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1115; --side:#15181e; --panel:#16191f; --sub:#1b1f26; --fg:#e8eaee; --muted:#9aa3af; --faint:#6b7280; --line:#262b33; --line-soft:#1f232a;
   --accent:#4c9bf0; --accent-ink:#0b1220; --accent-soft:#16263b;
   --ok:#4ade80; --ok-soft:#132a1c; --warn:#fb923c; --warn-soft:#33200f; --red:#f87171; --red-soft:#3a1717;
-  --sup:#e879f9; --sup-soft:#33173a; --note:#352d10; --note-edge:#ca9a0a; --note-ink:#fde68a; --off:#9aa3af; --off-soft:#20242b;
+  --sup:#e879f9; --sup-soft:#33173a; --note:#352d10; --note-edge:#ca9a0a; --note-ink:#fde68a; --off:#9aa3af; --off-soft:#20242b; --msea:#0f1620; --mland:#262c35; --mcoast:#566171; --mother:#55b3a6;
   --shadow:none; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -85,17 +85,6 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .seg button .n{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
 .seg.cycles button{font-variant-numeric:tabular-nums}
 
-/* 요약 카드 */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
-.kpi{all:unset;cursor:pointer;padding:18px 20px;border-right:1px solid var(--line);display:grid;gap:8px}
-.kpi:last-child{border-right:0}
-.kpi:hover{background:var(--sub)}
-.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
-.kpi .v{font-size:22px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
-.delta{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
-.delta.bad{background:var(--red-soft);color:var(--red)}
-.delta.mid{background:var(--warn-soft);color:var(--warn)}
 
 /* 툴바 */
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -413,7 +402,7 @@ mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
 .snow-raw pre{white-space:pre-wrap;word-break:break-word;font-size:12.5px;background:var(--sub);border-radius:8px;padding:10px;margin:6px 0 0}
 @media (max-width:640px){.snow-dl{grid-template-columns:minmax(0,1fr)}}
 
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;padding-block:calc(env(safe-area-inset-top,0px) + 10px) 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -441,6 +430,7 @@ mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
 .mapit{padding:10px 14px;border-bottom:1px solid var(--line-soft);font-size:13px;overflow-wrap:anywhere}
 .mapit:last-child{border-bottom:0}.mapit.sel{background:var(--accent-soft)}
 .mapit b{font-weight:600}.mapit .m{color:var(--muted);font-size:12.5px;margin-top:2px}.mapit .a{display:flex;gap:4px;margin:4px 0 0 -4px}.mapit .a .linkbtn{min-height:28px}
+.mapit .pill.oth{color:var(--mother);background:color-mix(in srgb,var(--mother) 13%,var(--panel))}
 @media (max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.mapbox{height:min(58vh,520px);min-height:320px}.maplist{max-height:72vh}}
 /* 사이트 자체 점검 (2026-12-21) */
 #chkslot{position:relative;display:inline-flex}
@@ -1316,7 +1306,7 @@ function mapAreas(){if(!MAP.d)return [];const now=Date.now(),end=now+(+MAP.t)*36
 function mapBounds(P){return P.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[9,9,-9,-9])}
 function mapFit(b,pad){const cv=$("#mapcv");if(!cv){MAP.v=null;return}if(!b){const P=mapDraw1().flatMap(r=>r.pts.map(p=>p.q));b=P.length?mapBounds(P):[mapX(100),mapY(0),mapX(148),mapY(46)]}
   const w=cv.clientWidth||600,h=cv.clientHeight||400;pad=pad||44;const s=Math.min((w-pad*2)/Math.max(b[2]-b[0],.004),(h-pad*2)/Math.max(b[3]-b[1],.004));MAP.v={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,s:Math.min(s,6000)}}
-function mapCol(){const g=getComputedStyle(document.documentElement),v=n=>g.getPropertyValue(n).trim();return {sea:v("--sub"),land:v("--off-soft"),line:v("--faint"),fg:v("--fg"),muted:v("--muted"),panel:v("--panel"),hit:v("--red"),near:v("--note-edge"),check:v("--faint"),rt:v("--accent")}}
+function mapCol(){const g=getComputedStyle(document.documentElement),v=n=>g.getPropertyValue(n).trim();return {sea:v("--msea"),land:v("--mland"),line:v("--mcoast"),fg:v("--fg"),muted:v("--muted"),panel:v("--panel"),hit:v("--red"),near:v("--note-edge"),check:v("--mother"),rt:v("--accent")}}
 function mapPaint(){const cv=$("#mapcv");if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=Math.min(3,window.devicePixelRatio||1);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}if(!MAP.v)mapFit();
   const g=cv.getContext("2d"),V=MAP.v,C=mapCol(),X=q=>w/2+(q[0]-V.x)*V.s,Y=q=>h/2-(q[1]-V.y)*V.s;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=C.sea;g.fillRect(0,0,w,h);
   const path=(P,shut)=>{P.forEach((q,i)=>i?g.lineTo(X(q),Y(q)):g.moveTo(X(q),Y(q)));if(shut)g.closePath()},font=(n,b)=>{g.font=(b?"600 ":"500 ")+n+"px "+(getComputedStyle(document.body).fontFamily||"sans-serif")};
@@ -1325,7 +1315,7 @@ function mapPaint(){const cv=$("#mapcv");if(!cv)return;const w=cv.clientWidth,h=
   g.strokeStyle=C.line;g.globalAlpha=.18;g.beginPath();for(let lo=80;lo<=200;lo+=10){const x=w/2+(lo*Math.PI/180-V.x)*V.s;g.moveTo(x,0);g.lineTo(x,h)}for(let la=-20;la<=60;la+=10){const y=h/2-(mapY(la)-V.y)*V.s;g.moveTo(0,y);g.lineTo(w,y)}g.stroke();g.globalAlpha=1;
   const A=mapAreas().filter(a=>a.sh.length),ord={check:0,near:1,hit:2},sel=new Set(MAP.pick||[]);A.sort((a,b)=>ord[a.c]-ord[b.c]);
   A.concat(A.filter(a=>sel.has(a.id))).forEach((a,i)=>{const S=i>=A.length,c=C[a.c];a.sh.forEach(s=>{g.beginPath();path(s.p,s.k==="p");g.lineJoin="round";g.lineCap="butt";
-      if(s.k==="p"){if(s.buf)g.setLineDash([6,4]);if(!S&&!s.buf){g.globalAlpha=a.c==="hit"?.22:.1;g.fillStyle=c;g.fill()}g.globalAlpha=1;g.strokeStyle=S?C.fg:c;g.lineWidth=S?2.6:a.c==="hit"||a.sodo?1.8:1;g.stroke();g.setLineDash([])}
+      if(s.k==="p"){if(s.buf)g.setLineDash([6,4]);if(!S&&!s.buf){g.globalAlpha=a.c==="hit"?.22:.14;g.fillStyle=c;g.fill()}g.globalAlpha=1;g.strokeStyle=S?C.fg:c;g.lineWidth=S?2.6:a.c==="hit"||a.sodo?1.8:1.2;g.stroke();g.setLineDash([])}
       else{g.globalAlpha=S?.45:a.c==="hit"?.28:.14;g.strokeStyle=c;g.lineWidth=Math.max(2,s.w*2*V.s);g.stroke();g.globalAlpha=1;if(S){g.strokeStyle=C.fg;g.lineWidth=1.6;g.stroke()}}});
     /* 작아서 안 보이는 구역은 점으로 */
     if((a.b[2]-a.b[0])*V.s<5&&(a.b[3]-a.b[1])*V.s<5){g.beginPath();g.arc(X([(a.b[0]+a.b[2])/2,0]),Y([0,(a.b[1]+a.b[3])/2]),S?5:a.c==="hit"?4:2.5,0,7);g.fillStyle=S?C.fg:c;g.fill()}});
@@ -1340,7 +1330,7 @@ function mapHit(px,py){const cv=$("#mapcv"),V=MAP.v,x=V.x+(px-cv.clientWidth/2)/
   const sz=a=>(a.b[2]-a.b[0])*(a.b[3]-a.b[1]),o={hit:0,near:1,check:2};
   return mapAreas().filter(a=>a.sh.length&&x>a.b[0]-e&&x<a.b[2]+e&&y>a.b[1]-e&&y<a.b[3]+e&&(((a.b[2]-a.b[0])*V.s<14&&(a.b[3]-a.b[1])*V.s<14)||a.sh.some(s=>s.k==="p"?ins(s.p):near(s.p,Math.max(s.w,e))))).sort((a,b)=>o[a.c]-o[b.c]||sz(a)-sz(b)).map(a=>a.id)}
 function mapItem(a){const h=FIRHIT&&FIRHIT.hits.find(x=>x.loc+":"+x.no===a.id&&x.cat===FIR_CATS[0]),rs=[...new Set(a.hs.concat(a.lo,a.ap).map(i=>MAP.d.routes[i].k))],tg=[!a.hs.length&&(a.lo.length?"고도 안 겹침":a.ap.length?"공항 30NM 안에서 지남":""),{ifr:"IFR 제외",vfr:"VFR만 해당",mil:"군용기만 해당"}[a.tag],a.sh.length?"":"좌표 없음 (지도에 없음)",a.c!=="near"||a.info?"":a.sodo?"부정기편 SODO 연락":a.stop?"위험·제한구역":"활동 구역"].filter(Boolean),now=Date.now(),on=a.win.some(w=>w[0]<=now&&w[1]>now);
-  return '<div class="mapit'+((MAP.pick||[]).includes(a.id)?" sel":"")+'" data-mapid="'+esc(a.id)+'"><div><span class="pill '+({hit:"imp",near:"chk"}[a.c]||"off")+'">'+({hit:"위험·제한구역",near:"공항"}[a.c]||(a.stop?"위험·제한구역":"활동 구역"))+'</span> <b>'+esc(a.no)+'</b> '+esc(a.loc)+(on?' <span class="pill on">지금 적용</span>':'')+tg.map(t=>' <span class="pill off">'+t+'</span>').join('')+'</div>'+
+  return '<div class="mapit'+((MAP.pick||[]).includes(a.id)?" sel":"")+'" data-mapid="'+esc(a.id)+'"><div><span class="pill '+({hit:"imp",near:"chk"}[a.c]||"oth")+'">'+({hit:"위험·제한구역",near:"공항"}[a.c]||(a.stop?"위험·제한구역":"활동 구역"))+'</span> <b>'+esc(a.no)+'</b> '+esc(a.loc)+(on?' <span class="pill on">지금 적용</span>':'')+tg.map(t=>' <span class="pill off">'+t+'</span>').join('')+'</div>'+
     (a.sodo?'<div>'+esc(a.sodo)+'</div>':h?'<div>'+esc(h.text)+'</div>':'')+(a.nr.length||a.mn.length?'<div>'+esc(a.nr.map(c=>(ICAO2IATA[c]||c)+' 포함').concat(a.mn.map(c=>(ICAO2IATA[c]||c)+' 언급')).join(' · '))+'</div>':'')+(rs.length?'<div>'+esc(firRoutes(rs))+'</div>':'')+(a.exc?'<div>예외: '+esc(a.exc)+'</div>':'')+'<div class="m">'+esc(mapLv(a))+' · '+esc(firWhen(a,now))+'</div><div class="a">'+(a.sh.length?'<button class="linkbtn" type="button" data-mapa="'+esc(a.id)+'">지도에서 보기</button>':'')+'<button class="linkbtn" type="button" data-mapraw="'+esc(a.id)+'">원문</button></div></div>'}
 function mapNote(){const D=MAP.d,t=Date.parse(D.src.replace(/Z?$/,"Z")),w=[],n=[],rs=mapRoutes(),bad=rs.filter(r=>r.pts.length<2),R=mapDraw1(),on=ROUTES.filter(r=>!r.off&&r.arr);
   if(MAP.wait)n.push("<b>방금 저장한 항로를 대조하는 중입니다. 보통 1~2분 걸립니다.</b>");
@@ -1366,7 +1356,7 @@ function renderMapBody(){const B=$("#body");if(!B)return;
   const chip=(k,l,c)=>'<button class="chip" type="button" data-mapl="'+k+'" aria-pressed="'+MAP.lay[k]+'">'+(c?'<i style="--mc:'+c+'"></i>':'')+l+'</button>';
   $("#mapctl").innerHTML='<div class="seg" role="group" aria-label="적용 시간">'+[["0","지금"],["24","24시간 안"],["72","3일 안"]].map(([v,l])=>'<button type="button" data-mapt="'+v+'" aria-pressed="'+(MAP.t===v)+'">'+l+'</button>').join("")+'</div>'+
     '<select id="map-rt" aria-label="노선"><option value="">전체 노선 (기본 항로)</option>'+ks.map(k=>'<option value="'+esc(k)+'"'+(MAP.rt===k?" selected":"")+'>'+esc(mapRtName(k))+'</option>').join("")+'</select>'+
-    chip("hit","항로에 걸리는 위험·제한구역","var(--red)")+chip("near","공항","var(--note-edge)")+chip("check","그 밖에 항로가 지나는 구역","var(--faint)");
+    chip("hit","항로에 걸리는 위험·제한구역","var(--red)")+chip("near","공항","var(--note-edge)")+chip("check","그 밖에 항로가 지나는 구역","var(--mother)");
   /* 한 목록에 모두: 항로·SODO, 공항이 들어가는 것, 공항이 언급된 것, 그 밖에 항로가 지나는 것 */
   const rk=a=>a.c==="check"?(a.stop?3:4):a.c!=="near"||a.sodo?0:a.nr.length?1:a.sh.length?2:2.5,at=a=>Math.min(...a.win.filter(w=>w[1]>Date.now()).map(w=>w[0])),P=MAP.pick?MAP.pick.map(id=>A.find(a=>a.id===id)):A.sort((a,b)=>rk(a)-rk(b)||at(a)-at(b));
   $("#maplist").innerHTML='<h3><span>'+(MAP.pick?"고른 구역 ":"항로·공항에 영향 있는 구역 ")+P.length+'건</span>'+(MAP.pick?'<button class="linkbtn" type="button" data-mapz="clear">선택 해제</button>':'')+'</h3>'+(P.length?P.map(mapItem).join(""):'<div class="mapit"><span class="hint">'+(MAP.lay.hit&&MAP.lay.near&&MAP.lay.check?"이 시간에 영향 있는 구역이 없습니다.":"꺼 둔 표시가 있습니다. 위 단추를 눌러 켜세요.")+'</span></div>');
@@ -1434,7 +1424,6 @@ function curCycle(){const t=refTime();return Object.keys(CYCLES).filter(c=>new D
 function aipWatch(r){const st=statusOf(r);return st!=="ended"&&st!=="replaced"}
 function aipItems(){return RECORDS.filter(r=>aipWatch(r)&&!aipAcked(r)).map(r=>({type:"aip",id:"aip:"+r.id,rid:r.id,title:r.title,no:r.label+(statusOf(r)==="soon"?" (발효 예정)":r.kind==="AMDT"?(r.cycle===curCycle()?" (이번 차수 반영)":" ("+r.cycle+" 반영)"):""),apts:[r.apt],_h:r._h,to:r.period&&r.period.end?String(r.period.end).slice(0,10):""}))}
 function routeImpact(){const act=activeItems().concat(aipItems()),m={};ROUTES.filter(r=>!r.off).forEach(r=>{const hit=act.filter(e=>routeHitFor(r,e.apts,e.type==="aip"?e._h:eText(e),true));if(hit.length)m[r.name]=hit});return m}
-function baseImpact(){const bases=new Set(BASES.concat([mainBase(),"RKRR"]));return activeItems().concat(aipItems()).filter(e=>(e.apts||[]).some(c=>bases.has(c)))}
 
 /* ===== AIRAC ===== */
 const airacQ=()=>state.menu==="aip"?state.q.aip:state.q.plan;
@@ -1712,10 +1701,6 @@ function routeFilters(){
 /* 2026-12-27 사용자 요청: 공항 지역은 가로 탭, 처음은 국내. 고른 탭은 화면을 열어 둔 동안만 기억 */
 let HOMETAB="KR",HOMEFOLD={FIR:true};
 function renderHome(){
-  const c=counts();
-  const todos=entries("todo").filter(e=>!e.done).sort((x,y)=>(x.due||"9999").localeCompare(y.due||"9999"));
-  const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
-  const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
   /* 한 줄 = 분류(왼쪽 고정 폭) | 제목·번호·기간 | 버튼(오른쪽). 공항 코드는 그 칸의 공항 하나뿐이면 적지 않음 */
   const apx=(e,box)=>{const a=e.apts||[];return a.length===1&&box&&toICAO(a[0])===toICAO(box)?"":a.join(" ")};
@@ -1745,17 +1730,11 @@ function renderHome(){
     regs.map(([id,,gs])=>'<div class="region" data-region="'+id+'"'+(id===tab?"":" hidden")+'><div class="watch">'+gs.map(ag).join("")+'</div></div>').join("");
   const watch=nightNote()+aptSec+
     sec("FIR","항로 · FIR",W.firs,"공역",(hq.length?"":firNote())+W.firs.map(g=>grp(esc(g.label),esc(g.sub),g.items.every(e=>e.auto)?'':'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join(""),"공역 NOTAM");
-  const k=(go,icon,label,val,delta,cls)=>'<button class="kpi" data-go="'+go+'"><span class="l">'+ic(icon)+label+'</span><span class="v">'+val+(delta?'<span class="delta '+(cls||"")+'">'+delta+'</span>':'')+'</span></button>';
   const memos=entries("todo").filter(e=>e.owner==="메모"&&!e.done).sort((x,y)=>(x.at||0)-(y.at||0));
   const memoBox='<div class="memo"><div class="memo-h"><b>메모</b><span class="hint">일하면서 체크할 것. 체크하면 완료되고 Do list에서도 같이 관리됩니다.</span></div>'+
     '<form class="memo-f" id="memoform"><input id="memo-in" maxlength="300" placeholder="예: 14시 CAN 슬롯 재확인" aria-label="메모 입력"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><button class="btn" type="submit">추가</button></form>'+
     (memos.length?'<div class="memo-l">'+memos.map(e=>'<label class="memo-i"><input type="checkbox" class="chkbox" data-done="'+esc(e.id)+'" aria-label="완료"><span>'+esc(e.title)+'</span></label>').join("")+'</div>':'')+'</div>';
-  $("#body").innerHTML='<div class="kpis">'+
-    k("todo","todo","가장 임박한 마감",ddTxt,nxt?esc(nxt.title.slice(0,14)):"",nd!==null&&nd<=0?"bad":"mid")+
-    k("plan","plan","주의 공항",W.apts.filter(g=>!g.outside).length+"곳",firN?"항로·FIR "+firN:"","mid")+
-    k("plan","plan","유효 NOTAM",c.notamOn+"건","등록 "+entries("notam").length,"")+
-    k("aip","aip","기준일 유효 SUP",c.supOn+"건","AIRAC "+Object.keys(CYCLES).sort().reverse()[0],"")+'</div>'+
-    '<div class="bar"><h2>기준일 '+esc(fmtD(state.ref))+' 주의할 것</h2><button class="linkbtn" data-go="plan">Flight planning에서 보기</button></div>'+
+  $("#body").innerHTML='<div class="bar"><h2>기준일 '+esc(fmtD(state.ref))+' 주의할 것</h2><button class="linkbtn" data-go="plan">Flight planning에서 보기</button></div>'+
     (hq.length?'<div class="stats"><span>검색 결과: 공항 <b>'+aptN+'</b>곳</span><span>항로·FIR <b>'+firN+'</b></span><span>항목 <b>'+W.apts.concat(W.firs).reduce((n,g)=>n+g.items.length,0)+'</b>건</span></div>':'')+
     (watch||'<div class="empty">'+(hq.length?"검색어에 맞는 주의 항목이 없습니다.":"기준일에 주의할 NOTAM·공지·AIP가 없습니다.")+'</div>');
 }
