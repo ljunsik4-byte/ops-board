@@ -3,7 +3,7 @@ const open=require('./live.js');(async()=>{
 const seed={entries:[{id:"n1",type:"notam",data:{title:"TEST NOTAM",apts:["RKPK"],from:"2026-12-01",to:"2027-01-31"},created_at:"2026-12-01T00:00:00Z",updated_at:"2026-12-01T00:00:00Z"}],comments:[],settings:[]};
 const o=await open({w:1300,seed});const b=o.b,p=o.p,er=o.errs;p.setDefaultTimeout(5000);const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
 await p.evaluate(()=>go("home"));await p.waitForTimeout(200);
-ok(await p.evaluate(()=>document.querySelectorAll("#view .kpis .kpi").length===4&&!/CHK|크로스체크 캡처/.test(document.querySelector("#view .kpis").textContent)),"대시보드에 CHK가 남아 있음");
+ok(await p.evaluate(()=>state.menu==="home"&&!!document.querySelector("#view .rtabs")&&!document.querySelector("#view .kpis")&&!/CHK|크로스체크 캡처|가장 임박한 마감/.test(document.querySelector("#view").textContent)),"대시보드에 요약 카드나 CHK가 남아 있음");
 ok(await p.evaluate(()=>{const m=[...document.querySelectorAll("#side [data-menu]")].map(x=>x.dataset.menu);return m.indexOf("check")===m.indexOf("todo")+1}),"Check 메뉴가 Do list 바로 아래가 아님");
 await p.click('#side [data-menu="check"]');await p.waitForTimeout(200);ok(await p.$("#xchk #xchk-file"),"Check 탭에 올리기 없음");
 ok(await p.$("#xauto")&&!(await p.$("#xauto-late")),"자동 검수 안내 이상");
