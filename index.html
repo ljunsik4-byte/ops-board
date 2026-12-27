@@ -1045,7 +1045,7 @@ let COMMENTS={},ENTRIES=[],ROUTES=DEFAULT_ROUTES;
 let db=null,user=null,myId=null,canWrite=true,names={},MODE="wait";
 /* 팀 공용 계정(2026-12-27 사용자 요청): 아래 메뉴만 보고, 수정은 못 함. Check에 캡처를 올려 검수하는 것만 됨.
    계정의 app_metadata.mod_role이 "team"이면 켜짐(본인이 바꿀 수 없는 값). 여기는 화면만 가리는 것이고, 실제로 막는 것은 Supabase 권한(supabase/team-account.sql) */
-let TEAM=false;const TEAM_MENUS=["home","check","map","aip","help"];
+let TEAM=false;const TEAM_MENUS=["home","check","map","aip","settings","help"];
 
 RECORDS.forEach(r=>{r.cat=r.label.replace(/\s+[\d\/]+$/,"").trim()});
 RECORDS.forEach(r=>(r.refs||[]).forEach(x=>{if(!/대체|정정|수정/.test(x.rel))return;const k=x.no.replace(/^.*?(SUP|AMDT)\s*/,"$1 ");
@@ -1688,7 +1688,7 @@ function renderSide(){
     (TEAM?"":'<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>')+
     nav("home","Dashboard")+
     '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check"):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?"":nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
-    '<div class="grp">Others</div>'+(TEAM?"":nav("settings","Settings"))+nav("help","도움말")+
+    '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot">'+(SHOW_TRACKER&&!TEAM?'<a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a>':'')+'<div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · '+(TEAM?"팀 공용 계정":"클라우드 저장"):MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (TEAM?'보기와 Check 검수만 됩니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">새로 불러오기</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
 }
@@ -1736,7 +1736,7 @@ function renderShell(){
     h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div>'+
       '<div class="conv"><label>kg<input id="conv-kg" inputmode="decimal" autocomplete="off" placeholder="0"></label><span aria-hidden="true">⇄</span><label>lbs<input id="conv-lb" inputmode="decimal" autocomplete="off" placeholder="0"></label><span class="hint">1 kg = 2.20462 lbs</span></div><div id="body"></div>';
   }else if(m==="settings"){
-    h='<div class="head"><div><h1>Settings</h1><p>Flight planning의 노선 필터를 관리합니다.</p></div></div><div id="body"></div>';
+    h='<div class="head"><div><h1>Settings</h1><p>'+(TEAM?"저장된 노선과 기본 항로를 봅니다. 수정은 담당자만 할 수 있습니다.":"Flight planning의 노선 필터를 관리합니다.")+'</p></div></div><div id="body"></div>';
   }else{
     h='<div class="head"><div><h1>도움말</h1></div></div><div id="body"></div>';
   }
@@ -1763,7 +1763,7 @@ function routeFilters(){
   const imp=routeImpact(),ni=Object.keys(imp).length;
   let h='<div class="frow"><span class="k">노선</span><button class="chip" data-route="" aria-pressed="'+(!state.route)+'">전체</button>'+
     ROUTES.map(r=>'<button class="chip'+(imp[r.name]?" hit":"")+'" data-route="'+esc(r.name)+'" aria-pressed="'+(state.route===r.name)+'" title="'+esc("출발 "+r.dep+"("+(ICAO2IATA[r.dep]||"")+") · 도착 "+r.arr+"("+(ICAO2IATA[r.arr]||"")+")"+" · 경유 FIR "+r.firs.join(" "))+(imp[r.name]?" · 기준일 영향 "+imp[r.name].length+"건":"")+'">'+esc(r.name)+(imp[r.name]?" "+imp[r.name].length:"")+'</button>').join("")+
-    '<button class="linkbtn" data-menu="settings" type="button">노선 편집</button>'+(ni?'<span class="legend"><i></i>기준일 유효 NOTAM·공지 영향 노선 '+ni+'개</span>':'')+'</div>';
+    '<button class="linkbtn" data-menu="settings" type="button">'+(TEAM?"노선 보기":"노선 편집")+'</button>'+(ni?'<span class="legend"><i></i>기준일 유효 NOTAM·공지 영향 노선 '+ni+'개</span>':'')+'</div>';
   return h;
 }
 /* 2026-12-27 사용자 요청: 공항 지역은 가로 탭, 처음은 국내. 고른 탭은 화면을 열어 둔 동안만 기억 */
@@ -2054,8 +2054,9 @@ function countryOf(c){const a=(typeof APT!=="undefined"&&APT[c])||{};if(a.countr
   const m=P.find(p=>c.startsWith(p[0]));return m?m[1]:"기타"}
 const CTRY_ORD=["한국","일본","중국","홍콩","마카오","대만","몽골","베트남","태국","라오스","캄보디아","필리핀","말레이시아","싱가포르","인도네시아","괌·사이판","러시아","기타"];
 function routeRowsHTML(list){const by={};list.forEach(r=>{const k=r.arr?countryOf(r.arr):"기타";(by[k]=by[k]||[]).push(r)});
-  return Object.keys(by).sort((a,b)=>CTRY_ORD.indexOf(a)-CTRY_ORD.indexOf(b)).map(k=>'<tr class="rgrp"><td colspan="7">'+esc(k)+' <small>'+by[k].length+'</small></td></tr>'+by[k].sort((x,y)=>x.name.localeCompare(y.name)).map(rrowHTML).join("")).join("")}
-function rrowHTML(r){return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(ICAO2IATA[r.dep]||r.dep)+'" placeholder="PUS" maxlength="4"></td><td><input class="r-arr" value="'+esc(ICAO2IATA[r.arr]||r.arr)+'" placeholder="KIX" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
+  return Object.keys(by).sort((a,b)=>CTRY_ORD.indexOf(a)-CTRY_ORD.indexOf(b)).map(k=>'<tr class="rgrp"><td colspan="'+(TEAM?6:7)+'">'+esc(k)+' <small>'+by[k].length+'</small></td></tr>'+by[k].sort((x,y)=>x.name.localeCompare(y.name)).map(rrowHTML).join("")).join("")}
+function rrowHTML(r){if(TEAM)return '<tr><td>'+(r.off?"끔":"사용")+'</td><td><b>'+esc(r.name)+'</b></td>'+[r.dep,r.arr].map(c=>'<td>'+esc(ICAO2IATA[c]||c)+'</td>').join("")+'<td>'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" ")||"없음")+'</td><td>'+esc((r.firs||[]).join(" "))+'</td></tr>';
+  return '<tr><td><input type="checkbox" class="chkbox r-on" '+(r.off?"":"checked")+' aria-label="사용"></td><td><input class="r-name" value="'+esc(r.name)+'" placeholder="PUS/KIX" maxlength="20"></td><td><input class="r-dep" value="'+esc(ICAO2IATA[r.dep]||r.dep)+'" placeholder="PUS" maxlength="4"></td><td><input class="r-arr" value="'+esc(ICAO2IATA[r.arr]||r.arr)+'" placeholder="KIX" maxlength="4"></td><td><input class="r-altn" value="'+esc((r.altns||[]).map(c=>ICAO2IATA[c]||c).join(" "))+'" placeholder="없음"></td><td><input class="r-firs" value="'+esc((r.firs||[]).join(" "))+'" placeholder="RKRR RJJJ"></td><td><button class="linkbtn r-del" type="button" style="color:var(--red)">삭제</button></td></tr>'}
 /* 노선별 기본 항로(2026-12-22 사용자 요청): 크로스체크 때 항로 NOTAM 대조용. 갈 때(out)·올 때(in) 따로, 항로 여러 개 가능.
    항로는 사내 자료라 공개 저장소·코드·테스트에 넣지 않고 로그인 저장소에만: entries type "notice" + owner "__fpl__" + no("출발-도착" ICAO) + body(JSON {out,in} 원문).
    노선 목록(settings.routes)과 따로 저장해서 "노선 저장"이 항로를 덮지 않는다. img:"" 표시로 일반 불러오기(img 없는 행만)에서 빠져 공지·대시보드에 섞이지 않는다. */
@@ -2082,15 +2083,15 @@ function fplHint(k,dir,text){const [d,a]=k.split("-").map(c=>ICAO2IATA[c]||c),pr
   const emp=l.filter(x=>!x.rt).map(x=>x.name);if(emp.length)w.push("경로가 비어 있음: "+emp.join(", "));
   return "항로 "+l.length+"개로 읽음: "+l.map(x=>(x.name||"(이름 없음)")+(/미등재/.test(x.note||"")?"(NDB 미등재)":"")).join(", ")+(w.length?" · 확인: "+w.join(" / "):"")}
 function fplItemHTML(r){const k=r.k,s=fplRow(k),d=FPL_DRAFT[k],v=d||s||{out:"",in:""},no=fplParse(s&&s.out).length,ni=fplParse(s&&s.in).length,[dep,arr]=k.split("-").map(c=>ICAO2IATA[c]||c);
-  const ta=(dir,lab)=>'<label class="fplf"><b>'+lab+'</b><textarea rows="4" spellcheck="false" data-fpl="'+esc(k)+'" data-dir="'+dir+'" placeholder="'+"J01 경로 문자열"+'">'+esc(v[dir])+'</textarea><span class="hint" data-fplh="'+dir+'">'+esc(fplHint(k,dir,v[dir]))+'</span></label>';
+  const ta=(dir,lab)=>TEAM?'<div class="fplf"><b>'+lab+'</b><pre style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px">'+esc(v[dir]||"저장된 항로 없음")+'</pre></div>':'<label class="fplf"><b>'+lab+'</b><textarea rows="4" spellcheck="false" data-fpl="'+esc(k)+'" data-dir="'+dir+'" placeholder="'+"J01 경로 문자열"+'">'+esc(v[dir])+'</textarea><span class="hint" data-fplh="'+dir+'">'+esc(fplHint(k,dir,v[dir]))+'</span></label>';
   return '<details class="ended fpl" data-fplk="'+esc(k)+'"'+(FPL_OPEN.has(k)?" open":"")+'><summary><b>'+esc(r.name)+'</b>'+(r.note?' <small>'+esc(r.note)+'</small>':'')+' <span class="fpls">'+(no||ni?"갈 때 "+(no||"없음")+" · 올 때 "+(ni||"없음"):"미입력")+'</span><span class="fpld">'+(d?" · 저장 안 됨":"")+'</span></summary>'+
-    '<div class="fplg">'+ta("out","갈 때 "+esc(dep)+" → "+esc(arr))+ta("in","올 때 "+esc(arr)+" → "+esc(dep))+'</div><div class="row" style="margin-top:10px"><button class="btn" type="button" data-fplsave="'+esc(k)+'">항로 저장</button><span class="hint" data-fplm>'+esc(FPL_MSG[k]||"")+'</span></div></details>'}
+    '<div class="fplg">'+ta("out","갈 때 "+esc(dep)+" → "+esc(arr))+ta("in","올 때 "+esc(arr)+" → "+esc(dep))+'</div>'+(TEAM?"":'<div class="row" style="margin-top:10px"><button class="btn" type="button" data-fplsave="'+esc(k)+'">항로 저장</button><span class="hint" data-fplm>'+esc(FPL_MSG[k]||"")+'</span></div>')+'</details>'}
 function renderFpl(force){const box=$("#fplbox");if(!box)return;const f=document.activeElement;if(!force&&f&&f.tagName==="TEXTAREA"&&box.contains(f))return;
   const seen=new Set(),rs=ROUTES.filter(r=>r.arr&&!seen.has(fplKey(r))&&seen.add(fplKey(r))).map(r=>({k:fplKey(r),name:r.name,note:r.off?"사용 안 함":"",c:CTRY_ORD.indexOf(countryOf(r.arr))})).sort((a,b)=>a.c-b.c||a.name.localeCompare(b.name));
   (FPL||[]).forEach(x=>{if(!seen.has(x.k)&&(x.out||x.in))rs.push({k:x.k,name:x.name||x.k,note:"노선 목록에 없음"})});
   const sig=JSON.stringify([MODE,rs,FPL]);if(!force&&box.innerHTML&&sig===FPL_SIG)return;FPL_SIG=sig;
   const n=rs.filter(r=>{const s=fplRow(r.k);return s&&(s.out.trim()||s.in.trim())}).length;
-  box.innerHTML='<h3>노선별 기본 항로'+(FPL&&MODE==="supa"?' <small class="hint">'+n+' / '+rs.length+' 노선 입력</small>':'')+'</h3><p class="hint" style="margin:0">노선을 누르고 IFOCS 경로를 그대로 붙여 넣으세요. 항로마다 새 줄에 항로명부터 적으면(예: J01 경로…) 여러 개를 넣을 수 있고, 긴 경로는 줄이 나뉘어도 됩니다. 비고는 #으로 시작하는 줄에 적습니다(예: # NDB 미등재). 노선마다 "항로 저장"을 누르며, 위의 "노선 저장"과는 따로 저장됩니다. 로그인한 본인만 볼 수 있습니다.</p>'+
+  box.innerHTML='<h3>노선별 기본 항로'+(FPL&&MODE==="supa"?' <small class="hint">'+n+' / '+rs.length+' 노선 입력</small>':'')+'</h3><p class="hint" style="margin:0">'+(TEAM?"노선을 누르면 저장된 항로가 나옵니다.":'노선을 누르고 IFOCS 경로를 그대로 붙여 넣으세요. 항로마다 새 줄에 항로명부터 적으면(예: J01 경로…) 여러 개를 넣을 수 있고, 긴 경로는 줄이 나뉘어도 됩니다. 비고는 #으로 시작하는 줄에 적습니다(예: # NDB 미등재). 노선마다 "항로 저장"을 누르며, 위의 "노선 저장"과는 따로 저장됩니다. 로그인한 본인과 팀 계정만 볼 수 있습니다.')+'</p>'+
     (MODE!=="supa"?'<p class="hint">로그인한 웹사이트에서만 입력할 수 있습니다.</p>':!FPL?'<p class="hint">저장된 항로를 불러오지 못했습니다. 새로고침해 주세요.</p>':'<div class="fpll">'+rs.map(fplItemHTML).join("")+'</div>')}
 /* 저장 직전 서버의 최신값을 확인: 이 화면이 알던 내용과 다르면 덮지 않고 알림. 저장된 항로를 비우는 것도 한 번 더 확인 */
 async function fplSave(k){const d=FPL_DRAFT[k],set=m=>{FPL_MSG[k]=m;renderFpl(true)};if(!d){set("바뀐 내용이 없습니다.");return}
@@ -2118,6 +2119,7 @@ async function backupRoutes(old){if(!Array.isArray(old)||!old.length)return;cons
 function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim())}
 function renderSettings(){
   const sig=JSON.stringify(ROUTES);if($("#rtbl")&&(RT_DIRTY||RT_SIG===sig)){renderFpl();return}RT_SIG=sig;RT_DIRTY=false;RT_CONFIRM="";RT_BAKI=-1;
+  if(TEAM){$("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준입니다. "끔"인 노선은 Dashboard에 나오지 않습니다.</p><div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:56px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:150px">교체공항</th><th>경유 FIR</th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div></div><div class="form" id="fplbox" style="box-shadow:var(--shadow)"></div>';renderFpl(true);return}
   $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다.</p>'+
     '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:46px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:150px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div>'+
     '<div class="row"><button class="btn" type="button" id="rsave">노선 저장</button><button class="btn ghost" type="button" id="radd">노선 추가</button><button class="btn ghost" type="button" id="rreset">예시로 되돌리기</button><button class="btn ghost" type="button" id="rbak" title="노선을 저장하기 직전 상태(최근 10개)를 불러옵니다">이전 노선 불러오기</button><span class="hint" id="rmsg"></span></div></div>'+
