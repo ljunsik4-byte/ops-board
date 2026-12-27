@@ -13,6 +13,7 @@ def use(rule):
     globals().update({k: v for k, v in rule["num"].items() if k not in ("NEAR", "MARGIN_MIN")})
     globals().update(CURFEW=rule["curfew"], CURFEW_ALT=rule["curfew_alt"], OFF=rule["off"])
     chk_area.NEAR, chk_area.MARGIN = rule["num"]["NEAR"], rule["num"]["MARGIN_MIN"] * 60
+    globals()["OFF"] = OFF | chk_rule.HOLD
 
 
 use(chk_rule.default())
@@ -127,7 +128,7 @@ def norm(a, now):
         g["altn_null"] = f.get("altn") is None or (bool(str(f.get("altn")).strip()) and not g["altn"])
         for k in ("extra", "pax", "chd", "epld"): g[k] = num(f.get(k))
         bad = [n for n, v in (("출발공항", g["dep"]), ("도착공항", g["arr"]), ("출발 시각", g["t0"]), ("도착 시각", g["t1"]), ("교체공항", not g["altn_null"]), ("RTE", g["rte"] is not None),
-                              ("EXTRA", g["extra"] is not None), ("PAX", g["pax"] is not None), ("EPLD", g["epld"] is not None)) if not v]
+                              ("EXTRA", g["extra"] is not None), ("PAX", g["pax"] is not None), ("EPLD", g["epld"] is not None or "epld" in OFF)) if not v]
         if bad: lack.append("%s %s" % (g["flt"], "·".join(bad)))
         F.append(g)
     return F, lack
@@ -167,7 +168,6 @@ def rules(F, routes=None):
                 put(first, "RTE %s, " % r + ("이 구간 기본 항로는 %s. " % base if base else "") + "정해진 항로명(%s)과 다름" % (", ".join(L) if L else "J01 형식"))
             elif base and rte_name(f, L) in L[1:]: put(check, "RTE %s, 이 구간 기본 항로(%s)가 아님" % (r, base))
         if not f["altn"] and not f["altn_null"]: put(first, "교체공항 빈칸")
-        if "extra" not in OFF and f["extra"] is not None and f["extra"] < EXTRA_MIN: put(check, "EXTRA %d, %d 미만%s" % (f["extra"], EXTRA_MIN, "(CD %s %s)" % (f["cd"], CD.get(f["cd"], "")) if f["cd"] else ""))
         chd = min(f.get("chd") or 0, f["pax"] or 0); want = ((f["pax"] or 0) - chd) * LBS + chd * LBS_CHD
         d = f["epld"] - want if f["pax"] and f["epld"] is not None else 0
         if "epld" not in OFF and (d > EPLD_GAP or -d > EPLD_LOW):
@@ -383,7 +383,7 @@ def flight_time(ddhhmm, ref):
 
 def weather(F, date, raws=None):
     """출발(출발 1시간 전후)·목적(도착 1시간 전후)·교체공항(도착~2시간 뒤) 예보와 최근 관측 → (기상, 확인, 자료 없음, 기상이 좋은 (편, 공항): 낮·밤)
-    목적공항이 악기상이어도 EXTRA가 2000을 넘으면 확인으로 보냄"""
+    목적공항이 악기상이어도 EXTRA가 EXTRA_DISC(2000)를 넘으면 확인으로 보냄"""
     use, bad = {}, []
     for f in F:
         for role, a, t, b, e in [("목적공항", f["arr"], f["t1"], -1, 1)] + [("교체공항", x, f["t1"], 0, HOURS_AFTER) for x in f["altn"]] + [("출발공항", f["dep"], f["t0"], -1, 1)]:
@@ -418,8 +418,9 @@ def weather(F, date, raws=None):
             dark = any(night(ms[-1].get("lat"), ms[-1].get("lon"), t) for t in (b, (b + e) / 2, e)) if fine else True
             good[k] = "" if not fine or good.get(k) == "" else "밤" if dark or good.get(k) == "밤" else "낮"
             if got or obs: hit[f["flt"]] = (f, got)
-        for low in (True, False):  # 목적공항만 EXTRA로 나눔
-            G = {k: v for k, v in hit.items() if (role != "목적공항" or v[0]["extra"] is None or v[0]["extra"] <= EXTRA_DISC) == low}
+        kind = lambda x: "부족" if role != "목적공항" or x is not None and x <= EXTRA_DISC else "확인" if x is None else ""  # 목적공항만 EXTRA로 나눔. 못 읽은 편은 부족하다고 하지 않음
+        for low in ("부족", "확인", ""):
+            G = {k: v for k, v in hit.items() if kind(v[0]["extra"]) == low}
             if not G: continue
             by = {}
             for k, (f, got) in G.items():
@@ -427,7 +428,7 @@ def weather(F, date, raws=None):
             t = " / ".join(["예보 " + x + ("" if len(k) == len(G) else "(%s)" % "·".join(k)) for x, k in by.items()] + ([obs] if obs else []))
             if role == "목적공항":
                 ex = ", ".join("%s%s" % (k + " " if len(G) > 1 else "", "못 읽음" if f["extra"] is None else "%d%s" % (f["extra"], "(CD %s %s)" % (f["cd"], CD.get(f["cd"], "")) if f["cd"] else "")) for k, (f, _) in G.items())
-                t += ". DISC 확인: EXTRA " + ex if low else ". EXTRA " + ex
+                t += ". DISC %s: EXTRA " % low + ex if low else ". EXTRA " + ex
             (wx if low else check).append({"flt": list(G), "apt": a, "rt": role + " " + a, "text": t, "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR"})
     if lack: miss.append("기상 자료 " + ", ".join(lack))
     if late: miss.append("기상 자료 " + ", ".join("%s 예보 기간 밖(%s)" % (a, "·".join(sorted(x))) for a, x in late.items()))
@@ -821,4 +822,4 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
         try: m, skip, c4 = mine(work, F, rule["add"], res, text, raws, N, M, routes, exe); miss += m
         except Exception as e: miss.append("내가 추가한 기준 %d개를 적용하지 못함(%s)" % (len(rule["add"]), e if isinstance(e, Fail) else type(e).__name__))
     return {**res, "flights": len(F), "list": [{"flt": f["flt"], "rt": "%s → %s" % (f["dn"], f["an"])} for f in F], "wx": None if wx is None and not res["wx"] else res["wx"], "rule": rule["at"],
-            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else []) + said + skip), "unsure": [scrub(x) for x in a.get("unsure") or []], "cut": cut, "hide": hide}, c1 + c2 + c3 + c4 + c5
+            "ok": notam_at, "miss": " / ".join(miss), "skip": " / ".join((["기상 양호로 생략 %d건(등화·최저치·접근시설 NOTAM)" % len(hide)] if hide else []) + said + skip), "unsure": [scrub(x) for x in a.get("unsure") or [] if "epld" not in OFF or "EPLD" not in str(x).upper()], "cut": cut, "hide": hide}, c1 + c2 + c3 + c4 + c5
