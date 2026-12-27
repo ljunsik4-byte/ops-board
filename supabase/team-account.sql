@@ -86,9 +86,8 @@ revoke all on function public.mod_team_upload(text, text, int, int, text, text) 
 grant execute on function public.mod_team_upload(text, text, int, int, text, text) to authenticated;
 
 -- 확인: 팀 계정이 되어 실제로 읽어 봄. 허용하지 않은 것이 보이거나 쓸 수 있으면 오류를 내고 전부 되돌림
-create temp table mod_check (순서 int, 항목 text, 전체 bigint, 팀에_보임 bigint) on commit drop;
 do $$
-declare t uuid; o uuid := public.mod_owner(); me text := current_user; x record; n bigint; bad bigint; vis jsonb; ks jsonb; cv bigint; cb bigint; sv bigint; fv bigint; w text := '';
+declare t uuid; o uuid := public.mod_owner(); me text := current_user; x record; n bigint; bad bigint; vis jsonb; ks jsonb; cv bigint; cb bigint; sv bigint; fv bigint; w text := ''; res jsonb;
 begin
   select id into t from auth.users where raw_app_meta_data ->> 'mod_role' = 'team';
   perform set_config('request.jwt.claims', json_build_object('sub', t, 'role', 'authenticated')::text, true);
@@ -116,11 +115,12 @@ begin
   select coalesce(jsonb_object_agg(k, c), '{}') into ks from (select type || ' ' || case when left(coalesce(data ->> 'owner', ''), 2) = '__' then data ->> 'owner' else '일반' end k, count(*) c from public.entries where owner = o group by 1) q;
   select count(*) into bad from jsonb_object_keys(vis) k where k not in ('notam 일반', 'notice 일반', 'altn 일반', 'notice __fpl__', 'notice __firhit__', 'notice __firmap__', 'notice __xchk__', 'notice __xres__');
   if bad > 0 then raise exception '허용하지 않은 항목이 팀 계정에 보여 되돌립니다: %', vis; end if;
-  insert into mod_check select row_number() over (order by (vis ->> k) is null, k), k, (ks ->> k)::bigint, coalesce((vis ->> k)::bigint, 0) from jsonb_object_keys(ks) k;
-  insert into mod_check select 101, '코멘트', count(*), cv from public.comments where owner = o;
-  insert into mod_check select 102, 'Settings 노선', count(*), sv from public.settings where owner = o;
-  insert into mod_check select 103, '트래커 파일', count(*), fv from storage.objects;
+  select coalesce(jsonb_agg(jsonb_build_object('항목', k, '전체', (ks ->> k)::bigint, '팀', coalesce((vis ->> k)::bigint, 0)) order by (vis ->> k) is null, k), '[]') into res from jsonb_object_keys(ks) k;
+  res := res || jsonb_build_object('항목', '코멘트', '전체', (select count(*) from public.comments where owner = o), '팀', cv);
+  res := res || jsonb_build_object('항목', 'Settings 노선', '전체', (select count(*) from public.settings where owner = o), '팀', sv);
+  res := res || jsonb_build_object('항목', '트래커 파일', '전체', (select count(*) from storage.objects), '팀', fv);
+  perform set_config('mod.result', res::text, false);
 end $$;
-create temp table mod_result on commit preserve rows as select * from mod_check;
 commit;
-select 항목, 전체, 팀에_보임 from mod_result order by 순서;
+select e ->> '항목' as 항목, (e ->> '전체')::bigint as 전체, (e ->> '팀')::bigint as 팀에_보임
+from jsonb_array_elements(current_setting('mod.result')::jsonb) with ordinality t(e, n) order by n;
