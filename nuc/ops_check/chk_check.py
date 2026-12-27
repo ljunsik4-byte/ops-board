@@ -45,7 +45,7 @@ READ_PROMPT = """이 폴더의 %s를 읽고 IFOCS 국제선 목록을 옮겨 적
 - pax는 전체 승객 수입니다. PAX 칸에 성인과 아이가 나뉘어 적혀 있을 때만 합을 pax에, 아이 수를 chd에 적고, 나뉘어 있지 않으면 chd는 null입니다.
 - RTE와 ALTN이 모두 빈 편은 unplanned에 편명만 적습니다. 나머지 편은 flights에 전부 적습니다.
 - 흐리거나 잘린 칸은 추정하지 말고 값을 null로 두고 unsure에 "편명 칸이름"을 적습니다. 원래 빈칸이면 빈 문자열입니다.
-- 맨 위나 맨 아래 줄이 조금 잘려 있어도 값이 읽히면 flights에 적습니다. RTE나 ALTN이 적힌 편인데 줄을 읽지 못해 flights에 넣지 못하면 unread에 편명을 적습니다(편명도 안 보이면 "편명 모름").
+- 맨 위나 맨 아래 줄이 조금 잘려 있어도 값이 읽히면 flights에 적습니다. RTE나 ALTN이 적힌 편인데 줄을 읽지 못해 flights에 넣지 못하면 unread에 편명을 적습니다. 편명이 안 보이는 줄은 적지 않습니다.
 - 직원 이름(PIC, FO, DISP)과 이메일은 어디에도 적지 않습니다.
 - IFOCS 국제선 목록이 아니면 {"error":"이유"}만 출력합니다.
 {"flights":[{"flt":"780","dep":"DAD","arr":"PUS","std":"211900","etd":null,"sta":"212255","eta":null,"rte":"J01VVDN","altn":"RKSI","extra":4000,"cd":"EW","pax":179,"chd":null,"epld":33100}],"unplanned":["9727"],"unsure":[],"unread":[]}
@@ -876,7 +876,7 @@ def passing(F, routes, nav=None):
         except Exception: continue
         D, d = {}, 0
         for i, (n, xy, _) in enumerate(tr): d += chk_area.dist(tr[i - 1][1], xy) if i else 0; D[n] = d
-        if d: out[f["flt"]] = {n: f["t0"] + (f["t1"] - f["t0"]) * v / d for n, v in D.items()}
+        if d: out[f["flt"]] = {n: f["t0"] + (f["t1"] - f["t0"]) * v / d for n, v in D.items() if n not in (f["dep"], f["arr"])}   # 공항은 지점이 아님("FOR RKSI" 같은 목적지 조건과 섞이지 않게)
     return out
 
 
@@ -890,7 +890,7 @@ VERIFY_PROMPT = """아래 "결과"는 비행계획 검수에서 화면에 띄우
   "unsure": 분명하지 않음.
 - 활주로·공항 폐쇄, 운영시간·커퓨, 악기상, 접근시설 사용 불가는 안전과 관련되므로 조금이라도 애매하면 drop으로 하지 않고 unsure로 합니다. 다른 활주로를 쓸 수 있어도 편 시간에 걸리는 활주로 폐쇄는 ok입니다.
 - 일부 편만 해당하지 않으면 drop의 flt에 해당하지 않는 편만 적습니다. 모두 해당하지 않으면 비웁니다.
-- 항로 NOTAM에 "지점 통과 예상"이 있으면 그 시각으로 봅니다. 제한이 시작되기 30분보다 더 전이나 끝나고 30분보다 더 뒤에 지나는 편은 drop, why는 time이고 flt에 그 편을 적습니다. 통과 예상이 없으면 어림하지 말고 편 전체 시간으로 봅니다.
+- 항로 NOTAM에 "지점 통과 예상"이 있으면 그 시각으로 봅니다. 제한이 시작되기 30분보다 더 전이나 끝나고 30분보다 더 뒤에 지나는 편은 drop, why는 time이고 flt에 그 편을 적습니다. 통과 예상이 없으면 어림하지 말고 편 전체 시간으로 봅니다. 흐름 통제(EDCT, 출발 허가 시간)는 출발 시각이 적용 시간 안이면 ok입니다.
 - 등화 NOTAM의 "ON ALTN"처럼 뜻이 분명하지 않은 표현을 짐작해서 풀이하지 않고 unsure로 합니다.
 - text에는 편명, 공항, NOTAM 번호를 다시 적지 않습니다.
 - item이 maybe로 시작하는 것은 앞 단계가 편에 걸리는지 판단하지 못한 회사 공지입니다. 공지의 시간·조건을 편의 시각과 직접 비교해, 그 편이 쓰지 못하는 시간에 걸리면 fix로 하고 text에 무엇이 어떻게 걸리는지, flt에 걸리는 편을 적습니다. 걸리지 않으면 drop, 자료로 정할 수 없을 때만 unsure입니다.
@@ -910,13 +910,16 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
     by, v, A = {f["flt"]: f for f in F}, lambda x: "?" if x is None else x, {}
     N = near or {}
     plain = lambda x: not x.get("raw") and not x.get("eid")   # RTE·교체공항처럼 캡처의 값만으로 정해진 것
+    route = lambda x: bool(x.get("raw")) and x.get("src") == "자동 수집" and not any(x.get("apt") in (f["dep"], f["arr"], *f["altn"]) for f in F)   # 공역 NOTAM
+    def fixes(x, n):   # 원문에 나오는 지점의 통과 예상 시각
+        b = body(x.get("raw")) if route(x) else ""
+        return [(q, t) for q, t in ((when or {}).get(n) or {}).items() if len(q) > 2 and re.search(r"(?<![A-Z0-9])%s(?![A-Z0-9])" % re.escape(q), b)]
     def show(k):
         x = K[k]; m = next((m for m in M.values() if str(m["id"]) == str(x.get("eid"))), None) if x.get("eid") else None
         src = x.get("raw") or (m and "%s (%s~%s)\n%s" % (scrub(m.get("title")), m.get("from") or "", m.get("to") or "", scrub(m.get("body")))) or ""
         # 문구가 말하는 같은 공항의 다른 NOTAM(예: 다른 활주로 사용 가능)도 함께 보냄
         also = [N[(x.get("apt"), n)] for n in dict.fromkeys(re.findall(NO, x["text"])) if n not in str(x.get("no") or "") and (x.get("apt"), n) in N]
-        b = body(x.get("raw")) if x.get("raw") else ""
-        at = ["%s편 %s %s" % (n, q, z(t)) for n in x["flt"] for q, t in ((when or {}).get(n) or {}).items() if len(q) > 2 and re.search(r"(?<![A-Z0-9])%s(?![A-Z0-9])" % re.escape(q), b)] if not any(x.get("apt") in (f["dep"], f["arr"], *f["altn"]) for f in F) else []
+        at = ["%s편 %s %s" % (n, q, z(t)) for n in x["flt"] for q, t in fixes(x, n)]
         return "%s %s편 %s %s %s%s\n원문: %s%s" % (k, "·".join(x["flt"]), x.get("apt") or "", x.get("no") or "", x["text"], "\n지점 통과 예상: " + ", ".join(at) if at else "", str(src)[:4000] or "없음(캡처의 값으로 계산)", "".join("\n함께 볼 NOTAM: " + str(v)[:1500] for v in also)), "\n".join([str(src)] + [str(v) for v in also])
     row = ["%s %s→%s 출발 %s 도착 %s RTE %s 교체공항 %s EXTRA %s CD %s" % (f["flt"], f["dep"] or f["dn"], f["arr"] or f["an"], z(f["t0"]) if f["t0"] else "?", z(f["t1"]) if f["t1"] else "?", v(f["rte"]) or "빈칸", " ".join(f["altn"]) or "빈칸", v(f["extra"]), f["cd"] or "빈칸")
            for f in F if any(f["flt"] in x["flt"] for x in K.values())]
@@ -954,12 +957,14 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
             if w == "wrong": x["text"] += " (재확인에서 값이 다르게 보임: %s)" % (note or "직접 확인 필요")
             continue
         if not real or w not in ("time", "wx", "wrong", "none"): continue
-        safe = SAFE.search(x["text"] + " " + body(x.get("raw")))
-        if w == "wx": fl = [] if safe or WX_KEEP.search(src) else [n for n in fl if good.get((n, x.get("apt"))) in (("낮",) if EDGE.search(src) else ("낮", "밤"))]
+        safe = SAFE.search(x["text"] + " " + body(x.get("raw"))); u = x.get("_when") or (None, None, None); e = {"full": x.get("raw"), "from": u[0], "to": u[1], "est": u[2]}
+        if route(x) and w == "time":   # 항로 NOTAM은 지점 통과 예상이 앞뒤 30분까지 모두 적용 시간 밖일 때만 뺌
+            fl = [n for n in fl if u[0] and fixes(x, n) and not any(active(e, t + m * 60) for _, t in fixes(x, n) for m in range(-30, 31, 5))]
+        elif route(x) and w != "wrong": fl = []
+        elif w == "wx": fl = [] if safe or WX_KEEP.search(src) else [n for n in fl if good.get((n, x.get("apt"))) in (("낮",) if EDGE.search(src) else ("낮", "밤"))]
         elif w == "none" and (MISS_APP.search(body(x.get("raw"))) or LIGHT_YES.search(src)): fl = []   # 접근시설 불가, 등화 고장, 등급 하향, 최저치는 기상이 좋을 때(wx)만 뺌
         elif safe:   # 폐쇄·운영시간은 코드로도 시간이 안 걸릴 때만 뺌
             T = lambda f: ([f["t0"]] if f["dep"] == x.get("apt") else []) + ([f["t1"]] if f["arr"] == x.get("apt") else []) + ([f["t1"] + i * 900 for i in range(HOURS_AFTER * 4 + 1)] if x.get("apt") in f["altn"] and f["t1"] else [])
-            u = x.get("_when") or (None, None, None); e = {"full": x.get("raw"), "from": u[0], "to": u[1], "est": u[2]}
             fl = [n for n in fl if w == "time" and u[0] and n in by and T(by[n]) and all(T(by[n])) and not any(active(e, t) for t in T(by[n]))]
         if not fl: continue
         x["flt"] = [n for n in x["flt"] if n not in fl]; skip.append("%s편 %s %s(%s)" % ("·".join(fl), " ".join(str(n) for n in (x.get("apt"), x.get("no")) if n), x["text"], note or w))
@@ -1002,7 +1007,7 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     old = sorted(set(stale) & ({f["dep"] for f in F} | {f["arr"] for f in F} | {x for f in F for x in f["altn"]}))
     if old: miss.append("NOTAM 수집이 늦은 공항 " + ", ".join(old))
     seen = {f["flt"] for f in F} | {str(x) for x in a.get("unplanned") or []}
-    lost = list(dict.fromkeys([str(x) for x in a.get("unread") or []] + [m[1] for x in a.get("unsure") or [] for m in [re.match(r"\s*(\d{3,4})\b", str(x))] if m and m[1] not in seen]))
+    lost = list(dict.fromkeys([str(x) for x in a.get("unread") or [] if re.search(r"\d{3}", str(x))] + [m[1] for x in a.get("unsure") or [] for m in [re.match(r"\s*(\d{3,4})\b", str(x))] if m and m[1] not in seen]))
     if [x for x in lost if x not in seen]: miss.append("캡처에서 읽지 못해 검수하지 않은 편 " + ", ".join(scrub(x) for x in lost if x not in seen))
     if lack: miss.append("못 읽은 칸 " + ", ".join(lack))
     # 편에 걸리는지 판단하지 못한 폐쇄·운영시간·커퓨 공지만 재확인에 넘김. 거기서도 정해지지 않을 때만 "확인하지 못함"에 적음(사용자 요청 2026-12-27)
@@ -1022,7 +1027,7 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     if rule["add"]:
         try: m, skip, c4 = mine(work, F, rule["add"], res, text, raws, N, M, routes, exe); miss += m
         except Exception as e: miss.append("내가 추가한 기준 %d개를 적용하지 못함(%s)" % (len(rule["add"]), e if isinstance(e, Fail) else type(e).__name__))
-    when = {(e["loc"], e["no"]): e for e in notams}
+    when = {(e["loc"], e["no"]): e for e in [*((firs or [[]])[0] or []), *notams]}
     for g in ("first", "notam", "check"):
         for x in res[g]:
             e = when.get((x.get("apt"), x.get("no")))
