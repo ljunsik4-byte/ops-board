@@ -51,7 +51,9 @@ g = lambda x: M.tag("(X\nQ)RJJJ/QRTCA/\nE)%s)" % x); ok([g(x) for x in ("AREA AC
 ok(not any(g(x) for x in ("ATC WILL NOT CLEAR NON-PARTICIPATING IFR FLT THRU THIS AREA.", "EXC IFR ACFT WITH ATC CLEARANCE", "EXC IFR ACFT, WITH PRIOR APV", "EXC IFR ACFT UNDER ATC CONTROL", "EXC SKED CIV ACFT INBOUND TO RKJY")), "조건이 있는데 IFR 제외로 읽음")
 g = lambda x: M.exc("(X\nE)%s)" % x); ok(g("AREA RMK : EXC SKED CIV ACFT TO RKJY 2. EXCLUDING THE AREA THAT OVERLAP WITH ATS RTE V1") == "EXC SKED CIV ACFT TO RKJY / EXCLUDING THE AREA THAT OVERLAP WITH ATS RTE V1" and g("FILE ALTN AWY AS FLW EXC DEPARTURE ACFT FM RJCC. A") == "" and g("AREA (EXC TOKYO CTR) B") == "", "예외 문구")
 X = [N("W1/26", "WPLW", "PJE LDG SITE : 3500N13500E"), N("W2/26", "WLLW", "BALLOON RELEASING POINT: 3500N13500E FLOATING TIME : APRX 2HR30MIN"), N("W3/26", "WPLW", "PJE WI 5NM NEAR PLACE 3500N13500E"), N("W4/26", "RDCA", "DANGER AREA NEAR 3500N13500E")]
-r2 = M.build(rmap, dict(J, entries=X), now, nav); ok(not r2["areas"] and len(r2["unread"]) == 4 and r2["wide"] == {"RJJJ W1/26": "낙하산", "RJJJ W2/26": "풍선"}, "반경이 없는 NOTAM %s %s" % (r2["wide"], r2["unread"]))
+X += [N("W6/26", "WWLW", "VOLCANO (3500N 13500E) ON ALERT LVL 1")]; X.append(N("W5/26", "WPLW", "PJE LDG SITE : (1)3500N13500E (2)3600N13600E (3)3500N13500E"))
+r2 = M.build(rmap, dict(J, entries=X), now, nav); B = {a["n"]: (a["pt"], a["s"], a["hit"] + a["low"] + a["apr"], a["near"]) for a in r2["areas"]}
+ok(B == {"W1/26": ("낙하산", [["d", [35.0, 135.0]]], [], {}), "W2/26": ("기구", [["d", [35.0, 135.0]]], [], {}), "W5/26": ("낙하산", [["d", [35.0, 135.0]], ["d", [36.0, 136.0]]], [], {})} and r2["unread"] == ["RJJJ W3/26", "RJJJ W4/26", "RJJJ W6/26"], "반경이 없는 NOTAM %s %s" % (B, r2["unread"]))
 ok("SODO" in A["S1/26"]["sodo"] and [s[2:] for s in A["S1/26"]["s"]] == [[2.0], [12.0, "buffer"]] and "sodo" not in A["R1/26"], "SODO 구역 %s" % A["S1/26"])
 class Q:
     t, u = "a", "1"
