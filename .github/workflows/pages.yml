@@ -51,6 +51,8 @@ jobs:
         run: node tests/ci/t_xchk.js
       - name: Check criteria test (t_xrule)
         run: node tests/ci/t_xrule.js
+      - name: Team account test (t_team)
+        run: node tests/ci/t_team.js
       - name: Draft template loading test (t_irrtpl)
         run: node tests/ci/t_irrtpl.js
       - name: Response procedure list test (t_guide)
@@ -67,7 +69,7 @@ jobs:
       - name: Build site folder
         run: |
           mkdir _site
-          tar --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./scripts --exclude=./__pycache__ -cf - . | tar -xf - -C _site
+          tar --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./scripts --exclude=./supabase --exclude=./__pycache__ -cf - . | tar -xf - -C _site
           touch _site/.nojekyll
           V=$(sha256sum index.html | cut -c1-12)
           sed -i "s/<meta name=\"app-ver\" content=\"dev\">/<meta name=\"app-ver\" content=\"$V\">/" _site/index.html

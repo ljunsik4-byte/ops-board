@@ -8,6 +8,7 @@ module.exports=async function open(opts={}){const b=await chromium.launch();cons
     const f=path.join(ROOT,p);if(!fs.existsSync(f))return r.fulfill({status:404,body:'nf'});
     r.fulfill({body:fs.readFileSync(f),contentType:p.endsWith('.json')?'application/json':p.endsWith('.js')?'application/javascript':'text/html'})});
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  if(opts.team)await p.addInitScript(()=>{window.__TEAM=true});
   if(opts.seed)await p.addInitScript(s=>{if(!localStorage.getItem('fake-supa-db'))localStorage.setItem('fake-supa-db',s)},JSON.stringify(opts.seed));
   await p.goto('http://ops.test/ops-board/');await p.waitForTimeout(2500);
   return {b,p,errs}};

@@ -25,6 +25,13 @@ Q.prototype.run=function(){const db=load();const rows=db[this.t]=db[this.t]||[];
   if(this.op==="update"){rows.filter(m).forEach(r=>Object.assign(r,JSON.parse(JSON.stringify(this.vals)),this.vals.updated_at?{}:{updated_at:now}));save(db);return {data:null,error:null}}
   if(this.op==="upsert"){const v=this.vals;const i=rows.findIndex(r=>r.owner===v.owner);if(i>=0)rows[i]=Object.assign(rows[i],v);else rows.push(v);save(db);return {data:null,error:null}}
   if(this.op==="delete"){db[this.t]=rows.filter(r=>!m(r));save(db);return {data:null,error:null}}};
-const user={id:"u-test",email:"test@example.com"};
-window.supabase={createClient:function(){return {from:t=>new Q(t),auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),signInWithPassword:async()=>({data:{session:{user}},error:null}),signOut:async(o)=>{window.__signOutScope=(o&&o.scope)||"default";return {error:null}}}}}};
+/* 팀 공용 계정(__TEAM=true로 열기): supabase/team-account.sql과 같은 규칙으로 읽기를 거르고, 쓰기는 거절하면서 __writes에 남김 */
+const team=!!window.__TEAM,run=Q.prototype.run;window.__writes=[];
+const see={entries:r=>{const o=String((r.data||{}).owner||"");return ["notam","notice","altn"].includes(r.type)&&!o.startsWith("__")&&!(r.data||{}).hidden||["__fpl__","__firhit__","__firmap__","__xchk__","__xres__"].includes(o)},comments:r=>!/^chk:/.test(r.rec),settings:()=>true};
+if(team)Q.prototype.run=function(){if(this.op!=="select"){window.__writes.push(this.op+" "+this.t);return {data:null,error:{message:"row-level security"}}}
+  const db=load(),keep=db[this.t]||[];db[this.t]=keep.filter(see[this.t]);localStorage.setItem(KEY,JSON.stringify(db));try{return run.call(this)}finally{db[this.t]=keep;localStorage.setItem(KEY,JSON.stringify(db))}};
+const rpc=async(n,a)=>{if(!team||n!=="mod_team_upload")return {data:null,error:{message:"없는 함수"}};const db=load(),now=new Date().toISOString();
+  db.entries.push({id:"r"+(seq++),type:"notice",created_at:now,updated_at:now,data:{owner:"__xchk__",by:"team",batch:a.p_batch,title:a.p_title,w:a.p_w,h:a.p_h,thumb:a.p_thumb,img:a.p_img}});save(db);return {data:null,error:null}};
+const user={id:team?"u-team":"u-test",email:team?"mod-team@example.com":"test@example.com",app_metadata:team?{mod_role:"team"}:{}};
+window.supabase={createClient:function(){return {rpc,from:t=>new Q(t),auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),signInWithPassword:async()=>({data:{session:{user}},error:null}),signOut:async(o)=>{window.__signOutScope=(o&&o.scope)||"default";return {error:null}}}}}};
 })();
