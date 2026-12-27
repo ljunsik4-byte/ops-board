@@ -1301,7 +1301,7 @@ const mapLv=a=>{const [l,h]=a.lv,f=v=>"FL"+String(v).padStart(3,"0");return l<=0
 /* 2026-12-27 사용자 요청: 저장 항로에 걸리는 것, 사용 중인 노선의 출발·도착·교체공항(국내·해외)이 구역 안에 들거나 본문에 언급된 것(좌표가 없으면 목록에만), 부정기편 SODO 연락, 항로가 지나지만 고도가 안 겹치거나 무인기·낙하산 등인 것(거르지 않고 구분만 적음)을 표시. 나머지 구역은 표시하지 않음 */
 function mapHome(){const s=new Set();ROUTES.filter(r=>!r.off&&r.arr&&(!MAP.rt||MAP.rt===r.dep+"-"+r.arr||MAP.rt===r.arr+"-"+r.dep)).forEach(r=>[r.dep,r.arr].concat(r.altns||[]).forEach(c=>s.add(c)));return s}
 function mapAreas(){if(!MAP.d)return [];const now=Date.now(),end=now+(+MAP.t)*3600e3,R=new Set(mapRoutes().map(r=>r.i)),H=mapHome(),y=MAP.lay;
-  return MAP.d.areas.filter(a=>a.win.some(w=>w[1]>now&&w[0]<=end)).map(a=>{const hs=a.hit.filter(i=>R.has(i)),nr=a.near.filter(x=>H.has(x[0])&&!x[1]).map(x=>x[0]),mn=a.men.filter(c=>H.has(c)&&!nr.includes(c)),lo=a.low.filter(i=>R.has(i)),ap=a.apr.filter(i=>R.has(i)),c=a.sodo?"near":a.stop&&hs.length?"hit":nr.length||mn.length?"near":hs.length||lo.length||ap.length?"check":"";return Object.assign({},a,{c,hs,nr,mn,lo,ap})})
+  return MAP.d.areas.filter(a=>a.win.some(w=>w[1]>now&&w[0]<=end)).map(a=>{const hs=a.hit.filter(i=>R.has(i)),nr=a.near.filter(x=>H.has(x[0])&&!x[1]).map(x=>x[0]),mn=a.men.filter(c=>H.has(c)&&!nr.includes(c)),lo=a.low.filter(i=>R.has(i)),ap=a.apr.filter(i=>R.has(i)),up=a.lv[1]>=100||a.id===MAP.show&&(MAP.pick||[]).includes(a.id)/* 항로가 지나는 구역은 상한이 10,000ft(FL100) 미만이면 뺌. Dashboard에서 눌러 온 것은 보여 줌 */,c=a.sodo?"near":up&&a.stop&&hs.length?"hit":nr.length||mn.length?"near":up&&(hs.length||lo.length||ap.length)?"check":"";return Object.assign({},a,{c,hs,nr,mn,lo,ap})})
     .filter(a=>y[a.c])}
 function mapBounds(P){return P.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[9,9,-9,-9])}
 function mapFit(b,pad){const cv=$("#mapcv");if(!cv){MAP.v=null;return}if(!b){const P=mapDraw1().flatMap(r=>r.pts.map(p=>p.q));b=P.length?mapBounds(P):[mapX(100),mapY(0),mapX(148),mapY(46)]}
@@ -1339,7 +1339,7 @@ function mapNote(){const D=MAP.d,t=Date.parse(D.src.replace(/Z?$/,"Z")),w=[],n=[
   if(D.nav&&D.apts){const ap=new Set(D.apts),na=[...mapHome()].filter(c=>!ap.has(c));if(na.length)w.push("좌표가 없어 구역에 드는지 확인하지 못한 공항: "+na.map(c=>ICAO2IATA[c]||c).join(" ")+" (Claude에게 알려 주세요)")}
   const lo=new Set(D.locs),fi=D.locs.length?[...new Set(on.flatMap(r=>r.firs||[]))].filter(c=>isFir(c)&&c!=="VLVT"&&!lo.has(c)):[];if(fi.length)w.push("NOTAM을 수집하지 않는 FIR: "+fi.join(" ")+" (Claude에게 알려 주세요)");
   if(D.unread.length)w.push("구역 모양을 읽지 못한 NOTAM: "+D.unread.slice(0,5).join(", ")+(D.unread.length>5?" 외 "+(D.unread.length-5)+"건":""));if(D.stale.length)w.push("최근 수집에 실패한 공역: "+D.stale.join(" "));
-  n.push("공역 수집: <b>"+(isNaN(t)?"없음":esc(kstT(t)))+"</b>","항공로 폐쇄·고도 제한은 Dashboard의 항로 · FIR에서 봅니다.");
+  n.push("공역 수집: <b>"+(isNaN(t)?"없음":esc(kstT(t)))+"</b>","항로가 지나는 구역은 상한 고도가 10,000ft 이상인 것만 표시합니다.","항공로 폐쇄·고도 제한은 Dashboard의 항로 · FIR에서 봅니다.");
   const lk=[...new Set(R.flatMap(r=>r.lack))],od=[...new Set(R.flatMap(r=>r.old))];if(lk.length)n.push("좌표가 없어 직선으로 이은 지점: "+esc(MAP.rt?lk.join(", "):lk.length+"곳"));if(od.length&&MAP.rt)n.push("2013년 공개 자료 좌표: "+esc(od.join(", ")));
   return '<ul class="mapnote">'+w.map(x=>'<li class="w">'+esc(x)+'</li>').join("")+n.map(x=>'<li>'+x+'</li>').join("")+'</ul>'}
 /* 항로를 저장한 뒤 미니PC가 다시 대조할 때까지(최대 6분) 15초마다 다시 읽음 */
@@ -1349,7 +1349,7 @@ function renderMapBody(){const B=$("#body");if(!B)return;
   if(MODE!=="supa"){B.innerHTML='<div class="empty">로그인하면 볼 수 있습니다.</div>';return}
   if(!MAP.busy&&Date.now()-MAP.at>(MAP.d?(MAP.wait?15e3:10*60e3):60e3))mapLoad();
   if(!MAP.d){B.innerHTML='<div class="empty">'+(MAP.busy?"지도 자료를 불러오는 중…":esc(MAP.err||"지도 자료가 아직 없습니다. 미니PC가 다음에 공역 NOTAM을 확인할 때(약 20분마다) 만들어집니다."))+'</div>';return}
-  if(MAP.want){const a=MAP.d.areas.find(x=>x.id===MAP.want);MAP.want=null;MAP.rt="";if(a&&a.sh.length){MAP.pick=[a.id];MAP.go=a.b;if(!a.win.some(w=>w[1]>Date.now()&&w[0]<=Date.now()+(+MAP.t)*3600e3))MAP.t="72";MAP.lay[a.stop?"hit":"check"]=true;MAP.lay.near=true}}
+  if(MAP.want){const a=MAP.d.areas.find(x=>x.id===MAP.want);MAP.want=null;MAP.rt="";if(a&&a.sh.length){MAP.pick=[a.id];MAP.show=a.id;MAP.go=a.b;if(!a.win.some(w=>w[1]>Date.now()&&w[0]<=Date.now()+(+MAP.t)*3600e3))MAP.t="72";MAP.lay[a.stop?"hit":"check"]=true;MAP.lay.near=true}}
   if(!$("#mapcv")){B.innerHTML='<div class="mapctl" id="mapctl"></div><div class="mapgrid"><div class="mapbox"><canvas id="mapcv" tabindex="0" role="img" aria-label="공역 NOTAM 구역과 항로 지도. 화살표 키로 이동, 더하기와 빼기 키로 확대·축소"></canvas><div class="mapzoom"><button type="button" data-mapz="in" aria-label="확대">＋</button><button type="button" data-mapz="out" aria-label="축소">－</button><button type="button" class="t" data-mapz="fit">전체</button></div></div><div class="maplist" id="maplist"></div></div><div id="mapnote"></div>';mapBind($("#mapcv"))}
   const ks=[...new Set(mapRoutes0().map(r=>r.k))].sort((a,b)=>mapRtName(a).localeCompare(mapRtName(b)));if(MAP.rt&&!ks.includes(MAP.rt))MAP.rt="";
   const A=mapAreas(),ids=new Set(A.map(a=>a.id));if(MAP.pick){MAP.pick=MAP.pick.filter(x=>ids.has(x));if(!MAP.pick.length)MAP.pick=null}
