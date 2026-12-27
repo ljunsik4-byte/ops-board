@@ -28,6 +28,6 @@ const seed={entries:[{id:"f1",type:"notice",data:{owner:"__firhit__",title:"공�
  const note=o=>p.evaluate(x=>{FIRHIT=x===null?null:firTake([{body:x}]);renderHome();return $('details.region[data-region="FIR"] .nnote').textContent},o);
  ok(!/못|않/.test(await note(body())),"정상인데 경고");ok(/^자동 수집 국토부 AIM · 최근 수집 1\/2 05:13 KST \(매일 05·16시\) · 지도에서 보기$/.test((await note(body({src:"2026-01-01T20:13Z"}))).replace(" · 16시간 넘게 새로 대조되지 않았습니다","")),"안내 형식 "+await note(body({src:"2026-01-01T20:13Z"})));ok((await note(body({pending:["RKRR Z9/26"],src:"2026-01-01T00:00Z",nav:false}))).match(/16시간.*좌표 자료.*1건/),"경고 문구");
  ok((await note(null)).includes("아직 없습니다"),"결과 없음 안내");ok((await note("{깨짐")).includes("아직 없습니다"),"깨진 결과");
- ok(await p.evaluate(()=>{go("help");const t=$("#view .help").textContent;return ["Dashboard","Check","Map","AIP","05·16시","10,000ft"].every(x=>t.includes(x))&&!/undefined|\[object/.test(t)}),"도움말 기준 설명");
+ ok(await p.evaluate(()=>{go("help");const t=$("#view .help").textContent;return ["Dashboard","Check","Map","AIP","05·16시","10,000ft"].every(x=>t.includes(x))&&!["다음 AIRAC 차수 추가","저장 위치","단축키"].some(x=>t.includes(x))&&/로직 규칙 문서 열기\s*$/.test(t)&&!/undefined|\[object/.test(t)}),"도움말 기준 설명");
  ok(await p.evaluate(()=>{go("plan");return !document.querySelector("#view [data-nzoom]")}),"Flight planning에 나옴");ok(!errs.length,"페이지 오류 "+errs.join(" | "));
  console.log("항로 공역 NOTAM 검사: 실패",fails.length);fails.forEach(f=>console.log(" ✗",f));await b.close();process.exit(fails.length?1:0)})();
