@@ -920,6 +920,7 @@ VERIFY_PROMPT = """아래 "결과"는 비행계획 검수에서 화면에 띄우
 - 활주로·공항 폐쇄, 운영시간·커퓨, 악기상, 접근시설 사용 불가는 안전과 관련되므로 조금이라도 애매하면 drop으로 하지 않고 unsure로 합니다. 다른 활주로를 쓸 수 있어도 편 시간에 걸리는 활주로 폐쇄는 ok입니다.
 - 일부 편만 해당하지 않으면 drop의 flt에 해당하지 않는 편만 적습니다. 모두 해당하지 않으면 비웁니다.
 - 항로 NOTAM에 "지점 통과 예상"이 있으면 그 시각으로 봅니다. 제한이 시작되기 30분보다 더 전이나 끝나고 30분보다 더 뒤에 지나는 편은 drop, why는 time이고 flt에 그 편을 적습니다. 통과 예상이 없으면 어림하지 말고 편 전체 시간으로 봅니다. 흐름 통제(EDCT, 출발 허가 시간)는 출발 시각이 적용 시간 안이면 ok입니다.
+- "원문에 없는 표기"가 있으면 앞 단계가 덧붙인 것이니, 그 표기를 뺀 문구로 fix합니다.
 - 등화 NOTAM의 "ON ALTN"처럼 뜻이 분명하지 않은 표현을 짐작해서 풀이하지 않고 unsure로 합니다.
 - text에는 편명, 공항, NOTAM 번호를 다시 적지 않습니다.
 - item이 maybe로 시작하는 것은 앞 단계가 편에 걸리는지 판단하지 못한 회사 공지입니다. 공지의 시간·조건을 편의 시각과 직접 비교해, 그 편이 쓰지 못하는 시간에 걸리면 fix로 하고 text에 무엇이 어떻게 걸리는지, flt에 걸리는 편을 적습니다. 걸리지 않으면 drop, 자료로 정할 수 없을 때만 unsure입니다.
@@ -927,6 +928,11 @@ VERIFY_PROMPT = """아래 "결과"는 비행계획 검수에서 화면에 띄우
 {"items":[{"item":"notam:0","verdict":"drop","why":"wx","flt":[],"quote":"원문 구절","text":"","note":"MDA 580ft, 예보 양호"}]}
 """
 SAFE = re.compile(r"폐쇄|운영 ?시간|커퓨|CLSD|CLOSED|CURFEW", re.I)
+
+
+def rwy_in(s):
+    """문구에 나온 활주로. "07/25"처럼 RWY가 앞에 없는 것도 읽음"""
+    return rwys(s) | {v for m in re.findall(r"(?<![\d/])([0-3]\d[LRC]?)/([0-3]\d[LRC]?)(?![\d/])", str(s)) for v in m}
 
 
 def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, near=None, when=None):
@@ -948,8 +954,11 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
         src = x.get("raw") or (m and "%s (%s~%s)\n%s" % (scrub(m.get("title")), m.get("from") or "", m.get("to") or "", scrub(m.get("body")))) or ""
         # 문구가 말하는 같은 공항의 다른 NOTAM(예: 다른 활주로 사용 가능)도 함께 보냄
         also = [N[(x.get("apt"), n)] for n in dict.fromkeys(re.findall(NO, x["text"])) if n not in str(x.get("no") or "") and (x.get("apt"), n) in N]
+        lost = rwy_in(x["text"]) - rwys(body(src)) if x.get("raw") else set()   # 번호 없이 말한 다른 활주로의 NOTAM. 없으면 맞는 문구를 원문에 없다고 지움
+        if lost: also += sorted((v for (p, n), v in N.items() if p == x.get("apt") and v and v not in also and v not in str(src) and lost & rwys(body(v)) and not light_only(v)), key=lambda v: not re.search(r"\bOPEN|\bAVBL|CLSD|CLOSED", body(v)))[:3]
+        odd = sorted({w for w in re.findall(r"(?<![A-Z0-9/])[A-Z]{1,2}\d{1,4}(?![\dA-Z/])", x["text"]) if not re.search(r"(?<![A-Z0-9])%s(?!\d)" % w, "\n".join([str(src)] + also))}) if route(x) else []   # 앞 단계가 덧붙인 항공로 이름
         at = ["%s편 %s %s" % (n, q, z(t)) for n in x["flt"] for q, t in fixes(x, n)]
-        return "%s %s편 %s %s %s%s\n원문: %s%s" % (k, "·".join(x["flt"]), x.get("apt") or "", x.get("no") or "", x["text"], "\n지점 통과 예상: " + ", ".join(at) if at else "", str(src)[:4000] or "없음(캡처의 값으로 계산)", "".join("\n함께 볼 NOTAM: " + str(v)[:1500] for v in also)), "\n".join([str(src)] + [str(v) for v in also])
+        return "%s %s편 %s %s %s%s\n원문: %s%s" % (k, "·".join(x["flt"]), x.get("apt") or "", x.get("no") or "", x["text"], ("\n지점 통과 예상: " + ", ".join(at) if at else "") + ("\n원문에 없는 표기: " + ", ".join(odd) if odd else ""), str(src)[:4000] or "없음(캡처의 값으로 계산)", "".join("\n함께 볼 NOTAM: " + str(v)[:1500] for v in also)), "\n".join([str(src)] + [str(v) for v in also])
     row = ["%s %s→%s 출발 %s 도착 %s RTE %s 교체공항 %s EXTRA %s CD %s" % (f["flt"], f["dep"] or f["dn"], f["arr"] or f["an"], z(f["t0"]) if f["t0"] else "?", z(f["t1"]) if f["t1"] else "?", v(f["rte"]) or "빈칸", " ".join(f["altn"]) or "빈칸", v(f["extra"]), f["cd"] or "빈칸")
            for f in F if any(f["flt"] in x["flt"] for x in K.values())]
     cost, why = 0, ""
