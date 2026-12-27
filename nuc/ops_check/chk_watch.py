@@ -3,18 +3,18 @@
 종료 코드: 0 정상(새 캡처 없음 포함), 1 검수 실패(MOD에 이유 기록), 2 감시 자체 오류(로그인 풀림, 접속 실패)
 """
 import argparse, base64, ctypes, datetime as dt, getpass, json, os, re, shutil, sys, tempfile, time, traceback, urllib.error, urllib.parse, urllib.request
-import chk_check as C, chk_fir
+import chk_check as C, chk_fir, chk_map
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 URL = "https://ebpwucptelaiarwudrxq.supabase.co"
 KEY = "sb_publishable_iM0kXLcS0y3kAMePSdWmVA_CWL2YqOQ"  # 사이트에 공개된 값(비밀 아님)
 DATA = "https://ljunsik4-byte.github.io/ops-board/data/"
-SESSION, LOCK, STATE, LOGS, ALERTS, FIRT = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts", "fir.time"))
+SESSION, LOCK, STATE, LOGS, ALERTS, FIRT, MAPT, SEEN = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts", "fir.time", "map.time", "map.seen"))
 KST = dt.timezone(dt.timedelta(hours=9))
 SETTLE = 60          # 마지막 사진이 올라온 뒤 기다리는 초(여러 장 올리는 중에 시작하지 않게)
 STUCK = 15 * 60      # "검수 중"이 이보다 오래되면 중간에 멈춘 것으로 봄
 OLD = 24 * 3600      # 이보다 오래된 캡처는 검수하지 않음
-KEEP = 7 * 86400     # 올린 지 이보다 오래된 사진은 지움(검수 결과는 남김)
+KEEP = 3 * 86400     # 올린 지 이보다 오래된 사진은 지움(검수 결과는 남김)
 
 
 def log(*a):
@@ -130,6 +130,21 @@ class Mod:
         L = self.get({"select": "id,type,data", "data->img": "is.null", "type": "in.(notam,notice,altn)", "order": "created_at"})
         return [dict(x["data"], id=x["id"]) for x in L if not x["data"].get("hidden") and not str(x["data"].get("owner") or "").startswith("__") and not str(x["data"].get("sid") or "").startswith("auto-")]
 
+    def comments(self):
+        """NOTAM과 메일 항목에 단 코멘트 → {대상: [글]}. 숙지·신규·확인·수정 기록은 뺌. 못 읽으면 None(비교만 빠지고 검수는 계속)"""
+        try: L = http("GET", URL + "/rest/v1/comments?select=rec,text&order=created_at", token=self.t)
+        except (OSError, ValueError) as e: log("코멘트 조회 실패", type(e).__name__); return None
+        out = {}
+        for x in L or []:
+            r = str(x.get("rec") or "")
+            if r and x.get("text") and not re.match(r"(ack|new|chk|edit):", r): out.setdefault(r, []).append(str(x["text"]))
+        return out
+
+    def settings(self):
+        """Settings에 저장된 노선 → (마지막 저장 시각, {출발·도착·교체공항})"""
+        r = (http("GET", URL + "/rest/v1/settings?select=routes,updated_at", token=self.t) or [{}])[0]
+        return str(r.get("updated_at") or ""), {str(c) for x in r.get("routes") or [] for c in [x.get("dep"), x.get("arr"), *(x.get("altns") or [])] if c}
+
     def routes(self):
         """Settings의 노선별 기본 항로 → {(출발, 도착): [{name, rt, note}]}. 회사 자료라 로그나 파일에 남기지 않음"""
         out = {}
@@ -199,7 +214,7 @@ def once(exe=None, wxdate=""):
     mod = Mod(); G, res = mod.groups(); what, b, rid = pick(G, res, time.time())
     if not what: mod.purge(G, res, time.time())
     streak("", "")
-    if not what: chk_fir.tick(mod, http, URL, DATA, FIRT, log); return 0
+    if not what: chk_map.poke(mod, SEEN, (FIRT, MAPT), log); chk_map.tick(mod, http, URL, DATA, MAPT, log); chk_fir.tick(mod, http, URL, DATA, FIRT, log); return 0
     shots = sorted(G.get(b) or [next(r for r in res if r["id"] == rid)], key=lambda s: s["created_at"])
     if what == "stuck": mod.write(b, shots, "fail", rid, msg="검수가 중간에 멈췄습니다. 캡처를 다시 올려 주세요."); log("멈춘 검수 정리", b); alert(b, "검수", "검수가 중간에 멈춤"); return 1
     if what == "old": mod.write(b, shots, "fail", msg="올린 지 24시간이 지나 검수하지 않았습니다. 필요하면 다시 올려 주세요."); log("오래된 캡처", b); return 0
@@ -210,7 +225,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule())
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:

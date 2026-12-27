@@ -41,6 +41,8 @@ jobs:
         run: node tests/ci/t_special.js
       - name: Route airspace NOTAM test (t_fir)
         run: node tests/ci/t_fir.js
+      - name: Airspace map test (t_map)
+        run: node tests/ci/t_map.js
       - name: Auto NOTAM comment test (t_cmt)
         run: node tests/ci/t_cmt.js
       - name: Self-check test (t_selfcheck)
@@ -51,6 +53,8 @@ jobs:
         run: node tests/ci/t_xrule.js
       - name: Draft template loading test (t_irrtpl)
         run: node tests/ci/t_irrtpl.js
+      - name: Response procedure list test (t_guide)
+        run: node tests/ci/t_guide.js
       - name: Default route test (t_fpl)
         run: node tests/ci/t_fpl.js
       - name: New version reload test (t_ver)
@@ -59,6 +63,7 @@ jobs:
         run: |
           python3 nuc/ops_check/test_watch.py
           python3 nuc/ops_check/test_fir.py
+          python3 nuc/ops_check/test_map.py
       - name: Build site folder
         run: |
           mkdir _site
