@@ -7,9 +7,9 @@ import chk_area as A, chk_check as C, chk_fir as F
 FMT = "4"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
-HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. 노선에 저장된 공항은 따로 더함(ports). 화면은 사용 중인 노선의 공항만 씀
+HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. Settings 노선에 저장된 공항은 따로 더함(Mod.settings). 화면은 사용 중인 노선의 공항만 씀
 # 본문에 이름으로 적힌 공항. 도시·FIR 이름(KAOHSIUNG CITY, FUKUOKA FIR)과 섞이지 않게 바로 뒤에 AIRPORT·AD·CTR 같은 말이 있을 때만 공항으로 봄
-NAMES = {"RKPK": "GIMHAE|BUSAN", "RKSI": "INCHEON", "RKSS": "GIMPO", "RKPC": "JEJU", "RKPU": "ULSAN", "RKTU": "CHEONGJU", "RJCC": "NEW CHITOSE|SHIN-?CHITOSE|CHITOSE", "RJEC": "ASAHIKAWA", "RJSS": "SENDAI", "RJFF": "FUKUOKA", "RJFU": "NAGASAKI", "RJFK": "KAGOSHIMA", "RJOM": "MATSUYAMA", "RJOT": "TAKAMATSU", "RJBB": "KANSAI", "RJGG": "CHUBU|CENTRAIR", "RJAA": "NARITA", "RJTT": "HANEDA|TOKYO", "RJNS": "SHIZUOKA", "ZGGG": "GUANGZHOU|BAIYUN", "ZGSZ": "SHENZHEN|BAOAN", "ZGDY": "ZHANGJIAJIE|HEHUA", "ZGHA": "CHANGSHA|HUANGHUA", "ZHHH": "WUHAN|TIANHE", "ZSQD": "QINGDAO|JIAODONG", "ZSYT": "YANTAI|PENGLAI", "ZSJN": "JINAN|YAOQIANG", "ZYYJ": "YANJI", "ZYCC": "CHANGCHUN|LONGJIA", "ZYTX": "SHENYANG|TAOXIAN", "ZLXY": "XIAN|XI'AN|XIANYANG", "VHHH": "HONG KONG|HONGKONG|CHEK LAP KOK", "VMMC": "MACAO|MACAU", "RCTP": "TAOYUAN", "RCSS": "SONGSHAN|SUNGSHAN", "RCKH": "KAOHSIUNG", "VVCR": "CAM RANH", "VVDN": "DA NANG|DANANG", "VVPB": "PHU BAI", "VVTS": "TAN SON NHAT|TANSONNHAT", "VTBS": "SUVARNABHUMI", "VTBD": "DON MUEANG|DON MUANG", "VTBU": "U-?TAPAO", "VTCC": "CHIANG MAI", "VLVT": "VIENTIANE|WATTAY", "RPVM": "MACTAN(?:[- ]CEBU)?|CEBU", "RPSP": "BOHOL|PANGLAO", "RPMD": "DAVAO", "RPLL": "MANILA|NINOY AQUINO|NAIA", "RPLC": "CLARK", "WADD": "BALI|DENPASAR|NGURAH RAI", "WADL": "LOMBOK", "WARR": "SURABAYA|JUANDA", "WAAA": "MAKASSAR|HASANUDDIN", "WBKK": "KOTA KINABALU", "WBSB": "BRUNEI", "PGUM": "GUAM", "PGSN": "SAIPAN"}
+NAMES = {"ROAH": "NAHA", "RKPK": "GIMHAE|BUSAN", "RKSI": "INCHEON", "RKSS": "GIMPO", "RKPC": "JEJU", "RKPU": "ULSAN", "RKTU": "CHEONGJU", "RJCC": "NEW CHITOSE|SHIN-?CHITOSE|CHITOSE", "RJEC": "ASAHIKAWA", "RJSS": "SENDAI", "RJFF": "FUKUOKA", "RJFU": "NAGASAKI", "RJFK": "KAGOSHIMA", "RJOM": "MATSUYAMA", "RJOT": "TAKAMATSU", "RJBB": "KANSAI", "RJGG": "CHUBU|CENTRAIR", "RJAA": "NARITA", "RJTT": "HANEDA|TOKYO", "RJNS": "SHIZUOKA", "ZGGG": "GUANGZHOU|BAIYUN", "ZGSZ": "SHENZHEN|BAOAN", "ZGDY": "ZHANGJIAJIE|HEHUA", "ZGHA": "CHANGSHA|HUANGHUA", "ZHHH": "WUHAN|TIANHE", "ZSQD": "QINGDAO|JIAODONG", "ZSYT": "YANTAI|PENGLAI", "ZSJN": "JINAN|YAOQIANG", "ZYYJ": "YANJI", "ZYCC": "CHANGCHUN|LONGJIA", "ZYTX": "SHENYANG|TAOXIAN", "ZLXY": "XIAN|XI'AN|XIANYANG", "VHHH": "HONG KONG|HONGKONG|CHEK LAP KOK", "VMMC": "MACAO|MACAU", "RCTP": "TAOYUAN", "RCSS": "SONGSHAN|SUNGSHAN", "RCKH": "KAOHSIUNG", "VVCR": "CAM RANH", "VVDN": "DA NANG|DANANG", "VVPB": "PHU BAI", "VVTS": "TAN SON NHAT|TANSONNHAT", "VTBS": "SUVARNABHUMI", "VTBD": "DON MUEANG|DON MUANG", "VTBU": "U-?TAPAO", "VTCC": "CHIANG MAI", "VLVT": "VIENTIANE|WATTAY", "RPVM": "MACTAN(?:[- ]CEBU)?|CEBU", "RPSP": "BOHOL|PANGLAO", "RPMD": "DAVAO", "RPLL": "MANILA|NINOY AQUINO|NAIA", "RPLC": "CLARK", "WADD": "BALI|DENPASAR|NGURAH RAI", "WADL": "LOMBOK", "WARR": "SURABAYA|JUANDA", "WAAA": "MAKASSAR|HASANUDDIN", "WBKK": "KOTA KINABALU", "WBSB": "BRUNEI", "PGUM": "GUAM", "PGSN": "SAIPAN"}
 PLACE = r"(?:[ /]+(?:INTL|INTERNATIONAL))?[ (/]*(?:AIRPORT|ARPT|AP|AD|AERODROME|CTR|ATZ|CONTROL ZONE)\b"
 
 
@@ -81,11 +81,6 @@ def over(G, total, S):
     return out
 
 
-def ports(http, data, now):
-    """Settings 노선에 맞춰 둔 NOTAM 수집 공항(출발·도착·교체공항). 못 읽으면 실패로 두어 교체공항이 빠진 자료로 덮어쓰지 않음"""
-    return {c for n in ("night", "day") for c in http("GET", data + n + "-locations.json?t=%d" % now)["locations"] if re.fullmatch(r"[A-Z]{4}", c)}
-
-
 def named(full, ports):
     """본문에 ICAO 코드나 공항 이름으로 언급된 공항"""
     b = A.text(full); W = set(re.findall(r"\b[A-Z]{4}\b", b))
@@ -120,9 +115,9 @@ def build(rmap, j, now, nav, more=()):
 
 
 def poke(mod, seen, states, log):
-    """Settings에서 항로가 새로 저장되었으면 다음 확인 시각을 기다리지 않게 함(1분마다 부름). seen에는 마지막으로 본 저장 시각만 남김"""
+    """Settings에서 노선이나 항로가 새로 저장되었으면 다음 확인 시각을 기다리지 않게 함(1분마다 부름). seen에는 마지막으로 본 저장 시각만 남김"""
     try:
-        r = mod.get({"select": "updated_at", "data->>owner": "eq.__fpl__", "order": "updated_at.desc", "limit": "1"}); new = str(r[0]["updated_at"]) if r else ""
+        r = mod.get({"select": "updated_at", "data->>owner": "eq.__fpl__", "order": "updated_at.desc", "limit": "1"}); new = (str(r[0]["updated_at"]) if r else "") + " " + mod.settings()[0]
         try:
             with open(seen) as f: old = f.read()
         except OSError: old = None
@@ -142,7 +137,7 @@ def tick(mod, http, url, data, state, log, now=None):
     except OSError: pass
     with open(state, "w") as f: f.write("")
     try:
-        j = http("GET", data + "fir-notams.json?t=%d" % now); rmap = mod.routes(); more = ports(http, data, now)
+        j = http("GET", data + "fir-notams.json?t=%d" % now); rmap = mod.routes(); more = {c for c in mod.settings()[1] if re.fullmatch(r"[A-Z]{4}", c)}
         sig = F.sha(FMT, sorted(more), sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()))
         rows = mod.get({"select": "id,src:data->>src,sig:data->>sig,at:data->>at", "data->>owner": "eq.__firmap__", "order": "created_at"}); old = rows[0] if rows else {}
         if old.get("src") == (j.get("updated") or "") and old.get("sig") == sig and now - float(old.get("at") or 0) < 86400: return 0

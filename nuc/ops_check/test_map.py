@@ -30,11 +30,12 @@ ok(not any("full" in a for a in r["areas"]), "원문을 넣음"); r0 = M.build(r
 class Mod:
     row, n, fail = None, 0, False
     def routes(self): return rmap
+    def settings(self): return "s", {*LOC, "ALL"}
     def get(self, q): return [{"id": "x", **{k: self.row[k] for k in ("src", "sig", "at")}}] if self.row else []
     def save_row(self, i, d):
         if self.fail: raise RuntimeError("x")
         ok(i == ("x" if self.row else None), "행 번호"); self.row = d; self.n += 1
-LOC = ["RJBB"]; m = Mod(); st = T + "/map.time"; logs = []; M.A.load = lambda: nav; go = lambda t: M.tick(m, lambda q, u: {"locations": LOC} if "locations" in u else J, "", "", st, lambda *a: logs.append(" ".join(map(str, a))), t); later = lambda: os.utime(st, (now, now))
+LOC = ["RJBB"]; m = Mod(); st = T + "/map.time"; logs = []; M.A.load = lambda: nav; go = lambda t: M.tick(m, lambda *a: J, "", "", st, lambda *a: logs.append(" ".join(map(str, a))), t); later = lambda: os.utime(st, (now, now))
 ok(go(now) == 1 and m.row["owner"] == "__firmap__" and m.row["img"] == "-" and len(json.loads(m.row["body"])["areas"]) == 11, "저장 안 됨 %s" % logs); later(); ok(go(now + 60) == 0 and go(now + 1300) == 0 and m.n == 1, "바뀐 것이 없는데 다시 저장")
 LOC = ["RJBB", "RJFR"]; later(); ok(go(now + 1300) == 1 and m.n == 2, "공항 목록이 바뀌었는데 저장 안 함"); m.n = 1; J["updated"] = "u2"; later(); ok(go(now + 1300) == 1 and m.n == 2, "새 수집인데 저장 안 함"); rmap[("RJBB", "RKPK")][0]["rt"] = "AAAAA"; later(); ok(go(now + 1300) == 1, "항로가 바뀌었는데 저장 안 함")
 rmap[("RKPK", "RKSI")] = C.fpl_parse("J01 AAAAA"); h = [x for x in F.build(rmap, dict(J, entries=E), {}, now, nav)["hits"] if x["no"] == "S1/26"]; ok(len(h) == 1 and h[0]["cat"] == "부정기편 연락" and h[0]["routes"] == ["RKPK-RKSI"] and "031-000-0000/1, 031-000-0001" in h[0]["text"], "SODO 대시보드 %s" % h); del rmap[("RKPK", "RKSI")]
@@ -51,9 +52,10 @@ ok(not any(g(x) for x in ("ATC WILL NOT CLEAR NON-PARTICIPATING IFR FLT THRU THI
 g = lambda x: M.exc("(X\nE)%s)" % x); ok(g("AREA RMK : EXC SKED CIV ACFT TO RKJY 2. EXCLUDING THE AREA THAT OVERLAP WITH ATS RTE V1") == "EXC SKED CIV ACFT TO RKJY / EXCLUDING THE AREA THAT OVERLAP WITH ATS RTE V1" and g("FILE ALTN AWY AS FLW EXC DEPARTURE ACFT FM RJCC. A") == "" and g("AREA (EXC TOKYO CTR) B") == "", "예외 문구")
 ok("SODO" in A["S1/26"]["sodo"] and [s[2:] for s in A["S1/26"]["s"]] == [[2.0], [12.0, "buffer"]] and "sodo" not in A["R1/26"], "SODO 구역 %s" % A["S1/26"])
 class Q:
-    t = "a"
+    t, u = "a", "1"
+    def settings(self): return self.u, set()
     def get(self, q): return [{"updated_at": self.t}] if self.t else []
 q, sn, ss = Q(), T + "/seen", [T + "/a", T + "/b"]; mk = lambda: [open(x, "w").close() for x in ss]; left = lambda: sum(os.path.exists(x) for x in ss); mk(); pk = lambda: M.poke(q, sn, ss, lambda *a: logs.append(" ".join(map(str, a))))
-ok(pk() == 1 and left() == 2, "처음에는 기록만"); ok(pk() == 0 and left() == 2, "바뀐 것이 없음"); q.t = "b"; ok(pk() == 1 and left() == 0, "항로가 바뀌면 바로 다시"); q.get = None; ok(pk() == 0 and "실패" in logs[-1], "확인 실패가 밖으로 나감")
+ok(pk() == 1 and left() == 2, "처음에는 기록만"); ok(pk() == 0 and left() == 2, "바뀐 것이 없음"); q.t = "b"; ok(pk() == 1 and left() == 0, "항로가 바뀌면 바로 다시"); mk(); q.u = "2"; ok(pk() == 1 and left() == 0, "노선이 바뀌면 바로 다시"); q.get = None; ok(pk() == 0 and "실패" in logs[-1], "확인 실패가 밖으로 나감")
 m.fail = True; J["updated"] = "u3"; later(); ok(go(now + 1300) == 0 and "실패" in logs[-1], "실패가 밖으로 나감"); ok(not any(x in " ".join(logs) for x in ("AAAAA", "Y901")), "로그에 항로가 남음")
 print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))
