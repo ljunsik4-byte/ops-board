@@ -4,10 +4,13 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, math, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F
 
-FMT = "3"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "4"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
-HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 근처 구역을 볼 국내공항. 노선에 저장된 공항은 따로 더함(ports). 화면은 사용 중인 노선의 공항만 씀
+HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. 노선에 저장된 공항은 따로 더함(ports). 화면은 사용 중인 노선의 공항만 씀
+# 본문에 이름으로 적힌 공항. 도시·FIR 이름(KAOHSIUNG CITY, FUKUOKA FIR)과 섞이지 않게 바로 뒤에 AIRPORT·AD·CTR 같은 말이 있을 때만 공항으로 봄
+NAMES = {"RKPK": "GIMHAE|BUSAN", "RKSI": "INCHEON", "RKSS": "GIMPO", "RKPC": "JEJU", "RKPU": "ULSAN", "RKTU": "CHEONGJU", "RJCC": "NEW CHITOSE|SHIN-?CHITOSE|CHITOSE", "RJEC": "ASAHIKAWA", "RJSS": "SENDAI", "RJFF": "FUKUOKA", "RJFU": "NAGASAKI", "RJFK": "KAGOSHIMA", "RJOM": "MATSUYAMA", "RJOT": "TAKAMATSU", "RJBB": "KANSAI", "RJGG": "CHUBU|CENTRAIR", "RJAA": "NARITA", "RJTT": "HANEDA|TOKYO", "RJNS": "SHIZUOKA", "ZGGG": "GUANGZHOU|BAIYUN", "ZGSZ": "SHENZHEN|BAOAN", "ZGDY": "ZHANGJIAJIE|HEHUA", "ZGHA": "CHANGSHA|HUANGHUA", "ZHHH": "WUHAN|TIANHE", "ZSQD": "QINGDAO|JIAODONG", "ZSYT": "YANTAI|PENGLAI", "ZSJN": "JINAN|YAOQIANG", "ZYYJ": "YANJI", "ZYCC": "CHANGCHUN|LONGJIA", "ZYTX": "SHENYANG|TAOXIAN", "ZLXY": "XIAN|XI'AN|XIANYANG", "VHHH": "HONG KONG|HONGKONG|CHEK LAP KOK", "VMMC": "MACAO|MACAU", "RCTP": "TAOYUAN", "RCSS": "SONGSHAN|SUNGSHAN", "RCKH": "KAOHSIUNG", "VVCR": "CAM RANH", "VVDN": "DA NANG|DANANG", "VVPB": "PHU BAI", "VVTS": "TAN SON NHAT|TANSONNHAT", "VTBS": "SUVARNABHUMI", "VTBD": "DON MUEANG|DON MUANG", "VTBU": "U-?TAPAO", "VTCC": "CHIANG MAI", "VLVT": "VIENTIANE|WATTAY", "RPVM": "MACTAN(?:[- ]CEBU)?|CEBU", "RPSP": "BOHOL|PANGLAO", "RPMD": "DAVAO", "RPLL": "MANILA|NINOY AQUINO|NAIA", "RPLC": "CLARK", "WADD": "BALI|DENPASAR|NGURAH RAI", "WADL": "LOMBOK", "WARR": "SURABAYA|JUANDA", "WAAA": "MAKASSAR|HASANUDDIN", "WBKK": "KOTA KINABALU", "WBSB": "BRUNEI", "PGUM": "GUAM", "PGSN": "SAIPAN"}
+PLACE = r"(?:[ /]+(?:INTL|INTERNATIONAL))?[ (/]*(?:AIRPORT|ARPT|AP|AD|AERODROME|CTR|ATZ|CONTROL ZONE)\b"
 
 
 def windows(e, now):
@@ -33,17 +36,6 @@ def rings(full):
     q = re.search(r"Q\)[^)]*?/(\d{4})([NS])(\d{5})([EW])(\d{3})", re.sub(r"\s+", "", full))
     if not out and q: out = [(("원", (A.deg(q[1], 2) * (1 if q[2] == "N" else -1), A.deg(q[3], 3) * (1 if q[4] == "E" else -1)), float(q[5])), "")]
     return out
-
-
-def away(p, S):
-    """공항에서 구역 가장자리까지 NM(안에 있으면 0). 변 위의 점은 A.STEP마다 봄"""
-    if any(A.inside(p, s) for s in S): return 0
-    d = []
-    for s in S:
-        if s[0] == "원": d.append(A.dist(p, s[1]) - s[2]); continue
-        L = s[1] + s[1][:1] if s[0] == "면" else s[1]; tr = [("", q, "") for q in L]
-        d += [A.dist(p, q) - (s[2] if s[0] == "띠" else 0) for q, *_ in A.points(tr)]
-    return max(0, min(d))
 
 
 def exc(full):
@@ -94,14 +86,10 @@ def ports(http, data, now):
     return {c for n in ("night", "day") for c in http("GET", data + n + "-locations.json?t=%d" % now)["locations"] if re.fullmatch(r"[A-Z]{4}", c)}
 
 
-def near(how, S, apt):
-    """공항과 구역의 거리: 공항이 구역 안이면 0, 위험·제한구역은 NEAR 안까지(1부터). 무인기·낙하산·기구 등은 공항이 안에 들 때만"""
-    out = {}
-    for c, p in apt.items():
-        d = away(p, S)
-        if d == 0: out[c] = 0
-        elif how == "stop" and d <= A.NEAR: out[c] = max(1, round(d))
-    return out
+def named(full, ports):
+    """본문에 ICAO 코드나 공항 이름으로 언급된 공항"""
+    b = A.text(full); W = set(re.findall(r"\b[A-Z]{4}\b", b))
+    return sorted(c for c in ports if c in W or c in NAMES and re.search(r"\b(?:%s)%s" % (NAMES[c], PLACE), b))
 
 
 def build(rmap, j, now, nav, more=()):
@@ -115,17 +103,18 @@ def build(rmap, j, now, nav, more=()):
     G = [cut(p) for p in P]; areas, bad = [], []; want = {*HOME, *more, *(c for k in rmap for c in k)}; apt = {c: nav[0][c][0][0] for c in sorted(want) if nav and c in nav[0]}
     for e in j["entries"]:
         full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full); how = how or ("check" if other(full) else "")
-        if not how or not F.is_sodo(e) and not A.COORD.search(A.text(full)) or not F.soon(e, now): continue
-        sodo = F.is_sodo(e); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)]; S = [s for s, _ in K]
-        if not S:
+        if not F.soon(e, now): continue
+        sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
+        if not S and not men:
+            if not how or not xy: continue
             if not re.search(r"MISSILES MAY BE LAUNCHED", A.text(full)): bad.append("%s %s" % (e["loc"], e["no"]))
             continue
         w = windows(e, now)
         if not w: continue
-        lv = A.levels(full); nr = near(how, S, apt)
+        lv = A.levels(full); nr = {c: 0 for c, p in apt.items() if any(A.inside(p, s) for s in S)}; how = how or "info"
         way = {i: v for i, p in enumerate(P) if p for v in [over(G[i], p[-1][1], S)] if v}  # A.cross에 걸리는 항로는 모두 way 2에 듦
         hit = [i for i, v in way.items() if v == 2 and lv[1] >= 60 and A.cross(P[i], P[i][-1][1], S, lv)]
-        areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit, "near": nr, "low": [i for i, v in way.items() if v == 2 and i not in hit], "apr": [i for i, v in way.items() if v == 1], **({"sodo": F.sodo_text(full)} if sodo else {}), **({"tag": x} if (x := tag(full)) else {}), **({"exc": x} if (x := exc(full)) else {}),
+        areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit, "near": nr, **({"men": men} if men else {}), "low": [i for i, v in way.items() if v == 2 and i not in hit], "apr": [i for i, v in way.items() if v == 1], **({"sodo": F.sodo_text(full)} if sodo else {}), **({"tag": x} if (x := tag(full)) else {}), **({"exc": x} if (x := exc(full)) else {}),
                       "s": [(["c", r4(s[1]), round(s[2], 2)] if s[0] == "원" else ["p", [r4(p) for p in s[1]]] if s[0] == "면" else ["b", [r4(p) for p in s[1]], round(s[2], 2)]) + ([t] if t else []) for s, t in K]})
     return {"src": j.get("updated") or "", "nav": bool(nav), "routes": routes, "areas": areas, "apts": sorted(apt), "unread": bad, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
 
