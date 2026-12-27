@@ -422,6 +422,7 @@ mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
 .mapbox{position:relative;height:min(68vh,680px);min-height:380px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sub);box-shadow:var(--shadow)}
 .mapbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .mapbox canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.guide{max-width:none}.guide p,.guide li,.guide td{word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}.guide h3{margin-top:14px}.guide .gt{overflow-x:auto}.guide table{width:100%;border-collapse:collapse;font-size:13.5px}.guide th,.guide td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line-soft)}.guide th{color:var(--fg);font-weight:600;white-space:nowrap}.guide td:first-child{color:var(--fg);font-weight:600;min-width:92px}
 .mapzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
 .mapzoom button{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font-size:18px;cursor:pointer;box-shadow:var(--shadow)}
 .mapzoom button.t{font-size:12px}
@@ -1357,7 +1358,7 @@ function renderMapBody(){const B=$("#body");if(!B)return;
   const chip=(k,l,c)=>'<button class="chip" type="button" data-mapl="'+k+'" aria-pressed="'+MAP.lay[k]+'">'+(c?'<i style="--mc:'+c+'"></i>':'')+l+'</button>';
   $("#mapctl").innerHTML='<div class="seg" role="group" aria-label="적용 시간">'+[["0","지금"],["24","24시간 안"],["72","3일 안"]].map(([v,l])=>'<button type="button" data-mapt="'+v+'" aria-pressed="'+(MAP.t===v)+'">'+l+'</button>').join("")+'</div>'+
     '<select id="map-rt" aria-label="노선"><option value="">전체 노선 (기본 항로)</option>'+ks.map(k=>'<option value="'+esc(k)+'"'+(MAP.rt===k?" selected":"")+'>'+esc(mapRtName(k))+'</option>').join("")+'</select>'+
-    chip("hit","항로에 걸리는 위험·제한구역","var(--red)")+chip("near","공항","var(--note-edge)")+chip("check","그 밖에 항로가 지나는 구역","var(--mother)");
+    chip("hit","항로에 걸리는 위험·제한구역","var(--red)")+chip("near","공항","var(--note-edge)")+chip("check","그 밖에 항로가 지나는 구역","var(--mother)")+'<button class="linkbtn" type="button" data-mapguide="1">적용 기준</button>';
   /* 한 목록에 모두: 항로·SODO, 공항이 들어가는 것, 공항이 언급된 것, 그 밖에 항로가 지나는 것 */
   const rk=a=>a.c==="check"?(a.stop?3:4):a.c!=="near"||a.sodo?0:a.nr.length?1:a.sh.length?2:2.5,at=a=>Math.min(...a.win.filter(w=>w[1]>Date.now()).map(w=>w[0])),P=MAP.pick?MAP.pick.map(id=>A.find(a=>a.id===id)):A.sort((a,b)=>rk(a)-rk(b)||at(a)-at(b));
   $("#maplist").innerHTML='<h3><span>'+(MAP.pick?"고른 구역 ":"항로·공항에 영향 있는 구역 ")+P.length+'건</span>'+(MAP.pick?'<button class="linkbtn" type="button" data-mapz="clear">선택 해제</button>':'')+'</h3>'+(P.length?P.map(mapItem).join(""):'<div class="mapit"><span class="hint">'+(MAP.lay.hit&&MAP.lay.near&&MAP.lay.check?"이 시간에 영향 있는 구역이 없습니다.":"꺼 둔 표시가 있습니다. 위 단추를 눌러 켜세요.")+'</span></div>');
@@ -1372,6 +1373,52 @@ function mapClick(t){const s=t.dataset;
   else if(s.mapraw){mapRaw(s.mapraw);return}
   else if(s.mapa){const a=mapAreas().find(x=>x.id===s.mapa);if(!a)return;MAP.pick=[a.id];MAP.go=a.b;renderMapBody();const b=$(".mapbox");if(b.getBoundingClientRect().top<0||b.getBoundingClientRect().bottom>innerHeight)b.scrollIntoView({block:"center"});return}
   renderMapBody();const f=s.mapt?'[data-mapt="'+s.mapt+'"]':'[data-mapl="'+s.mapl+'"]',n=$(f);if(n)n.focus({preventScroll:true})}
+/* Map 적용 기준 설명 (2026-12-27 사용자 요청). Map의 "적용 기준" 단추와 도움말에서 같은 창을 엶. 기준을 바꾸면 LOGIC_RULES.md 4-4와 함께 고침. 공개 파일이라 회사 항로는 적지 않음 */
+function mapGuide(){const ul=l=>'<ul>'+l.map(x=>'<li>'+x+'</li>').join("")+'</ul>',tb=(h,l)=>'<div class="gt"><table><thead><tr>'+h.map(x=>'<th scope="col">'+x+'</th>').join("")+'</tr></thead><tbody>'+l.map(c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  return '<div class="help guide"><p>Settings에서 사용 중인 노선의 <b>항로와 공항에 영향이 있는 공역 NOTAM</b>만 골라 지도에 그립니다. 영향이 없는 구역은 표시하지 않습니다.</p>'+
+  '<h3>1. 색깔별 뜻</h3>'+tb(["표시","들어가는 것","고도 기준"],[
+    ["빨강<br>항로에 걸리는 위험·제한구역","저장된 항로가 지나고 고도까지 겹치는 위험·제한·금지구역, 관제 허가가 나지 않는 군 훈련 구역, 로켓·미사일 발사 구역 등","상한 10,000ft 이상이고, 항공기 예상 고도와 겹칠 때"],
+    ["노랑<br>공항","① 노선의 출발·도착·교체공항이 구역 안에 있는 것<br>② NOTAM 본문에 그 공항이 적힌 것<br>③ 부정기편 SODO 연락","고도와 관계없이 모두"],
+    ["청록<br>그 밖에 항로가 지나는 구역","항로가 지나지만 빨강이 아닌 것. 고도가 안 겹치는 위험·제한구역, 무인기·풍선·낙하산 같은 활동 구역","상한 10,000ft 이상"]])+
+  '<p>둘 이상에 해당하면 빨강, 노랑, 청록 순서로 한 번만 나옵니다. SODO 연락은 늘 노랑입니다.</p>'+
+  '<h3>2. 항로가 지나는지 보는 방법</h3>'+ul([
+    "Settings \"노선별 기본 항로\"에 저장된 항로의 지점을 이어, 그 선이 구역 안을 지나는지 계산합니다. 구역은 NOTAM에 적힌 좌표와 반경(NM) 그대로입니다. 여유 거리는 더하지 않습니다.",
+    "저장된 항로를 모두 대조합니다. \"전체 노선\"에서는 기본 항로(목록의 맨 앞)만 그리므로, 선이 없는 곳의 구역이 나올 수 있습니다. 노선을 고르면 그 방향의 항로가 모두 그려집니다.",
+    "출발·도착공항 30NM 안에서만 지나는 구역은 빨강으로 올리지 않고 청록에 \"공항 30NM 안에서 지남\"으로 적습니다. 이착륙 구간은 실제 경로가 저장된 항로와 달라 고도로 판단하기 어렵기 때문입니다."])+
+  '<h3>3. 고도가 겹치는지 보는 방법</h3><p>실제 계획 고도가 아니라 <b>가까운 공항(출발 또는 도착)에서의 거리로 어림</b>합니다.</p>'+tb(["구간","예상 고도","예"],[
+    ["상승·강하","공항에서 1NM당 200~400ft","공항에서 60NM이면 12,000~24,000ft"],
+    ["순항","FL280~FL410","항로 거리가 400NM보다 짧으면 FL240부터"]])+
+  '<p>예상 고도와 NOTAM의 하한~상한이 조금이라도 겹치면 "겹침", 전혀 안 겹치면 "고도 안 겹침"입니다. 예를 들어 긴 노선의 순항 구간에서 SFC~FL200인 구역은 안 겹치고, SFC~FL300인 구역은 겹칩니다.</p>'+
+  '<h3>4. 공항에 영향이 있는지 보는 방법</h3>'+ul([
+    "<b>포함:</b> 좌표와 반경으로 적힌 구역 안에 공항이 있으면 \"PUS 포함\"처럼 나옵니다. 무인기·낙하산 구역도 들어갑니다. 구역 밖에 가까이 있기만 한 것은 넣지 않습니다.",
+    "<b>언급:</b> 공항 코드(RKPK)나 이름(GIMHAE AIRPORT)이 본문에 있으면 \"PUS 언급\"으로 나옵니다. 도시나 FIR 이름만 같은 것은 넣지 않습니다. 이런 NOTAM 중에는 위치 좌표가 적혀 있지 않은 것이 있습니다. 그러면 지도에 구역을 그릴 수 없어, 지도 옆(휴대폰은 아래) 목록에서만 \"좌표 없음\" 표시와 함께 볼 수 있습니다.",
+    "<b>SODO 연락:</b> RKRR NOTAM 중 SODO에 연락하라는 것입니다. GMP·ICN 부정기편(FRY)에 영향이 있습니다. 완충구역은 점선으로 그립니다."])+
+  '<h3>5. 나오지 않는 것</h3>'+ul([
+    "항로가 지나도 상한 고도가 10,000ft <b>미만</b>인 구역. 딱 10,000ft인 것은 나옵니다. Dashboard에는 나올 수 있고, 거기서 \"지도\"를 누르면 그 구역은 보여 줍니다.",
+    "\"RK R108D ACT\"처럼 구역 번호만 있고 좌표가 없는 것",
+    "항공로·지점 이름으로만 적힌 항공로 폐쇄와 고도 제한. Dashboard의 항로 · FIR에서 봅니다.",
+    "Settings에서 사용을 끈 노선에만 해당하는 것"])+
+  '<h3>6. 목록에 붙는 표시</h3>'+tb(["표시","뜻"],[
+    ["지금 적용","지금 이 시각에 적용 중입니다. NOTAM에 적힌 요일과 시간대까지 봅니다."],
+    ["고도 안 겹침","항로가 지나지만 예상 고도와 겹치지 않습니다."],
+    ["공항 30NM 안에서 지남","이착륙 구간에서만 지납니다."],
+    ["활동 구역","무인기, 풍선, 낙하산, 일반 훈련처럼 금지·제한구역이 아닌 것입니다."],
+    ["IFR 제외 · VFR만 해당 · 군용기만 해당","NOTAM에 그렇게 적힌 것입니다. 빼지 않고 표시만 하며, IFR 제외라도 고도가 겹치면 빨강입니다."],
+    ["예외:","\"EXC …\"로 적힌 예외 조건을 원문 그대로 옮긴 것입니다."]])+
+  '<h3>7. 자료와 갱신</h3>'+ul([
+    "공역 NOTAM은 국토부 AIM에서 매일 05시와 16시(KST)에 받고, 약 20분 안에 항로와 대조합니다. 최근 수집 시각은 지도 아래에 나옵니다.",
+    "Settings에서 노선, 교체공항, 기본 항로를 저장하면 이미 받은 NOTAM으로 바로 다시 대조합니다. 보통 1~2분 걸리고, Check 검수가 돌고 있으면 그만큼 늦습니다.",
+    "기본 항로가 없는 노선, 좌표가 없는 공항, 구역 모양을 읽지 못한 NOTAM은 지도 아래에 알립니다."])+
+  '<h3>8. 이 화면만으로 판단하면 안 되는 것</h3>'+ul([
+    "고도는 어림값입니다. 평소보다 낮게 순항하는 편은 \"고도 안 겹침\"이어도 걸릴 수 있습니다.",
+    "편별 통과 시각은 보지 않습니다. 고른 시간(지금, 24시간, 3일) 안에 적용되면 모두 나옵니다.",
+    "하루 두 번만 받으므로 그 사이에 나온 급한 NOTAM은 아직 없을 수 있습니다.",
+    "저장된 항로로만 봅니다. 그날 다른 항로로 계획한 편은 맞지 않을 수 있습니다.",
+    "호(ARC)로 적힌 변은 직선으로 그립니다. 일부 항로 지점은 오래된 공개 자료의 좌표입니다.",
+    "표현이 특이한 NOTAM은 빠지거나 잘못 나뉠 수 있습니다. 운항 판단은 회사 NOTAM과 원문으로 확인하세요."])+'</div>'}
+function mapGuideOpen(){const old=$("#zoom"),f=document.activeElement;if(old)old.remove();const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");z.setAttribute("aria-label","Map 적용 기준");
+  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">Map 적용 기준</div>'+mapGuide()+'</div>';
+  z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose"){z.remove();if(f&&f.isConnected)f.focus({preventScroll:true})}});document.body.appendChild(z);$("#zclose").focus()}
 async function mapRaw(id){const a=MAP.d&&MAP.d.areas.find(x=>x.id===id);if(!a)return;let f="";
   try{if(!MAP.raw||MAP.raw.src!==MAP.d.src){const r=await fetch("data/fir-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();MAP.raw={src:MAP.d.src,m:new Map(j.entries.map(e=>[e.loc+":"+e.no,e.full]))}}f=MAP.raw.m.get(id)||""}catch(e){}
   if(!f){const h=FIRHIT&&FIRHIT.hits.find(x=>x.loc+":"+x.no===id);f=h?h.full:"원문을 찾지 못했습니다. 최근 수집에서 빠졌거나 불러오지 못했습니다."}
@@ -2091,9 +2138,10 @@ function renderHelp(){
       ["캡처 보관","사진은 7일 뒤 자동으로 지워지고 검수 결과는 남습니다."]])+
     sec("Map","공역 NOTAM의 구역과 저장된 항로를 지도에서 봅니다. 지금, 24시간 안, 3일 안 중에서 고릅니다.",[
       ["빨강","저장된 항로가 고도까지 겹쳐 지나는 위험·제한구역입니다."],
-      ["노랑(공항)","노선의 출발·도착·교체공항이 구역 안에 있거나 본문에 적힌 것, 부정기편 SODO 연락입니다. 고도와 관계없이 나옵니다. 좌표가 없으면 목록에만 나옵니다."],
+      ["노랑(공항)","노선의 출발·도착·교체공항이 구역 안에 있거나 본문에 적힌 것, 부정기편 SODO 연락입니다. 고도와 관계없이 나옵니다. NOTAM에 위치 좌표가 적혀 있지 않으면 지도에 구역을 그릴 수 없어, 지도 옆(휴대폰은 아래) 목록에서만 볼 수 있습니다."],
       ["청록","그 밖에 항로가 지나는 구역입니다. 고도가 안 겹치거나 무인기·낙하산 구역도 들어갑니다."],
-      ["안 나오는 것","항로가 지나도 상한 고도가 10,000ft 미만인 구역(빨강·청록), 항로와 공항 어디에도 영향이 없는 구역, 항공로 폐쇄·고도 제한입니다. 항공로 폐쇄·고도 제한은 Dashboard의 항로 · FIR에서 봅니다."]])+
+      ["안 나오는 것","항로가 지나도 상한 고도가 10,000ft 미만인 구역(빨강·청록), 항로와 공항 어디에도 영향이 없는 구역, 항공로 폐쇄·고도 제한입니다. 항공로 폐쇄·고도 제한은 Dashboard의 항로 · FIR에서 봅니다."],
+      ["더 자세히",'<button class="linkbtn" type="button" data-mapguide="1">Map 적용 기준 보기</button>']])+
     sec("AIP","AIRAC 차수마다 나온 국내외 AIP 변경사항을 1건씩 정리한 것입니다.",[
       ["검색","공항 코드(PUS, RKPK), SUP 번호, 내용으로 찾습니다. 어느 차수를 보고 있든 전체 차수에서 찾습니다."],
       ["상태","기준일에 맞춰 현재 유효, 발효 예정, 종료로 나눕니다. 종료되거나 다른 것으로 대체된 SUP는 Dashboard에 나오지 않습니다."],
@@ -2514,6 +2562,7 @@ function init(){
   });
   $("#view").addEventListener("click",async e=>{
     const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.mapguide){mapGuideOpen();return}
     if(t.dataset.tomap!=null){MAP.want=t.dataset.tomap;go("map");return}
     if(t.dataset.mapz||t.dataset.mapt||t.dataset.mapl||t.dataset.mapa||t.dataset.mapraw){mapClick(t);return}
     if(t.dataset.fplsave){t.disabled=true;await fplSave(t.dataset.fplsave);return}
