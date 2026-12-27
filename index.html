@@ -188,13 +188,16 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 #zoom .zcm{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
 .watch{display:grid;gap:10px}
 .wrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);align-items:start}
-.wrow .rn{all:unset;cursor:pointer;font-weight:600;font-size:14px;color:var(--red);display:grid;gap:4px}
+.wrow .rn{all:unset;cursor:pointer;font-weight:600;font-size:14px;color:var(--fg);word-break:keep-all;display:grid;gap:4px}
 .wrow .rn small{color:var(--muted);font-weight:400;font-size:12px}
 .wrow .rdef{color:var(--fg);font-weight:500;font-size:12px}
 .wrow .rn:hover{text-decoration:underline}
-.witems{display:grid;gap:6px}.altsep{border-top:1px solid var(--line);margin:2px 0}
-.witem{display:flex;gap:8px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
-.witem .wt{font-weight:500}
+.witems{display:grid;gap:8px}.altsep{border-top:1px solid var(--line);margin:2px 0}
+.witem{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:13.5px}
+.witem .wp{display:flex;flex-wrap:wrap;gap:4px}.witem .wp button{font-family:inherit}
+.witem .wb{min-width:0;line-height:1.5;overflow-wrap:anywhere}.witem .wb>.pill{margin-right:6px;font-family:inherit;font-size:12px;font-weight:500}
+.witem .wt{font-weight:500;padding:0;margin-right:8px;text-align:left;color:var(--fg)}
+.witem .wa{white-space:nowrap;display:flex;gap:10px}.witem .wa .linkbtn{padding:0;font-size:12.5px}
 .conv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted)}
 .conv label{display:flex;align-items:center;gap:5px;font-weight:600}
 .conv input{width:110px;font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);text-align:right}
@@ -209,14 +212,13 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .memo-l{display:grid;gap:6px}
 .memo-i{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
 .witem .wd{color:var(--muted);font-size:12.5px}
-.wcm{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.wcm{display:inline-block;margin-left:6px;font-size:12.5px;color:var(--muted)}
 .wcm summary{cursor:pointer;list-style:none;padding:0 4px;border-radius:6px;white-space:nowrap}
 .wcm summary::-webkit-details-marker{display:none}
 .wcm summary:hover{background:var(--accent-soft,#e8f0fe);color:var(--accent)}
-.witem:has(.wcm[open]){flex-wrap:wrap}
-.wcm[open]{flex-basis:100%;margin-left:0}
+.wcm[open]{display:block;margin-left:0}
 .wcm .wcl{display:block;margin-top:4px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:640px){.wrow{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.wrow{grid-template-columns:minmax(0,1fr)}.witem{grid-template-columns:minmax(0,1fr) auto}.witem .wb{grid-column:1/-1;grid-row:2}.witems{gap:12px}}
 .chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .chip.k-sup[aria-pressed="true"]{background:var(--sup-soft);color:var(--sup);border-color:var(--sup)}
 .chip.k-note[aria-pressed="true"]{background:var(--note);color:var(--note-ink);border-color:var(--note-edge)}
@@ -306,13 +308,13 @@ details.region[open]>summary::before{transform:rotate(45deg) translateY(-2px)}
 details.region>summary small{font-weight:500;color:var(--faint);font-size:13px}
 details.region>summary .rcnt{font-size:13px;font-weight:500;color:var(--muted)}details.region>summary .rcnt b{font-weight:600;color:var(--fg)}details.region>summary .rcnt b.new{color:var(--red)}
 details.region[open]>summary .rcnt{display:none}
-.rtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--line);margin:0 0 -8px}
-.rtab{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;display:grid;gap:3px;align-content:start;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:8px 8px 0 0}
+.rtabs{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;border-bottom:1px solid var(--line);margin:-8px 0 -10px}
+.rtab{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 12px;font-size:15px;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:8px 8px 0 0}
 .rtab:hover{background:var(--sub)}.rtab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .rtab[aria-pressed="true"]{border-bottom-color:var(--accent);background:var(--accent-soft)}
-.rtab .nm{font-size:15px;font-weight:600}.rtab .nm small{font-weight:500;color:var(--muted);font-size:12.5px;white-space:nowrap}
-.rtab.hasnew .nm{color:var(--red)}
-.rtab .rcnt{font-size:12.5px;color:var(--muted);line-height:1.45}.rtab .rcnt span{white-space:nowrap}.rtab .rcnt b{font-weight:600;color:var(--fg)}.rtab .rcnt b.new{color:var(--red)}
+.rtab.hasnew{color:var(--red)}
+.rsum{margin-left:auto;padding:6px 2px;font-size:13px;color:var(--muted)}.rsum[hidden]{display:none}.rsum b{font-weight:600;color:var(--fg)}.rsum b.new{color:var(--red)}
+@media (max-width:760px){.rtab{padding:9px 10px}.rsum{margin-left:0;width:100%;border-top:1px solid var(--line-soft)}}
 .region[hidden]{display:none}
 @media (max-width:760px){.rtabs{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.rtab{padding:9px 8px}}
 .wrow span.rn{cursor:default}.wrow span.rn:hover{text-decoration:none}
@@ -1714,7 +1716,16 @@ function renderHome(){
   const imp=routeImpact(),base=baseImpact(),nxt=todos.find(e=>e.due);const nd=nxt?dday(nxt.due):null;
   const ddTxt=nd===null?(todos.length?"기한 없음":"없음"):nd<0?(-nd)+"일 지남":nd===0?"D-DAY":"D-"+nd;
   const altLab=(e,box)=>{const c=e._via||(e.apts||[]).find(x=>x!==box)||box;return "교체공항("+(ICAO2IATA[c]||c)+")"};
-  const item=(e,box)=>e.auto?'<div class="witem">'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0;font:inherit">신규</button>':'')+'<span class="pill auto">'+esc(e.cat)+'</span>'+(e._via?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" title="누르면 원문을 봅니다" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button><span class="wd">'+esc((e.fir?[e.no,e.rts,e.when]:[e.no,e.apts.join(" "),e.d&&"D) "+(e.d.length>70?e.d.slice(0,70)+"…":e.d)+" (UTC)",e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to)+(e.est?" EST":""):"PERM"]).filter(Boolean).join(" · "))+'</span>'+(canWrite&&MODE!=="wait"?''+(e.cat===FIR_CATS[0]||e.cat===FIR_CATS[3]?'<button class="linkbtn" data-tomap="'+esc(e.apts[0]+":"+e.no)+'" title="Map에서 이 구역과 항로를 봅니다">지도</button>':'')+'<button class="linkbtn" data-ncmt="'+esc(e.id)+'" title="원문 창에서 코멘트를 적습니다">코멘트</button><button class="linkbtn" data-aack="'+esc(e.id)+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button>':'')+wcmHTML(e)+'</div>':'<div class="witem"><span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>'+(e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'')+(e.type==="aip"?'<button class="linkbtn wt" data-aipq="'+esc(e.rid)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title)+'</button>':'<button class="linkbtn wt" data-eopen="'+esc(e.id)+'" style="padding:0;text-align:left;color:var(--fg)">'+esc(e.title||e.no||"")+'</button>')+'<span class="wd">'+esc([e.no,(e.apts||[]).join(" "),e.to?"~ "+fmtD(e.to):""].filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>';
+  /* 한 줄 = 분류(왼쪽 고정 폭) | 제목·번호·기간 | 버튼(오른쪽). 공항 코드는 그 칸의 공항 하나뿐이면 적지 않음 */
+  const apx=(e,box)=>{const a=e.apts||[];return a.length===1&&box&&toICAO(a[0])===toICAO(box)?"":a.join(" ")};
+  const item=(e,box)=>{const via=e._via&&e.type!=="altn"?'<span class="pill perm">교체공항('+esc(ICAO2IATA[e._via]||e._via)+')</span>':'';
+    const row=(pill,body,meta,acts)=>'<div class="witem"><span class="wp">'+pill+'</span><div class="wb">'+body+'<span class="wd">'+esc(meta.filter(Boolean).join(" · "))+'</span>'+wcmHTML(e)+'</div>'+(acts?'<span class="wa">'+acts+'</span>':'')+'</div>';
+    if(e.auto)return row('<span class="pill auto">'+esc(e.cat)+'</span>'+(e.isNew?'<button class="pill late" data-anew="'+esc(e.id)+'" title="누르면 확인한 것으로 보고 신규 표시를 지웁니다" style="cursor:pointer;border:0">신규</button>':''),
+      via+'<button class="linkbtn wt" data-nzoom="'+esc(e.id)+'" title="누르면 원문을 봅니다">'+esc(e.title)+'</button>',
+      e.fir?[e.no,e.rts,e.when]:[e.no,apx(e,box),e.d&&"D) "+(e.d.length>70?e.d.slice(0,70)+"…":e.d)+" (UTC)",e.from&&tMs(e.from)>nowMs()?fmtD(e.from)+" 부터":"",e.to?"~ "+fmtD(e.to)+(e.est?" EST":""):"PERM"],
+      canWrite&&MODE!=="wait"?(e.cat===FIR_CATS[0]?'<button class="linkbtn" data-tomap="'+esc(e.apts[0]+":"+e.no)+'" title="Map에서 이 구역과 항로를 봅니다">지도</button>':'')+'<button class="linkbtn" data-ncmt="'+esc(e.id)+'" title="원문 창에서 코멘트를 적습니다">코멘트</button><button class="linkbtn" data-aack="'+esc(e.id)+'" title="누르면 숙지 처리되어 대시보드에서 빠집니다">숙지하기</button>':'');
+    return row('<span class="pill '+(e.type==="notam"?"on":e.type==="aip"?"soon":e.type==="altn"?"perm":"chk")+'">'+(e.type==="notam"?"NOTAM":e.type==="aip"?"AIP":e.type==="altn"?altLab(e,box):"공지")+'</span>',
+      via+'<button class="linkbtn wt" '+(e.type==="aip"?'data-aipq="'+esc(e.rid):'data-eopen="'+esc(e.id))+'">'+esc(e.title||e.no||"")+'</button>',[e.no,apx(e,box),e.to?"~ "+fmtD(e.to):""],"")};
   const W=watchGroups(),hq=tokens(state.q.home||"");
   if(hq.length){const flt=g=>{const gt=(g.code+" "+g.label+" "+g.sub+" "+fplDef(g.code).join(" ")).toLowerCase();const items=g.items.filter(e=>{const h=gt+" "+(e.type==="aip"?e._h:eText(e))+" "+[e.no].concat(e.same||[],e.cat||"",e.rts||"").join(" ").toLowerCase()+" "+String(e.title||"").toLowerCase();return hq.every(t=>tokHit(h,t))});return items.length?Object.assign({},g,{items,outside:false}):null};
     W.apts=W.apts.map(flt).filter(Boolean);W.firs=W.firs.map(flt).filter(Boolean)}
@@ -1728,7 +1739,8 @@ function renderHome(){
   const regs=REGIONS.map(([id,name])=>[id,name,inA.filter(g=>g.region===id),"공항"]).concat([["OUT","노선 외 공항",outA,"Settings 노선에 없는 공항"]]).filter(x=>x[2].length);
   const tab=regs.some(x=>x[0]===HOMETAB)?HOMETAB:(regs[0]||[])[0];
   const aptSec=hq.length?regs.map(([id,name,gs,unit])=>sec(id,name,gs,unit,gs.map(ag).join(""))).join(""):!regs.length?"":
-    '<div class="rtabs" role="group" aria-label="지역">'+regs.map(([id,name,gs,unit])=>{const c=cnt(gs);return '<button type="button" class="rtab'+(c.nn?" hasnew":"")+'" data-rtab="'+id+'" aria-pressed="'+(id===tab)+'" title="'+esc(unit+" "+gs.length+"곳"+(c.nn?" · 새로 수집된 NOTAM "+c.nn+"건":""))+'"><span class="nm">'+name+' <small>'+gs.length+'곳</small></span><span class="rcnt">'+[c.sp?'<span>특이 <b>'+c.sp+'</b></span>':'',c.ot?'<span>그 외 '+c.ot+'</span>':'',c.nn?'<span><b class="new">신규 '+c.nn+'</b></span>':''].filter(Boolean).join(" · ")+'</span></button>'}).join("")+'</div>'+
+    '<div class="rtabs" role="group" aria-label="지역">'+regs.map(([id,name,gs])=>{const n=cnt(gs).nn;return '<button type="button" class="rtab'+(n?" hasnew":"")+'" data-rtab="'+id+'" aria-pressed="'+(id===tab)+'"'+(n?' title="새로 수집된 NOTAM '+n+'건"':'')+'>'+name+'</button>'}).join("")+
+    regs.map(([id,,gs,unit])=>{const c=cnt(gs);return '<span class="rsum" data-rsum="'+id+'"'+(id===tab?"":" hidden")+'>'+[unit+' '+gs.length+'곳',c.sp?'<b>특이 NOTAM '+c.sp+'건</b>':'',c.ot?'그 외 '+c.ot+'건':'',c.nn?'<b class="new">신규 '+c.nn+'</b>':''].filter(Boolean).join(" · ")+'</span>'}).join("")+'</div>'+
     regs.map(([id,,gs])=>'<div class="region" data-region="'+id+'"'+(id===tab?"":" hidden")+'><div class="watch">'+gs.map(ag).join("")+'</div></div>').join("");
   const watch=nightNote()+aptSec+
     sec("FIR","항로 · FIR",W.firs,"공역",(hq.length?"":firNote())+W.firs.map(g=>grp(esc(g.label),esc(g.sub),g.items.every(e=>e.auto)?'':'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join(""),"공역 NOTAM");
@@ -2456,7 +2468,7 @@ function init(){
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
   $("#view").addEventListener("click",e=>{const t=e.target.closest("[data-rtab]");if(!t)return;HOMETAB=t.dataset.rtab;
-    $("#view").querySelectorAll("[data-rtab]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));$("#view").querySelectorAll("div.region").forEach(d=>{d.hidden=d.dataset.region!==HOMETAB})});
+    $("#view").querySelectorAll("[data-rtab]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));$("#view").querySelectorAll("div.region").forEach(d=>{d.hidden=d.dataset.region!==HOMETAB});$("#view").querySelectorAll("[data-rsum]").forEach(d=>{d.hidden=d.dataset.rsum!==HOMETAB})});
   $("#view").addEventListener("click",e=>{const sm=e.target.closest("details.region>summary");if(!sm||tokens(state.q.home||"").length)return;const d=sm.parentElement;setTimeout(()=>{HOMEFOLD[d.dataset.region]=d.open},0)});
   $("#view").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.gid;if(g)e.target.open?GOPEN.add(g):GOPEN.delete(g)},true);
   $("#view").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.fplk;if(k)e.target.open?FPL_OPEN.add(k):FPL_OPEN.delete(k)},true);
