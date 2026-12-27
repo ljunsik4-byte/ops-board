@@ -31,6 +31,6 @@ const seed={entries:[{id:"f1",type:"notice",data:{owner:"__firhit__",title:"공�
  ok(await p.evaluate(()=>{go("help");const t=$("#view .help").textContent;return ["Dashboard","Check","Map","AIP","05·16시","10,000ft"].every(x=>t.includes(x))&&!["다음 AIRAC 차수 추가","저장 위치","단축키"].some(x=>t.includes(x))&&/로직 규칙 문서 열기\s*$/.test(t)&&!/undefined|\[object/.test(t)}),"도움말 기준 설명");
  {const one=()=>p.evaluate(()=>[...document.querySelectorAll("#view [data-hsec]")].filter(x=>!x.hidden).map(x=>x.dataset.hsec).join()),num=()=>p.evaluate(()=>[...document.querySelectorAll("#view [data-hsec]")].map(x=>[...x.querySelectorAll(".hn")].map(n=>n.textContent).join("")).join());
   ok(await one()==="Dashboard","도움말 첫 탭");for(const x of ["Check","Map","AIP"]){await p.click('[data-htab="'+x+'"]');ok(await one()===x,"도움말 탭 "+x)}
-  ok(await num()==="1234567,12345,123456789,123","도움말 번호 "+await num());ok(!/\d\. (주의|기상|NOTAM|확인)/.test(await p.textContent('[data-hsec="Check"]')),"Check 결과 칸 번호가 도움말 번호와 섞임");}
+  ok(await num()==="1234567,1234567,123456789,123","도움말 번호 "+await num());ok(!/\d\. (주의|기상|NOTAM|확인)/.test(await p.textContent('[data-hsec="Check"]')),"Check 결과 칸 번호가 도움말 번호와 섞임");}
  ok(await p.evaluate(()=>{go("plan");return !document.querySelector("#view [data-nzoom]")}),"Flight planning에 나옴");ok(!errs.length,"페이지 오류 "+errs.join(" | "));
  console.log("항로 공역 NOTAM 검사: 실패",fails.length);fails.forEach(f=>console.log(" ✗",f));await b.close();process.exit(fails.length?1:0)})();
