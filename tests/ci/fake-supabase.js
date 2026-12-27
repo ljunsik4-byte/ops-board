@@ -32,6 +32,6 @@ if(team)Q.prototype.run=function(){if(this.op!=="select"){window.__writes.push(t
   const db=load(),keep=db[this.t]||[];db[this.t]=keep.filter(see[this.t]);localStorage.setItem(KEY,JSON.stringify(db));try{return run.call(this)}finally{db[this.t]=keep;localStorage.setItem(KEY,JSON.stringify(db))}};
 const rpc=async(n,a)=>{if(!team||n!=="mod_team_upload")return {data:null,error:{message:"없는 함수"}};const db=load(),now=new Date().toISOString();
   db.entries.push({id:"r"+(seq++),type:"notice",created_at:now,updated_at:now,data:{owner:"__xchk__",by:"team",batch:a.p_batch,title:a.p_title,w:a.p_w,h:a.p_h,thumb:a.p_thumb,img:a.p_img}});save(db);return {data:null,error:null}};
-const user={id:team?"u-team":"u-test",email:team?"mod-team@example.com":"test@example.com",app_metadata:team?{mod_role:"team"}:{}};
+const user={id:team?"u-team":"u-test",email:team?"team@example.com":"test@example.com",app_metadata:team?{mod_role:"team"}:{}};
 window.supabase={createClient:function(){return {rpc,from:t=>new Q(t),auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),signInWithPassword:async()=>({data:{session:{user}},error:null}),signOut:async(o)=>{window.__signOutScope=(o&&o.scope)||"default";return {error:null}}}}}};
 })();

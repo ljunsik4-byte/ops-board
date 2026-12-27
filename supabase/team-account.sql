@@ -1,5 +1,5 @@
 -- My Ops Desk: 팀 공용 계정 권한 (2026-12-27)
--- 먼저 Supabase > Authentication > Users > Add user 로 mod-team@example.com 계정을 만든 뒤,
+-- 먼저 Supabase > Authentication > Users > Add user 로 팀 계정을 만들고, 아래 '팀계정@주소' 두 곳을 그 이메일로 바꾼 뒤(실제 주소는 이 공개 저장소에 적지 않기),
 -- SQL Editor > New query 에 이 파일 전체를 붙여 넣고 Run. 여러 번 실행해도 됩니다.
 -- 팀 계정: Dashboard·Check·Map·AIP에 필요한 자료만 읽기. 쓰기는 Check 캡처 올리기(mod_team_upload)만.
 -- 저장된 자료는 바꾸지 않습니다. 맨 끝에서 팀 계정으로 직접 읽어 보고, 허용하지 않은 자료가 하나라도 보이면 전부 되돌립니다.
@@ -8,8 +8,8 @@ begin;
 do $$
 declare o uuid; t uuid;
 begin
-  select id into t from auth.users where email = 'mod-team@example.com';
-  if t is null then raise exception '팀 계정이 없습니다. Authentication > Users 에서 mod-team@example.com 을 먼저 만들어 주세요.'; end if;
+  select id into t from auth.users where email = '팀계정@주소';
+  if t is null then raise exception '팀 계정이 없습니다. Authentication > Users 에서 팀계정@주소 을 먼저 만들어 주세요.'; end if;
   -- 저장소 주인 = 자료를 가장 많이 가진 계정
   select owner into o from public.entries group by owner order by count(*) desc limit 1;
   if o is null or o = t then raise exception '저장소 주인 계정을 찾지 못했습니다.'; end if;
