@@ -344,7 +344,9 @@ def tidy(items, F, N, M, need, cut=None, stop=None, good=None, hide=None):
         y = {"flt": fl, "text": short(scrub(x["text"]))}; rt = {known[v] for v in fl}
         if len(rt) == 1: y["rt"] = rt.pop()
         if apt: y["apt"] = apt
-        src = ""
+        src, ns = "", set(re.findall(NO, no))
+        if ns and no not in M and not any((apt, n) in N for n in ns):   # 메일 항목인데 [M번호] 대신 NOTAM 번호를 적은 것
+            no = next((k for k, m in M.items() if ns & set(re.findall(NO, str(m.get("no") or ""))) and apt in {icao(c) or c for c in m.get("apts") or []}), no)
         if no in M:
             m = M[no]; src = str(m.get("title")) + "\n" + str(m.get("body")) + scrub(m.get("body")) + scrub(m.get("title"))
             y.update(eid=str(m["id"]), src="메일 정리", no=str(m.get("no") or "") or "메일 공지")
@@ -923,11 +925,19 @@ VERIFY_PROMPT = """아래 "결과"는 비행계획 검수에서 화면에 띄우
 - "원문에 없는 표기"가 있으면 앞 단계가 덧붙인 것이니, 그 표기를 뺀 문구로 fix합니다.
 - 등화 NOTAM의 "ON ALTN"처럼 뜻이 분명하지 않은 표현을 짐작해서 풀이하지 않고 unsure로 합니다.
 - text에는 편명, 공항, NOTAM 번호를 다시 적지 않습니다.
-- item이 maybe로 시작하는 것은 앞 단계가 편에 걸리는지 판단하지 못한 회사 공지입니다. 공지의 시간·조건을 편의 시각과 직접 비교해, 그 편이 쓰지 못하는 시간에 걸리면 fix로 하고 text에 무엇이 어떻게 걸리는지, flt에 걸리는 편을 적습니다. 걸리지 않으면 drop, 자료로 정할 수 없을 때만 unsure입니다.
+- item이 maybe로 시작하는 것은 앞 단계가 편에 걸리는지 판단하지 못한 회사 공지입니다. 공지의 시간·조건을 편의 시각과 직접 비교해, 그 편이 쓰지 못하는 시간이나 편수·운항 종류를 제한하는 시간에 걸리면 fix로 하고 text에 무엇이 어떻게 걸리는지, flt에 걸리는 편을 적습니다. 걸리지 않으면 drop, 자료로 정할 수 없을 때만 unsure입니다.
 - fix와 drop에는 quote에 판단 근거가 된 자료의 구절을 그대로 옮깁니다(12단어 이내). note에는 이유를 한국어로 짧게 적습니다. 사람 이름, 이메일, 전화번호는 적지 않습니다.
 {"items":[{"item":"notam:0","verdict":"drop","why":"wx","flt":[],"quote":"원문 구절","text":"","note":"MDA 580ft, 예보 양호"}]}
 """
 SAFE = re.compile(r"폐쇄|운영 ?시간|커퓨|CLSD|CLOSED|CURFEW", re.I)
+
+
+def in_hours(src, f, apt):
+    """공지에 적힌 UTC 시간대(1700-1759Z)에 그 편의 출발이나 도착이 들면 True"""
+    T = [t for a, t in ((f["dep"], f["t0"]), (f["arr"], f["t1"])) if t and (not apt or a == apt)]
+    k = [q.hour * 60 + q.minute for q in (dt.datetime.fromtimestamp(t, dt.timezone.utc) for t in T)]
+    R = [(int(a) * 60 + int(b), int(c) * 60 + int(d)) for a, b, c, d in re.findall(r"(?<!\d)([01]\d|2[0-4]):?([0-5]\d)Z?\s?[-~]\s?([01]\d|2[0-4]):?([0-5]\d)\s?(?:Z|UTC)", src or "")]
+    return any(a <= v <= b if a <= b else v >= a or v <= b for a, b in R for v in k)
 
 
 def rwy_in(s):
@@ -981,7 +991,9 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
         a = A.get(k)
         if k.startswith("maybe:"):   # 걸린다고 정해지면 3 NOTAM으로, 안 걸리면 뺌, 여전히 모르면 확인하지 못함
             t = short(scrub((a or {}).get("text") or "")); q = squash((a or {}).get("quote") or "")
-            if a and a["verdict"] in ("ok", "fix") and t: res["notam"].append(dict(x, text=t, flt=[n for n in x["flt"] if not a.get("flt") or n in {str(n) for n in a["flt"]}]))
+            hit = [n for n in x["flt"] if n in by and in_hours(show(k)[1], by[n], x.get("apt"))] if a and a["verdict"] == "drop" else []
+            if hit: res["notam"].append(dict(x, text=short(x["text"].split("공지: ", 1)[-1]), flt=hit))   # 공지에 적힌 시간에 출발·도착하는 편은 빼라고 해도 남김
+            elif a and a["verdict"] in ("ok", "fix") and t: res["notam"].append(dict(x, text=t, flt=[n for n in x["flt"] if not a.get("flt") or n in {str(n) for n in a["flt"]}]))
             elif not (a and a["verdict"] == "drop" and len(q) >= 3 and q in squash(show(k)[1])): lack.append("%s편 %s" % ("·".join(x["flt"]), x["text"]))
             continue
         if not a: x["text"] = "[재확인 못 함] " + x["text"]; continue
