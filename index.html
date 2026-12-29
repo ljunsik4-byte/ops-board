@@ -2144,16 +2144,36 @@ function fplInput(t){const k=t.dataset.fpl,s=fplRow(k)||{out:"",in:""},d=FPL_DRA
   if(d.out===s.out&&d.in===s.in)delete FPL_DRAFT[k];
   const b=t.closest("details");b.querySelector('[data-fplh="'+t.dataset.dir+'"]').textContent=fplHint(k,t.dataset.dir,t.value);b.querySelector("[data-fplm]").textContent="";b.querySelector(".fpld").textContent=FPL_DRAFT[k]?" · 저장 안 됨":""}
 /* 노선 표 보호(2026-12-15): 서버 노선이 바뀌면 손대지 않은 표는 새로 그림, 노선이 빠지는 저장은 한 번 더 확인, 저장 직전 노선은 백업(최근 10개) */
-let ROUTE_BAKS=[],RT_SIG="",RT_DIRTY=false,RT_CONFIRM="",RT_BAKI=-1;
+let ROUTE_BAKS=[],RT_SIG="",RT_DIRTY=false,RT_CONFIRM="",RT_OK="",RT_BUSY=false,RT_BAKI=-1;
 function routeBaks(){return MODE==="supa"?ROUTE_BAKS:(LS.get("airac-routes-bak",[])||[])}
 async function backupRoutes(old){if(!Array.isArray(old)||!old.length)return;const b={date:new Date().toISOString(),list:old.map(r=>({name:r.name,dep:r.dep,arr:r.arr,firs:r.firs,altns:r.altns,off:!!r.off,night:!!r.night}))};
   if(MODE==="supa"){const {error}=await sb.from("entries").insert({type:"todo",data:{owner:"__routes__",title:"노선 백업",date:b.date,body:JSON.stringify(b.list)}});if(error)throw error;ROUTE_BAKS.unshift(b);ROUTE_BAKS=ROUTE_BAKS.slice(0,10);
     const {data}=await sb.from("entries").select("id,data,created_at").eq("type","todo").order("created_at",{ascending:false});const olds=(data||[]).filter(x=>(x.data||{}).owner==="__routes__").slice(10);
     for(const x of olds)await sb.from("entries").delete().eq("id",x.id);return}
   const l=LS.get("airac-routes-bak",[])||[];l.unshift(b);LS.set("airac-routes-bak",l.slice(0,10))}
-function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim())}
+function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.arr.trim())}
+/* 노선 저장 충돌(2026-12-29 사용자 요청): 저장 직전 서버의 최신 노선(srv)을 읽어, 이 표를 그릴 때의 노선(base)과 다르면 이 화면에서 고친 노선(mine)만 최신 노선에 합침.
+   other = 다른 화면에서 바뀐 노선, clash = 양쪽에서 다르게 바뀐 노선(이 화면 값을 씀) */
+const rtVal=r=>r?JSON.stringify([r.name,r.dep,r.arr,r.firs,r.altns,!!r.off]):"";
+function rtMap(l){const n={},m=new Map();l.forEach(r=>{n[r.name]=(n[r.name]||0)+1;m.set(r.name+"#"+n[r.name],r)});return m}
+function mergeRoutes(base,mine,srv){const B=rtMap(base),M=rtMap(mine),S=rtMap(srv),list=[],other=[],clash=[];
+  new Set([...S.keys(),...M.keys(),...B.keys()]).forEach(k=>{const b=rtVal(B.get(k)),m=rtVal(M.get(k)),s=rtVal(S.get(k)),name=(S.get(k)||M.get(k)||B.get(k)).name;
+    const r=m===b?S.get(k):M.get(k);if(r)list.push(r);if(s!==b&&s!==m)(m===b?other:clash).push(name)});
+  return {list,other,clash}}
+async function latestRoutes(base){if(MODE!=="supa")return ROUTES;const {data,error}=await sb.from("settings").select("*").maybeSingle();if(error)throw error;
+  return data&&Array.isArray(data.routes)&&data.routes.length?normRoutes(data.routes):base}
+/* 표를 저장: 막히면 이유를 돌려주고 저장하지 않음. 같은 상태에서 한 번 더 누르면 저장 */
+async function saveRouteTable(list){const base=JSON.parse(RT_SIG||"[]"),mine=normRoutes(list),srv=await latestRoutes(base),m=mergeRoutes(base,mine,srv);
+  if(m.list.length>200)return "다른 화면에서 추가된 노선까지 합치면 "+m.list.length+"개입니다. 노선은 200개까지 저장할 수 있습니다.";
+  if(m.other.length||m.clash.length){const k=JSON.stringify([srv.map(rtVal),m.clash]);if(RT_OK!==k){RT_OK=k;
+    return "다른 화면에서 노선이 먼저 바뀌어 아직 저장하지 않았습니다. "+(m.other.length?"먼저 바뀐 노선: "+m.other.join(", ")+"(그대로 지킴). ":"")+(m.clash.length?"양쪽에서 다르게 고친 노선: "+m.clash.join(", ")+"(이 화면 내용으로 바뀜). ":"")+"이대로 합쳐 저장하려면 '노선 저장'을 한 번 더 누르세요."}}
+  const nn=new Set(m.list.map(r=>r.name)),gone=srv.map(r=>r.name).filter(n=>!nn.has(n)),gk=gone.join(",");
+  if(gone.length&&RT_CONFIRM!==gk){RT_CONFIRM=gk;return "다음 노선 "+gone.length+"개가 빠집니다: "+gone.join(", ")+". 맞으면 '노선 저장'을 한 번 더 누르세요."}
+  if(JSON.stringify(m.list.map(rtVal))!==JSON.stringify(srv.map(rtVal)))await backupRoutes(srv).catch(()=>{});
+  await saveRoutes(m.list);RT_DIRTY=false;RT_CONFIRM=RT_OK="";RT_SIG=JSON.stringify(ROUTES);if(state.route&&!ROUTES.some(r=>r.name===state.route))state.route=null;
+  const tb=$("#rtbl tbody");if(tb)tb.innerHTML=routeRowsHTML(ROUTES);return "저장했습니다."}
 function renderSettings(){
-  const sig=JSON.stringify(ROUTES);if($("#rtbl")&&(RT_DIRTY||RT_SIG===sig)){renderFpl();return}RT_SIG=sig;RT_DIRTY=false;RT_CONFIRM="";RT_BAKI=-1;
+  const sig=JSON.stringify(ROUTES);if($("#rtbl")&&(RT_DIRTY||RT_SIG===sig)){renderFpl();return}RT_SIG=sig;RT_DIRTY=false;RT_CONFIRM=RT_OK="";RT_BAKI=-1;
   if(TEAM){$("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준입니다. "끔"인 노선은 Dashboard에 나오지 않습니다.</p><div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:56px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:150px">교체공항</th><th>경유 FIR</th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div></div><div class="form" id="fplbox" style="box-shadow:var(--shadow)"></div>';renderFpl(true);return}
   $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다.</p>'+
     '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:46px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:150px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div>'+
@@ -2272,8 +2292,8 @@ const XR_NUM=[["first","MARGIN_MIN","위험구역: 통과 예상 시각 앞뒤",
   ["check","EPLD_LOW","EPLD가 승객 무게보다 이 값 넘게 작음","LBS",2000,0,50000],["check","EPLD_GAP","EPLD가 승객 무게보다 이 값 넘게 큼","LBS",2000,0,50000],
   ["check","LBS","성인 1명 무게","LBS",191,50,400],["check","LBS_CHD","아이 1명 무게","LBS",112,10,400],["check","CURFEW_NEAR_MIN","커퓨까지 이 시간 안이면 임박","분",30,0,180],["check","VIS_DROP","시정이 낮아지는 중이고 이 값 이하","m",5000,0,9000]];
 const XR_SW=[["notam","good","기상이 좋으면 등화·최저치·접근시설 NOTAM 생략"],["check","altdiff","같은 목적지인데 교체공항이 다름"],["check","epld","EPLD와 승객 무게 차이"],["check","curfewnear","커퓨 임박"],["check","visdrop","시정이 낮아지는 중"],["check","missed","NOTAM 누락 확인"],["check","act","항로가 지나는 무인기·낙하산 등 활동 구역"],["check","memo","항로 비고(NDB 미등재 등)"]];
-const XR_FIX={first:["JPP 저장 항로가 아닌 항로로 돌린 편: RTE 앞의 항로명(J01, J11V 등)이 Settings에 저장된 이름과 다르거나 비어 있음(뒤쪽 공항 글자는 보지 않음, 기본 항로가 J01이 아닌 구간은 그 항로와 비교)","교체공항이 비어 있음(RTE도 비어 있으면 아직 계획 전으로 보고 뺌)","출발·도착·교체공항이 커퓨에 걸림","그 시각에 공항을 쓸 수 없음(전체 폐쇄, 운영시간 밖)","항로의 항공로나 지점이 폐쇄됨","항로가 위험·제한·금지구역을 지남"],
-  wx:["뇌우, 적란운(CB), 눈, 어는 비는 숫자와 관계없이 악기상","출발공항은 시정과 뇌우, 적란운(CB), 눈, 어는 비만 알리고 운고와 바람은 알리지 않음","예보(TAF)와 최근 관측(METAR)을 함께 봄. 출발공항은 출발 1시간 전후, 목적공항은 도착 1시간 전후"],
+const XR_FIX={first:["JPP 저장 항로가 아닌 항로로 돌린 편: RTE 앞의 항로명(J01, J11V 등)이 Settings에 저장된 이름과 다르거나 비어 있음(뒤쪽 공항 글자는 보지 않음, 기본 항로가 J01이 아닌 구간은 그 항로와 비교)","교체공항이 비어 있음(RTE도 비어 있으면 아직 계획 전으로 보고 뺌)","출발·도착·교체공항이 커퓨나 활주로 정기 폐쇄에 걸림","그 시각에 공항을 쓸 수 없음(전체 폐쇄, 운영시간 밖)","항로의 항공로나 지점이 폐쇄됨","항로가 위험·제한·금지구역을 지남"],
+  wx:["뇌우, 적란운(CB), 눈, 어는 비는 숫자와 관계없이 악기상","출발공항은 시정과 뇌우, 적란운(CB), 눈, 어는 비만 알리고 운고와 바람은 알리지 않음","예보(TAF)와 최근 관측(METAR)을 함께 봄. 출발공항은 출발 1시간 전후(30분 전까지 끝나고 관측에도 없으면 뺌), 목적공항은 도착 1시간 전후"],
   notam:["편 시간에 걸리는 활주로 폐쇄, 접근시설 사용 불가, 최저치에 영향이 있는 등화, 최저치 변경, 운영시간 제한","PAPI, 유도로등, 연쇄섬광등처럼 최저치와 무관한 등화는 뺌","PAR과 레이더 접근절차는 뺌","AIP 개정을 알리기만 하는 TRIGGER NOTAM은 뺌","A320·A321에 해당하지 않는 제한은 뺌","메일 공지나 코멘트에 사용 가능하다고 적힌 것은 빼고 제외에 근거를 적음(활주로·공항 폐쇄는 빼지 않음)"],
   check:["고도 제한, 흐름 통제처럼 계획을 확인할 항로 NOTAM","보고 지점 변경(필수 보고, 요청 시 보고)과 조건부 항로(CDR) NOTAM은 뺌. 저장 항로에 CDR 구간이 있는 편만 못 쓰는 시간·고도일 때 표시","대체 좌표가 있는 항행시설 중단은 승무원 좌표 입력으로 표시(684편의 RKRR Z0764/26은 뺌)","회사 공지가 정한 최소 DISC보다 EXTRA가 적음(예: CAN 5000), 쓰지 말라고 한 교체공항을 씀, 탱커링하지 말라고 했는데 함. 정상으로 짠 계획과 안내성 공지는 알리지 않음"]};
 /* 쉬는 점검(2026-12-27 사용자 요청: EPLD는 보완할 때까지 화면과 검수에서 뺌). 저장된 값은 그대로 두고 화면에만 안 보임. 다시 켜려면 여기와 chk_rule.py의 HOLD를 비우고 도움말 "4. 확인"에 EPLD를 적음 */
@@ -2282,7 +2302,7 @@ const XR_HOLD=["epld","memo"],XR_HIDE=XR_HOLD.concat(XR_HOLD.includes("epld")?["
 const xHeld=s=>XR_HOLD.includes("epld")&&/^(?:[\dA-Z]+ )?EPLD(?: |$|[가는이])/.test(s)||/^EXTRA(?:가)? ?\d+.*미만/.test(s);
 /* 확인 칸에서 숨길 예전 결과(2026-12-27 사용자 요청: 정상으로 짠 계획에는 알리지 않음): 항로 비고, 안내성 회사 공지, 악기상이지만 EXTRA가 충분한 편 */
 const xOld=x=>xHeld(x.text)||XR_HOLD.includes("memo")&&/^항로 [A-Z\d]+: /.test(x.text)||x.no==="메일 공지"&&!/공지와 다름|^내 기준/.test(x.text)||/^목적공항/.test(x.rt||"")&&/\. EXTRA /.test(x.text);
-const XR_CUR="RKPK 1400-2100\nRKSS 1400-2100",XR_ADD=30,XR_LEN=500;
+const XR_CUR="RKPK 1400-2100\nRKSS 1400-2100\nWBKK 1845-2115 화수 폐쇄\nRCKH 1601-2230\nRCSS 1500-2200",XR_ADD=30,XR_LEN=500;
 let XRULE=null,XR_D=null,XR_BASE="",XR_MSG="",XR_BAD=false,XR_OPEN=false,XR_BUSY=false,XR_NODE=null;
 /* 저장된 JSON → 화면에서 고치는 값. 숫자는 입력 중인 글자 그대로 둠 */
 function xrDraft(body){let j={};try{j=JSON.parse(body||"{}")||{}}catch(e){}const n=j.num&&typeof j.num==="object"?j.num:{};
@@ -2293,8 +2313,8 @@ const xrSig=d=>JSON.stringify([d.num,d.off,d.cur.trim(),xrAdds(d)]),xrDirty=()=>
 function xrAdds(d){return Object.keys(XR_FIX).flatMap(k=>d.add.filter(x=>x.k===k)).map(x=>({k:x.k,t:x.t.replace(/\s+/g," ").trim()})).filter(x=>x.t)}
 /* 저장할 내용 → {body} 또는 {err} */
 function xrBody(d){const num={};for(const [,k,l,u,def,lo,hi] of XR_NUM){const s=String(d.num[k]).replace(/,/g,"").trim();if(!/^\d+$/.test(s)||+s<lo||+s>hi)return {err:l+": "+lo+"~"+hi+" 사이의 숫자로 적어 주세요."};if(+s!==def)num[k]=+s}
-  const seen=new Set(),cur=[];for(const l of d.cur.split("\n").map(x=>x.trim().toUpperCase()).filter(Boolean)){const m=/^([A-Z]{3,4})\s+(\d{4})\s*[-~]\s*(\d{4})Z?(\s+교체\s?가능)?$/.exec(l),ap=m&&(m[1].length===3?toICAO(m[1]):m[1]);
-    if(!m||ap.length!==4||seen.has(ap)||m[2]===m[3]||[m[2],m[3]].some(t=>+t>2400||+t.slice(2)>59))return {err:'커퓨 "'+l+'"를 읽지 못했습니다. 한 줄에 공항 하나씩 "RKPK 1400-2100"처럼 적어 주세요.'};seen.add(ap);cur.push(ap+" "+m[2]+"-"+m[3]+(m[4]?" 교체가능":""))}
+  const seen=new Set(),cur=[];for(const l of d.cur.split("\n").map(x=>x.trim().toUpperCase()).filter(Boolean)){const m=/^([A-Z]{3,4})\s+(\d{4})\s*[-~]\s*(\d{4})Z?(?:\s+([월화수목금토일]+))?(\s+폐쇄)?(\s+교체\s?가능)?$/.exec(l),ap=m&&(m[1].length===3?toICAO(m[1]):m[1]);
+    if(!m||ap.length!==4||seen.has(ap)||m[2]===m[3]||[m[2],m[3]].some(t=>+t>2400||+t.slice(2)>59))return {err:'커퓨 "'+l+'"를 읽지 못했습니다. 한 줄에 공항 하나씩 "RKPK 1400-2100"이나 "WBKK 1845-2115 화수 폐쇄"처럼 적어 주세요.'};seen.add(ap);cur.push(ap+" "+m[2]+"-"+m[3]+(m[4]?" "+m[4]:"")+(m[5]?" 폐쇄":"")+(m[6]?" 교체가능":""))}
   const o={},add=xrAdds(d);if(Object.keys(num).length)o.num=num;if(d.off.length)o.off=d.off;if(cur.join("\n")!==XR_CUR)o.curfew=cur.join("\n");if(add.length)o.add=add;return {body:JSON.stringify(o)}}
 async function xrFetch(){const {data,error}=await sb.from("entries").select("id,created_at,body:data->>body").eq("data->>owner","__xrule__");if(error)throw error;
   return (data||[]).map(r=>({id:r.id,at:Date.parse(r.created_at)||0,body:r.body||"{}"})).sort((a,b)=>b.at-a.at)}
@@ -2308,7 +2328,7 @@ function xrDraw(){if(!XR_NODE){XR_NODE=document.createElement("div");XR_NODE.id=
   const sec=([k,t],i)=>{const nums=XR_NUM.filter(x=>x[0]===k&&xrShow(x)),sw=XR_SW.filter(x=>x[0]===k&&xrShow(x));let no=Object.keys(XR_FIX).slice(0,i).reduce((a,q)=>a+d.add.filter(x=>x.k===q&&x.t.trim()).length,0);
     return '<section class="xrs"><h4>'+(i+1)+'. '+t+'</h4>'+
       (nums.length?'<div class="xrn">'+nums.map(([,key,l,u,def])=>'<label><span>'+esc(l)+'</span><span class="xri"><input inputmode="numeric" autocomplete="off" data-xrn="'+key+'" value="'+esc(d.num[key])+'"><i>'+u+'</i></span><small class="hint">기본 '+def+'</small></label>').join("")+'</div>':'')+
-      (k==="first"?'<label class="xrc"><span>커퓨 시간(UTC, 한 줄에 공항 하나). 교체공항으로는 쓸 수 있으면 끝에 "교체가능"</span><textarea rows="3" spellcheck="false" data-xrcur>'+esc(d.cur)+'</textarea></label>':'')+
+      (k==="first"?'<label class="xrc"><span>커퓨와 활주로 정기 폐쇄(UTC, 한 줄에 공항 하나). 매일이 아니면 시간 뒤에 시작하는 날의 UTC 요일("화수"), 활주로 폐쇄면 "폐쇄", 교체공항으로는 쓸 수 있으면 끝에 "교체가능"</span><textarea rows="6" spellcheck="false" data-xrcur>'+esc(d.cur)+'</textarea></label>':'')+
       (sw.length?'<div class="xrw">'+sw.map(([,key,l])=>'<label><input type="checkbox" data-xrs="'+key+'"'+(d.off.includes(key)?"":" checked")+'> '+esc(l)+'</label>').join("")+'</div>':'')+
       '<div class="xrf"><b>고정 기준</b><ul>'+XR_FIX[k].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'+
       d.add.map((x,j)=>x.k===k?'<div class="xra"><b>'+(x.t.trim()?"내 기준 "+(++no)+"번":"새 기준")+'</b><textarea rows="2" maxlength="'+XR_LEN+'" data-xra="'+j+'" placeholder="예: CTS 가는 편은 EXTRA가 4000 미만이면 알려줘">'+esc(x.t)+'</textarea><button class="linkbtn" type="button" data-xrdel="'+j+'">삭제</button></div>':"").join("")+
@@ -2389,7 +2409,7 @@ function xMine(x,f){if(!f||!xIsWx(x))return x.text;const m=x.text.match(/^([\s\S
 function xBrief(x,f){const s=xMine(x,f);if(!xIsWx(x))return (x.apt&&!s.includes(x.apt)?x.apt+" ":"")+s;const w={};
   (s.match(/(운고|시정|돌풍|바람) \d+(ft|m|kt)/g)||[]).forEach(p=>{const [k,v]=p.split(" "),n=parseInt(v,10);if(!w[k]||(k==="돌풍"||k==="바람"?n>w[k][0]:n<w[k][0]))w[k]=[n,p]});
   const o=Object.values(w).map(y=>y[1]);(s.split("\n").filter(l=>!/EXTRA/.test(l)).join(", ").match(/뇌우|적란운\(CB\)|어는 비|눈/g)||[]).forEach(v=>{if(!o.includes(v))o.push(v)});return o.length?(x.rt||x.apt)+" "+o.join(" · ")+((s.match(/DISC (?:확인|부족)/)||[]).map(v=>" · "+v).join("")):s}
-const xBold=s=>esc(s).replace(/(운고 \d+ft|시정 \d+m|돌풍 \d+kt|바람 \d+kt|뇌우|적란운|커퓨|폐쇄|DISC 확인|DISC 부족)/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const xBold=s=>esc(s).replace(/(운고 \d+ft|시정 \d+m|돌풍 \d+kt|바람 \d+kt|뇌우|적란운|커퓨|활주로 정기 폐쇄|폐쇄|DISC 확인|DISC 부족)/g,"<b>$1</b>").replace(/\n/g,"<br>");
 function xByFlight(r){const m=new Map(r.list.map(v=>[v.flt,{f:v.flt,rt:v.rt,L:[]}]));
   xItems(r).forEach(x=>x.fl.forEach(f=>{if(!m.has(f))m.set(f,{f,rt:"",L:[]});const o=m.get(f);o.L.push(x);if(!o.rt&&x.fl.length===1&&/→/.test(x.rt))o.rt=x.rt}));
   return [...m.values()].map((o,i)=>{const own=o.L.filter(x=>!x.com),c=XK.map(k=>own.filter(x=>x.k===k).length),q=c.findIndex(Boolean);return {...o,own,c,i,q:q<0?9:q}}).sort((a,b)=>a.q-b.q||b.c[0]-a.c[0]||b.c[1]-a.c[1]||b.c[2]-a.c[2]||a.i-b.i)}
@@ -2671,9 +2691,9 @@ function init(){
       if(list.length>200){$("#rmsg").textContent="노선은 200개까지 저장할 수 있습니다. 지금 "+list.length+"개입니다.";return}
       const bad=[...new Set(list.flatMap(r=>r.firs||[]).filter(x=>!/^[A-Z]{4}$/.test(x)&&x!=="ENR-CN"))];
       if(bad.length){$("#rmsg").textContent="경유 FIR은 4레터(ICAO)로만 입력해 주세요: "+bad.join(", ");return}
-      const nn=new Set(normRoutes(list).map(r=>r.name)),gone=ROUTES.map(r=>r.name).filter(n=>!nn.has(n)),gk=gone.join(",");
-      if(gone.length&&RT_CONFIRM!==gk){RT_CONFIRM=gk;$("#rmsg").textContent="다음 노선 "+gone.length+"개가 빠집니다: "+gone.join(", ")+". 맞으면 '노선 저장'을 한 번 더 누르세요.";return}
-      try{if(JSON.stringify(normRoutes(list))!==JSON.stringify(ROUTES))await backupRoutes(ROUTES).catch(()=>{});await saveRoutes(list);RT_DIRTY=false;RT_CONFIRM="";RT_SIG=JSON.stringify(ROUTES);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;const tb=$("#rtbl tbody");if(tb)tb.innerHTML=routeRowsHTML(ROUTES);$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
+      if(RT_BUSY)return;RT_BUSY=true;const box=$("#rtbl");box.inert=true;$("#rmsg").textContent="저장하는 중…";let msg;
+      try{msg=await saveRouteTable(list)}catch(err){msg="저장하지 못했습니다. 고친 내용은 표에 그대로 있습니다."}
+      RT_BUSY=false;box.inert=false;const m=$("#rmsg");if(m)m.textContent=msg;return}
     if(t.dataset.st){state.st=t.dataset.st;render();return}
     if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
     if(t.dataset.cat){const c=t.dataset.cat;state.cats.has(c)?state.cats.delete(c):state.cats.add(c);render();return}
@@ -2902,8 +2922,8 @@ async function delEntry(id){
   ENTRIES=ENTRIES.filter(x=>x.id!==id);LS.set("airac-entries",ENTRIES);render();
 }
 async function saveRoutes(list){
-  list=normRoutes(list);ROUTES=list;if(MODE==="supa"){await supaRoutes(list);render();return}
-  if(MODE==="db"){await db.doc("settings/routes").set({list,upd:Date.now()})}else{LS.set("airac-routes",list);render()}
+  list=normRoutes(list);if(MODE==="supa"){await supaRoutes(list);ROUTES=list;render();return}
+  ROUTES=list;if(MODE==="db"){await db.doc("settings/routes").set({list,upd:Date.now()})}else{LS.set("airac-routes",list);render()}
 }
 
 

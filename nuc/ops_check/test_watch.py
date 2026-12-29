@@ -144,6 +144,18 @@ for name, ch, low, fine in (("시정 800m", {"visib": 0.5}, 1, ""), ("시정 900
     for w, tf, mt in (("예보", [x] + ALL[1:], MA), ("관측", ALL, [dict(MA[0], **ch)] + MA[1:])):
         a, b, m, g = wxt([1500], tf, mt); ok([y["rt"] for y in a] == ["출발공항 RKSI"] * low and not b and g[("0", "RKSI")] == fine, "출발공항 기준 이상: %s %s %s %s %s" % (w, name, a, b, g))
 a, b, m, g = wxt([1500], ALL, [MT("RKSI", 1, "6+"), MT("RKSI", 3, 2.8)] + MA[1:]); ok(not a and not b and g[("0", "RKSI")] == "", "출발공항의 낮아지는 시정을 알리거나 좋음으로 봄 %s" % b)
+# 출발공항 특이기상 예보가 출발(05시) 30분 전까지 끝나고 관측에도 없으면 알리지 않음. 30분 안이거나 출발 뒤 1시간 안에 시작하거나 관측이 없으면 알림
+def snow(h0, h1): x = TF("RKSI", "6+"); x["fcsts"].append({"fcstChange": "TEMPO", "timeFrom": day(h0).timestamp(), "timeTo": day(h1).timestamp(), "visib": 1.5, "wxString": "-SN", "clouds": []}); return x
+for w, h0, h1, mt, low in (("30분 전 끝남", 1, 4.5, MA, 0), ("20분 전 끝남", 1, 4.67, MA, 1), ("관측 없음", 1, 4.5, MA[1:], 1), ("관측에 눈", 1, 4.5, [dict(MA[0], wxString="-SN")] + MA[1:], 1), ("출발 50분 뒤 시작", 5.83, 9, MA, 1)):
+    a, b, m, g = wxt([1500], [snow(h0, h1)] + ALL[1:], mt); ok([y["rt"] for y in a] == ["출발공항 RKSI"] * low and (h1 < 4.1 or g[("0", "RKSI")] == ""), "출발 전 끝난 눈 처리 이상: %s %s %s" % (w, a, g))
+# CAT-3 → CAT-2 하향: 시정 1600m, 운고 500ft 이상이면 영향이 없음
+C2 = "(C1/26 NOTAMN\nQ)RJJJ/QIUCG\nA)RJFF B)1 C)2\nE)ILS CAT-3 FOR RWY 19R DOWNGRADED TO CAT-2 DUE TO SN)"
+ok(C.cat2_only(C2) and not any(C.cat2_only(t) for t in (C2.replace("CAT-2", "CAT-1"), C2.replace("CAT-2 DUE TO SN)", "CAT-2.\nRWY 19R CLSD)"), C2 + "\n\n" + C2.replace("CAT-2", "CAT-1"), C2.replace("SN)", "SN\nRMK/RVR U/S)"), "(A1/26 E)ILS CAT II RWY 36L DOWNGRADED TO CAT I DUE TO WIP)", "", None)), "CAT-2 하향 구분 이상")
+def abl(ch, mt=MA, e=30):
+    x = TF("RJFF", "6+", e); x["fcsts"][0].update(ch); C.get = lambda k, ids, date, extra="": ALL[:2] + [x] if k == "taf" else list(mt); s = set(); C.weather([{"flt": "0", "dep": "RKSI", "arr": "RJFF", "altn": ["RKPK"], "t0": day(5).timestamp(), "t1": day(7).timestamp(), "extra": 1500, "cd": "EP"}], "", None, s); return ("0", "RJFF") in s
+for w, k, y in (("눈 3000m", dict(ch={"visib": 1.86, "wxString": "-SN"}), True), ("1600m", dict(ch={"visib": 1}), True), ("1500m", dict(ch={"visib": 0.93}), False), ("운고 400ft", dict(ch={"clouds": [{"cover": "OVC", "base": 400}]}), False), ("강한 눈", dict(ch={"wxString": "+SN"}), False), ("안개", dict(ch={"wxString": "FZFG"}), False), ("얕은 안개", dict(ch={"wxString": "MIFG"}), True),
+                ("관측 안개", dict(ch={}, mt=MA[:2] + [MT("RJFF", 3, 0.5)]), False), ("관측 없음", dict(ch={}, mt=MA[:2]), False), ("예보가 짧음", dict(ch={}, e=7.5), False)): ok(abl(**k) == y, "CAT-2 하향을 뺄 기상 판단 이상: " + w)
+r = C.drop_cat2([{"flt": ["1", "2"], "apt": "RJCC", "no": "C1/26", "raw": C2}, {"flt": ["1"], "apt": "RJCC", "no": "C2/26", "raw": C2.replace("CAT-2", "CAT-1")}, {"flt": ["1"], "apt": "RJCC", "eid": "7"}], {("1", "RJCC")}); ok([x["flt"] for x in r[0]] == [["2"], ["1"], ["1"]] and not r[1], "CAT-2 하향 빼기 이상 %s" % (r,)); ok(C.drop_cat2([{"flt": ["1"], "apt": "RJCC", "no": "C1/26", "raw": C2}], {("1", "RJCC")}) == ([], ["RJCC C1/26"]), "뺀 번호가 없음")
 NN = {("RJBB", "B0001/26"): "E)RTZL FOR RWY 06L/24R U/S", ("RJBB", "B0002/26"): "E)REDL FOR RWY 06L U/S", ("RJBB", "B0003/26"): "E)ILS RWY 06L U/S", ("RJBB", "B0004/26"): "E)ILS CAT II RWY 06L DOWNGRADED TO CAT I DUE TO WIP", ("RJBB", "B0005/26"): "E)TKOF WX MINIMA CHANGED: CEILLING 200FT / RVR 550M", ("RJBB", "B0006/26"): "E)GP INOP MDA(H) 280M(236M) VIS 3,800M", ("RJBB", "B0007/26"): "E)RWY 06L CLSD", ("RJBB", "B0008/26"): "E)DUE TO VOR/DME U/S, FLW SID PROCEDURE U/S: 1.SID RWY06L"}
 FF = [{"flt": str(i), "dn": "PUS", "an": "KIX"} for i in (1, 2, 3)]; GD = {("1", "RJBB"): "낮", ("2", "RJBB"): "밤", ("3", "RJBB"): ""}
 def wxn(no, kind, **k):
@@ -217,6 +229,13 @@ ok("epld" in C.OFF and HOLD == {"epld", "memo"}, "EPLD·항로 비고 점검이 
 def ep(pax, epld, chd=None): return " ".join(x["text"] for x in C.rules([{"flt": "1", "dn": "PUS", "an": "KIX", "dep": "RKPK", "arr": "RJBB", "altn": ["RJGG"], "altn_null": False, "rte": None, "extra": 5000, "cd": "", "pax": pax, "chd": chd, "epld": epld, "t0": None, "t1": None}])[1])
 ok("EPLD 35000, 승객 무게 38200(PAX 200×191, 모두 성인으로 계산)보다 3200 작음. 아이" in ep(200, 35000) and "큼" in ep(200, 41000) and not ep(200, 36500), "EPLD 계산 이상 " + ep(200, 35000))
 ok(not ep(200, 35000, 30) and "성인 170×191 + 아이 30×112)보다" in ep(200, 33000, 30) and "아이 승객" not in ep(200, 33000, 30), "아이 수를 나눈 EPLD 계산 이상 " + ep(200, 33000, 30))
+# 요일이 있는 활주로 정기 폐쇄(기본값의 WBKK 화수 1845-2115Z). 2026-12-22가 화요일
+AT = lambda d, h: dt.datetime(2026, 12, d, h // 100, h % 100, tzinfo=dt.timezone.utc).timestamp()
+ok([C.in_curfew("WBKK", AT(d, h), AT(d, h)) for d, h in ((22, 1845), (22, 2114), (23, 2000), (22, 1830), (22, 2130), (21, 2000), (24, 2000), (22, 1200))] == ["걸림", "걸림", "걸림", "가까움", "가까움", "", "", ""], "요일 폐쇄 계산 이상")
+bk = lambda dep, arr, a, b, alt: C.rules([{"flt": "1", "dep": dep, "arr": arr, "dn": dep, "an": arr, "t0": a, "t1": b, "altn": alt, "altn_null": False, "rte": None, "extra": None, "pax": None, "epld": None, "cd": ""}])
+f1, c1 = bk("WBKK", "RKPK", AT(23, 1900), AT(23, 2300), ["RKSI"]); ok([x["text"] for x in f1] == ["WBKK 출발 시각 활주로 정기 폐쇄(매주 UTC 화·수 1845~2115Z) 걸림"] and not c1, "정기 폐쇄 표시 이상 %s" % f1)
+f1, c1 = bk("WBKK", "RKPK", AT(24, 1900), AT(24, 2300), ["RKSI"]); ok(not f1 and not c1, "폐쇄 없는 요일에 표시함 %s" % f1)
+f1, c1 = bk("RKPK", "RCTP", AT(22, 1130), AT(22, 1400), ["RCSS"]); ok(["RCSS" in x["text"] and "커퓨(1500~2200Z)" in x["text"] for x in f1] == [True] and not c1, "교체공항 커퓨 표시 이상 %s" % f1)
 # 사용자가 고친 검수 기준
 ok([C.short(x) for x in ("RWY 16L 폐쇄됩니다.", "ILS가 고장입니다. 원문 확인 필요", "쓸 수 없습니다", "시간이 다릅니다(원문 확인 필요)", "RWY 02 폐쇄", "제한합니다, 고도 FL290", None)] == ["RWY 16L 폐쇄됨", "ILS가 고장임. 원문 확인 필요", "쓸 수 없음", "시간이 다릅니다(원문 확인 필요)".replace("다릅니다", "다름"), "RWY 02 폐쇄", "제한함, 고도 FL290", ""], "짧은 말투로 바꾸기 이상")
 TN = lambda t: C.trigger_info("(Z0001/26 NOTAMN\nQ)RKRR/QFATT/IV/BO/A/000/999/3643N12730E005\nA)RKTU B)2612231600 C)2701061600\nE)TRIGGER NOTAM - " + t + ")")
@@ -273,6 +292,7 @@ U = C.chk_rule; J = lambda **k: json.dumps(k, ensure_ascii=False)
 u = U.read(J(num={"VIS_M": 1500, "CEIL_FT": -5, "WIND_KT": "20", "LBS": True, "ZZZ": 1}, off=["epld", "없는것"], curfew="VTCC 1900-2300 교체가능\nRJAA 2200-0300", add=[{"k": "check", "t": "  가\n나 "}, {"k": "x", "t": "다"}, {"k": "wx", "t": ""}, 5]), 0)
 ok(u["num"]["VIS_M"] == 1500 and u["num"]["CEIL_FT"] == 500 and u["num"]["CEIL_OK"] == 1000 and u["num"]["WIND_KT"] == 25 and u["num"]["LBS"] == 191 and len(u["note"]) == 3 and u["off"] == {"epld"} and u["curfew"] == {"VTCC": (1900, 2300), "RJAA": (2200, 300)} and u["curfew_alt"] == {"VTCC"} and u["add"] == [("check", "가 나")], "검수 기준 읽기 이상 %s" % u)
 ok(all(U.read(x)["num"] == U.default()["num"] and U.read(x)["note"] for x in ("", "{", "[1]", "3", J(curfew="RKPK 25"))) and U.read(None)["note"] == [] and U.read(None)["at"] == "기본값" and "09:00 KST" in U.read("{}", 0)["at"], "이상한 기준을 기본값으로 하지 않음")
+v = U.curfew("WBKK 1845-2115 화수 폐쇄\nRJAA 1500-2100 일 교체 가능"); ok(v == ({"WBKK": (1845, 2115), "RJAA": (1500, 2100)}, {"RJAA"}, {"WBKK": {1, 2}, "RJAA": {6}}, {"WBKK"}), "요일·폐쇄 읽기 이상 %s" % (v,))
 C.use(u); ok([C.in_curfew("RJAA", day(h).timestamp(), day(h).timestamp()) for h in (22.5, 26, 27.6, 21.6)] == ["걸림", "걸림", "", "가까움"] and not C.faults({"visib": 1.2}) and not ep(200, 1000) and C.chk_area.MARGIN == 1800, "고친 기준이 쓰이지 않음")
 C.use(U.read(J(num={"EPLD_LOW": 0, "EPLD_GAP": 9000, "MARGIN_MIN": 10}))); ok("작음" in ep(200, 38190) and not ep(200, 45000) and C.chk_area.MARGIN == 600, "EPLD 기준을 따로 쓰지 않음"); C.use(U.default()); ok(C.VIS_M == 3200 and "RKPK" in C.CURFEW and not C.OFF and C.chk_area.MARGIN == 1800, "기본값으로 돌아가지 않음")
 VOK = lambda p: {"items": [{"item": i, "verdict": "ok"} for i in re.findall(r"(?m)^((?:first|wx|notam|check|maybe):\d+) ", p)]}
@@ -322,6 +342,9 @@ def near(x, N, W):
     C.ask = lambda w, p, t, e=None: (SEEN.append((p, t)), ({"items": []}, 0))[1]; C.verify("", [], VF, {"first": [], "wx": [], "notam": [x], "check": []}, {}, {}, {}, None, (), None, N, W); return SEEN[-1][0]
 p1 = near({"flt": ["1"], "apt": "PGSN", "no": "A0378/26", "text": "RWY 06/24 폐쇄, 07/25 사용 가능(A0379/26)", "raw": "(A0378/26 E)RWY 06/24 CLSD)"}, {("PGSN", "A0379/26"): "RWY 07/25 OPEN FOR LDG"}, {}); ok("함께 볼 NOTAM: RWY 07/25 OPEN" in p1, "함께 볼 NOTAM을 보내지 않음")
 p1 = near({"flt": ["1"], "apt": "RJJJ", "no": "Z1/26", "text": "항로: AAAAA FL390 불가", "raw": "(Z1/26 E)AAAAA FL390 NOT AVBL)", "src": "자동 수집"}, {}, {"1": {"AAAAA": T1, "BBBBB": T1}}); ok("지점 통과 예상: 1편 AAAAA" in p1 and "BBBBB" not in p1, "통과 예상 시각을 보내지 않음")
+RW = {"flt": ["1"], "apt": "PGSN", "no": "A0378/26", "text": "RWY 06/24 폐쇄, 07/25 사용 가능", "raw": "(A0378/26 E)RWY 06/24 CLSD)"}; RN = {("PGSN", "A0379/26"): "(A0379/26 E)RWY 07/25 OPEN FOR LDG)", ("PGSN", "A0380/26"): "(A0380/26 E)RWY 06/24 PAPI U/S)", ("RJFF", "A1/26"): "(A1/26 E)RWY 07/25 OPEN)"}
+p1 = near(dict(RW), RN, {}); ok(p1.count("함께 볼 NOTAM") == 1 and "RWY 07/25 OPEN FOR LDG" in p1, "번호 없이 말한 활주로의 NOTAM을 보내지 않음"); ok("함께 볼 NOTAM" not in near(dict(RW, text="RWY 06/24 폐쇄"), RN, {}), "상관없는 활주로 NOTAM을 보냄")
+AW = {"flt": ["1"], "apt": "ZYSH", "no": "A9/26", "text": "항로: AAA VOR/DME 중단, Q12·FL390 경유 확인", "raw": "(A9/26 E)AAA VOR/DME U/S. FL390 NOT AVBL)", "src": "자동 수집"}; ok("원문에 없는 표기: Q12\n" in near(AW, {}, {}) and "원문에 없는 표기: " not in near(dict(AW, text="AAA 중단, FL390 불가, FL050~FL240"), {}, {}), "덧붙인 항공로 이름을 알려 주지 않음")
 def rv(full, W, wn=on, why="time"):   # 항로 NOTAM: 지점 통과 예상이 적용 시간 밖일 때만 뺌
     C.ask = lambda w, p, t, e=None: ({"items": [{"item": "check:0", "verdict": "drop", "why": why, "quote": "RKRR", "note": "x"}]}, 0); R = {"first": [], "wx": [], "notam": [], "check": [{"flt": ["1", "2"], "apt": "RJJJ", "no": "Z1/26", "text": "항로: 제한", "raw": "(Z1/26 E)RKRR " + full + ")", "src": "자동 수집", "_when": wn}]}
     C.verify("", [], VF, R, {}, {}, {}, None, (), None, {}, W); return [n for x in R["check"] for n in x["flt"]]
@@ -340,6 +363,13 @@ def mb(a):
 r = mb([{"item": "maybe:0", "verdict": "fix", "flt": ["2"], "text": "커퓨 1900~2300Z 걸림", "quote": "1900-2300Z"}]); ok(r[0][0]["flt"] == ["2"] and r[0][0]["eid"] == "7" and not r[1], "걸리는 공지를 올리지 않음 %s" % (r,))
 r = mb([{"item": "maybe:0", "verdict": "drop", "why": "time", "quote": "1900-2300Z"}]); ok(not r[0] and not r[1], "안 걸리는 공지가 남음 %s" % (r,))
 for a in ([], [{"item": "maybe:0", "verdict": "unsure"}], [{"item": "maybe:0", "verdict": "drop", "why": "time", "quote": "없는 구절"}]): r = mb(a); ok(not r[0] and r[1].endswith("(교체공항 사용 불가)"), "판단하지 못한 공지가 사라지거나 잘림 %s" % (r,))
+HF = {"dep": "VTCC", "arr": "RKPK", "t0": dt.datetime(2026, 12, 26, 17, 10, tzinfo=dt.timezone.utc).timestamp(), "t1": dt.datetime(2026, 12, 26, 22, 0, tzinfo=dt.timezone.utc).timestamp()}
+ok([C.in_hours(s, HF, a) for s, a in (("1700-1759Z: 하루 4편", "VTCC"), ("1900-2300Z 비상만", "VTCC"), ("1900~2300Z", "RKPK"), ("1900-2300Z", ""), ("2300-1800Z", "VTCC"), ("1700-1759 KST", "VTCC"), ("", "VTCC"))] == [True, False, True, True, True, False, False], "공지 시간 읽기 이상")
+r = VF[0]["t0"]; VF[0]["t0"] = VF[1]["t0"] = None; keep = VF[1]["arr"]; VF[1]["arr"] = "VTCC"; VF[1]["t1"] = HF["t0"]
+def mh(a):
+    C.ask = lambda w, p, t, e=None: ({"items": a}, 0.1); R = {"first": [], "wx": [], "notam": [], "check": []}; m = C.verify("", [], VF, R, {}, {}, {"M1": {"id": 7, "title": "CNX 제한", "body": "1700-1759Z: 하루 4편. 1900-2300Z: 비상만"}}, None, [{"flt": ["1", "2"], "apt": "VTCC", "no": "메일 공지", "eid": "7", "text": "편에 걸리는지 판단하지 못한 공지: CNX 제한"}])[0]; return R["notam"], m
+q = mh([{"item": "maybe:0", "verdict": "drop", "why": "time", "quote": "1900-2300Z"}]); ok([(x["flt"], x["text"]) for x in q[0]] == [(["2"], "CNX 제한")] and not q[1], "편수 제한 시간에 걸리는 편을 뺌 %s" % (q,)); VF[0]["t0"] = VF[1]["t0"] = r; VF[1]["arr"], VF[1]["t1"] = keep, T1
+ML = {"M1": {"id": 9, "title": "RKSS ILS 고장", "body": "RWY 32L ILS U/S", "no": "A1492/26", "apts": ["GMP"]}}; r = C.tidy([{"flt": ["1"], "apt": "RKSS", "no": "A1492/26", "text": "ILS 불가", "quote": "RWY 32L ILS U/S"}, {"flt": ["1"], "apt": "RKPK", "no": "A1492/26", "text": "ILS 불가", "quote": "x"}], VF, {}, ML, True); ok(r[0].get("eid") == "9" and r[0]["text"] == "ILS 불가" and "번호가 없음" in r[1]["text"], "메일에만 있는 NOTAM 번호를 잇지 못함 %s" % r)
 C.ask = lambda *a: 1 / 0; ok(C.verify("", [], VF, {"first": [], "wx": [], "notam": [], "check": []}, {}, {}, {}) == ([], [], 0), "항목이 없는데 부름"); C.ask = ask3
 LN = [dict(loc="PGSN", no=n, **{"from": f0, "to": f9, "full": "(%s E)%s)" % (n, t)}) for n, t in (("A1/26", "RCLL FOR RWY 07/25 U/S"), ("A2/26", "RTZL FOR RWY 07/25 U/S"), ("A3/26", "SEQUENCED-FLG-LGT FOR RWY 07 U/S"), ("A4/26", "RCLL FOR RWY 07/25 U/S"))]
 m = C.missed(VF, LN, [], [], {}); ok([x["no"] for x in m] == ["A1/26", "A2/26"] and "등화" in m[0]["text"], "등화 고장 누락 점검 이상 %s" % [x["no"] for x in m]); ok(not C.missed(VF, LN, [], [], {("1", "PGSN"): "밤", ("2", "PGSN"): "낮"}), "기상이 좋은데 등화 누락을 알림")

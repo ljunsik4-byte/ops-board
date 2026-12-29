@@ -11,7 +11,7 @@ MI = 1609.344
 def use(rule):
     """이번 검수에 쓸 기준. 숫자의 뜻과 기본값은 chk_rule.NUM, 사용자는 MOD Check 탭에서 고침"""
     globals().update({k: v for k, v in rule["num"].items() if k not in ("NEAR", "MARGIN_MIN")})
-    globals().update(CURFEW=rule["curfew"], CURFEW_ALT=rule["curfew_alt"], OFF=rule["off"])
+    globals().update(CURFEW=rule["curfew"], CURFEW_ALT=rule["curfew_alt"], CURFEW_DAYS=rule["curfew_days"], CURFEW_SHUT=rule["curfew_shut"], OFF=rule["off"])
     chk_area.NEAR, chk_area.MARGIN = rule["num"]["NEAR"], rule["num"]["MARGIN_MIN"] * 60
     globals()["OFF"] = OFF | chk_rule.HOLD
 
@@ -144,11 +144,18 @@ def in_curfew(apt, a, b):
     if apt not in CURFEW: return ""
     near, day = CURFEW_NEAR_MIN * 60, 86400
     for d in range(int(a // day) - 1, int(b // day) + 2):
+        if apt in CURFEW_DAYS and (d + 3) % 7 not in CURFEW_DAYS[apt]: continue  # 1970-01-01은 목요일
         s, e = [d * day + (x // 100) * 3600 + x % 100 * 60 for x in CURFEW[apt]]
         if e < s: e += day  # 자정을 넘는 커퓨
         if a < e and b >= s: return "걸림"
         if a - near < e and b + near > s: return "가까움"
     return ""
+
+
+def curfew_name(apt):
+    """결과에 적는 이름과 시간. 예: 커퓨(1400~2100Z), 활주로 정기 폐쇄(매주 UTC 화·수 1845~2115Z)"""
+    d = "매주 UTC %s " % "·".join(chk_rule.DAYS[i] for i in sorted(CURFEW_DAYS[apt])) if apt in CURFEW_DAYS else ""
+    return "%s(%s%04d~%04dZ)" % ("활주로 정기 폐쇄" if apt in CURFEW_SHUT else "커퓨", d, *CURFEW[apt])
 
 
 def rte_ok(f, r, routes=None):
@@ -180,9 +187,9 @@ def rules(F, routes=None):
             put(check, "EPLD %d, 승객 무게 %d(%s)보다 %d %s" % (f["epld"], want, how, abs(d), "큼. CGO 반영 여부 확인 필요" if d > 0 else "작음" + ("" if chd else ". 아이 승객 가능성")))
         for apt, t, w in ((f["dep"], f["t0"], "출발"), (f["arr"], f["t1"], "도착")):
             c = in_curfew(apt, t, t) if t else ""
-            if c == "걸림" or c and "curfewnear" not in OFF: put(first if c == "걸림" else check, "%s %s 시각 커퓨(%04d~%04dZ) %s" % (apt, w, *CURFEW[apt], "걸림" if c == "걸림" else "%d분 이내" % CURFEW_NEAR_MIN))
+            if c == "걸림" or c and "curfewnear" not in OFF: put(first if c == "걸림" else check, "%s %s 시각 %s %s" % (apt, w, curfew_name(apt), "걸림" if c == "걸림" else "%d분 이내" % CURFEW_NEAR_MIN))
         for a in f["altn"]:
-            if f["t1"] and a not in CURFEW_ALT and in_curfew(a, f["t1"], f["t1"] + HOURS_AFTER * 3600) == "걸림": put(first, "교체공항 %s 회항 시간대 커퓨(%04d~%04dZ) 걸림" % (a, *CURFEW[a]))
+            if f["t1"] and a not in CURFEW_ALT and in_curfew(a, f["t1"], f["t1"] + HOURS_AFTER * 3600) == "걸림": put(first, "교체공항 %s 회항 시간대 %s 걸림" % (a, curfew_name(a)))
     by = {}
     for f in F:
         if f["altn"]: by.setdefault(f["an"], {}).setdefault(" ".join(f["altn"]), []).append(f["flt"])
@@ -296,6 +303,30 @@ def high_minima(s):
     return any(x >= VIS_M for x in m) or any(x >= CEIL_OK * 0.3048 for x in h) or any(x >= CEIL_OK for x in f)
 
 
+CAT2_VIS, CAT2_CEIL = 1600, 500   # 이만큼 좋으면 CAT-1(550m, 200ft)로도 내릴 수 있어 CAT-3이 CAT-2로 내려가도 영향이 없음. 최저치의 약 2.5배 이상으로 여유를 둠
+
+
+def cat2_only(full):
+    """내용이 ILS CAT-3을 CAT-2로 낮춘다는 것뿐인 NOTAM. CAT-1로 낮추는 것은 해당하지 않음"""
+    return len(re.findall(r"\bE\)", full or "")) == 1 and "RMK" not in full and bool(re.fullmatch(r"ILS CAT[- ]?(?:3|III)[A-C]? (?:FOR )?RWY ?\d\d[LRC]? DOWNGRADED TO CAT[- ]?(?:2|II)(?: DUE TO [A-Z /-]+)?[.)]*", body(full)))
+
+
+def cat2_poor(g):
+    """CAT-2 하향을 알려야 할 만큼 시정·운고가 낮으면 True"""
+    v = vis_m(g.get("visib")); c = [c.get("base") for c in g.get("clouds") or [] if c.get("cover") in ("BKN", "OVC", "OVX", "VV") and c.get("base") is not None] + ([g["vertVis"]] if g.get("vertVis") is not None else [])
+    return ["낮음"] if v is not None and v < CAT2_VIS or c and min(c) < max(CAT2_CEIL, CEIL_FT) or re.search(r"\+\w*SN|(?<!MI)(?<!BC)(?<!PR)FG", g.get("wxString") or "") else []
+
+
+def drop_cat2(items, able):
+    """CAT-2 하향 항목에서 able에 있는 (편, 공항)을 뺌 → (남은 항목, 모두 빠진 '공항 번호')"""
+    out, gone = [], []
+    for x in items:
+        if cat2_only(x.get("raw")): x["flt"] = [n for n in x["flt"] if (n, x.get("apt")) not in able]
+        if x["flt"]: out.append(x)
+        else: gone.append("%s %s" % (x.get("apt"), x.get("no")))
+    return out, gone
+
+
 def night(lat, lon, t):
     """해가 떠 있지 않으면 True. 좌표를 모르면 밤으로 봄(빼지 않는 쪽)"""
     if lat is None or lon is None: return True
@@ -363,7 +394,9 @@ def tidy(items, F, N, M, need, cut=None, stop=None, good=None, hide=None):
         y = {"flt": fl, "text": short(scrub(x["text"]))}; rt = {known[v] for v in fl}
         if len(rt) == 1: y["rt"] = rt.pop()
         if apt: y["apt"] = apt
-        src = ""
+        src, ns = "", set(re.findall(NO, no))
+        if ns and no not in M and not any((apt, n) in N for n in ns):   # 메일 항목인데 [M번호] 대신 NOTAM 번호를 적은 것
+            no = next((k for k, m in M.items() if ns & set(re.findall(NO, str(m.get("no") or ""))) and apt in {icao(c) or c for c in m.get("apts") or []}), no)
         if no in M:
             m = M[no]; src = str(m.get("title")) + "\n" + str(m.get("body")) + scrub(m.get("body")) + scrub(m.get("title"))
             y.update(eid=str(m["id"]), src="메일 정리", no=str(m.get("no") or "") or "메일 공지")
@@ -421,8 +454,8 @@ def faults(g, ceil=None, dep=False):
     return out
 
 
-def taf_faults(taf, a, b, ceil=None, dep=False):
-    """a~b 사이에 걸리는 예보 구간마다 특이기상. BECMG은 바뀌는 동안 앞뒤 상태를 모두 봄"""
+def taf_faults(taf, a, b, ceil=None, dep=False, test=None):
+    """a~b 사이에 걸리는 예보 구간마다 특이기상(test를 주면 그 판단). BECMG은 바뀌는 동안 앞뒤 상태를 모두 봄"""
     out, base, spans = [], {}, []
     for f in taf["fcsts"]:
         ch, s, e = f.get("fcstChange"), ep(f["timeFrom"]), ep(f["timeTo"])
@@ -437,7 +470,7 @@ def taf_faults(taf, a, b, ceil=None, dep=False):
                 if not x[3]: x[1] = max(x[1], ep(f.get("timeBec") or s)); break
         base = g; spans.append([s, e, g, ""])
     for s, e, g, tag in spans:
-        w = faults(g, ceil, dep)
+        w = test(g) if test else faults(g, ceil, dep)
         if s < b and e > a and w: out.append((s, e, tag.strip(), w))
     return out
 
@@ -457,9 +490,12 @@ def flight_time(ddhhmm, ref):
 NO_WX = {"RPSP"}
 
 
-def weather(F, date, raws=None):
+DEP_BEFORE = 1800   # 출발공항 특이기상 예보가 출발 30분 전까지 끝나고 최근 관측에도 없으면 알리지 않음
+
+
+def weather(F, date, raws=None, able=None):
     """출발(출발 1시간 전후)·목적(도착 1시간 전후)·교체공항(도착~2시간 뒤) 예보와 최근 관측 → (기상, 확인, 자료 없음, 기상이 좋은 (편, 공항): 낮·밤)
-    목적공항이 악기상이어도 EXTRA가 EXTRA_DISC(2000)를 넘으면 확인으로 보냄"""
+    목적공항이 악기상이어도 EXTRA가 EXTRA_DISC(2000)를 넘으면 확인으로 보냄. able에는 ILS가 CAT-2로 내려가도 영향이 없는 (편, 공항)을 담음"""
     use, bad = {}, []
     for f in F:
         for role, a, t, b, e in [("목적공항", f["arr"], f["t1"], -1, 1)] + [("교체공항", x, f["t1"], 0, HOURS_AFTER) for x in f["altn"]] + [("출발공항", f["dep"], f["t0"], -1, 1)]:
@@ -481,15 +517,16 @@ def weather(F, date, raws=None):
             fl = list(dict.fromkeys(x["flt"] for (r, b), L in use.items() if b == a and r != "출발공항" for _, _, x in L))
             if fl: check.append({"flt": fl, "apt": a, "rt": a, "text": "최근 관측 %s 시정 %dm로 낮아지는 중(5시간 안 최고 %s)" % (z(ep(ms[-1]["obsTime"])), v[-1], "10000m 이상" if max(v) == 9999 else "%dm" % max(v)), "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR"})
     if raws is not None: raws.update({a: wx_raw(tafs.get(a), mets[a]) for a in ids})
-    late, good = {}, {}
+    late, good, cat = {}, {}, {}
     for (role, a), L in sorted(use.items(), key=lambda x: (["목적공항", "교체공항", "출발공항"].index(x[0][0]), x[0][1])):
         ms = mets[a]; dep = role == "출발공항"; w = faults(ms[-1], dep=dep) if ms else []
         obs, hit = "최근 관측 %s %s" % (z(ep(ms[-1]["obsTime"])), ", ".join(w)) if w else "", {}
         for b, e, f in L:
             if a in tafs and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) < b: late.setdefault(a, set()).add(f["flt"])
-            got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in (taf_faults(tafs[a], b, e, dep=dep) if a in tafs else [])]
+            got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in (taf_faults(tafs[a], b + (3600 - DEP_BEFORE if dep and ms else 0), e, dep=dep) if a in tafs else [])]
             # 좋음: 예보가 시간대를 덮고 특이기상이 없으며, 운고는 알림 기준보다 높은 CEIL_OK 이상이고(출발공항도 알림을 줄인 기준이 아니라 목적공항과 같은 기준으로 봄), 관측도 있고 나빠지는 중이 아님. 한 공항을 두 역할로 쓰면 둘 다 좋아야 함
             v = [x for x in (vis_m(m.get("visib")) for m in ms) if x is not None]; k = (f["flt"], a)
+            cat[k] = cat.get(k, True) and a in tafs and bool(ms) and vis_m(ms[-1].get("visib")) is not None and not cat2_poor(ms[-1]) and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e and not taf_faults(tafs[a], b, e, test=cat2_poor)
             fine = a in tafs and not got and not obs and ms and not taf_faults(tafs[a], b, e, max(CEIL_OK, CEIL_FT)) and not faults(ms[-1], max(CEIL_OK, CEIL_FT)) and vis_m(ms[-1].get("visib")) is not None and v[-1] > VIS_DROP and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e
             dark = any(night(ms[-1].get("lat"), ms[-1].get("lon"), t) for t in (b, (b + e) / 2, e)) if fine else True
             good[k] = "" if not fine or good.get(k) == "" else "밤" if dark or good.get(k) == "밤" else "낮"
@@ -506,6 +543,7 @@ def weather(F, date, raws=None):
                 ex = ", ".join("%s%s" % (k + " " if len(G) > 1 else "", "못 읽음" if f["extra"] is None else "%d%s" % (f["extra"], "(CD %s %s)" % (f["cd"], CD.get(f["cd"], "")) if f["cd"] else "")) for k, (f, _) in G.items())
                 t += ". DISC %s: EXTRA " % low + ex if low else ". EXTRA " + ex
             (wx if low else check).append({"flt": list(G), "apt": a, "rt": role + " " + a, "text": t, "raw": wx_raw(tafs.get(a), ms), "src": "TAF·METAR", **({} if low else {"fit": True})})
+    if able is not None: able.update(k for k, v in cat.items() if v)
     if lack: miss.append("기상 자료 " + ", ".join(lack))
     if late: miss.append("기상 자료 " + ", ".join("%s 예보 기간 밖(%s)" % (a, "·".join(sorted(x))) for a, x in late.items()))
     return wx, check, miss, good
@@ -936,14 +974,28 @@ VERIFY_PROMPT = """아래 "결과"는 비행계획 검수에서 화면에 띄우
 - 활주로·공항 폐쇄, 운영시간·커퓨, 악기상, 접근시설 사용 불가는 안전과 관련되므로 조금이라도 애매하면 drop으로 하지 않고 unsure로 합니다. 다른 활주로를 쓸 수 있어도 편 시간에 걸리는 활주로 폐쇄는 ok입니다.
 - 일부 편만 해당하지 않으면 drop의 flt에 해당하지 않는 편만 적습니다. 모두 해당하지 않으면 비웁니다.
 - 항로 NOTAM에 "지점 통과 예상"이 있으면 그 시각으로 봅니다. 제한이 시작되기 30분보다 더 전이나 끝나고 30분보다 더 뒤에 지나는 편은 drop, why는 time이고 flt에 그 편을 적습니다. 통과 예상이 없으면 어림하지 말고 편 전체 시간으로 봅니다. 흐름 통제(EDCT, 출발 허가 시간)는 출발 시각이 적용 시간 안이면 ok입니다.
+- "원문에 없는 표기"가 있으면 앞 단계가 덧붙인 것이니, 그 표기를 뺀 문구로 fix합니다.
 - 등화 NOTAM의 "ON ALTN"처럼 뜻이 분명하지 않은 표현을 짐작해서 풀이하지 않고 unsure로 합니다.
 - text에는 편명, 공항, NOTAM 번호를 다시 적지 않습니다.
-- item이 maybe로 시작하는 것은 앞 단계가 편에 걸리는지 판단하지 못한 회사 공지입니다. 공지의 시간·조건을 편의 시각과 직접 비교해, 그 편이 쓰지 못하는 시간에 걸리면 fix로 하고 text에 무엇이 어떻게 걸리는지, flt에 걸리는 편을 적습니다. 걸리지 않으면 drop, 자료로 정할 수 없을 때만 unsure입니다.
+- item이 maybe로 시작하는 것은 앞 단계가 편에 걸리는지 판단하지 못한 회사 공지입니다. 공지의 시간·조건을 편의 시각과 직접 비교해, 그 편이 쓰지 못하는 시간이나 편수·운항 종류를 제한하는 시간에 걸리면 fix로 하고 text에 무엇이 어떻게 걸리는지, flt에 걸리는 편을 적습니다. 걸리지 않으면 drop, 자료로 정할 수 없을 때만 unsure입니다.
 - fix와 drop에는 quote에 판단 근거가 된 자료의 구절을 그대로 옮깁니다(12단어 이내). note에는 이유를 한국어로 짧게 적습니다. 사람 이름, 이메일, 전화번호는 적지 않습니다.
 {"items":[{"item":"notam:0","verdict":"drop","why":"wx","flt":[],"quote":"원문 구절","text":"","note":"MDA 580ft, 예보 양호"}]}
 """
 SUP_ASK = re.compile(r"(?:SUP|AMDT) 원문 확인")   # 내용을 모르는 것이라 재확인에서 고치지 않고, 시간이 안 걸릴 때만 뺌
 SAFE = re.compile(r"폐쇄|운영 ?시간|커퓨|CLSD|CLOSED|CURFEW", re.I)
+
+
+def in_hours(src, f, apt):
+    """공지에 적힌 UTC 시간대(1700-1759Z)에 그 편의 출발이나 도착이 들면 True"""
+    T = [t for a, t in ((f["dep"], f["t0"]), (f["arr"], f["t1"])) if t and (not apt or a == apt)]
+    k = [q.hour * 60 + q.minute for q in (dt.datetime.fromtimestamp(t, dt.timezone.utc) for t in T)]
+    R = [(int(a) * 60 + int(b), int(c) * 60 + int(d)) for a, b, c, d in re.findall(r"(?<!\d)([01]\d|2[0-4]):?([0-5]\d)Z?\s?[-~]\s?([01]\d|2[0-4]):?([0-5]\d)\s?(?:Z|UTC)", src or "")]
+    return any(a <= v <= b if a <= b else v >= a or v <= b for a, b in R for v in k)
+
+
+def rwy_in(s):
+    """문구에 나온 활주로. "07/25"처럼 RWY가 앞에 없는 것도 읽음"""
+    return rwys(s) | {v for m in re.findall(r"(?<![\d/])([0-3]\d[LRC]?)/([0-3]\d[LRC]?)(?![\d/])", str(s)) for v in m}
 
 
 def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, near=None, when=None):
@@ -965,8 +1017,11 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
         src = x.get("raw") or (m and "%s (%s~%s)\n%s" % (scrub(m.get("title")), m.get("from") or "", m.get("to") or "", scrub(m.get("body")))) or ""
         # 문구가 말하는 같은 공항의 다른 NOTAM(예: 다른 활주로 사용 가능)도 함께 보냄
         also = [N[(x.get("apt"), n)] for n in dict.fromkeys(re.findall(NO, x["text"])) if n not in str(x.get("no") or "") and (x.get("apt"), n) in N]
+        lost = rwy_in(x["text"]) - rwys(body(src)) if x.get("raw") else set()   # 번호 없이 말한 다른 활주로의 NOTAM. 없으면 맞는 문구를 원문에 없다고 지움
+        if lost: also += sorted((v for (p, n), v in N.items() if p == x.get("apt") and v and v not in also and v not in str(src) and lost & rwys(body(v)) and not light_only(v)), key=lambda v: not re.search(r"\bOPEN|\bAVBL|CLSD|CLOSED", body(v)))[:3]
+        odd = sorted({w for w in re.findall(r"(?<![A-Z0-9/])(?!FL)[A-Z]{1,2}\d{1,4}(?![\dA-Z/])", x["text"]) if not re.search(r"(?<![A-Z0-9])%s(?!\d)" % w, "\n".join([str(src)] + also))}) if route(x) else []   # 앞 단계가 덧붙인 항공로 이름
         at = ["%s편 %s %s" % (n, q, z(t)) for n in x["flt"] for q, t in fixes(x, n)]
-        return "%s %s편 %s %s %s%s\n원문: %s%s" % (k, "·".join(x["flt"]), x.get("apt") or "", x.get("no") or "", x["text"], "\n지점 통과 예상: " + ", ".join(at) if at else "", str(src)[:4000] or "없음(캡처의 값으로 계산)", "".join("\n함께 볼 NOTAM: " + str(v)[:1500] for v in also)), "\n".join([str(src)] + [str(v) for v in also])
+        return "%s %s편 %s %s %s%s\n원문: %s%s" % (k, "·".join(x["flt"]), x.get("apt") or "", x.get("no") or "", x["text"], ("\n지점 통과 예상: " + ", ".join(at) if at else "") + ("\n원문에 없는 표기: " + ", ".join(odd) if odd else ""), str(src)[:4000] or "없음(캡처의 값으로 계산)", "".join("\n함께 볼 NOTAM: " + str(v)[:1500] for v in also)), "\n".join([str(src)] + [str(v) for v in also])
     row = ["%s %s→%s 출발 %s 도착 %s RTE %s 교체공항 %s EXTRA %s CD %s" % (f["flt"], f["dep"] or f["dn"], f["arr"] or f["an"], z(f["t0"]) if f["t0"] else "?", z(f["t1"]) if f["t1"] else "?", v(f["rte"]) or "빈칸", " ".join(f["altn"]) or "빈칸", v(f["extra"]), f["cd"] or "빈칸")
            for f in F if any(f["flt"] in x["flt"] for x in K.values())]
     cost, why = 0, ""
@@ -989,7 +1044,9 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
         a = A.get(k)
         if k.startswith("maybe:"):   # 걸린다고 정해지면 3 NOTAM으로, 안 걸리면 뺌, 여전히 모르면 확인하지 못함
             t = short(scrub((a or {}).get("text") or "")); q = squash((a or {}).get("quote") or "")
-            if a and a["verdict"] in ("ok", "fix") and t: res["notam"].append(dict(x, text=t, flt=[n for n in x["flt"] if not a.get("flt") or n in {str(n) for n in a["flt"]}]))
+            hit = [n for n in x["flt"] if n in by and in_hours(show(k)[1], by[n], x.get("apt"))] if a and a["verdict"] == "drop" else []
+            if hit: res["notam"].append(dict(x, text=short(x["text"].split("공지: ", 1)[-1]), flt=hit))   # 공지에 적힌 시간에 출발·도착하는 편은 빼라고 해도 남김
+            elif a and a["verdict"] in ("ok", "fix") and t: res["notam"].append(dict(x, text=t, flt=[n for n in x["flt"] if not a.get("flt") or n in {str(n) for n in a["flt"]}]))
             elif not (a and a["verdict"] == "drop" and len(q) >= 3 and q in squash(show(k)[1])): lack.append("%s편 %s" % ("·".join(x["flt"]), x["text"]))
             continue
         if not a: x["text"] = "[재확인 못 함] " + x["text"]; continue
@@ -1035,7 +1092,7 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
 
 # ---------- 전체 ----------
 def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_at="", routes=None, firs=None, rule=None, comments=()):
-    rule = rule or chk_rule.default(); use(rule); raws = {}
+    rule = rule or chk_rule.default(); use(rule); raws, able = {}, set()
     a, c1 = ask(work, READ_PROMPT % ", ".join(images), "Read", exe)
     if a.get("error"): raise Fail("국제선 목록 캡처로 읽지 못했습니다: " + scrub(a["error"])[:120])
     F, lack = norm(a, now)
@@ -1043,12 +1100,12 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     first, check = rules(F, routes)
     text, N, M, nodata = notam_input(F, notams, mails)
     b, c2 = ask(work, NOTAM_PROMPT + "\n" + text, "", exe)
-    try: wx, wc, miss, good = weather(F, wxdate, raws)
+    try: wx, wc, miss, good = weather(F, wxdate, raws, able)
     except Exception as e: wx, wc, good, miss = None, [], {}, ["기상 전체(조회 실패: %s)" % type(e).__name__]
     miss = rule["note"] + miss
     told = notice_check(b.get("check"), F, M)
     fit = [x for x in wc if x.pop("fit", False)]; wc = [x for x in wc if x not in fit]  # 악기상이지만 EXTRA를 충분히 실은 편은 확인에 올리지 않고 아래 생략 줄에만 적음(사용자 요청 2026-12-27)
-    if "good" in OFF: good = {}
+    if "good" in OFF: good, able = {}, set()
     if nodata: miss.append("NOTAM 자료 없는 공항 " + ", ".join(nodata))
     old = sorted(set(stale) & ({f["dep"] for f in F} | {f["arr"] for f in F} | {x for f in F for x in f["altn"]}))
     if old: miss.append("NOTAM 수집이 늦은 공항 " + ", ".join(old))
@@ -1066,6 +1123,7 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     more = [y for y in more if not (y.get("eid") and "교체공항" in y["text"] and any(x.get("eid") == y["eid"] and set(y["flt"]) <= set(x["flt"]) for x in first))]   # 1 주의에 이미 있는 공지를 또 적지 않음
     try: more = ([] if "missed" in OFF else missed(F, notams, first + notam + more, hide + cut, good, M)) + more
     except Exception as e: miss.append("누락 점검 못 함(%s)" % type(e).__name__)
+    notam, g1 = drop_cat2(notam, able); more, g2 = drop_cat2(more, able); hide += [x for x in g1 + g2 if x not in hide]
     res, skip, c4 = {"first": first, "wx": wx or [], "notam": notam, "check": wc + check + more}, [], 0
     try: said, c5 = notes(work, F, res, M, comments, exe)
     except Exception as e: said, c5 = [], 0; miss.append("메일 공지·코멘트와 비교 못 함(%s)" % (e if isinstance(e, Fail) else type(e).__name__))
