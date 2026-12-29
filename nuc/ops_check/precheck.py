@@ -15,6 +15,7 @@ VIEW = {  # 이름: (판단, True일 때의 뜻)
     "누락 점검: 등화": lambda M, f: bool(M.MISS_LGT.search(M.body(f))) if hasattr(M, "MISS_LGT") else False,
     "밤에는 기상이 좋아도 띄움": lambda M, f: bool(M.EDGE.search(f)),
     "최저치에 영향이 있는 등화": lambda M, f: bool(M.LIGHT_YES.search(f)),
+    "AIP 번호만 적혀 원문 확인": lambda M, f: bool(M.sup_only(f)) if hasattr(M, "sup_only") else False,
     "누락 점검: 접근 중단": lambda M, f: bool(M.MISS_APP.search(M.body(f))),
 }
 HIDE = ("무관한 등화라 뺌", "PAR라 뺌", "AIP 개정 안내라 뺌")

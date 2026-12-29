@@ -371,4 +371,18 @@ NOW = C.time.time(); CZ = lambda h: dt.datetime.fromtimestamp(NOW + h * 3600, dt
 CX = {"loc": "RKRR", "no": "Z0104/26", "from": CB.strftime("%Y-%m-%dT%H:%M"), "to": CE.strftime("%Y-%m-%dT%H:%M"), "full": "(Z0104/26 NOTAMN\nA)RKRR B)%s C)%s\nE)CONDITIONAL ROUTE(CDR2) AVBL AS FLW\n2 BBBBB-CCCCC %s %s 11,000FT AMSL FL600)" % (CB.strftime("%y%m%d%H%M"), CE.strftime("%y%m%d%H%M"), CB.strftime("%m%d%H%M"), CE.strftime("%m%d%H%M"))}
 G.load = lambda *a: NAV; a, b, m, c = C.route_check("", [RF("1", "J01RKPK", NOW + 7200)], {("RKPK", "RJBB"): C.fpl_parse("J01 AAAAA Y901 BBBBB CCCCC")}, ([CX], [])); G.load = lambda *a: None
 ok("대조 못 함" not in " ".join(m) and [x["no"] for x in b] == ["Z0104/26"] and "CDR BBBBB-CCCCC 사용 시간 밖" in b[0]["text"], "검수 흐름에서 CDR 대조가 돌지 않음 %s %s" % (b, m))
+# AIP SUP·AMDT 번호만 적힌 NOTAM(2026-12-29)
+SX = lambda e, q="MRXX", no="A5108/26": {"loc": "RJBB", "no": no, "full": "(%s NOTAMN\nQ)XXXX/Q%s/IV/BO/A/000/999/\nA)RJBB\nE) %s)" % (no, q, e)}
+S1 = SX("REF AIP SUP 68/26 WEF 03 DEC 2026, ADJUSTMENT OF THE EFFECTIVE PERIOD (ITEM 2.1): CONT UNTIL TO 2359 ON 14 JAN 2027.")
+sm = lambda M, L=(S1,), good=None: [(x["flt"], x["text"]) for x in C.missed(MF, list(L), [], [], good or {}, M)]
+MA = lambda to, apts=("KIX",), no="SUP 068/26": {"M1": {"id": 1, "title": "RWY 폐쇄", "no": no, "apts": list(apts), "to": to, "body": ""}}
+ok(sm({}, good={("1", "RJBB"): "낮", ("2", "RJBB"): "낮"}) == [(["1", "2"], "SUP 원문 확인: 무엇이 바뀌는지 적히지 않음(SUP 68/26), 바뀐 종료일 2027-01-14")], "번호만 적힌 SUP를 놓침 %s" % sm({}))
+ok(sm(MA("2026-12-31"))[0][1].endswith("종료일 변경 2026-12-31 → 2027-01-14") and not sm(MA("2027-01-14")) and not sm(MA("2027-01-15")), "MOD 항목의 종료일 비교 이상")
+ok("종료일 변경" not in sm(MA("2026-12-31", ("CEB",)))[0][1] and "종료일 변경" not in sm(MA("2026-12-31", no="SUP 8/26"))[0][1], "공항이나 번호가 다른데 연결함")
+ok(not sm({}, [SX("REF AIP SUP 147/26 ITEM TWY:2 (CHANGE TO READ) TWY-CL-LGT FOR E10 U/S", "XXXX")]) and not sm({}, [SX("AIP SUP 5/26 EXTENDED", "MXXX")]), "유도로 SUP를 띄움")
+ok("활주로·공항 폐쇄" in sm({}, [SX("REF AIP SUP 1/26 ITEM RWY:1 (CHANGE TO READ) RWY 06L/24R CLSD END OF VALIDITY CHANGE TO READ JAN 2027", "XXXX")])[0][1], "SUP 변경 안내의 활주로 폐쇄를 놓침")
+def sv(v):
+    x = {"flt": ["1"], "apt": "PGSN", "no": "A1/26", "text": "SUP 원문 확인: 무엇이 바뀌는지 적히지 않음", "raw": S1["full"], "src": "자동 수집"}; R = {"first": [], "wx": [], "notam": [], "check": [x]}
+    C.ask = lambda *a: ({"items": [dict({"item": "check:0", "quote": "REF AIP SUP 68/26", "text": "활주로 폐쇄", "note": ""}, **v)]}, 0); C.verify("", [], VF, R, {}, {}, {}); C.ask = ask3; return [(y["flt"], y["text"]) for y in R["check"]]
+ok(all(sv(v) == [(["1"], "SUP 원문 확인: 무엇이 바뀌는지 적히지 않음")] for v in ({"verdict": "fix"}, {"verdict": "drop", "why": "none"}, {"verdict": "drop", "why": "wrong"})), "재확인이 SUP 원문 확인을 고치거나 뺌")
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
