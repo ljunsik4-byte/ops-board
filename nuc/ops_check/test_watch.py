@@ -377,7 +377,9 @@ GN = C.get; C.get = lambda k, ids, date, extra="": []; m = " ".join(C.weather([d
 REFRESH[0] = "r80"; W.save({"refresh": "r80", "access": "x", "exp": 0}); md = W.Mod(); ok(md.rule()["at"] == "기본값" and not md.rule()["note"], "저장한 기준이 없을 때 이상")
 for t, v in ((-50, 2222), (-10, 1111), (-90, 3333)): add("notice", {"owner": "__xrule__", "img": "-", "body": J(num={"VIS_M": v})}, now + t)
 ok(md.rule()["num"]["VIS_M"] == 1111, "가장 최근 기준을 쓰지 않음"); g0 = md.get; md.get = lambda q: 1 / 0 if False else (_ for _ in ()).throw(OSError()); ok("불러오지 못해" in md.rule()["note"][0], "기준 조회 실패 처리 이상")
-KN = C.KNOWN; C.KNOWN = {("3", "RKRR", "Z0005/26")}; ok([x["no"] for x in C.route_check("", FR, RT, (FC, []))[1]] == ["Z0006/26"], "알리지 않기로 한 편과 NOTAM이 나옴"); C.KNOWN = KN
+KN = C.KNOWN; C.KNOWN = {("3", "RKRR"): re.sub(r"\s+", " ", next(e["full"] for e in FC if e["no"] == "Z0005/26").split("E)", 1)[1]).strip().removesuffix(")").strip()}; ok([x["no"] for x in C.route_check("", FR, RT, (FC, []))[1]] == ["Z0006/26"], "알리지 않기로 한 편과 NOTAM이 나옴"); C.KNOWN = KN
+SOT = "(%s NOTAMR Z0764/26\nQ)RKRR/QNTAS/IV/BO/E/000/999/\nA)RKRR B)2612280437 C)2702271600\nE)" + KN[("684", "RKRR")].replace(" 1. ", "\n1. ") + ")"
+ok([C.known(*a) for a in (("684", "RKRR", SOT % "Z0967/26"), (684, "RKRR", SOT % "Z1/27"), ("683", "RKRR", SOT), ("684", "RJJJ", SOT), ("684", "RKRR", SOT.replace("3705N", "3706N")), ("684", "RKRR", SOT[:-1] + "\nRMK: X)"), ("684", "RKRR", SOT[:-1] + "\nF)SFC G)UNL)"), ("684", "RKRR", ""), ("684", "RKRR", None))] == [True, True] + [False] * 7, "번호만 바뀐 SOT NOTAM 판단 이상")
 def boom(*a): raise C.Fail("혼잡")
 C.ask = boom; ok("못 함(혼잡)" in " ".join(C.route_check("", FR, RT, (FN, []))[2]), "항로 대조 실패가 검수를 멈춤"); C.ask = ask0
 add("notice", {"owner": "__fpl__", "no": "RKPK-RJBB", "body": json.dumps({"out": "J01 AAAAA", "in": " "}), "img": ""}); ok(W.Mod().routes() == {("RKPK", "RJBB"): [{"name": "J01", "rt": "AAAAA", "note": ""}]}, "기본 항로 읽기 이상"); ok(isinstance(W.firs(), tuple), "공역 NOTAM 읽기 이상")
