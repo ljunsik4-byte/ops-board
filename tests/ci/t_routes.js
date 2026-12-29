@@ -2,7 +2,7 @@
 const open=require('./live.js');
 const R=(name,dep,arr,firs,x={})=>({name,dep,arr,firs,altns:[],...x}),T="2026-01-01T00:00:00Z";
 const seed={entries:[{id:"n1",type:"notice",created_at:T,updated_at:T,data:{title:"공지",apts:["RKPK"],date:"2026-01-01"}}],comments:[],settings:[{owner:"u-test",routes:[R("PUS/KIX","RKPK","RJBB",["RKRR","RJJJ"],{night:true}),R("PUS/TPE","RKPK","RCTP",["RKRR"]),R("PUS/HAN","RKPK","VVNB",["RKRR","VVHN"])]}]};
-let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
+let bad=0,n0=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
 (async()=>{const {b,p,errs}=await open({seed});const w=(t=200)=>p.waitForTimeout(t);
  const db=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("fake-supa-db"))),get=async n=>(await db()).settings[0].routes.find(r=>r.name===n),names=async()=>(await db()).settings[0].routes.map(r=>r.name).sort().join();
  const baks=async()=>(await db()).entries.filter(e=>e.data.owner==="__routes__");
@@ -13,7 +13,8 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  ok(await p.$$eval(".st-b b",x=>x.map(e=>e.textContent).join())==="PUS/KIX,PUS/TPE,PUS/HAN","목록 순서");ok(await p.$(".st-d .st-det")&&!await p.$(".st-det input"),"보기 상태에 입력칸이 있음");
  /* 바로 저장, 바뀐 것 없음 */
  await edit("PUS/KIX");await f("altns","NGO");ok(/^PUS\/KIX 저장했습니다/.test(await save()),"바로 저장");let k=await get("PUS/KIX");ok(k.altns.join()==="RJGG"&&k.night===true&&k.firs.join()==="RKRR,RJJJ","저장 값");ok((await baks()).length===1,"백업 한 번");
- await act("edit","PUS/KIX");ok(/바뀐 내용이 없어/.test(await save())&&(await baks()).length===1,"안 바뀌었는데 저장함");
+ await act("edit","PUS/KIX");await f("altnsIn","TAE");await save();k=await get("PUS/KIX");ok(k.altnsIn.join()==="RKTN"&&k.altns.join()==="RJGG","올 때 교체공항");await act("on","PUS/KIX");await w();await act("on","PUS/KIX");await w();ok((await get("PUS/KIX")).altnsIn.join()==="RKTN","켜고 끈 뒤 올 때 교체공항이 사라짐");n0=(await baks()).length;
+ await act("edit","PUS/KIX");ok(/바뀐 내용이 없어/.test(await save())&&(await baks()).length===n0,"안 바뀌었는데 저장함");
  /* 다른 기기가 TPE를 고치고 CEB를 추가한 뒤 이 화면은 HAN만 저장: 묻지 않고 합침 */
  await edit("PUS/HAN");await other(`l.map(r=>r.name==="PUS/TPE"?Object.assign(r,{altns:["RCSS"]}):r).concat({name:"PUS/CEB",dep:"RKPK",arr:"RPVM",firs:["RKRR"],altns:["RPSP"]})`);
  await f("altns","HPH");ok(/저장했습니다/.test(await save()),"다른 노선 변경인데 막음");

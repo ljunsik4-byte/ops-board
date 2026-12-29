@@ -40,14 +40,14 @@ const res=await p.evaluate((N)=>{
   for(let n=0;n<N;n++){
     /* 노선: 무작위 부분집합, 사용 on/off, 야간, 교체공항(겹침 포함), 3레터/4레터 입력 */
     const cfg=POOL.filter(()=>rnd()<0.6).map(r=>{const three=rnd()<0.5,al=[];const k=Math.floor(rnd()*4);for(let j=0;j<k;j++)al.push(pick(ALTPOOL));
-      return {name:r.name,dep:three?(ICAO2IATA[r.dep]||r.dep):r.dep,arr:three?(ICAO2IATA[r.arr]||r.arr):r.arr,firs:r.firs,altns:al.map(c=>rnd()<0.5?(ICAO2IATA[c]||c):c),off:rnd()<0.25,night:rnd()<0.5}});
+      return {name:r.name,dep:three?(ICAO2IATA[r.dep]||r.dep):r.dep,arr:three?(ICAO2IATA[r.arr]||r.arr):r.arr,firs:r.firs,altns:al.map(c=>rnd()<0.5?(ICAO2IATA[c]||c):c),altnsIn:rnd()<0.6?[pick(ALTPOOL),pick(ALTPOOL)]:undefined,off:rnd()<0.25,night:rnd()<0.5}});
     ROUTES=normRoutes(cfg);
     /* 숙지 무작위 */
     ENTRIES.forEach(e=>{e.ack=rnd()<0.15});const C=Object.assign({},saveC);RECORDS.forEach(r=>{if(rnd()<0.15)C["ack:"+r.id]=[{text:"숙지함"}]});
     NIGHT.entries.concat(DAY.entries).forEach(x=>{if(rnd()<0.15)C["ack:auto:"+x.loc+":"+x.no]=[{text:"숙지함"}]});COMMENTS=C;
     const on=ROUTES.filter(r=>!r.off),off=ROUTES.filter(r=>r.off);
     const onA=new Set(on.flatMap(r=>[r.dep,r.arr])),offA=new Set(off.flatMap(r=>[r.dep,r.arr]));
-    const ALT={};on.forEach(r=>r.altns.forEach(x=>{if(!onA.has(x))(ALT[x]=ALT[x]||new Set()).add(r.arr)}));
+    const ALT={};on.forEach(r=>[[r.arr,r.altns],[r.dep,r.altnsIn]].forEach(([c,l])=>l.forEach(x=>{if(!onA.has(x))(ALT[x]=ALT[x]||new Set()).add(c)})));
     /* 정답: 유효·숙지 안 함 후보 */
     const t=nowMs(),ref=dayMs(state.ref),cand=[];
     entries("notam").forEach(e=>{if(e.ack)return;const f=e.from?tMs(e.from):-Infinity,to=e.to?tMs(e.to,true):Infinity;if(to<t||f-t>3*864e5)return;cand.push(e)});
