@@ -59,6 +59,8 @@ jobs:
         run: node tests/ci/t_guide.js
       - name: Default route test (t_fpl)
         run: node tests/ci/t_fpl.js
+      - name: Route save conflict test (t_routes)
+        run: node tests/ci/t_routes.js
       - name: New version reload test (t_ver)
         run: node tests/ci/t_ver.js
       - name: Auto check script test (ops_check)
