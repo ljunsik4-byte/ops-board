@@ -141,9 +141,9 @@ class Mod:
         return out
 
     def settings(self):
-        """Settings에 저장된 노선 → (마지막 저장 시각, {출발·도착·교체공항})"""
+        """Settings에 저장된 노선 → (마지막 저장 시각, {출발·도착·교체공항(갈 때 altns, 올 때 altnsIn)})"""
         r = (http("GET", URL + "/rest/v1/settings?select=routes,updated_at", token=self.t) or [{}])[0]
-        return str(r.get("updated_at") or ""), {str(c) for x in r.get("routes") or [] for c in [x.get("dep"), x.get("arr"), *(x.get("altns") or [])] if c}
+        return str(r.get("updated_at") or ""), {str(c) for x in r.get("routes") or [] for c in [x.get("dep"), x.get("arr"), *(x.get("altns") or []), *(x.get("altnsIn") or [])] if c}
 
     def routes(self):
         """Settings의 노선별 기본 항로 → {(출발, 도착): [{name, rt, note}]}. 회사 자료라 로그나 파일에 남기지 않음"""
@@ -153,6 +153,19 @@ class Mod:
             try: j = json.loads(r["body"] or "{}")
             except ValueError: continue
             out.update({p: L for p, k in (((a, b), "out"), ((b, a), "in")) for L in [C.fpl_parse(j.get(k))] if L})
+        return out
+
+    def alts(self):
+        """Settings의 교체공항 항로(no "ALT-도착공항") → {(도착, 교체공항): {rt, lo, hi}}. 읽지 못하면 None(검수는 계속). 회사 자료라 로그나 파일에 남기지 않음"""
+        try: L = self.get({"select": "no:data->>no,body:data->>body", "data->>owner": "eq.__fpl__", "data->>no": "like.ALT-*"})
+        except (OSError, ValueError) as e: log("교체공항 항로 조회 실패", type(e).__name__); return None
+        out = {}
+        for r in L or []:
+            try: j = json.loads(r["body"] or "{}").get("alt") or {}
+            except (ValueError, AttributeError): continue
+            for k, v in j.items() if isinstance(j, dict) else ():
+                x = C.alt_parse(v)
+                if x["rt"]: out[(str(r["no"])[4:8], k)] = x
         return out
 
     def rule(self):
@@ -225,7 +238,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments())
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments(), mod.alts())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:

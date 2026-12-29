@@ -171,15 +171,15 @@ def kind(full):
     return "check" if q[:1] in ("R", "W") or q == "XX" else ""
 
 
-def cross(P, total, S, lv):
-    """항로 점 가운데 구역 안이면서 고도도 겹칠 수 있는 것. 고도는 공항에서의 거리로 어림(NM당 200~400ft, 순항 FL280~410, 400NM 안 되는 짧은 편은 FL240부터)"""
-    out, box, low = [], [], 240 if total < 400 else 280
+def cross(P, total, S, lv, low=None, top=410):
+    """항로 점 가운데 구역 안이면서 고도도 겹칠 수 있는 것. 고도는 공항에서의 거리로 어림(NM당 200~400ft, 순항 FL280~410, 400NM 안 되는 짧은 편은 FL240부터). 순항 고도를 아는 항로는 low·top으로 받음"""
+    out, box, low = [], [], low or (240 if total < 400 else 280)
     for s in S:
         L, r = ([s[1]], s[2]) if s[0] == "원" else (s[1], s[2] if s[0] == "띠" else 0)
         r = r / 60 + 0.01; w = r / max(0.2, math.cos(math.radians(max(abs(p[0]) for p in L)))); box.append((min(p[0] for p in L) - r, max(p[0] for p in L) + r, min(p[1] for p in L) - w, max(p[1] for p in L) + w))
     for p, d, i in P:
         e = min(d, total - d)
-        if e < NEAR or lv[1] <= min(low, 2 * e) or lv[0] > min(410, 4 * e): continue
+        if e < NEAR or lv[1] <= min(low, 2 * e) or lv[0] > min(top, 4 * e): continue
         if any(a <= p[0] <= b and c <= p[1] <= f and inside(p, s) for s, (a, b, c, f) in zip(S, box)): out.append((d, i))
     return out
 
@@ -224,3 +224,20 @@ def area_check(plans, entries, nav, active, z):
     if lost: miss.append("항로 지점 일부의 좌표가 없어 직선으로 이어 구역 NOTAM과 대조 " + ", ".join("%s %d곳" % (k, len(v)) for k, v in lost.items()))
     if bad: miss.append("구역 모양을 읽지 못한 공역 NOTAM " + ", ".join(sorted(bad)))
     return out, miss
+
+
+def alt_area(legs, entries, nav, active):
+    """legs = {(도착, 교체공항): ({rt, lo, hi}, [(편, 시작, 끝)])} → [(NOTAM, 구간 키, [편], 구간 글자, 확실한지)].
+    회항 시각은 알 수 없으므로 편마다 받은 시간대에 한 번이라도 유효하면 걸린 것으로 봄. 지나갈 수 없는 구역(kind가 stop)만"""
+    R, out = {}, []
+    for k, (r, L) in legs.items():
+        tr, lack = track(r["rt"], *k, nav); P = points(tr) if tr else []; R[k] = (tr, P, P[-1][1] if P else 0, lack)
+    for e in entries:
+        full = e.get("full"); lv = levels(full)
+        if kind(full) != "stop" or lv[1] < 60 or not COORD.search(text(full)): continue
+        on = {k: [f for f, a, b in L if any(active(e, t) for t in range(int(a), int(b) + 1, 300))] for k, (_, L) in legs.items()}
+        S = shapes(full) if any(on.values()) else []
+        for k, fl in on.items() if S else ():
+            tr, P, total, lack = R[k]; r = legs[k][0]; C = cross(P, total, S, lv, r.get("lo"), r.get("hi") or 410) if fl and P else []
+            if C: out.append((e, k, fl, "%s~%s 구간, %s~%s" % (tr[C[0][1]][0], tr[C[-1][1] + 1][0], "지상" if lv[0] == 0 else "FL%03d" % lv[0], "무제한" if lv[1] == 999 else "FL%03d" % lv[1]) + (" (%s 좌표가 없어 앞뒤를 직선으로 이음)" % ", ".join(lack) if lack else ""), not lack))
+    return out
