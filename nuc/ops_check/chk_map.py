@@ -4,7 +4,7 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, math, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F
 
-FMT = "7"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "8"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
 HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. Settings 노선에 저장된 공항은 따로 더함(Mod.settings). 화면은 사용 중인 노선의 공항만 씀
@@ -98,24 +98,34 @@ def over(G, total, S):
     return out
 
 
+def pacots(e):
+    """태평양 횡단 항로(PACOTS, 동쪽·서쪽 방향) 안내. 본문이 이 말로 시작하는 것만. 다른 구역 NOTAM이 본문 중간에 PACOTS를 언급한 것은 아님"""
+    return e["loc"] == "RJJJ" and A.text(e.get("full")).startswith(("EASTBOUND PACOTS", "WESTBOUND PACOTS"))
+
+
 def named(full, ports):
     """본문에 ICAO 코드나 공항 이름으로 언급된 공항"""
     b = A.text(full); W = set(re.findall(r"\b[A-Z]{4}\b", b))
     return sorted(c for c in ports if c in W or c in NAMES and re.search(r"\b(?:%s)%s" % (NAMES[c], PLACE), b))
 
 
-def build(rmap, j, now, nav, more=()):
-    routes, P = [], []
+def build(rmap, j, now, nav, more=(), alts=None):
+    """alts = Settings의 교체공항 항로 {(내리는 공항, 교체공항): {rt, lo, hi}}(chk_watch.py alts). routes 뒤쪽에 alt 표시를 붙여 넣고, 순항 고도는 저장된 비고의 고도를 씀(Check 검수의 alt_area와 같은 계산). 못 읽었으면 None"""
+    routes, P, fl = [], [], {}
     for (d, a), L in sorted(rmap.items()):
         for i, r in enumerate(x for x in L if x["rt"]):
             tr, lack = A.track(r["rt"], d, a, nav) if nav else (None, [])
             if not tr: routes.append({"d": d, "a": a, "n": r["name"], "main": i == 0, "pts": [], "lack": lack}); P.append([]); continue
             routes.append({"d": d, "a": a, "n": r["name"], "main": i == 0, "pts": [[n, *r4(xy)] for n, xy, _ in tr], "lack": lack, "old": sorted({n for n, _, date in tr if date < A.OLD})})
             P.append(A.points(tr))
+    for (d, a), r in sorted((alts or {}).items()):
+        tr, lack = A.track(r["rt"], d, a, nav) if nav else (None, [])
+        fl[len(P)] = (r.get("lo"), r.get("hi") or 410); P.append(A.points(tr) if tr else [])
+        routes.append({"d": d, "a": a, "n": "", "alt": 1, "main": False, "pts": [[n, *r4(xy)] for n, xy, _ in tr or []], "lack": lack, "old": sorted({n for n, _, date in tr or [] if date < A.OLD})})
     G = [cut(p) for p in P]; areas, bad = [], []; want = {*HOME, *more, *(c for k in rmap for c in k)}; apt = {c: nav[0][c][0][0] for c in sorted(want) if nav and c in nav[0]}
     for e in j["entries"]:
         full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full); how = how or ("check" if other(full) else "")
-        if not F.soon(e, now): continue
+        if not F.soon(e, now) or pacots(e): continue  # PACOTS: 2026-12-30 사용자 요청으로 지도에서 뺌
         sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
         pt, dots = spots(full, how) if xy and not S and how else ("", [])
         if not S and not men and not dots:
@@ -126,10 +136,10 @@ def build(rmap, j, now, nav, more=()):
         if not w: continue
         lv = A.levels(full); nr = {c: 0 for c, p in apt.items() if any(A.inside(p, s) for s in S)}; how = how or "info"
         way = {i: v for i, p in enumerate(P) if p for v in [over(G[i], p[-1][1], S)] if v}  # A.cross에 걸리는 항로는 모두 way 2에 듦
-        hit = [i for i, v in way.items() if v == 2 and lv[1] >= 60 and A.cross(P[i], P[i][-1][1], S, lv)]
+        hit = [i for i, v in way.items() if v == 2 and lv[1] >= 60 and A.cross(P[i], P[i][-1][1], S, lv, *fl.get(i, ()))]
         areas.append({"l": e["loc"], "n": e["no"], "k": how, "lv": list(lv), "to": e.get("to") or "", "est": bool(e.get("est")), "win": w, "hit": hit, "near": nr, **({"men": men} if men else {}), **({"pt": pt} if dots else {}), **({"txt": x} if pt == "화산" and (x := volcano(full)) else {}), "low": [i for i, v in way.items() if v == 2 and i not in hit], "apr": [i for i, v in way.items() if v == 1], **({"sodo": F.sodo_text(full)} if sodo else {}), **({"tag": x} if (x := tag(full)) else {}), **({"exc": x} if (x := exc(full)) else {}),
                       "s": [(["c", r4(s[1]), round(s[2], 2)] if s[0] == "원" else ["p", [r4(p) for p in s[1]]] if s[0] == "면" else ["b", [r4(p) for p in s[1]], round(s[2], 2)]) + ([t] if t else []) for s, t in K] + [["d", p] for p in dots]})
-    return {"src": j.get("updated") or "", "nav": bool(nav), "routes": routes, "areas": areas, "apts": sorted(apt), "unread": bad, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
+    return {"src": j.get("updated") or "", "nav": bool(nav), "alt": alts is not None, "routes": routes, "areas": areas, "apts": sorted(apt), "unread": bad, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
 
 
 def poke(mod, seen, states, log):
@@ -155,11 +165,11 @@ def tick(mod, http, url, data, state, log, now=None):
     except OSError: pass
     with open(state, "w") as f: f.write("")
     try:
-        j = http("GET", data + "fir-notams.json?t=%d" % now); rmap = mod.routes(); more = {c for c in mod.settings()[1] if re.fullmatch(r"[A-Z]{4}", c)}
-        sig = F.sha(FMT, sorted(more), sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()))
+        j = http("GET", data + "fir-notams.json?t=%d" % now); rmap = mod.routes(); alts = mod.alts(); more = {c for c in mod.settings()[1] if re.fullmatch(r"[A-Z]{4}", c)}
+        sig = F.sha(FMT, sorted(more), sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()), None if alts is None else sorted((k, sorted(r.items(), key=str)) for k, r in alts.items()))
         rows = mod.get({"select": "id,src:data->>src,sig:data->>sig,at:data->>at", "data->>owner": "eq.__firmap__", "order": "created_at"}); old = rows[0] if rows else {}
         if old.get("src") == (j.get("updated") or "") and old.get("sig") == sig and now - float(old.get("at") or 0) < 86400: return 0
-        out = dict(build(rmap, j, now, A.load(), more), at=int(now))
+        out = dict(build(rmap, j, now, A.load(), more, alts), at=int(now))
         mod.save_row(old.get("id"), {"owner": "__firmap__", "title": "공역 NOTAM 지도 자료", "img": "-", "src": out["src"], "sig": sig, "at": str(int(now)), "body": json.dumps(out, ensure_ascii=False, separators=(",", ":"))})
         log("공역 지도", len(out["areas"]), "건, 항로에 걸림", sum(bool(a["hit"]) for a in out["areas"]), "건"); return 1
     except Exception as e: log("공역 지도 실패", type(e).__name__, getattr(e, "code", "") or ""); return 0

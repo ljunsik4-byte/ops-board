@@ -31,6 +31,8 @@ class Mod:
     row, n, fail = None, 0, False
     def routes(self): return rmap
     def settings(self): return "s", {*LOC, "ALL"}
+    al = {}
+    def alts(self): return self.al
     def get(self, q): return [{"id": "x", **{k: self.row[k] for k in ("src", "sig", "at")}}] if self.row else []
     def save_row(self, i, d):
         if self.fail: raise RuntimeError("x")
@@ -55,7 +57,15 @@ X += [N("W6/26", "WWLW", "ABCD VOLCANO (3500N 13500E) ON ALERT LVL\n3 (HIGH LVL 
 r2 = M.build(rmap, dict(J, entries=X), now, nav); B = {a["n"]: (a["pt"], a["s"], a["hit"] + a["low"] + a["apr"], a["near"]) for a in r2["areas"] if a.get("pt")}; V = {a["n"]: a for a in r2["areas"]}
 ok(V["W6/26"]["txt"] == "ABCD 화산 · 경보 3단계" and V["W7/26"]["s"][0][0] == "p" and V["W7/26"]["hit"] and "pt" not in V["W7/26"] and M.volcano("E)VOLCANIC ACT") == "", "화산 %s" % V)
 ok(B == {"W1/26": ("낙하산", [["d", [35.0, 135.0]]], [], {}), "W2/26": ("기구", [["d", [35.0, 135.0]]], [], {}), "W6/26": ("화산", [["d", [35.0, 135.0]]], [], {}), "W4/26": ("위험·제한구역", [["d", [35.0, 135.0]]], [], {}), "W8/26": ("무인기", [["d", [35.0, 135.0]]], [], {}), "W5/26": ("낙하산", [["d", [35.0, 135.0]], ["d", [36.0, 136.0]]], [], {})} and r2["unread"] == ["RJJJ W3/26"], "반경이 없는 NOTAM %s %s" % (B, r2["unread"]))
+X = [N("T1/26", "ARCA", "EASTBOUND PACOTS TRACKS BETWEEN A AND B,\nTRACK 1. RJFR ROUTE : AAAAA"), N("T2/26", "RDCA", BOX + " EASTBOUND PACOTS TRACKS AFFECTED RJFR"), N("T3/26", "ARCA", "WESTBOUND PACOTS TRACKS RJFR"), dict(N("T4/26", "ARCA", "EASTBOUND PACOTS TRACKS RJFR"), loc="KZAK")]
+ok(sorted(a["n"] for a in M.build(rmap, dict(J, entries=X), now, nv, {"RJFR"})["areas"]) == ["T2/26", "T4/26"], "RJJJ의 EASTBOUND·WESTBOUND PACOTS만 뺌")
+AL = {("RJBB", "RKPK"): {"rt": "BBBBB AAAAA", "lo": 100, "hi": 200}, ("RJBB", "RJNR"): {"rt": "QQQQQ", "lo": None, "hi": None}, ("RJBB", "ZZZZ"): {"rt": "AAAAA", "lo": None, "hi": None}}
+X = [N("V1/26", "RDCA", BOX, tail="F)SFC G)FL150"), N("V2/26", "RDCA", BOX, tail="F)FL250 G)UNL"), N("V3/26", "RDCA", BOX)]; r2 = M.build(rmap, dict(J, entries=X), now, nv, (), AL); r3 = M.build(rmap, dict(J, entries=X), now, nv); B = {a["n"]: (a["hit"], a["low"]) for a in r2["areas"]}; n0 = len(r3["routes"]); q = r2["routes"][n0:]
+ok(r2["alt"] and not r3["alt"] and r2["routes"][:n0] == r3["routes"] and [(x["d"], x["a"], x["alt"], x["main"], bool(x["pts"])) for x in q] == [("RJBB", "RJNR", 1, False, True), ("RJBB", "RKPK", 1, False, True), ("RJBB", "ZZZZ", 1, False, False)] and q[0]["lack"] == ["QQQQQ"], "교체공항 항로 담기 %s" % q)
+ok(n0 + 1 in B["V1/26"][0] and n0 + 1 in B["V2/26"][1] and n0 + 1 in B["V3/26"][0] and 0 in B["V1/26"][1] and 0 in B["V2/26"][0], "교체공항 항로는 저장된 고도로 %s" % B)
+ok([[[i for i in a[k] if i < n0] for k in ("hit", "low", "apr")] for a in r2["areas"]] == [[a[k] for k in ("hit", "low", "apr")] for a in r3["areas"]], "교체공항 항로가 기본 항로 결과를 바꿈")
 ok("SODO" in A["S1/26"]["sodo"] and [s[2:] for s in A["S1/26"]["s"]] == [[2.0], [12.0, "buffer"]] and "sodo" not in A["R1/26"], "SODO 구역 %s" % A["S1/26"])
+m.n = 0; later(); ok(go(now + 1300) == 0, "바뀐 것 없음"); m.al = AL; later(); ok(go(now + 1300) == 1 and json.loads(m.row["body"])["alt"], "교체공항 항로가 바뀌었는데 저장 안 함"); m.al = None; later(); ok(go(now + 1300) == 1 and not json.loads(m.row["body"])["alt"], "교체공항 항로를 못 읽어도 저장"); m.al = {}
 class Q:
     t, u = "a", "1"
     def settings(self): return self.u, set()
