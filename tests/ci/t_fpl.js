@@ -51,7 +51,20 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  const cx=await p.$$eval(".wrow .rn",x=>x.map(e=>[e.textContent,[...e.querySelectorAll(".rdef")].map(s=>s.textContent).join("|")]).filter(e=>/VVCR/.test(e[0])));
  ok(cx.length===1&&cx[0][1]==="올 때 J09Y","대시보드 표시 "+JSON.stringify(cx));ok(!(await p.textContent("#body")).includes("ZZZZZ"),"대시보드에 경로가 나옴");
  await p.evaluate(()=>supaLoad());await p.waitForTimeout(200);await p.evaluate(()=>go("settings"));await p.waitForTimeout(100);
+ /* 교체공항 항로: 노선에 설정된 교체공항만큼 칸, 저장, 다른 화면과 합치기, 충돌, 비우기, 기본 항로와 분리 */
+ {const A="ALT-RJBB",at=c=>`${box(A)} textarea[data-alt="${c}"]`,sv=async()=>{await p.click(`${box(A)} [data-altsave]`);await p.waitForTimeout(150);return p.textContent(`${box(A)} [data-fplm]`)};
+ const row=async()=>(await db()).entries.filter(e=>e.data.no===A),oth=alt=>p.evaluate(([A,alt])=>{const d=JSON.parse(localStorage.getItem("fake-supa-db"));const r=d.entries.find(e=>e.data.no===A);r.data.body=JSON.stringify({alt});localStorage.setItem("fake-supa-db",JSON.stringify(d))},[A,alt]);
+ await p.evaluate(()=>{ROUTES=ROUTES.map(r=>r.arr==="RJBB"?Object.assign({},r,{altns:["RJOT","RJGG"]}):r).concat({name:"ICN/KIX",dep:"RKSI",arr:"RJBB",firs:[],altns:["RJGG","RJFF"]});renderFpl(true)});
+ const main=JSON.stringify((await fpl()).filter(e=>!e.data.no.startsWith("ALT-")));
+ await p.click(box(A)+" summary");ok((await p.$$eval(box(A)+" textarea",x=>x.map(t=>t.dataset.alt).join()))==="RJOT,RJGG,RJFF","교체공항 칸");ok(/0 \/ 3 구간/.test(await p.textContent("#fplbox")),"교체 입력 수");
+ await p.fill(at("RJOT"),"A01 AAAAA A1\n BBBBB\n# 91NM");ok((await sv())==="저장했습니다."&&(await row()).length===1,"교체 저장");
+ ok(await p.evaluate(()=>JSON.stringify(altList("KIX")))===JSON.stringify({RJOT:{name:"A01",rt:"AAAAA A1 BBBBB",note:"91NM"}}),"altList");
+ await p.fill(at("RJGG"),"A01 CCCCC");await oth({RJOT:"A01 ZZZZZ"});ok((await sv())==="저장했습니다."&&(await row())[0].data.body===JSON.stringify({alt:{RJOT:"A01 ZZZZZ",RJGG:"A01 CCCCC"}}),"다른 구간을 덮음");
+ await p.fill(at("RJGG"),"A01 DDDDD");await oth({RJOT:"A01 ZZZZZ",RJGG:"A01 EEEEE"});ok(/먼저 바뀌어.*EEEEE/.test(await sv())&&/EEEEE/.test((await row())[0].data.body),"교체 충돌");ok((await sv())==="저장했습니다."&&/DDDDD/.test((await row())[0].data.body),"교체 충돌 두 번째");
+ await p.fill(at("RJOT"),"");ok(/지워집니다/.test(await sv())&&/ZZZZZ/.test((await row())[0].data.body),"교체 비우기 확인");ok((await sv())==="저장했습니다."&&!/RJOT/.test((await row())[0].data.body),"교체 비우기");
+ ok(JSON.stringify((await fpl()).filter(e=>!e.data.no.startsWith("ALT-")))===main,"교체 저장이 기본 항로를 바꿈");ok(!/ALT-/.test(await p.textContent("#fplbox")),"내부 이름이 보임");
+ await p.evaluate(()=>{ROUTES=ROUTES.map(r=>Object.assign({},r,{altns:[]}));renderFpl(true)});ok(/KIX → NGO 노선 설정에 없음/.test(await p.textContent(box(A))),"빠진 교체공항 항로가 안 보임")}
  /* 노선이 목록에서 빠져도 항로는 남음 */
  await p.evaluate(()=>{ROUTES=ROUTES.filter(r=>r.arr!=="RJBB");renderSettings()});ok(/노선 목록에 없음/.test(await p.textContent(box(K))),"빠진 노선의 항로가 안 보임");
- await p.evaluate(()=>supaLogout("local"));ok(await p.evaluate(()=>FPL===null&&!document.body.textContent.includes("PUSKIX9")),"로그아웃 뒤 항로가 남음");
+ await p.evaluate(()=>supaLogout("local"));ok(await p.evaluate(()=>FPL===null&&!document.body.textContent.includes("PUSKIX9")&&!document.body.textContent.includes("DDDDD")),"로그아웃 뒤 항로가 남음");
  ok(!errs.length,"오류 "+errs);await b.close();console.log("기본 항로 점검 실패",bad);process.exit(bad?1:0)})();
