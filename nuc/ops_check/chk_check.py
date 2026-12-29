@@ -235,6 +235,7 @@ SUP_NO = re.compile(r"(?<![A-Z])(SUP|AMDT|AMENDMENT)(?:PLEMENTS?|S)?\.?(?: ?(?:N
 SUP_OUT = re.compile(r"M[BKMNPWXY]|O[BL]|L[PVXY]|KK|F[^AF]|[ACENRSTW].")
 SUP_MOVE = re.compile(r"\b(?:EXTEN\w+|EXTD|ADJUST\w*|POSTPON\w+|PROLONG\w+|CHANGE TO READ|CONT(?:INUE\w*)? (?:UNTIL|TILL?|TO)|(?:EFFECTIVE|VALIDITY|VALID) PERIOD|(?:START|END) OF VALIDITY|VALID (?:UNTIL|TILL?)|REMAINS? (?:VALID|IN FORCE))\b")
 SUP_MINOR = re.compile(r"\b(?:TWY|TWYS|TXL|TAXI\w*|APN|APRON|STANDS?|SPOTS?|CRANES?|OBST\w*|LGTS?|LIGHTS?|LIGHTING|LGTG|SIGNS?|MARKINGS?|STOP-?BARS?|PAPI|BIRDS?)\b")
+SUP_TRIG = re.compile(r"TRIGGER NOTAM(?!.*\b(?:EXTEN|EXTD|POSTPON|PROLONG))")   # 새 SUP·AMDT의 시행만 알리는 것은 띄우지 않음(사용자 결정 2026-12-29)
 SUP_WORD = set("TRIGGER NOTAM PERM REF REFER REFERENCE TO AIRAC AIP AMDT SUP WEF EFFECTIVE DATE DATES PERIOD PERIODS TIME ADJUSTMENT ADJUSTED ADJ OF THE THIS ITEM ITEMS PARA SECTION CONT CONTINUE CONTINUED UNTIL TIL TILL UP EXTENDED EXTENSION EXTEND EXTD IS ARE WILL BE HAS BEEN HAVE IN ON AT FM FROM BY AND OR CHANGE CHANGED CHANGES READ START END VALIDITY VALID REMAIN REMAINS FORCE PUBLISHED PUB INFORMATION INFO RELATED FOR DUE UTC EST ESTIMATED FURTHER NOTICE UFN NEW NR NO POSTPONED REVISED REVISION AMENDED CANCELLED CANCELED CNL REPLACED REPLACE RWY RWYS RUNWAY RUNWAYS AD AP ARPT AERODROME AIRPORT INTL ILS LOC GP GLS IAP IAC JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())
 
 
@@ -254,7 +255,7 @@ def sup_end(t):
 def sup_only(full):
     """활주로·공항·접근시설에 관한 것이거나 무엇에 관한 것인지 알 수 없는데, 무엇이 바뀌는지 없이 AIP SUP·AMDT 번호만 적힌 NOTAM → {refs, end, item}. 아니면 None"""
     t = body(full); m = re.search(r"Q\)\s*[A-Z]{4}/Q([A-Z]{2})", full or ""); sj = m[1] if m else ""; refs = sup_refs(t)
-    if not refs or not re.search(r"\b(AIP|AIRAC)\b", t) or SUP_OUT.fullmatch(sj) or re.search(r"^CNL NOTAM|\bCHECKLIST\b", t): return None
+    if not refs or not re.search(r"\b(AIP|AIRAC)\b", t) or SUP_TRIG.match(t) or SUP_OUT.fullmatch(sj) or re.search(r"^CNL NOTAM|\bCHECKLIST\b", t): return None
     rest = re.sub(r"\bQSP FROM.*$", "", SUP_NO.sub(" ", t))
     if any(w not in SUP_WORD for w in re.findall(r"[A-Z]{2,}", rest)):   # 내용이 적혀 있음. 기간만 바꾸는 활주로·접근시설 안내만 해당
         if not SUP_MOVE.search(rest) or not (sj in ("MR", "MD", "MT") or not SUP_MINOR.search(rest) and (sj[:1] in ("I", "P") and sj or re.search(r"\b(RWYS?|RUNWAYS?|ILS|LOC|GP|GLS|AD|AP|AERODROME|AIRPORT)\b", rest))): return None
@@ -274,9 +275,7 @@ def sup_text(s, apt, M):
 def trigger_info(full):
     if sup_only(full): return False
     b = body(full)
-    if not b.startswith("TRIGGER NOTAM") or TRIG_KEEP.search(b): return False
-    # 무엇이 바뀌는지 적히지 않은 AIP SUP는 내용을 알 수 없으므로 빼지 않음
-    return bool(re.search(r"\bAMDT\b", b) or len(re.findall(r"[A-Z]{4,}", re.sub(r"TRIGGER NOTAM|AIRAC|EFFECTIVE DATE|\bPERM\b|\bQSP FROM.*", "", b))) >= 2)
+    return b.startswith("TRIGGER NOTAM") and not TRIG_KEEP.search(b)   # 내용이 안 적힌 AIP SUP도 뺌(사용자 결정 2026-12-29)
 
 
 # kind가 등화·최저치·접근시설이라도 원문에 이런 말이 있으면 기상이 좋아도 빼지 않음(폐쇄, 출발·도착 절차)
