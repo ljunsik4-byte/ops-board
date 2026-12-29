@@ -43,7 +43,7 @@ const seed={entries:rows,comments:[],settings:[{owner:"u-test",routes}]};
  ok(miss.length===1&&miss[0].includes("OK CAN"),"고장 낸 누락 미검출: "+JSON.stringify(miss));
  /* 2026-12-22: 교체공항이 출발공항과 같아도(PUS/FUK의 PUS) 저장되고, 다른 노선은 그대로이며, 도착 공항 칸 머리글에 나오는지 */
  const before=await p.evaluate(()=>{go("settings");return JSON.stringify(ROUTES.filter(r=>r.name!=="PUS/DAD").sort((a,b)=>a.name.localeCompare(b.name)))});
- await p.click('[data-st="sel"][data-id="PUS/DAD#1"]');await p.click('#stbox [data-st="edit"]');await p.fill('[data-sf="altns"]',"PUS HUI");
+ await p.dblclick('[data-st="sel"][data-id="PUS/DAD#1"]');await p.click('#stbox [data-st="edit"]');await p.fill('[data-sf="altns"]',"PUS HUI");
  await p.click('#stbox [data-st="save"]');await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(2000);
  const dep=await p.evaluate(()=>({alt:ROUTES.find(r=>r.name==="PUS/DAD").altns.join(" "),rest:JSON.stringify(ROUTES.filter(r=>r.name!=="PUS/DAD").sort((a,b)=>a.name.localeCompare(b.name))),sub:(watchGroups().apts.find(g=>g.code==="VVDN")||{}).sub||""}));
  ok(dep.alt==="RKPK VVPB","출발공항과 같은 교체공항 저장 안 됨: "+dep.alt);ok(dep.rest===before,"다른 노선이 바뀜");ok(dep.sub.includes("교체 PUS HUI"),"도착 공항 칸 교체공항 표시: "+dep.sub);
