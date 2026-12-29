@@ -39,6 +39,8 @@ jobs:
         run: node tests/ci/clickall_supa.js
       - name: Special NOTAM test (t_special)
         run: node tests/ci/t_special.js
+      - name: AIP SUP reference NOTAM test (t_sup)
+        run: node tests/ci/t_sup.js
       - name: Route airspace NOTAM test (t_fir)
         run: node tests/ci/t_fir.js
       - name: Airspace map test (t_map)

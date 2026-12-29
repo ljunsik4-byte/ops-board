@@ -229,7 +229,50 @@ TRIG_KEEP = re.compile(r"CLSD|CLOS(?:ED|URE|ING)|\bU/S\b|UNSERVICEAB|NOT AVBL|NO
                        r"|\b(?:WITHDRAW\w*|DELET\w*|ABOLI\w*|DECOMMISSION\w*)\b[^.]{0,40}\b(?:RWY|RUNWAY|ILS|LOC|GP|GLS|VOR|DME|NDB|RNP|RNAV|IAP|IAC)\b|\b(?:RWY|RUNWAY|ILS|LOC|GP|GLS|VOR|DME|NDB|RNP|RNAV|IAP|IAC)\b[^.]{0,40}\b(?:WITHDRAW|DELET|ABOLI|DECOMMISSION)")
 
 
+# ---------- AIP SUP·AMDT 번호만 적힌 NOTAM ----------
+# 사용자 요청 2026-12-29. SUP_*와 판단 순서는 사이트 index.html의 supOnly와 같아야 함(tests/ci/t_sup.js가 비교)
+SUP_NO = re.compile(r"(?<![A-Z])(SUP|AMDT|AMENDMENT)(?:PLEMENTS?|S)?\.?(?: ?(?:NR|NO)\.?)? ?([A-Z]?)0*(\d{1,3})/(?:20)?(\d{2})(?!\d)")
+SUP_OUT = re.compile(r"M[BKMNPWXY]|O[BL]|L[PVXY]|KK|F[^AF]|[ACENRSTW].")
+SUP_MOVE = re.compile(r"\b(?:EXTEN\w+|EXTD|ADJUST\w*|POSTPON\w+|PROLONG\w+|CHANGE TO READ|CONT(?:INUE\w*)? (?:UNTIL|TILL?|TO)|(?:EFFECTIVE|VALIDITY|VALID) PERIOD|(?:START|END) OF VALIDITY|VALID (?:UNTIL|TILL?)|REMAINS? (?:VALID|IN FORCE))\b")
+SUP_MINOR = re.compile(r"\b(?:TWY|TWYS|TXL|TAXI\w*|APN|APRON|STANDS?|SPOTS?|CRANES?|OBST\w*|LGTS?|LIGHTS?|LIGHTING|LGTG|SIGNS?|MARKINGS?|STOP-?BARS?|PAPI|BIRDS?)\b")
+SUP_WORD = set("TRIGGER NOTAM PERM REF REFER REFERENCE TO AIRAC AIP AMDT SUP WEF EFFECTIVE DATE DATES PERIOD PERIODS TIME ADJUSTMENT ADJUSTED ADJ OF THE THIS ITEM ITEMS PARA SECTION CONT CONTINUE CONTINUED UNTIL TIL TILL UP EXTENDED EXTENSION EXTEND EXTD IS ARE WILL BE HAS BEEN HAVE IN ON AT FM FROM BY AND OR CHANGE CHANGED CHANGES READ START END VALIDITY VALID REMAIN REMAINS FORCE PUBLISHED PUB INFORMATION INFO RELATED FOR DUE UTC EST ESTIMATED FURTHER NOTICE UFN NEW NR NO POSTPONED REVISED REVISION AMENDED CANCELLED CANCELED CNL REPLACED REPLACE RWY RWYS RUNWAY RUNWAYS AD AP ARPT AERODROME AIRPORT INTL ILS LOC GP GLS IAP IAC JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())
+
+
+def sup_refs(t): return list(dict.fromkeys("%s %s%s/%s" % ("SUP" if m[1] == "SUP" else "AMDT", m[2], m[3].zfill(2), m[4]) for m in SUP_NO.finditer(str(t or "").upper())))
+
+
+def sup_end(t):
+    """본문에 적힌 바뀐 종료일. "2027-01-14T23:59", 시각이 없으면 "2027-01-14", 달만 있으면 "2027-01\""""
+    mon = "|".join(MON); L = re.findall(r"\b(?:UNTIL|TILL?|TO)(?: TO)? (?:(\d{2}):?(\d{2}) ?(?:UTC|Z)? (?:ON |OF )?)?(\d{1,2}) ?(%s)[A-Z]*,? ?(20\d{2})" % mon, t)
+    if L: h, m, d, n, y = L[-1]; return "%s-%02d-%02d" % (y, MON[n], int(d)) + ("T%s:%s" % (h, m) if h else "")
+    L = re.findall(r"\b(?:UNTIL|TILL?|TO)(?: TO)? (\d{2})(0[1-9]|1[0-2])([0-3]\d)([0-2]\d)([0-5]\d)(?!\d)", t)
+    if L: return "20%s-%s-%sT%s:%s" % L[-1]
+    m = re.search(r"\bEND OF VALIDITY (?:CHANGED? TO (?:READ )?)?(?:(\d{1,2}) )?(%s) (20\d{2})" % mon, t)
+    return "%s-%02d" % (m[3], MON[m[2]]) + ("-%02d" % int(m[1]) if m[1] else "") if m else ""
+
+
+def sup_only(full):
+    """활주로·공항·접근시설에 관한 것이거나 무엇에 관한 것인지 알 수 없는데, 무엇이 바뀌는지 없이 AIP SUP·AMDT 번호만 적힌 NOTAM → {refs, end, item}. 아니면 None"""
+    t = body(full); m = re.search(r"Q\)\s*[A-Z]{4}/Q([A-Z]{2})", full or ""); sj = m[1] if m else ""; refs = sup_refs(t)
+    if not refs or not re.search(r"\b(AIP|AIRAC)\b", t) or SUP_OUT.fullmatch(sj) or re.search(r"^CNL NOTAM|\bCHECKLIST\b", t): return None
+    rest = re.sub(r"\bQSP FROM.*$", "", SUP_NO.sub(" ", t))
+    if any(w not in SUP_WORD for w in re.findall(r"[A-Z]{2,}", rest)):   # 내용이 적혀 있음. 기간만 바꾸는 활주로·접근시설 안내만 해당
+        if not SUP_MOVE.search(rest) or not (sj in ("MR", "MD", "MT") or not SUP_MINOR.search(rest) and (sj[:1] in ("I", "P") and sj or re.search(r"\b(RWYS?|RUNWAYS?|ILS|LOC|GP|GLS|AD|AP|AERODROME|AIRPORT)\b", rest))): return None
+    m = re.search(r"\bITEM ((?:RWY|AD|NAV|OTHER)S?:[\dA-Z,]+)", t)
+    return {"refs": refs, "end": sup_end(rest), "item": m[1] if m else ""}
+
+
+def sup_text(s, apt, M):
+    """확인에 적을 문구. MOD 메일 항목에 같은 공항·같은 번호의 내용이 있고 종료일도 맞으면 이미 전파된 것이라 빈칸"""
+    no, new = ", ".join(s["refs"]), s["end"]; L = [m for m in M.values() if apt in {icao(c) or c for c in m.get("apts") or []} and set(s["refs"]) & set(sup_refs("\n".join(str(m.get(k) or "") for k in ("title", "no", "body"))))]
+    k = dt.datetime.fromtimestamp(ts(new) + 9 * 3600, dt.timezone.utc).strftime("%Y-%m-%d") if len(new) > 10 else ""
+    same = lambda m: not new or s["item"] or str(m.get("to") or "")[:min(len(new), 10)] == new[:10] or str(m.get("to") or "")[:10] == k
+    if any(same(m) for m in L): return ""
+    return "%s 원문 확인: 무엇이 바뀌는지 적히지 않음(%s%s)%s" % ("SUP" if any(r.startswith("SUP") for r in s["refs"]) else "AMDT", no, " " + s["item"] + " 항목" if s["item"] else "", (", 종료일 변경 %s → %s" % (str(L[0].get("to") or "없음")[:10], new[:10]) if L else ", 바뀐 종료일 " + new[:10]) if new else "")
+
+
 def trigger_info(full):
+    if sup_only(full): return False
     b = body(full)
     if not b.startswith("TRIGGER NOTAM") or TRIG_KEEP.search(b): return False
     # 무엇이 바뀌는지 적히지 않은 AIP SUP는 내용을 알 수 없으므로 빼지 않음
@@ -688,7 +731,7 @@ def route_check(work, F, routes, firs, exe=None, now=None):
 
 # ---------- 누락 점검 ----------
 # Claude가 고른 결과와 따로, 정해진 표현이 있는 NOTAM을 코드로 찾음. 활주로·공항이 문장의 주어인 폐쇄만 보고(유도로 폐쇄 제외), 접근은 중단이라고 적힌 것만 봄
-MISS_CLOSE = re.compile(r"(?:^|[.:]\s*|\d\.\s?)(?:FLW )?(?:AD|AP|AERODROME|AIRPORT|(?:RWYS?|RUNWAYS?)(?:(?: |,|&|AND|RWY)*\d\d[LRC]?(?:/\d\d[LRC]?)?)*) (?:(?:TEMPO|IS|WILL BE|DUE TO [A-Z]+) )*(?:CLSD|CLOSED|NOT AVBL|NOT AVAILABLE)\b(?! FOR (?:ACFT|HUD|LOW VIS))")
+MISS_CLOSE = re.compile(r"(?:^|[.:]\s*|\(CHANGE TO READ\)\s*|\d\.\s?)(?:FLW )?(?:AD|AP|AERODROME|AIRPORT|(?:RWYS?|RUNWAYS?)(?:(?: |,|&|AND|RWY)*\d\d[LRC]?(?:/\d\d[LRC]?)?)*) (?:(?:TEMPO|IS|WILL BE|DUE TO [A-Z]+) )*(?:CLSD|CLOSED|NOT AVBL|NOT AVAILABLE)\b(?! FOR (?:ACFT|HUD|LOW VIS))")
 MISS_APP = re.compile(r"\b(?:ILS|LOC|LLZ|GP|GLS|IAP|IAC|(?:INSTR|INSTRUMENT) (?:APCH|APPROACH)|(?:APCH|APPROACH) PROC\w*|MISSED (?:APCH|APPROACH))\b.*?\b(?:U/S|NOT AVBL|NOT AVAILABLE|SUSPENDED|WITHDRAWN|OUT OF SERVICE)\b|\bPROCEDURES? U/S:.*\bIAC\b|\bWITHDRAWAL OF [A-Z ]*(?:APCH|APPROACH)\b|\b(?:APCH|APPROACH) PROC\w* WITHDRAWN\b")
 LGT = r"PALS|ALSF\S*|MALSR|ALS|RCLL|RTZL|TDZL|REDL|RTHL|RENL"
 MISS_LGT = re.compile(r"\b(?:%s)\b[^.\n]*?(?:U/S|NOT AVBL|OUT OF SERVICE)|\bDOWNGRADED TO CAT" % LGT)   # 최저치에 영향이 있는 등화 고장, 등급 하향
@@ -739,7 +782,7 @@ def rwys(s): return set(re.findall(r"(?<!\d)([0-3]\d[LRC]?)(?![\d.])", " ".join(
 def lights(b): return "등화 " + " ".join(sorted(set(re.findall(r"\b(?:%s)\b|DOWNGRADED" % LGT, b)))) if MISS_LGT.search(b or "") else ""
 
 
-def missed(F, notams, res, done, good):
+def missed(F, notams, res, done, good, M=None):
     """편 시간대에 유효한 폐쇄·접근 중단 NOTAM 중 결과에 없는 것 → 확인 항목. done은 일부러 뺀 '공항 번호'. 기상이 좋은 편의 접근 중단은 뺌"""
     seen, had = set(done), []
     for x in res:
@@ -750,18 +793,20 @@ def missed(F, notams, res, done, good):
         k, b = "%s %s" % (e["loc"], e["no"]), body(e.get("full"))
         if k in seen or " " + e["no"] in seen or k in dup or par_only(e.get("full")) or trigger_info(e.get("full")): continue
         kind = "폐쇄" if MISS_CLOSE.search(b) else "접근" if MISS_APP.search(b) else lights(b)
-        if not kind: continue
+        sup = "" if kind else sup_only(e.get("full"))
+        if sup: kind = "원문"; sup = sup_text(sup, e["loc"], M or {})
+        if not kind or kind == "원문" and not sup: continue
         fl = []
         for f in F:
-            T = ([f["t0"]] if f["dep"] == e["loc"] and kind == "폐쇄" else []) + ([f["t1"]] if f["arr"] == e["loc"] else []) + ([f["t1"] + i * 900 for i in range(HOURS_AFTER * 4 + 1)] if e["loc"] in f["altn"] and f["t1"] else [])
+            T = ([f["t0"]] if f["dep"] == e["loc"] and kind in ("폐쇄", "원문") else []) + ([f["t1"]] if f["arr"] == e["loc"] else []) + ([f["t1"] + i * 900 for i in range(HOURS_AFTER * 4 + 1)] if e["loc"] in f["altn"] and f["t1"] else [])
             if not any(t and active(e, t) for t in T): continue
-            if kind != "폐쇄" and good.get((f["flt"], e["loc"])) in (("낮",) if kind != "접근" and EDGE.search(b) else ("낮", "밤")) and not high_minima(b): continue
+            if kind not in ("폐쇄", "원문") and good.get((f["flt"], e["loc"])) in (("낮",) if kind != "접근" and EDGE.search(b) else ("낮", "밤")) and not high_minima(b): continue
             # 같은 활주로의 같은 내용이 다른 번호(메일 정리 등)로 이미 결과에 있음
             if any(a == e["loc"] and c in (kind, "폐쇄") and r and rwys(b) and rwys(b) <= r and f["flt"] in v for a, c, r, v in had): continue
             fl.append(f)
         if not fl: continue
         dup.add(k); had.append((e["loc"], kind, rwys(b), {f["flt"] for f in fl})); y = {"flt": [f["flt"] for f in fl], "apt": e["loc"], "no": e["no"], "raw": e.get("full"), "src": "자동 수집",
-                         "text": "누락 확인: %s NOTAM이 편 시간대에 있으나 결과에 없음. 원문 확인 필요" % ("활주로·공항 폐쇄" if kind == "폐쇄" else "접근시설·접근절차 중단" if kind == "접근" else "등화 고장·등급 하향")}
+                         "text": sup or "누락 확인: %s NOTAM이 편 시간대에 있으나 결과에 없음. 원문 확인 필요" % ("활주로·공항 폐쇄" if kind == "폐쇄" else "접근시설·접근절차 중단" if kind == "접근" else "등화 고장·등급 하향")}
         rt = {"%s → %s" % (f["dn"], f["an"]) for f in fl}
         if len(rt) == 1: y["rt"] = rt.pop()
         out.append(y)
@@ -936,6 +981,7 @@ VERIFY_PROMPT = """아래 "결과"는 비행계획 검수에서 화면에 띄우
 - fix와 drop에는 quote에 판단 근거가 된 자료의 구절을 그대로 옮깁니다(12단어 이내). note에는 이유를 한국어로 짧게 적습니다. 사람 이름, 이메일, 전화번호는 적지 않습니다.
 {"items":[{"item":"notam:0","verdict":"drop","why":"wx","flt":[],"quote":"원문 구절","text":"","note":"MDA 580ft, 예보 양호"}]}
 """
+SUP_ASK = re.compile(r"(?:SUP|AMDT) 원문 확인")   # 내용을 모르는 것이라 재확인에서 고치지 않고, 시간이 안 걸릴 때만 뺌
 SAFE = re.compile(r"폐쇄|운영 ?시간|커퓨|CLSD|CLOSED|CURFEW", re.I)
 
 
@@ -1007,14 +1053,14 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
         src, q, note = show(k)[1], squash(a.get("quote") or ""), scrub(a.get("note") or "")
         real = len(q) >= 3 and q in squash(src + "\n" + "\n".join(raws.values()))
         mine_ = x["text"].startswith("내 기준")
-        if a["verdict"] == "fix" and real and x.get("raw") and not mine_ and k.split(":")[0] != "wx" and a.get("text"): t = re.sub(r"^(?:(?:교체공항|목적공항|출발공항|%s|%s)[\s,:]*)+" % (re.escape(str(x.get("apt") or "-")), re.escape(str(x.get("no") or "-"))), "", short(scrub(a["text"]))); x["text"] = t or x["text"]
+        if a["verdict"] == "fix" and real and x.get("raw") and not mine_ and not SUP_ASK.match(x["text"]) and k.split(":")[0] != "wx" and a.get("text"): t = re.sub(r"^(?:(?:교체공항|목적공항|출발공항|%s|%s)[\s,:]*)+" % (re.escape(str(x.get("apt") or "-")), re.escape(str(x.get("no") or "-"))), "", short(scrub(a["text"]))); x["text"] = t or x["text"]
         if a["verdict"] != "drop": continue
         fl = [n for n in x["flt"] if not a.get("flt") or n in {str(n) for n in a["flt"]}]; w = a.get("why")
         if plain(x) or mine_ or k.startswith("wx:") or "공지와 다름" in x["text"] or x.get("src") == "TAF·METAR":
             if w == "wrong": x["text"] += " (재확인에서 값이 다르게 보임: %s)" % (note or "직접 확인 필요")
             continue
         if not real or w not in ("time", "wx", "wrong", "none"): continue
-        safe = SAFE.search(x["text"] + " " + body(x.get("raw"))); u = x.get("_when") or (None, None, None); e = {"full": x.get("raw"), "from": u[0], "to": u[1], "est": u[2]}
+        safe = SAFE.search(x["text"] + " " + body(x.get("raw"))) or SUP_ASK.match(x["text"]); u = x.get("_when") or (None, None, None); e = {"full": x.get("raw"), "from": u[0], "to": u[1], "est": u[2]}
         if route(x) and w == "time":   # 항로 NOTAM은 지점 통과 예상이 앞뒤 30분까지 모두 적용 시간 밖일 때만 뺌
             fl = [n for n in fl if u[0] and fixes(x, n) and not any(active(e, t + m * 60) for _, t in fixes(x, n) for m in range(-30, 31, 5))]
         elif route(x) and w != "wrong": fl = []
@@ -1075,7 +1121,7 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     rf, rc, rm, c3 = route_check(work, F, routes, firs, exe); first += rf; check += ([] if "memo" in OFF else route_memo(F, routes)) + rc; miss += rm; cut, hide = [], []
     notam, more = tidy([x for x in b.get("notam") or [] if not notice_only(x, M)], F, N, M, True, cut, first, good, hide), tidy(told, F, N, M, False, cut, first)
     more = [y for y in more if not (y.get("eid") and "교체공항" in y["text"] and any(x.get("eid") == y["eid"] and set(y["flt"]) <= set(x["flt"]) for x in first))]   # 1 주의에 이미 있는 공지를 또 적지 않음
-    try: more = ([] if "missed" in OFF else missed(F, notams, first + notam + more, hide + cut, good)) + more
+    try: more = ([] if "missed" in OFF else missed(F, notams, first + notam + more, hide + cut, good, M)) + more
     except Exception as e: miss.append("누락 점검 못 함(%s)" % type(e).__name__)
     notam, g1 = drop_cat2(notam, able); more, g2 = drop_cat2(more, able); hide += [x for x in g1 + g2 if x not in hide]
     res, skip, c4 = {"first": first, "wx": wx or [], "notam": notam, "check": wc + check + more}, [], 0
