@@ -2109,16 +2109,36 @@ function fplInput(t){const k=t.dataset.fpl,s=fplRow(k)||{out:"",in:""},d=FPL_DRA
   if(d.out===s.out&&d.in===s.in)delete FPL_DRAFT[k];
   const b=t.closest("details");b.querySelector('[data-fplh="'+t.dataset.dir+'"]').textContent=fplHint(k,t.dataset.dir,t.value);b.querySelector("[data-fplm]").textContent="";b.querySelector(".fpld").textContent=FPL_DRAFT[k]?" · 저장 안 됨":""}
 /* 노선 표 보호(2026-12-15): 서버 노선이 바뀌면 손대지 않은 표는 새로 그림, 노선이 빠지는 저장은 한 번 더 확인, 저장 직전 노선은 백업(최근 10개) */
-let ROUTE_BAKS=[],RT_SIG="",RT_DIRTY=false,RT_CONFIRM="",RT_BAKI=-1;
+let ROUTE_BAKS=[],RT_SIG="",RT_DIRTY=false,RT_CONFIRM="",RT_OK="",RT_BUSY=false,RT_BAKI=-1;
 function routeBaks(){return MODE==="supa"?ROUTE_BAKS:(LS.get("airac-routes-bak",[])||[])}
 async function backupRoutes(old){if(!Array.isArray(old)||!old.length)return;const b={date:new Date().toISOString(),list:old.map(r=>({name:r.name,dep:r.dep,arr:r.arr,firs:r.firs,altns:r.altns,off:!!r.off,night:!!r.night}))};
   if(MODE==="supa"){const {error}=await sb.from("entries").insert({type:"todo",data:{owner:"__routes__",title:"노선 백업",date:b.date,body:JSON.stringify(b.list)}});if(error)throw error;ROUTE_BAKS.unshift(b);ROUTE_BAKS=ROUTE_BAKS.slice(0,10);
     const {data}=await sb.from("entries").select("id,data,created_at").eq("type","todo").order("created_at",{ascending:false});const olds=(data||[]).filter(x=>(x.data||{}).owner==="__routes__").slice(10);
     for(const x of olds)await sb.from("entries").delete().eq("id",x.id);return}
   const l=LS.get("airac-routes-bak",[])||[];l.unshift(b);LS.set("airac-routes-bak",l.slice(0,10))}
-function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.dep.trim())}
+function readRoutes(){return [...document.querySelectorAll("#rtbl tbody tr")].filter(tr=>tr.querySelector(".r-name")).map(tr=>({name:tr.querySelector(".r-name").value,dep:tr.querySelector(".r-dep").value,arr:tr.querySelector(".r-arr").value,firs:codesOf(tr.querySelector(".r-firs").value),altns:codesOf(tr.querySelector(".r-altn").value),off:!tr.querySelector(".r-on").checked})).filter(r=>r.name.trim()||r.arr.trim())}
+/* 노선 저장 충돌(2026-12-29 사용자 요청): 저장 직전 서버의 최신 노선(srv)을 읽어, 이 표를 그릴 때의 노선(base)과 다르면 이 화면에서 고친 노선(mine)만 최신 노선에 합침.
+   other = 다른 화면에서 바뀐 노선, clash = 양쪽에서 다르게 바뀐 노선(이 화면 값을 씀) */
+const rtVal=r=>r?JSON.stringify([r.name,r.dep,r.arr,r.firs,r.altns,!!r.off]):"";
+function rtMap(l){const n={},m=new Map();l.forEach(r=>{n[r.name]=(n[r.name]||0)+1;m.set(r.name+"#"+n[r.name],r)});return m}
+function mergeRoutes(base,mine,srv){const B=rtMap(base),M=rtMap(mine),S=rtMap(srv),list=[],other=[],clash=[];
+  new Set([...S.keys(),...M.keys(),...B.keys()]).forEach(k=>{const b=rtVal(B.get(k)),m=rtVal(M.get(k)),s=rtVal(S.get(k)),name=(S.get(k)||M.get(k)||B.get(k)).name;
+    const r=m===b?S.get(k):M.get(k);if(r)list.push(r);if(s!==b&&s!==m)(m===b?other:clash).push(name)});
+  return {list,other,clash}}
+async function latestRoutes(base){if(MODE!=="supa")return ROUTES;const {data,error}=await sb.from("settings").select("*").maybeSingle();if(error)throw error;
+  return data&&Array.isArray(data.routes)&&data.routes.length?normRoutes(data.routes):base}
+/* 표를 저장: 막히면 이유를 돌려주고 저장하지 않음. 같은 상태에서 한 번 더 누르면 저장 */
+async function saveRouteTable(list){const base=JSON.parse(RT_SIG||"[]"),mine=normRoutes(list),srv=await latestRoutes(base),m=mergeRoutes(base,mine,srv);
+  if(m.list.length>200)return "다른 화면에서 추가된 노선까지 합치면 "+m.list.length+"개입니다. 노선은 200개까지 저장할 수 있습니다.";
+  if(m.other.length||m.clash.length){const k=JSON.stringify([srv.map(rtVal),m.clash]);if(RT_OK!==k){RT_OK=k;
+    return "다른 화면에서 노선이 먼저 바뀌어 아직 저장하지 않았습니다. "+(m.other.length?"먼저 바뀐 노선: "+m.other.join(", ")+"(그대로 지킴). ":"")+(m.clash.length?"양쪽에서 다르게 고친 노선: "+m.clash.join(", ")+"(이 화면 내용으로 바뀜). ":"")+"이대로 합쳐 저장하려면 '노선 저장'을 한 번 더 누르세요."}}
+  const nn=new Set(m.list.map(r=>r.name)),gone=srv.map(r=>r.name).filter(n=>!nn.has(n)),gk=gone.join(",");
+  if(gone.length&&RT_CONFIRM!==gk){RT_CONFIRM=gk;return "다음 노선 "+gone.length+"개가 빠집니다: "+gone.join(", ")+". 맞으면 '노선 저장'을 한 번 더 누르세요."}
+  if(JSON.stringify(m.list.map(rtVal))!==JSON.stringify(srv.map(rtVal)))await backupRoutes(srv).catch(()=>{});
+  await saveRoutes(m.list);RT_DIRTY=false;RT_CONFIRM=RT_OK="";RT_SIG=JSON.stringify(ROUTES);if(state.route&&!ROUTES.some(r=>r.name===state.route))state.route=null;
+  const tb=$("#rtbl tbody");if(tb)tb.innerHTML=routeRowsHTML(ROUTES);return "저장했습니다."}
 function renderSettings(){
-  const sig=JSON.stringify(ROUTES);if($("#rtbl")&&(RT_DIRTY||RT_SIG===sig)){renderFpl();return}RT_SIG=sig;RT_DIRTY=false;RT_CONFIRM="";RT_BAKI=-1;
+  const sig=JSON.stringify(ROUTES);if($("#rtbl")&&(RT_DIRTY||RT_SIG===sig)){renderFpl();return}RT_SIG=sig;RT_DIRTY=false;RT_CONFIRM=RT_OK="";RT_BAKI=-1;
   if(TEAM){$("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준입니다. "끔"인 노선은 Dashboard에 나오지 않습니다.</p><div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:56px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:150px">교체공항</th><th>경유 FIR</th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div></div><div class="form" id="fplbox" style="box-shadow:var(--shadow)"></div>';renderFpl(true);return}
   $("#body").innerHTML='<div class="form" style="box-shadow:var(--shadow)"><h3>노선</h3><p class="hint" style="margin:0">노선은 왕복 기준이고 도착 공항의 국가별로 묶어 보여 줍니다. 출발·도착·교체공항은 3레터로 보이며 4레터로 입력해도 됩니다. 경유 FIR은 4레터로만 입력합니다. 교체공항은 띄어쓰기로 여러 개 넣을 수 있고, Dashboard 도착 공항 칸에 함께 보입니다. "사용"을 끈 노선은 Dashboard에서 빠집니다.</p>'+
     '<div class="tblwrap"><table class="tbl rtbl" id="rtbl"><thead><tr><th style="width:46px">사용</th><th style="width:108px">노선명</th><th style="width:66px">출발</th><th style="width:66px">도착</th><th style="width:150px">교체공항</th><th>경유 FIR (띄어쓰기로 구분)</th><th style="width:56px"></th></tr></thead><tbody>'+routeRowsHTML(ROUTES)+'</tbody></table></div>'+
@@ -2635,9 +2655,9 @@ function init(){
       if(list.length>200){$("#rmsg").textContent="노선은 200개까지 저장할 수 있습니다. 지금 "+list.length+"개입니다.";return}
       const bad=[...new Set(list.flatMap(r=>r.firs||[]).filter(x=>!/^[A-Z]{4}$/.test(x)&&x!=="ENR-CN"))];
       if(bad.length){$("#rmsg").textContent="경유 FIR은 4레터(ICAO)로만 입력해 주세요: "+bad.join(", ");return}
-      const nn=new Set(normRoutes(list).map(r=>r.name)),gone=ROUTES.map(r=>r.name).filter(n=>!nn.has(n)),gk=gone.join(",");
-      if(gone.length&&RT_CONFIRM!==gk){RT_CONFIRM=gk;$("#rmsg").textContent="다음 노선 "+gone.length+"개가 빠집니다: "+gone.join(", ")+". 맞으면 '노선 저장'을 한 번 더 누르세요.";return}
-      try{if(JSON.stringify(normRoutes(list))!==JSON.stringify(ROUTES))await backupRoutes(ROUTES).catch(()=>{});await saveRoutes(list);RT_DIRTY=false;RT_CONFIRM="";RT_SIG=JSON.stringify(ROUTES);if(state.route&&!list.some(r=>r.name===state.route))state.route=null;const tb=$("#rtbl tbody");if(tb)tb.innerHTML=routeRowsHTML(ROUTES);$("#rmsg").textContent="저장했습니다."}catch(err){$("#rmsg").textContent="저장하지 못했습니다."}return}
+      if(RT_BUSY)return;RT_BUSY=true;const box=$("#rtbl");box.inert=true;$("#rmsg").textContent="저장하는 중…";let msg;
+      try{msg=await saveRouteTable(list)}catch(err){msg="저장하지 못했습니다. 고친 내용은 표에 그대로 있습니다."}
+      RT_BUSY=false;box.inert=false;const m=$("#rmsg");if(m)m.textContent=msg;return}
     if(t.dataset.st){state.st=t.dataset.st;render();return}
     if(t.id==="fallcat"){state.cats=state.cats.size===CATS.length?new Set():new Set(CATS);render();return}
     if(t.dataset.cat){const c=t.dataset.cat;state.cats.has(c)?state.cats.delete(c):state.cats.add(c);render();return}
@@ -2866,8 +2886,8 @@ async function delEntry(id){
   ENTRIES=ENTRIES.filter(x=>x.id!==id);LS.set("airac-entries",ENTRIES);render();
 }
 async function saveRoutes(list){
-  list=normRoutes(list);ROUTES=list;if(MODE==="supa"){await supaRoutes(list);render();return}
-  if(MODE==="db"){await db.doc("settings/routes").set({list,upd:Date.now()})}else{LS.set("airac-routes",list);render()}
+  list=normRoutes(list);if(MODE==="supa"){await supaRoutes(list);ROUTES=list;render();return}
+  ROUTES=list;if(MODE==="db"){await db.doc("settings/routes").set({list,upd:Date.now()})}else{LS.set("airac-routes",list);render()}
 }
 
 
