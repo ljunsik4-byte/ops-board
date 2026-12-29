@@ -141,9 +141,9 @@ class Mod:
         return out
 
     def settings(self):
-        """Settings에 저장된 노선 → (마지막 저장 시각, {출발·도착·교체공항})"""
+        """Settings에 저장된 노선 → (마지막 저장 시각, {출발·도착·교체공항(갈 때 altns, 올 때 altnsIn)})"""
         r = (http("GET", URL + "/rest/v1/settings?select=routes,updated_at", token=self.t) or [{}])[0]
-        return str(r.get("updated_at") or ""), {str(c) for x in r.get("routes") or [] for c in [x.get("dep"), x.get("arr"), *(x.get("altns") or [])] if c}
+        return str(r.get("updated_at") or ""), {str(c) for x in r.get("routes") or [] for c in [x.get("dep"), x.get("arr"), *(x.get("altns") or []), *(x.get("altnsIn") or [])] if c}
 
     def routes(self):
         """Settings의 노선별 기본 항로 → {(출발, 도착): [{name, rt, note}]}. 회사 자료라 로그나 파일에 남기지 않음"""
