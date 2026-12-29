@@ -604,8 +604,15 @@ def on_route(rt, full):
     return any(re.search(r"(?<![A-Z0-9])%s(?![A-Z0-9])" % re.escape(x), b) for x in set(re.findall(r"[A-Z0-9]+", rt)) - {"DCT"} if re.fullmatch(r"[A-Z]{3,5}|[A-Z]{1,2}\d{1,3}", x))
 
 
-# 사용자가 이미 아는 것이라 알리지 않기로 한 (편명, 공역, NOTAM). 다른 편이나 새 번호로 나온 NOTAM은 다시 알림
-KNOWN = {("684", "RKRR", "Z0764/26")}
+# 사용자가 이미 아는 것이라 알리지 않기로 한 (편명, 공역): NOTAM E) 항목 전문. 번호와 기간만 바뀐 대체본도 빼고, 다른 편이나 내용·좌표가 한 글자라도 달라진 것은 다시 알림
+KNOWN = {("684", "RKRR"): "VORTAC SOT 116.900MHZ/CH116X U/S DUE TO REPLACEMENT 1. USE 3705N12701E INSTEAD OF SOT 2. CAN NOT USE DME/DME NAVIGATION ON AIRWAY USING SOT AS CRITICAL DME 3. NON-RNAV ACFT REQUEST RADAR VECTOR TO DAEGU / INCHEON ACC BEFORE FLYING ON THE AIRWAYS WITHIN THE SOT COVERAGE"}
+
+
+def known(flt, loc, full):
+    m = re.search(r"\bE\)(.*)", full or "", re.S); v = KNOWN.get((str(flt), loc))
+    return bool(m and v) and re.sub(r"\s+", " ", m[1]).strip().removesuffix(")").strip() == v
+
+
 XY = r"\d{4,6}(?:\.\d+)?N\s*/?\s*\d{5,7}(?:\.\d+)?E"
 CREW_XY = re.compile(r"\b%s\W{0,3}(?:INSTEAD|IN LIEU)\b|\b(?:INSTEAD|IN LIEU) OF \w+\W{1,3}(?:USE\s+)?%s\b" % (XY, XY))
 
@@ -720,7 +727,7 @@ def route_check(work, F, routes, firs, exe=None, now=None):
     for x in L:  # 대체 좌표가 원문에 정말 있을 때만 승무원 좌표 입력으로 봄
         k = (x["apt"], str(x.get("no") or "").strip()); crew = x.get("level") == "crew" and CREW_XY.search(N.get(k, ""))
         x["text"] = ("승무원 좌표 입력: " if crew else "항로: ") + str(x["text"])
-        x["flt"] = [v for v in x.get("flt") or [] if (str(v), *k) not in KNOWN]
+        x["flt"] = [v for v in x.get("flt") or [] if not known(v, k[0], N.get(k))]
     hit = {(x["apt"], x["no"]): x["level"] for x in area}  # 좌표로 이미 걸린 번호는 한 번만. Claude가 더 무겁게 본 것은 남김
     L = [x for x in L if hit.get((x["apt"], str(x.get("no") or "").strip())) not in ("stop", x.get("level"))]
     F2 = [f for f, _ in P]
