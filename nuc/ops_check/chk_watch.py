@@ -155,6 +155,19 @@ class Mod:
             out.update({p: L for p, k in (((a, b), "out"), ((b, a), "in")) for L in [C.fpl_parse(j.get(k))] if L})
         return out
 
+    def alts(self):
+        """Settings의 교체공항 항로(no "ALT-도착공항") → {(도착, 교체공항): {rt, lo, hi}}. 읽지 못하면 None(검수는 계속). 회사 자료라 로그나 파일에 남기지 않음"""
+        try: L = self.get({"select": "no:data->>no,body:data->>body", "data->>owner": "eq.__fpl__", "data->>no": "like.ALT-*"})
+        except (OSError, ValueError) as e: log("교체공항 항로 조회 실패", type(e).__name__); return None
+        out = {}
+        for r in L or []:
+            try: j = json.loads(r["body"] or "{}").get("alt") or {}
+            except (ValueError, AttributeError): continue
+            for k, v in j.items() if isinstance(j, dict) else ():
+                x = C.alt_parse(v)
+                if x["rt"]: out[(str(r["no"])[4:8], k)] = x
+        return out
+
     def rule(self):
         """Check 탭에서 저장한 검수 기준 중 가장 최근 것. 읽지 못하면 기본값으로 검수하고 결과에 적음"""
         try: L = self.get({"select": "id,created_at,body:data->>body", "data->>owner": "eq.__xrule__"})
@@ -225,7 +238,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments())
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments(), mod.alts())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:
