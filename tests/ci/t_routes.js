@@ -26,7 +26,7 @@ let bad=0,n0=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  /* 다른 기기가 TPE를 고치고 CEB를 추가한 뒤 이 화면은 HAN만 저장: 묻지 않고 합침 */
  await edit("PUS/HAN");await other(`l.map(r=>r.name==="PUS/TPE"?Object.assign(r,{altns:["RCSS"]}):r).concat({name:"PUS/CEB",dep:"RKPK",arr:"RPVM",firs:["RKRR"],altns:["RPSP"]})`);
  await f("altns","HPH");ok(/저장했습니다/.test(await save()),"다른 노선 변경인데 막음");
- ok((await get("PUS/TPE")).altns.join()==="RCSS"&&(await get("PUS/CEB")).altns.join()==="RPSP"&&(await get("PUS/HAN")).altns.join()==="VVCI","합친 값");ok(await p.evaluate(()=>/교체 TSA/.test($("#st-list").textContent)&&/PUS\/CEB/.test($("#st-list").textContent)),"합친 값이 화면에 안 보임");
+ ok((await get("PUS/TPE")).altns.join()==="RCSS"&&(await get("PUS/CEB")).altns.join()==="RPSP"&&(await get("PUS/HAN")).altns.join()==="VVCI","합친 값");ok(await p.evaluate(()=>/TPE: TSA/.test($("#st-list").textContent)&&/PUS\/CEB/.test($("#st-list").textContent)),"합친 값이 화면에 안 보임");
  ok(JSON.parse((await baks()).pop().data.body).some(r=>r.name==="PUS/CEB"),"백업이 서버의 저장 직전 값이 아님");
  /* 같은 노선을 양쪽에서 고침: 한 번 묻고, 그 사이 또 바뀌면 다시 물음. 끈 상태는 서버 값을 지킴 */
  await edit("PUS/TPE");await f("altns","KHH");await other(`l.map(r=>r.name==="PUS/TPE"?Object.assign(r,{altns:["RCMQ"],off:true}):r)`);
