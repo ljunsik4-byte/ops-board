@@ -17,11 +17,12 @@ def down(): raise OSError("x")
 def fails(f):
     try: f(); return False
     except OSError: return True
-ok(pick() is site, "NUC 파일이 없으면 사이트"); ok(fails(lambda: N.take("fir", down, now)), "둘 다 없으면 실패")
+ok(pick() == site, "NUC 파일이 없으면 사이트"); ok(fails(lambda: N.take("fir", down, now)), "둘 다 없으면 실패")
 mine = J("2026-12-30T07:13Z", "2026-12-30T12:57Z", E("P1/26"), E("P2/26")); put(mine)
-ok(pick() == mine and N.take("fir", lambda: site, now)[1] is site, "NUC 파일이 새것이면 그것"); ok(N.take("fir", down, now) == (mine, None), "사이트가 안 돼도 NUC 파일로 계속")
+ok(pick() == mine and N.take("fir", lambda: site, now)[1] == site, "NUC 파일이 새것이면 그것"); ok(N.take("fir", down, now) == (mine, None), "사이트가 안 돼도 NUC 파일로 계속")
 ok(pick(J("2026-12-30T12:59Z", "", E("P1/26")))["updated"].endswith("12:59Z"), "사이트의 AIM이 더 새것이면 사이트"); ok(pick(J("2026-12-30T07:13Z", "2026-12-30T12:59Z", E("P9/26")))["entries"][0]["no"] == "P9/26", "사이트의 NMS가 더 새것이면 사이트")
-for x, m in ((J("2026-12-30T07:13Z", "2026-12-30T12:20Z", E("P2/26")), "오래된 파일"), (J("2026-12-30T07:13Z", "2026-12-30T12:57Z"), "빈 파일"), (J("2026-12-30T07:13Z", "", E("P2/26")), "합친 시각이 없는 파일"), ("{깨짐", "깨진 파일"), ("[1]", "모양이 다른 파일")): put(x); ok(pick() is site, m + "은 쓰지 않음")
+for x, m in ((J("2026-12-30T07:13Z", "2026-12-30T12:20Z", E("P2/26")), "오래된 파일"), (J("2026-12-30T07:13Z", "2026-12-30T12:57Z"), "빈 파일"), (J("2026-12-30T07:13Z", "", E("P2/26")), "합친 시각이 없는 파일"), ("{깨짐", "깨진 파일"), ("[1]", "모양이 다른 파일")): put(x); ok(pick() == site, m + "은 쓰지 않음")
+two = [dict(E("P7/26"), loc=c) for c in ("ZYSH", "ZSHA", "ZGZU")] + [dict(E("P7/26", 36), loc="VHHK")]; ok([e["loc"] for e in pick(J("2026-12-30T12:59Z", "", *two))["entries"]] == ["VHHK", "ZGZU"] and len(N.take("day", lambda: J("2026-12-30T12:59Z", "", *two), now)[0]["entries"]) == 4, "여러 공역에 걸친 같은 NOTAM은 하나만(공항 자료는 그대로)")
 ok(N.sig(mine) == N.sig(dict(mine, faa_updated="x", updated="y", entries=mine["entries"][::-1])) != N.sig(site), "시각만 바뀌면 같은 내용")
 mk, st = T + "/mark", [T + "/a", T + "/b"]; logs = []
 def fr(at=now): [open(x, "w").close() for x in st]; return N.fresh(mk, st, lambda *a: logs.append(a), at), sum(map(os.path.exists, st))
