@@ -1,7 +1,7 @@
 /* 비상 NOTAM(notam.html): 노선 창 단추로 열리는지, 유효한 수집 NOTAM이 하나도 빠지지 않는지, 접는 기준, EST, 자료 이상 표시, 인쇄 */
 const open=require('./live.js'),fs=require('fs'),path=require('path');const ROOT=process.env.ROOT||path.resolve(__dirname,'../..');
-const R=(name,dep,arr,firs,altns=[],altnsIn=[])=>({name,dep,arr,firs,altns,altnsIn}),T="2026-01-01T00:00:00Z";
-const routes=[R("PUS/KIX","RKPK","RJBB",["RKRR","RJJJ"],["RJOT","RJGG"]),R("ICN/HKG","RKSI","VHHH",["RKRR","RJJJ","RCAA","VHHK","ZGZU"],["ZGGG","VMMC","RCTP"],["RKSS"]),R("ICN/CNX","RKSI","VTCC",["RKRR","ZSHA","VLVT","VTBB"],["VLVT","VTBS"],["RKSS"])];
+const R=(name,dep,arr,firs,altns=[],altnsIn=[],emgs=[],emgsIn=[])=>({name,dep,arr,firs,altns,altnsIn,emgs,emgsIn}),T="2026-01-01T00:00:00Z";
+const routes=[R("PUS/KIX","RKPK","RJBB",["RKRR","RJJJ"],["RJOT","RJGG"]),R("ICN/HKG","RKSI","VHHH",["RKRR","RJJJ","RCAA","VHHK","ZGZU"],["ZGGG","VMMC","RCTP"],["RKSS"],["RKPK","RCTP","ZSPD"],["RKPC","ROAH"]),R("ICN/CNX","RKSI","VTCC",["RKRR","ZSHA","VLVT","VTBB"],["VLVT","VTBS"],["RKSS"])];
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};const J=f=>JSON.parse(fs.readFileSync(path.join(ROOT,"data",f)));
 const H=36e5,iso=t=>new Date(t).toISOString().slice(0,16),ap=["night-notams.json","day-notams.json"].map(J),fir=J("fir-notams.json");
 (async()=>{const {b,p,errs}=await open({seed:{entries:[{id:"n1",type:"notice",created_at:T,updated_at:T,data:{title:"공지",apts:["RKPK"],date:"2026-01-01"}}],comments:[],settings:[{owner:"u-test",routes}]}});const ctx=p.context();
@@ -13,9 +13,9 @@ const H=36e5,iso=t=>new Date(t).toISOString().slice(0,16),ap=["night-notams.json
   await p.click('[data-st="edit"]');ok(!await p.$("[data-ntm]"),"수정 중에 단추가 보임");await p.keyboard.press("Escape");}
  /* 전수: 화면의 원문 = 자료에서 따로 고른 원문 */
  const want=(c,w)=>[...ap,fir].find(j=>j.locations.includes(c)).entries.filter(e=>e.loc===c&&e.from<=iso(w[1])&&(/C\)\s*\d+\s*EST/.test(e.full)||!e.to||e.to>=iso(w[0]))).map(e=>e.full).sort().join("|");
- let n=0;for(const r of routes){const q=await mk(url[r.name]);for(const back of [0,1]){await q.click(`[data-b="${back}"]`);const s=await secs(q),al=back?r.altnsIn:r.altns,exp=[back?r.arr:r.dep,back?r.dep:r.arr,...al],f=(back?[...r.firs].reverse():r.firs).filter(c=>!exp.includes(c));
-   ok(s.map(x=>x.c).join()===exp.concat(f).join(),r.name+back+" 순서 "+s.map(x=>x.c));s.forEach(x=>{n+=x.x.length;ok(x.x.slice().sort().join("|")===want(x.c,[NOW,NOW+24*H]),r.name+back+" "+x.h+" 건수 다름")});
-   ok(/교체공항이 Settings에 없습니다/.test(await q.textContent("#res"))===!al.length,r.name+back+" 교체공항 안내")}await q.close()}
+ let n=0;for(const r of routes){const q=await mk(url[r.name]);for(const back of [0,1]){await q.click(`[data-b="${back}"]`);const s=await secs(q),al=back?r.altnsIn:r.altns,m0=[back?r.arr:r.dep,back?r.dep:r.arr,...al],em=(back?r.emgsIn:r.emgs).filter(c=>!m0.includes(c)),exp=[...m0,...em],f=(back?[...r.firs].reverse():r.firs).filter(c=>!exp.includes(c));
+   ok(s.map(x=>x.c).join()===exp.concat(f).join(),r.name+back+" 순서 "+s.map(x=>x.c));s.forEach(x=>{n+=x.x.length;ok(em.includes(x.c)===x.h.startsWith("비상공항 "),r.name+back+" 비상공항 구분 "+x.h);if(![...ap,fir].some(j=>j.locations.includes(x.c))){ok(!x.x.length&&/수집 대상이 아니라/.test(x.no),"수집 안 하는 비상공항 안내");return}ok(x.x.slice().sort().join("|")===want(x.c,[NOW,NOW+24*H]),r.name+back+" "+x.h+" 건수 다름")});
+   ok(/교체공항이 Settings에 없습니다/.test(await q.textContent("#res"))===!al.length,r.name+back+" 교체공항 안내");ok(/비상공항이 Settings에 없습니다/.test(await q.textContent("#res"))===!(back?r.emgsIn:r.emgs).length,r.name+back+" 비상공항 안내");ok(await q.locator("#sum a.em").count()===em.length,"비상공항 바로가기")}await q.close()}
  /* 접는 기준과 이상 표시는 만든 자료로 */
  const N=(no,loc,q,lim,ps,x={})=>{const B=iso(upd-24*H),C=x.to||iso(upd+48*H);return {loc,no,cat:"",from:x.from||B,to:C,est:false,d:"",e:"",seen:"",full:`(${no} NOTAMN\nQ)XXXX/${q}/IV/BO/W/${lim}/${ps}\nA)${loc} B)2601010000 C)2601020000${x.est?" EST":""}\nE)<b>${no}</b>${x.g?"\nF)SFC G)"+x.g:""})`}};
  const base=(locs,entries,x={})=>({updated:ap[0].updated,locations:locs,ok:locs,failed:[],stale:[],last_ok:Object.fromEntries(locs.map(c=>[c,ap[0].updated])),entries,...x}),near="3511N12856E005",far="3300N12500E005";
