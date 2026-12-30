@@ -175,6 +175,11 @@ class Mod:
         if not L: return C.chk_rule.default()
         r = max(L, key=lambda x: ep(x["created_at"])); return C.chk_rule.read(r["body"] or "", ep(r["created_at"]))
 
+    def seen(self):
+        """Check 탭에서 확인한 "판단 못 한 NOTAM"(owner "__xunk__"). 못 읽으면 None(모두 다시 보여 주고 결과에 적음)"""
+        try: return {str(x["key"]) for x in self.get({"select": "key:data->>key", "data->>owner": "eq.__xunk__"}) or [] if x.get("key")}
+        except (OSError, ValueError) as e: log("확인한 NOTAM 조회 실패", type(e).__name__); return None
+
     def purge(self, G, res, now):
         """KEEP이 지난 캡처 사진만 지움. 검수 중인 묶음은 건드리지 않음"""
         run = {r["batch"] for r in res if r["state"] == "run"}
@@ -238,7 +243,7 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams()
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments(), mod.alts())
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), firs(), mod.rule(), mod.comments(), mod.alts(), mod.seen())
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); return 0
     except Exception as e:
