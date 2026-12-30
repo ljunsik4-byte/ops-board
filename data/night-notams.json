@@ -96,6 +96,7 @@
   "ROAH": "2026-12-30T12:07Z"
  },
  "stale": [],
+ "faa_updated": "2026-12-30T13:31Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -108,6 +109,19 @@
    "e": "RWY 24 DIRECTION SIGN FOR TWY C EXIT LGT U/S",
    "full": "(A0004/26 NOTAMN\nQ) PGZU/QXXXX//////\nA) PGSN\nB) 2601100900\nC) 2701100900\nE) RWY 24 DIRECTION SIGN FOR TWY C EXIT LGT U/S\n)",
    "seen": "2026-12-21T12:07Z"
+  },
+  {
+   "loc": "PGSN",
+   "no": "A0026/22",
+   "cat": "",
+   "from": "2022-02-23T23:10",
+   "to": "",
+   "est": false,
+   "d": "",
+   "e": "RWY 06 5000FT DIST REMAINING SIGN LGT U/S",
+   "full": "(A0026/22 NOTAMN\nQ) PGZU/QXXXX//////\nA) PGSN\nB) 2202232310\nC) PERM\nE) RWY 06 5000FT DIST REMAINING SIGN LGT U/S)",
+   "seen": "",
+   "src": "faa"
   },
   {
    "loc": "PGSN",
@@ -132,6 +146,32 @@
    "e": "GSN SVC AUTOMATED WX BCST SYSTEM CHANGED TO 670-288-5565",
    "full": "(A0055/26 NOTAMN\nQ) PGZU/QXXXX////000/999/1507N14544E005\nA) PGSN\nB) 2602262218\nC) PERM\nE) GSN SVC AUTOMATED WX BCST SYSTEM CHANGED TO 670-288-5565\n)",
    "seen": "2026-12-21T12:07Z"
+  },
+  {
+   "loc": "PGSN",
+   "no": "A0119/21",
+   "cat": "",
+   "from": "2021-09-16T00:27",
+   "to": "",
+   "est": false,
+   "d": "",
+   "e": "RWY 07 VASI DECOMMISSIONED",
+   "full": "(A0119/21 NOTAMN\nQ) PGZU/QLVXX//////\nA) PGSN\nB) 2109160027\nC) PERM\nE) RWY 07 VASI DECOMMISSIONED)",
+   "seen": "",
+   "src": "faa"
+  },
+  {
+   "loc": "PGSN",
+   "no": "A0120/21",
+   "cat": "",
+   "from": "2021-09-16T00:30",
+   "to": "",
+   "est": false,
+   "d": "",
+   "e": "RWY 25 VASI DECOMMISSIONED",
+   "full": "(A0120/21 NOTAMN\nQ) PGZU/QLVXX//////\nA) PGSN\nB) 2109160030\nC) PERM\nE) RWY 25 VASI DECOMMISSIONED)",
+   "seen": "",
+   "src": "faa"
   },
   {
    "loc": "PGSN",
@@ -276,6 +316,19 @@
    "e": "RWY 07 RAI LGT U/S",
    "full": "(A0448/26 NOTAMN\nQ) PGZU/QLJAS////000/999/1507N14543E005\nA) PGSN\nB) 2612272318\nC) 2702262359\nE) RWY 07 RAI LGT U/S\n)",
    "seen": "2026-12-28T00:19Z"
+  },
+  {
+   "loc": "PGUM",
+   "no": "A0400/16",
+   "cat": "",
+   "from": "2016-12-08T13:24",
+   "to": "",
+   "est": false,
+   "d": "",
+   "e": "RWY 24L PAPI UNUSABLE BEYOND 5 DEG LEFT AND 12 DEG RIGHT OF RWY CL",
+   "full": "(A0400/16 NOTAMN\nQ) PGZU/QLPXX//////\nA) PGUM\nB) 1612081324\nC) PERM\nE) RWY 24L PAPI UNUSABLE BEYOND 5 DEG LEFT AND 12 DEG RIGHT OF RWY CL)",
+   "seen": "",
+   "src": "faa"
   },
   {
    "loc": "PGUM",
@@ -1551,18 +1604,6 @@
   },
   {
    "loc": "RKPK",
-   "no": "A1903/26",
-   "cat": "",
-   "from": "2026-12-30T09:30",
-   "to": "2026-12-30T12:30",
-   "est": false,
-   "d": "",
-   "e": "PAR RWY 36L, RWY 36R U/S DUE TO MAINT",
-   "full": "(A1903/26 NOTAMN\nQ)RKRR/QCPAS/I/BO/A/000/999/3511N12856E005\nA)RKPK B)2612300930 C)2612301230\nE)PAR RWY 36L, RWY 36R U/S DUE TO MAINT)",
-   "seen": "2026-12-27T12:07Z"
-  },
-  {
-   "loc": "RKPK",
    "no": "A1928/26",
    "cat": "",
    "from": "2026-12-30T03:53",
@@ -1935,18 +1976,6 @@
   },
   {
    "loc": "ROAH",
-   "no": "4895/26",
-   "cat": "",
-   "from": "2026-12-30T13:20",
-   "to": "2026-12-30T14:00",
-   "est": false,
-   "d": "",
-   "e": "OBST(VESSEL) PASS ACROSS RWY 18L APCH AREA BTN POINT A AND B ELEV: 123FT AMSL (NAHA-SHI IN OKINAWA) RMK: REF AIP ROAH AD 2.23",
-   "full": "(4895/26 NOTAMN\nQ)RJJJ/QOBCE/IV/M/A/000/002/2612N12738E005\nA)ROAH B)2612301320 C)2612301400EST\nE)OBST(VESSEL) PASS ACROSS RWY 18L APCH AREA\nBTN POINT A AND B\nELEV: 123FT AMSL\n(NAHA-SHI IN OKINAWA)\nRMK: REF AIP ROAH AD 2.23)",
-   "seen": "2026-12-30T07:07Z"
-  },
-  {
-   "loc": "ROAH",
    "no": "H2911/26",
    "cat": "",
    "from": "2026-07-31T08:32",
@@ -2162,18 +2191,6 @@
    "seen": "2026-12-30T01:41Z"
   },
   {
-   "loc": "ROAH",
-   "no": "H4906/26",
-   "cat": "",
-   "from": "2026-12-30T13:20",
-   "to": "2026-12-30T14:00",
-   "est": false,
-   "d": "",
-   "e": "OBST(VESSEL) PASS ACROSS RWY 18L APCH AREA BTN POINT A AND B ELEV: 123FT AMSL (NAHA-SHI IN OKINAWA) RMK: REF AIP ROAH AD 2.23",
-   "full": "(H4906/26 NOTAMN\nQ)RJJJ/QOBCE/IV/M/A/000/002/2612N12738E005\nA)ROAH B)2612301320 C)2612301400EST\nE)OBST(VESSEL) PASS ACROSS RWY 18L APCH AREA\nBTN POINT A AND B\nELEV: 123FT AMSL\n(NAHA-SHI IN OKINAWA)\nRMK: REF AIP ROAH AD 2.23)",
-   "seen": "2026-12-30T07:07Z"
-  },
-  {
    "loc": "RPSP",
    "no": "B5647/26",
    "cat": "운영시간 제한",
@@ -2220,6 +2237,19 @@
    "e": "TWY E1 CLSD DUE WIP (EMERG PAVEMENT REPAIR).",
    "full": "(B6846/26 NOTAMN\nQ) RPHI/QMXLC/IV/BO /A /000/999/0934N12346E005\nA) RPSP B) 2612300155 C) 2612312359EST\nE) TWY E1 CLSD DUE WIP (EMERG PAVEMENT REPAIR).)",
    "seen": "2026-12-30T02:07Z"
+  },
+  {
+   "loc": "RPSP",
+   "no": "B6854/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-30T12:37",
+   "to": "2027-01-07T10:40",
+   "est": false,
+   "d": "",
+   "e": "ILS CAT I RWY 21, GP 331.7MHZ PART U/S.",
+   "full": "(B6854/26 NOTAMN\nQ) RPHI/QIGAS/I /NBO/A /000/999/0934N12346E005\nA) RPSP B) 2612301237 C) 2701071040\nE) ILS CAT I RWY 21, GP 331.7MHZ PART U/S.)",
+   "seen": "",
+   "src": "faa"
   },
   {
    "loc": "RPVM",
