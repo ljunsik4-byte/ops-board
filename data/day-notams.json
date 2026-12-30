@@ -117,7 +117,7 @@
   "PGUA": "2026-12-30T15:38Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T15:44Z",
+ "faa_updated": "2026-12-30T15:54Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -5809,30 +5809,6 @@
   },
   {
    "loc": "RJSA",
-   "no": "0767/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-30T08:14",
-   "to": "2026-12-30T15:52",
-   "est": false,
-   "d": "",
-   "e": "SNOWTAM 12300752 06 5/5/5 100/100/100 03/03/03 DRY SNOW/DRY SNOW/DRY SNOW",
-   "full": "(0767/26 NOTAMR 0765/26\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2612300814 C)2612301552\nE)SNOWTAM\n12300752 06 5/5/5 100/100/100 03/03/03 DRY SNOW/DRY SNOW/DRY SNOW)",
-   "seen": ""
-  },
-  {
-   "loc": "RJSA",
-   "no": "0768/26",
-   "cat": "",
-   "from": "2026-12-30T08:16",
-   "to": "2026-12-30T15:52",
-   "est": false,
-   "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2612300752 POOR: TWY T0,T1,T3,T4,P1,P2,P3,P4,APN NR: N-APN,N-TWY",
-   "full": "(0768/26 NOTAMR 0766/26\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2612300816 C)2612301552\nE)TWY/APN FRICTION COND AS OF 2612300752\nPOOR: TWY T0,T1,T3,T4,P1,P2,P3,P4,APN\nNR: N-APN,N-TWY)",
-   "seen": ""
-  },
-  {
-   "loc": "RJSA",
    "no": "L4613/26",
    "cat": "",
    "from": "2026-10-29T06:15",
@@ -5877,18 +5853,6 @@
    "d": "",
    "e": "STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE",
    "full": "(L5827/26 NOTAMR L4237/26\nQ)RJJJ/QLRAS/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2612280417 C)2703280400EST\nE)STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE)",
-   "seen": ""
-  },
-  {
-   "loc": "RJSA",
-   "no": "L5904/26",
-   "cat": "",
-   "from": "2026-12-30T08:16",
-   "to": "2026-12-30T15:52",
-   "est": false,
-   "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2612300752 POOR: TWY T0,T1,T3,T4,P1,P2,P3,P4,APN NR: N-APN,N-TWY",
-   "full": "(L5904/26 NOTAMR L5901/26\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2612300816 C)2612301552\nE)TWY/APN FRICTION COND AS OF 2612300752\nPOOR: TWY T0,T1,T3,T4,P1,P2,P3,P4,APN\nNR: N-APN,N-TWY)",
    "seen": ""
   },
   {
