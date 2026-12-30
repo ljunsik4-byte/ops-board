@@ -163,14 +163,14 @@ def tick(mod, http, url, data, state, log, now=None, exe=None):
     with open(state, "w") as f: f.write("")
     try:
         j, _ = N.take("fir", lambda: http("GET", data + "fir-notams.json?t=%d" % now), now); rmap = mod.routes()
-        rows = mod.get({"select": "id,body:data->>body", "data->>owner": "eq.__firhit__", "order": "created_at"})
+        rows = [r for r in mod.get({"select": "id,kind:data->>kind,body:data->>body", "data->>owner": "eq.__firhit__", "data->>kind": "is.null", "order": "created_at"}) if not r.get("kind")]  # kind "ntm"은 chk_dash.py의 행
         try: old = json.loads(rows[0]["body"]) if rows else {}
         except (TypeError, ValueError): old = {}
         sig = sha(VER, FMT, sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()), N.sig(j))
         if old.get("src") == j.get("updated") and old.get("sig") == sig and not old.get("pending") and now - old.get("at", 0) < 86400: return 0
         if not rmap: log("공역 NOTAM 대조 안 함(저장된 항로 없음)"); return 0
         out = dict(build(rmap, j, old, now, A.load(), exe, log), sig=sig, at=int(now))
-        d = {"owner": "__firhit__", "title": "공역 NOTAM 대조 결과", "img": "-", "body": json.dumps(out, ensure_ascii=False)}
+        d = {"owner": "__firhit__", "title": "공역 NOTAM 대조 결과", "img": "-", "at": str(int(now)), "body": json.dumps(out, ensure_ascii=False)}
         mod.save_row(rows[0]["id"] if rows else None, d)
         log("공역 NOTAM 대조", len(out["hits"]), "건, 미분류", len(out["pending"]), "건"); return 1
     except Exception as e: log("공역 NOTAM 대조 실패", type(e).__name__, getattr(e, "code", "") or ""); return 0

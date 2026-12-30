@@ -18,6 +18,9 @@ MOD Check 탭에 새 캡처가 올라왔는지 보고, 있으면 오래된 것�
 ## NOTAM 자료 고르기
 `chk_src.py`는 `C:\자동화\notam_api\merged`의 합친 파일(NMS + AIM, 자동화 프로젝트의 수집기가 약 3분마다 저장)이 있으면 그것을, 없거나 30분 넘게 지났거나 사이트보다 이르면 배포된 사이트 파일을 고릅니다. `chk_fir.py`, `chk_map.py`, `chk_watch.py`가 모두 이것을 씁니다. 공역 파일의 내용이 바뀌면(`src.seen`에 마지막으로 본 값) 20분을 기다리지 않고 바로 다시 대조합니다. 점검은 `python test_src.py`.
 
+## 대시보드에 먼저 보일 공항 NOTAM
+`chk_dash.py`는 합친 공항 자료와 배포된 사이트 파일을 비교해, 다른 것만 MOD(entries owner `__firhit__`, kind `ntm`)에 저장합니다. 대시보드가 사이트 파일 위에 덧붙입니다. `dash.seen`에 마지막으로 본 값을 둡니다. 점검은 `python test_dash.py`.
+
 ## 항로 지점 좌표
 좌표로 적힌 공역 NOTAM을 항로와 대조할 때 `chk_area.py`가 이 폴더의 아래 파일을 읽습니다. 파일은 미니PC에만 두고 저장소에 올리지 않습니다. 파일이 없으면 이 대조만 빠집니다.
 

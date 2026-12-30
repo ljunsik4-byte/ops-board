@@ -1,0 +1,16 @@
+/* 사이트 배포 전에 나온 공항 NOTAM(2026-12-30) 검사: 덧붙이기, 취소, 사이트가 더 새것일 때, 오래된 것, 깨진 자료, 1분 확인. 실행: node tests/ci/t_fast.js */
+const open=require('./live.js');const now=new Date().toISOString(),sec=()=>Math.floor(Date.now()/1000),T=h=>new Date(Date.now()+h*36e5).toISOString().slice(0,16);
+const N=(no,rwy)=>({loc:"RKPK",no,cat:"",from:T(-48),to:T(96),est:false,d:"",e:"RWY "+rwy+" CLSD DUE TO WIP",seen:now,full:"("+no+" NOTAMN\nQ) RKRR/QMRLC/IV/NBO/A/000/999/\nA) RKPK B) 1 C) 2\nE) RWY "+rwy+" CLSD DUE TO WIP)"});
+const hit=at=>({at,src:now.slice(0,16)+"Z",pending:[],unread:[],stale:[],nav:true,hits:[]}),row=(id,body,o)=>({id,type:"notice",data:Object.assign({owner:"__firhit__",title:"t",img:"-",at:String(body.at),body:JSON.stringify(body)},o),created_at:now,updated_at:now});
+const Z="2099-01-01T00:00Z",ov=(at,add,gone,u=Z)=>({at,sets:{night:{updated:u,faa:Z,add,gone},day:null}}),seed={entries:[row("h1",hit(100)),row("n1",ov(sec(),[N("A9001/26","18L/36R")],[]),{kind:"ntm"})],comments:[],settings:[{owner:"u-test",routes:[{name:"PUS/KIX",dep:"RKPK",arr:"RJBB",firs:["RKRR"],altns:[],off:false}]}]};
+(async()=>{const fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
+ for(const team of [false,true]){const {b,p,errs}=await open({seed,team}),nos=()=>p.evaluate(()=>[...new Set(autoItems().map(x=>x.e.no))].filter(n=>/^A900/.test(n)).sort().join()),t=team?"팀 ":"";
+  ok(await nos()==="A9001/26"&&await p.evaluate(()=>FIRHIT&&FIRHIT.at===100),t+"처음부터 덧붙임 "+await nos());ok((await p.textContent("#view")).includes("A9001/26"),t+"대시보드에 보임");
+  const put=(id,body)=>p.evaluate(([id,body])=>{const k="fake-supa-db",db=JSON.parse(localStorage.getItem(k)),r=db.entries.find(e=>e.id===id);r.data.at=String(body.at);r.data.body=typeof body.raw==="string"?body.raw:JSON.stringify(body);localStorage.setItem(k,JSON.stringify(db));return fastCheck()},[id,body]);
+  await put("n1",ov(sec()+1,[N("A9002/26","18R/36L")],["RKPK:A9001/26"]));ok(await nos()==="A9002/26"&&(await p.textContent("#view")).includes("A9002/26"),t+"바뀌면 화면도 바뀜 "+await nos());
+  ok(await p.evaluate(()=>{const j={updated:"2026-01-01T00:00Z",entries:[{loc:"RKPK",no:"X1/26"},{loc:"RKPK",no:"X2/26"}]};FAST.sets["night-notams.json"].gone.add("RKPK:X1/26");const r=fastMix("night-notams.json",j);return r.entries.map(e=>e.no).join()==="X2/26,A9002/26"&&j.entries.length===2&&fastMix("night-notams.json",Object.assign({},j,{updated:"2100-01-01T00:00Z"})).entries.length===2&&fastMix("night-notams.json",Object.assign({},j,{faa_updated:"2100-01-01T00:00Z"})).entries.length===2&&fastMix("day-notams.json",j)===j}),t+"취소된 것은 빼고, 사이트가 더 새것이면 쓰지 않음");
+  await put("n1",ov(sec()-3*3600,[N("A9003/26","18L/36R")],[]));ok(await nos()==="",t+"오래된 것은 쓰지 않음 "+await nos());
+  await put("n1",{at:5,raw:"{깨짐"});ok(await nos()==="",t+"깨진 자료");await put("h1",hit(200));ok(await p.evaluate(()=>FIRHIT.at===200),t+"항로 · FIR 결과도 다시 읽음");
+  if(!team){await put("n1",ov(sec()+2,[N("A9001/26","18L/36R")],[]));ok(await p.evaluate(()=>!ENTRIES.some(e=>e.owner==="__firhit__")),"공지로 나옴");await p.evaluate(()=>supaLogout("local"));ok(await p.evaluate(()=>FAST===null),"로그아웃하면 지움")}
+  ok(!errs.length,t+"페이지 오류 "+errs.join(" | "));await b.close()}
+ console.log("먼저 보이는 NOTAM 검사: 실패",fails.length);fails.forEach(f=>console.log(" ✗",f));process.exit(fails.length?1:0)})();
