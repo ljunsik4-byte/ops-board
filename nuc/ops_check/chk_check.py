@@ -813,6 +813,11 @@ def kind_of(full):
     return "폐쇄" if MISS_CLOSE.search(b) else "접근" if MISS_APP.search(b) else lights(b) or ("절차" if MISS_PROC.search(b) else "운영시간" if MISS_HRS.search(b) else "최저치" if MISS_MIN.search(b) else "")
 
 
+def rvr_blind(full, apt):
+    """기상 자료가 없는 공항(NO_WX)의 RVR 장비 고장. 기상으로 거를 수 없어 매번 나오므로 누락 확인 대신 판단 못 한 NOTAM으로 한 번만 보여 줌"""
+    return apt in NO_WX and kind_of(full) == "최저치" and not MIN_WORD.search(re.sub(r"\bRVR\b", "", body(full)))
+
+
 def spans(f, apt):
     """편 f가 공항 apt를 쓰는 시각들(교체공항은 도착 뒤 HOURS_AFTER시간까지 15분 간격)"""
     return [t for t in ([f["t0"]] if f["dep"] == apt else []) + ([f["t1"]] if f["arr"] == apt else []) + ([f["t1"] + i * 900 for i in range(HOURS_AFTER * 4 + 1)] if apt in f["altn"] and f["t1"] else []) if t]
@@ -826,7 +831,7 @@ def unsure(F, notams, res, done, M=None, seen=()):
     out = {}
     for e in notams:
         f, apt = e.get("full") or "", e["loc"]; b = body(f)
-        if not b or "%s %s" % (apt, e["no"]) in had or light_only(f) or par_only(f) or trigger_info(f) or known("", apt, f) or kind_of(f) or sup_only(f) or chk_sort.why(f, b): continue
+        if not b or "%s %s" % (apt, e["no"]) in had or light_only(f) or par_only(f) or trigger_info(f) or known("", apt, f) or kind_of(f) and not rvr_blind(f, apt) or sup_only(f) or chk_sort.why(f, b): continue
         if re.search(r"Q\)\s*[A-Z]{4}/Q([A-Z]{2})", f) and SUP_OUT.fullmatch(re.search(r"Q\)\s*[A-Z]{4}/Q([A-Z]{2})", f)[1]) and sup_refs(b) and SUP_MOVE.search(b) and not chk_sort.RISK.search(b): continue   # 장애물·유도로 SUP의 기간만 바꾸는 것
         k = chk_sort.key(apt, b)
         if k in seen: continue
@@ -896,7 +901,7 @@ def missed(F, notams, res, done, good, M=None):
     for e in sorted(notams, key=lambda e: not MISS_CLOSE.search(body(e.get("full")))):  # 폐쇄 먼저. 폐쇄된 활주로의 접근 중단은 따로 적지 않음
         k, b = "%s %s" % (e["loc"], e["no"]), body(e.get("full"))
         if k in seen or " " + e["no"] in seen or k in dup or par_only(e.get("full")) or trigger_info(e.get("full")): continue
-        kind = kind_of(e.get("full")); hrs = MISS_HRS.search(b) if kind == "운영시간" else None
+        kind = "" if rvr_blind(e.get("full"), e["loc"]) else kind_of(e.get("full")); hrs = MISS_HRS.search(b) if kind == "운영시간" else None
         sup = "" if kind else sup_only(e.get("full"))
         if sup: kind = "원문"; sup = sup_text(sup, e["loc"], M or {})
         if not kind or kind == "원문" and not sup: continue
@@ -907,6 +912,7 @@ def missed(F, notams, res, done, good, M=None):
             if kind not in ("폐쇄", "원문", "절차", "운영시간") and good.get((f["flt"], e["loc"])) in (("낮",) if kind != "접근" and EDGE.search(b) else ("낮", "밤")) and not high_minima(b): continue
             # 같은 활주로의 같은 내용이 다른 번호(메일 정리 등)로 이미 결과에 있음
             if any(a == e["loc"] and c in (kind, "폐쇄") and r and rwys(b) and rwys(b) <= r and f["flt"] in v for a, c, r, v in had): continue
+            if any((x.get("apt") or "") == e["loc"] and f["flt"] in (x.get("flt") or []) and x.get("raw") and body(x["raw"]) == b for x in [*res, *out]): continue   # 번호만 다른 같은 내용(국내·국제 번호)
             fl.append(f)
         if not fl: continue
         dup.add(k); had.append((e["loc"], kind, rwys(b), {f["flt"] for f in fl})); y = {"flt": [f["flt"] for f in fl], "apt": e["loc"], "no": e["no"], "raw": e.get("full"), "src": "자동 수집",

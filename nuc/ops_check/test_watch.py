@@ -446,5 +446,10 @@ for s in ("TWY A CLSD. RWY 07/25 SUSPENDED DUE TO WIP", "CRANE ERECTED. DISPLACE
 ok(uu(un("CONST ON TWY A", "MRLC")) and not uu(un("CONST ON TWY A", "MXLC")) and not uu(un("STOP-BAR-LGT FOR A1 U/S", "LRAS")), "Q코드 대조 이상")
 kd = lambda s: C.kind_of("(A1/26\nE) %s)" % s)
 ok([kd(s) for s in ("ILS-LOC,GP,DME FOR RWY 16L ON TEST, DO NOT USE DUE TO MAINT", "LGT SYSTEM ON RWY 25R/07L U/S.", "RWY 07 RAI LGT U/S", "DUE TO VOR U/S,FLW SID PROCEDURE U/S: 1.SID RWY01L", "AP HR OF OPS CHANGED TO: 2200-1900.", "RWY34R RVR EQPT E U/S.", "TWY A CLSD")] == ["접근", "등화 ", "등화 ", "절차", "운영시간", "최저치", ""], "빠진 표현을 못 알아봄 %s" % [kd("LGT SYSTEM ON RWY 25R/07L U/S.")])
+ok(not uu(un("RWY 06R/24L NOT AVBL FOR ACFT ICAO CODE LETTER E AND ABOVE DUE TO TWY PAVEMENT STRENGTH LIMITATION", "MRLH")), "큰 항공기만 해당하는 제한이 나옴")
+D1, D2 = [un("AD CHARTS CHANGED ALT OCA/H LNAV: READ 660(653) INSTEAD OF 590(583)", no=n) for n in ("A375/26", "C550/26")]
+ok(len(ms([D1, D2])) <= 1 and not C.missed(VF, [D2], [{"flt": ["1", "2"], "apt": "PGSN", "no": "A375/26", "text": "최저치 변경", "raw": D1["full"]}], [], {}) and len(C.missed(VF, [D1, D2], [], [], {})) == 1, "번호만 다른 같은 NOTAM이 두 번 나옴")
+R9 = un("TRANSMISSOMETER RWY 07 U/S.", no="B654/26"); q9 = C.NO_WX; a9 = [x["no"] for x in C.missed(VF, [R9], [], [], {})]; C.NO_WX = {"PGSN"}
+ok(a9 == ["B654/26"] and not C.missed(VF, [R9], [], [], {}) and [x[0] for x in uu(R9)] == ["B654/26"], "기상 자료 없는 공항의 RVR 장비 고장 처리 이상"); C.NO_WX = q9
 h9 = C.MISS_HRS.search("AP HR OF OPS CHANGED TO: 2200-1900."); ok(C.open_at(h9, 17 * 3600) and C.open_at(h9, 23 * 3600) and not C.open_at(h9, 20 * 3600), "운영시간 안팎 판단 이상")
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
