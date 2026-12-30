@@ -47,5 +47,10 @@ const seed={entries:rows,comments:[],settings:[{owner:"u-test",routes}]};
  await p.click('#stbox [data-st="save"]');await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(2000);
  const dep=await p.evaluate(()=>({alt:ROUTES.find(r=>r.name==="PUS/DAD").altns.join(" "),rest:JSON.stringify(ROUTES.filter(r=>r.name!=="PUS/DAD").sort((a,b)=>a.name.localeCompare(b.name))),sub:(watchGroups().apts.find(g=>g.code==="VVDN")||{}).sub||""}));
  ok(dep.alt==="RKPK VVPB","출발공항과 같은 교체공항 저장 안 됨: "+dep.alt);ok(dep.rest===before,"다른 노선이 바뀜");ok(dep.sub.includes("교체 PUS HUI"),"도착 공항 칸 교체공항 표시: "+dep.sub);
+ /* 2026-12-30: 공항 코드 아래에는 교체공항만(공항 이름·건수·기점 없음), 교체공항이 없으면 빈칸. 이름 검색은 그대로 */
+ const hd=await p.evaluate(()=>{go("home");const W=watchGroups().apts;return [...document.querySelectorAll('.region:not([data-region="FIR"]) .wrow .rn')].map(e=>{const t=[...e.childNodes].find(n=>n.nodeType===3).textContent,g=W.find(g=>g.label===t);return [t,(e.querySelector("small")||{}).textContent||"",g?g.alt:"?"]})});
+ ok(hd.length>1&&hd.every(x=>x[1]===x[2]&&/^(교체( [A-Z]{3,4})+)?$/.test(x[1]))&&hd.some(x=>/VVDN/.test(x[0])&&x[1]==="교체 PUS HUI")&&hd.some(x=>!x[1]),"공항 코드 아래 글자 "+JSON.stringify(hd));
+ ok(await p.evaluate(()=>{const a=[...document.querySelectorAll('.region[data-region="FIR"] .wrow .rn')];return a.length>0&&a.every(e=>!e.querySelector("small"))}),"FIR 이름 아래 글자");
+ ok(await p.evaluate(()=>{state.q.home="다낭";render();const r=[...document.querySelectorAll(".wrow .rn")].some(e=>/VVDN/.test(e.textContent));state.q.home="";render();return r}),"공항 이름 검색");
  ok(!errs.length,"페이지 오류 "+errs.join(" | "));
  console.log("자동 점검 검사: 항목",L.length,"건, 실패",fails.length);fails.forEach(f=>console.log(" ✗",f));await b.close();process.exit(fails.length?1:0)})();

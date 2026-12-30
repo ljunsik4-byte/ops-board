@@ -76,6 +76,8 @@ const res=await p.evaluate((N)=>{
     /* 2026-12-25: 자동 수집 NOTAM은 특이 6종만, 사용 중 노선의 출발·도착 칸(교체공항이면 그 노선 도착 칸마다)에. 같은 내용은 하나로, 숙지·종료·4일 뒤 발효는 안 나옴 */
     const autoAt={};W.apts.forEach(g=>g.items.filter(e=>e.auto).forEach(e=>{(autoAt[e.id]=autoAt[e.id]||[]).push(g.code);
       if(!e.cat)V(e.id+"c","잘못 표시: 특이 NOTAM이 아닌데 나옴 "+e.id);if(g.region!==regionOf(g.code))V(g.code+"r","지역 다름 "+g.code)}));
+    /* 2026-12-30: 교체공항 관련 항목은 아래쪽에 교체공항별로 한 묶음씩(공항 코드 아래 적힌 순서), 묶음 안은 공지 → AIP → NOTAM → 자동 → 교체공항 탭 */
+    W.apts.forEach(g=>{const K=e=>e.type==="notice"?0:e.type==="aip"?1:e.auto?3:e.type==="notam"?2:4,al=g.alt.split(" ").slice(1);let last=[-1,0];g.items.forEach(e=>{const i=al.indexOf(ICAO2IATA[e._via]||e._via),a=e._via||e.type==="altn"?(i<0?99:i)+1:0,k=[a,K(e)];if(k[0]<last[0]||k[0]===last[0]&&k[1]<last[1])V(g.code+"ord","순서 다름: "+g.code+" 칸 "+tag(e)+" · "+rs());last=k})});
     W.firs.forEach(g=>g.items.forEach(e=>{if(e.auto&&!e.fir)V(e.id+"f","잘못 표시: 특이 NOTAM이 항로·FIR 칸에 나옴 "+e.id)}));
     const raw=NIGHT.entries.concat(DAY.entries),okId=new Set(),norm=x=>x.loc+"|"+x.e.replace(/\s+/g," ").trim()+"|"+x.from+"|"+x.to+"|"+autoSched(x),byKey={};raw.forEach(x=>{(byKey[norm(x)]=byKey[norm(x)]||[]).push(x)});
     const mailAt=new Set(entries("notam").flatMap(e=>(e.apts||[]).flatMap(a=>(String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]).map(n=>T(a)+"|"+n))));
