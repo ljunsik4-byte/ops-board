@@ -4,7 +4,7 @@ chk_watch.py가 검수할 캡처가 없을 때 부름. 결과는 Supabase entrie
 - 이름: 항로의 지점·항공로 이름이 본문에 나오면 Claude가 원문을 읽고 우회/고도 제한/해당 없음으로 나눔. 한 번 나눈 것은 원문·항로·기준이 바뀌지 않으면 다시 묻지 않음
 - 조건부 항로: NOTAM 표의 구간(두 지점)이 저장 항로에 바로 이어져 적힌 것만 사용 가능 시간과 고도를 코드가 읽음"""
 import hashlib, json, os, re, shutil, tempfile, time
-import chk_area as A, chk_check as C
+import chk_area as A, chk_check as C, chk_src as N
 
 EVERY = 20 * 60      # 새 수집이 있는지 보는 간격(초)
 DAYS = 8             # 적용 시간을 미리 계산하는 날 수. 화면은 3일 안에 적용되는 것만 보여 줌
@@ -162,11 +162,11 @@ def tick(mod, http, url, data, state, log, now=None, exe=None):
     except OSError: pass
     with open(state, "w") as f: f.write("")
     try:
-        j = http("GET", data + "fir-notams.json?t=%d" % now); rmap = mod.routes()
+        j, _ = N.take("fir", lambda: http("GET", data + "fir-notams.json?t=%d" % now), now); rmap = mod.routes()
         rows = mod.get({"select": "id,body:data->>body", "data->>owner": "eq.__firhit__", "order": "created_at"})
         try: old = json.loads(rows[0]["body"]) if rows else {}
         except (TypeError, ValueError): old = {}
-        sig = sha(VER, FMT, sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()))
+        sig = sha(VER, FMT, sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()), N.sig(j))
         if old.get("src") == j.get("updated") and old.get("sig") == sig and not old.get("pending") and now - old.get("at", 0) < 86400: return 0
         if not rmap: log("공역 NOTAM 대조 안 함(저장된 항로 없음)"); return 0
         out = dict(build(rmap, j, old, now, A.load(), exe, log), sig=sig, at=int(now))
