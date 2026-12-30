@@ -15,7 +15,7 @@ REPO = os.path.dirname(HERE)
 # (이름, 목록 파일, 결과 파일). 주간은 크로스체크용(대시보드 미표시), 목록 파일이 있을 때만 수집
 SETS = [("야간", "data/night-locations.json", "data/night-notams.json"),
         ("주간", "data/day-locations.json", "data/day-notams.json")]
-# 공역(FIR): AIM 차단 방지로 하루 2번만(10시간 안에 받았으면 건너뜀 → 05:07·16:07에만 돎), 간격 8초, 공항 수집이 되는 날만
+# 공역(FIR): AIM 차단 방지로 하루 2번만(3시간 안에 받았으면 건너뜀 → :37 재시도는 건너뜀, 05:07·16:07에 돎), 간격 8초, 공항 수집이 되는 날만
 FIR_SET = ("공역", "data/fir-locations.json", "data/fir-notams.json")
 FIR_SKIP_MIN = 180
 FIR_REST_SEC = 60  # 공항 수집 뒤 쉬는 시간
