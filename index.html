@@ -1047,7 +1047,7 @@ function normRoute(r){r=r||{};let dep=toICAO(r.dep),arr=toICAO(r.arr),firs=Array
   if(!altns){const nmU=String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/"),d=(typeof DEF_ALTN!=="undefined"&&DEF_ALTN[nmU])||[];altns=d.slice()}
   /* 올 때 교체공항(2026-12-30 사용자 요청): altns는 갈 때(도착공항 arr), altnsIn은 올 때(도착공항 dep) */
   const altnsIn=[...new Set((Array.isArray(r.altnsIn)?r.altnsIn:[]).map(x=>toICAO(String(x).toUpperCase().trim())).filter(x=>x&&x!==dep))].slice(0,6);
-  /* 비상공항(2026-12-30 사용자 요청): emgs는 갈 때(dep→arr), emgsIn은 올 때(arr→dep). Settings에서 보고 고치는 용도라 codes(검색·노선 필터)와 altAll(대시보드·Map·수집 확인)에는 넣지 않음 */
+  /* 비상공항(2026-12-30 사용자 요청): emgs는 갈 때(dep→arr), emgsIn은 올 때(arr→dep). Settings에서 보고 고치는 용도라 비상 NOTAM(notam.html)에서만 읽고 codes(검색·노선 필터)와 altAll(대시보드·Map·수집 확인)에는 넣지 않음(사용자: 대시보드에는 필요 없음) */
   const em=l=>[...new Set((Array.isArray(l)?l:[]).map(x=>toICAO(String(x).toUpperCase().trim())).filter(x=>x&&x!==dep&&x!==arr))].slice(0,EMG_MAX),emgs=em(r.emgs),emgsIn=em(r.emgsIn);
   const codes=[dep,arr].concat(firs).filter(Boolean);if(firs.some(x=>/^Z[A-Z]{3}$/.test(x)))codes.push("ENR-CN");codes.push("ALL");altns.concat(altnsIn).forEach(x=>{if(!codes.includes(x))codes.push(x)});
   return {name:String(r.name||"").toUpperCase().trim().replace(/\s*-\s*/g,"/").slice(0,20)||((ICAO2IATA[dep]||dep)+"/"+(ICAO2IATA[arr]||arr)),dep,arr,firs,altns,altnsIn,emgs,emgsIn,codes,off:!!r.off,night:!!r.night}}
@@ -2298,7 +2298,7 @@ function stAltsHTML(x,k){const d=RS.drafts[x.id],c=d?d.al[k].c||toICAO(k==="out"
   return (on.length||old.length?'':'<p class="st-none">교체공항이 없습니다. "노선"에서 넣으면 항로 칸이 생깁니다.</p>')+L+
     (d&&same.length?'<p class="hint">'+nm+'에 내리는 편이 함께 쓰는 항로입니다. 여기서 고치면 '+esc(same.slice(0,4).join(", "))+(same.length>4?" 외 "+(same.length-4)+"개":"")+'에도 반영됩니다.</p>':'')}
 /* 비상 NOTAM(2026-12-30 사용자 요청): 노선의 공항·FIR 코드만 주소의 # 뒤에 넣어 notam.html을 새 탭으로 엶(# 뒤는 서버로 가지 않음). 항로는 넣지 않음 */
-function ntmURL(r,k){const n={},l=[r.dep,r.arr].concat(altAll(r));l.forEach(c=>{if(ICAO2IATA[c])n[c]=ICAO2IATA[c]});return "notam.html#"+encodeURIComponent(JSON.stringify({d:r.dep,a:r.arr,f:r.firs,o:r.altns,i:r.altnsIn,b:k==="in"?1:0,n}))}
+function ntmURL(r,k){const n={},l=[r.dep,r.arr].concat(altAll(r),r.emgs||[],r.emgsIn||[]);l.forEach(c=>{if(ICAO2IATA[c])n[c]=ICAO2IATA[c]});return "notam.html#"+encodeURIComponent(JSON.stringify({d:r.dep,a:r.arr,f:r.firs,o:r.altns,i:r.altnsIn,e:r.emgs||[],g:r.emgsIn||[],b:k==="in"?1:0,n}))}
 function stDetailHTML(x){const d=RS.drafts[x.id],r=x.r,can=stCan(),dis=RS.busy?" disabled":"",id=' data-id="'+esc(x.id)+'"',f=(k,l,ph,m)=>'<label>'+l+'<input data-sf="'+k+'" value="'+esc(d[k])+'" placeholder="'+ph+'" maxlength="'+m+'" autocomplete="off"></label>';
   return '<div class="st-det"'+id+(RS.busy?' inert':'')+'><div class="st-h"><div class="st-ht"><h3>'+esc(r.name)+(x.orp?'':' <small>'+(RS.tab==="r"?"노선":"항로")+'</small>')+'</h3><span class="st-s">'+(d?"수정 중 · 저장해야 반영됩니다":x.orp?"노선 목록에 없음":(r.off?"사용 안 함":"사용 중")+(aptName(r.arr)?" · "+esc(aptName(r.arr)):""))+'</span></div>'+
     (d||x.orp?'':'<button type="button" class="btn ghost" data-st="cross"'+id+dis+'>'+(RS.tab==="r"?"항로 보기":"노선 보기")+'</button>')+(!can?'':d?'<button type="button" class="btn ghost" data-st="cancel"'+id+dis+'>취소</button><button type="button" class="btn" data-st="save"'+id+dis+'>저장</button>':'<button type="button" class="btn ghost" data-st="edit"'+id+dis+'>수정</button>')+'<button type="button" class="btn ghost st-cl" data-st="close" aria-label="창 닫기 (ESC)" title="닫기 (ESC)"'+dis+'>✕</button>'+
