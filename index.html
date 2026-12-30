@@ -1203,11 +1203,28 @@ function watchGroups(){const items=watchItems(),on=ROUTES.filter(r=>!r.off),off=
    2026-12-25: 사용 중인 노선의 출발·도착·교체공항 중 특이 NOTAM(specialCat)만 대시보드에 표시. 숙지는 comments rec "ack:auto:<공항>:<번호>" */
 let NIGHT={updated:"",locations:[],entries:[]},DAY={updated:"",locations:[],entries:[]},AUTO_FAIL=new Set();
 let DAYLOC=null;
-async function loadAuto(f,set){try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j||!Array.isArray(j.entries))throw new Error("형식");set(j);AUTO_FAIL.delete(f)}catch(e){AUTO_FAIL.add(f)}keep(render)}
+async function loadAuto(f,set){try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j||!Array.isArray(j.entries))throw new Error("형식");SITE_NTM[f]=j;set(fastMix(f,j));AUTO_FAIL.delete(f)}catch(e){AUTO_FAIL.add(f)}keep(render)}
 async function loadDay(){return loadAuto("day-notams.json",j=>{DAY=j;if(Array.isArray(j.locations))DAYLOC=j.locations})}
 /* 수집 대상이어야 할 공항 = Settings 모든 노선(꺼진 노선 포함)의 출발·도착 + 야간 노선 교체공항. FIR 제외 */
 function collectMiss(){if(DAYLOC===null||!NIGHT.updated)return [];const have=new Set((NIGHT.locations||[]).concat(DAYLOC)),want=new Set();/* 2026-12-21: 야간 칸 삭제, 모든 노선의 교체공항까지 */ROUTES.forEach(r=>[r.dep,r.arr].concat(altAll(r)).forEach(c=>{if(c&&!isFir(c))want.add(c)}));return [...want].filter(c=>!have.has(c)).sort()}
 async function loadNight(){return loadAuto("night-notams.json",j=>{NIGHT=j})}
+/* 사이트 파일은 배포를 거쳐 늦게 올라오므로, 미니PC(nuc/ops_check/chk_dash.py)가 저장한 "사이트와 다른 NOTAM"을 덧붙임(2026-12-30 사용자 요청).
+   행은 owner "__firhit__", kind "ntm". 사이트 파일이 더 새것이거나 저장한 지 2시간이 지났으면 쓰지 않음 */
+let FAST=null;const SITE_NTM={};
+function fastTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!j.sets||typeof j.sets!=="object")return null;const S={};
+  ["night","day"].forEach(k=>{const o=j.sets[k];if(o&&Array.isArray(o.add)&&Array.isArray(o.gone))S[k+"-notams.json"]={updated:String(o.updated||""),faa:String(o.faa||""),add:o.add.filter(e=>e&&e.loc&&e.no),gone:new Set(o.gone.map(String))}});return {at:+j.at||0,sets:S}}
+function fastMix(f,j){const o=FAST&&FAST.sets[f];if(!o||Date.now()-FAST.at*1e3>2*36e5||o.updated<String(j.updated||"")||o.faa<String(j.faa_updated||""))return j;
+  const id=e=>e.loc+":"+e.no,drop=new Set(o.gone);o.add.forEach(e=>drop.add(id(e)));return Object.assign({},j,{updated:o.updated,faa_updated:o.faa,entries:j.entries.filter(e=>!drop.has(id(e))).concat(o.add)})}
+/* 1분마다 저장 시각만 확인하고, 바뀐 것만 다시 읽음. 항로 · FIR 결과(kind 없음)도 같이 봄 */
+let FAST_BUSY=false;
+async function fastCheck(){if(MODE!=="supa"||FAST_BUSY||document.visibilityState!=="visible")return;FAST_BUSY=true;const who=sbUser&&sbUser.id;
+  try{const q=await sb.from("entries").select("id,kind:data->>kind,at:data->>at").eq("data->>owner","__firhit__").order("created_at");if(q.error)return;let ch=false;
+    const get=async r=>{const x=await sb.from("entries").select("id,body:data->>body").eq("id",r.id);return x.error||MODE!=="supa"||(sbUser&&sbUser.id)!==who?null:x.data};
+    const n=(q.data||[]).find(r=>r.kind==="ntm"),h=(q.data||[]).find(r=>!r.kind);
+    if(n&&+n.at!==(FAST?FAST.at:0)){const d=await get(n),v=d&&fastTake(d);if(v){FAST=v;ch=true;const a=SITE_NTM["night-notams.json"],b=SITE_NTM["day-notams.json"];if(a)NIGHT=fastMix("night-notams.json",a);if(b)DAY=fastMix("day-notams.json",b)}}
+    if(h&&+h.at&&FIRHIT&&+h.at!==FIRHIT.at){const d=await get(h),v=d&&firTake(d);if(v){FIRHIT=v;ch=true}}
+    if(ch&&state.menu==="home")keep(render)}catch(e){}finally{FAST_BUSY=false}}
+setInterval(fastCheck,60e3);
 /* 특이 NOTAM 분류(2026-12-25 사용자 결정). 해당 없으면 "". 수집기의 cat과 별개로 여기서 Q코드와 E) 본문으로 판단. 기준은 LOGIC_RULES "특이 NOTAM" */
 const SPECIAL=["공항 폐쇄·운영시간","활주로 폐쇄","활주로 거리 단축","정밀접근","최저치 영향","소방·급유","SUP 원문 확인","AMDT 원문 확인"];
 /* AIP SUP·AMDT 번호만 적히고 내용이 없는 NOTAM(2026-12-29 사용자 요청, 예: "REF AIP SUP 68/26 … CONT UNTIL 2359 ON 14 JAN 2027").
@@ -1321,7 +1338,7 @@ function regionOf(c){c=String(c||"");return /^RK/.test(c)?"KR":/^R[JO]/.test(c)?
    항로를 알 수 있는 내용이라 공개 저장소에는 두지 않는다. win = 적용 시간 [[시작, 끝]](초). 숙지는 다른 자동 NOTAM처럼 comments rec "ack:auto:<FIR>:<번호>" */
 let FIRHIT=null,FIRHIT_ERR=false;const FIR_CATS=["위험·제한구역","우회·폐쇄","고도 제한","부정기편 연락","조건부 항로"];
 function firTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!Array.isArray(j.hits))return null;const S=(v,n)=>String(v==null?"":v).slice(0,n),L=v=>(Array.isArray(v)?v:[]).map(x=>S(x,40));
-  return {src:S(j.src,40),pending:L(j.pending),unread:L(j.unread),stale:L(j.stale),nav:j.nav!==false,hits:j.hits.filter(h=>h&&h.loc&&h.no&&FIR_CATS.includes(h.cat)).map(h=>({loc:S(h.loc,8),no:S(h.no,20),cat:h.cat,text:S(h.text,300),routes:L(h.routes),win:(Array.isArray(h.win)?h.win:[]).filter(w=>Array.isArray(w)&&w[1]>w[0]).map(w=>[+w[0]*1e3,+w[1]*1e3]),from:S(h.from,20),to:S(h.to,20),est:!!h.est,seen:S(h.seen,40),full:S(h.full,8000)}))}}
+  return {at:+j.at||0,src:S(j.src,40),pending:L(j.pending),unread:L(j.unread),stale:L(j.stale),nav:j.nav!==false,hits:j.hits.filter(h=>h&&h.loc&&h.no&&FIR_CATS.includes(h.cat)).map(h=>({loc:S(h.loc,8),no:S(h.no,20),cat:h.cat,text:S(h.text,300),routes:L(h.routes),win:(Array.isArray(h.win)?h.win:[]).filter(w=>Array.isArray(w)&&w[1]>w[0]).map(w=>[+w[0]*1e3,+w[1]*1e3]),from:S(h.from,20),to:S(h.to,20),est:!!h.est,seen:S(h.seen,40),full:S(h.full,8000)}))}}
 /* 적용 시간(KST): 매일 같은 시각이면 "매일 ○~○", 아니면 다음 두 번까지. 계속 유효하면 종료일 */
 function firWhen(h,now){const p=n=>String(n).padStart(2,"0"),k=ms=>new Date(ms+9*3600e3),hm=ms=>p(k(ms).getUTCHours())+":"+p(k(ms).getUTCMinutes()),md=ms=>p(k(ms).getUTCMonth()+1)+"."+p(k(ms).getUTCDate());
   const W=h.win,mid=W.slice(1,-1);if(W.length>=4&&mid.every((w,i)=>hm(w[0])===hm(mid[0][0])&&hm(w[1])===hm(mid[0][1])&&(!i||w[0]-mid[i-1][0]===864e5)))return "매일 "+hm(mid[0][0])+"~"+hm(mid[0][1])+" KST";
@@ -3206,10 +3223,10 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* 2026-12-21: 동시에 여러 번 불러오면 늦게 도착한 옛 결과가 최신 목록을 덮지 않게, 마지막에 시작한 호출 결과만 반영 */
 let SUPA_SEQ=0;
 async function supaLoad(){const seq=++SUPA_SEQ;
-  const [en,cm,st,fp,fh]=await Promise.all([sb.from("entries").select("*").is("data->img",null).order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle(),fplQuery(),sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firhit__").order("created_at")]);
+  const [en,cm,st,fp,fh]=await Promise.all([sb.from("entries").select("*").is("data->img",null).order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle(),fplQuery(),sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firhit__").is("data->>kind",null).order("created_at")]);
   if(seq!==SUPA_SEQ)return;
   if(!fp.error)FPL=fplTake(fp.data);
-  FIRHIT_ERR=!!fh.error;if(!fh.error)FIRHIT=firTake(fh.data);
+  FIRHIT_ERR=!!fh.error;if(!fh.error)FIRHIT=firTake(fh.data);fastCheck();
   if(en.error||cm.error){const st=$("#stats");if(st)st.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc((en.error||cm.error).message)+'</span>');}
   ENTRIES=(en.data||[]).map(r=>{const d=r.data||{};return {id:r.id,type:r.type,title:String(d.title||""),body:String(d.body||""),no:String(d.no||""),apts:Array.isArray(d.apts)?d.apts.map(String):[],
     from:String(d.from||""),to:String(d.to||""),date:String(d.date||""),due:String(d.due||""),owner:String(d.owner||""),done:!!d.done,closed:!!d.closed,ack:!!d.ack,sid:d.sid?String(d.sid):undefined,hidden:!!d.hidden,by:"me",at:Date.parse(r.created_at)||0,upd:Date.parse(r.updated_at)||0}}).filter(e=>TYPES[e.type]&&!e.hidden&&!/^auto-/.test(e.sid||""));
@@ -3237,7 +3254,7 @@ async function supaCommentDel(id){const {error}=await sb.from("comments").delete
 /* scope "local" = 이 기기만, "global" = 모든 기기(다른 기기의 로그인 갱신 토큰을 모두 폐기. 이미 열린 화면은 최대 1시간 뒤 끊김) */
 async function supaLogout(scope){let err=null;try{const r=await sb.auth.signOut({scope:scope||"local"});err=r&&r.error}catch(e){err=e}
   ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});state.snowText=null;IRR.f=null;IRT=null;IRT_SIG="";IRR_KINDS={};
-  FPL=null;FIRHIT=null;mapClear();RS=ST0();stDraw();
+  FPL=null;FIRHIT=null;FAST=null;mapClear();RS=ST0();stDraw();
   ENTRIES=[];COMMENTS={};XCHK=[];XRES=[];XCHK_SIG="";XCHK_MSG="";XSEL="";XCHK_SEQ++;XRULE=null;XR_D=null;XR_BASE=XR_MSG="";XR_OPEN=false;xrDraw();Object.keys(XCHK_IMG).forEach(k=>delete XCHK_IMG[k]);ROUTES=DEFAULT_ROUTES;MODE="wait";TEAM=false;canWrite=true;const z=$("#zoom");if(z)z.remove();render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
 
 async function connect(){return connectSupa();

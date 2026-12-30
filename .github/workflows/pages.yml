@@ -39,6 +39,8 @@ jobs:
         run: node tests/ci/clickall_supa.js
       - name: Special NOTAM test (t_special)
         run: node tests/ci/t_special.js
+      - name: Early NOTAM overlay test (t_fast)
+        run: node tests/ci/t_fast.js
       - name: AIP SUP reference NOTAM test (t_sup)
         run: node tests/ci/t_sup.js
       - name: Route airspace NOTAM test (t_fir)
@@ -73,6 +75,7 @@ jobs:
           python3 nuc/ops_check/test_fir.py
           python3 nuc/ops_check/test_map.py
           python3 nuc/ops_check/test_src.py
+          python3 nuc/ops_check/test_dash.py
       - name: Build site folder
         run: |
           mkdir _site
