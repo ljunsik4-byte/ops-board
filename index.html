@@ -384,7 +384,7 @@ textarea:focus,.fld input:focus{outline:none;border-color:var(--accent);box-shad
 mark{background:var(--note);color:inherit;border-radius:2px;padding:0 1px}
 .help{display:grid;gap:16px;max-width:920px;font-size:14px;color:var(--muted);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .help p{margin:0}.help b{color:var(--fg);font-weight:600}.help [hidden]{display:none}.help .rtabs{margin:0}.help .rtab{color:var(--fg)}
-.help ul{margin:0;padding-left:18px;display:grid;gap:6px}.help .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.help ul{margin:0;padding-left:18px;display:grid;gap:6px}.help li>ul{margin:6px 0 4px}.help .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .hlead{color:var(--fg)}.hn{font-style:normal;display:inline-block;min-width:22px;color:var(--accent);font-weight:600}.hn::after{content:"."}
 .hl{list-style:none;margin:10px 0 0;padding:0}.hl>li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--line-soft)}
 .hl dl{margin:0;display:grid;gap:10px}.hl dl>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px}.hl dt{color:var(--fg);font-weight:600}.hl dd{margin:0}
@@ -1492,12 +1492,20 @@ function helpList(l){return '<ul>'+l.map(x=>{const t=x[2]||"";/* 색 표시의 �
 /* Map 적용 기준 설명 (2026-12-27 사용자 요청). 도움말의 Map 부분. 기준을 바꾸면 LOGIC_RULES.md 4-4와 함께 고침. 공개 파일이라 회사 항로는 적지 않음 */
 function mapGuide(){let no=0;const ul=helpList,tb=(h,l)=>'<div class="gt"><table><thead><tr>'+h.map(x=>'<th scope="col">'+x+'</th>').join("")+'</tr></thead><tbody>'+l.map(c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>',
     S=(t,h)=>'<details'+(no?'':' open')+'><summary><i class="hn">'+(++no)+'</i>'+t+'</summary><div>'+h+'</div></details>',sw=(v,t)=>'<i class="sw" style="--mc:var('+v+')"></i>'+t+' ',P=(k,t)=>'<span class="pill '+k+'">'+t+'</span> ';
+  /* 표시대상 안의 "저장된 항로" 상세(2026-12-30 사용자 요청). chk_map.py build, mapRoutes, mapNote와 같은 내용 */
+  const RT=["저장된 항로",ST_RT[1]+ul([
+    ["대조하는 항로","목적공항 항로(갈 때, 올 때)와 교체공항 항로(도착공항에서 교체공항까지). Dashboard의 \"항로 · FIR\"은 목적공항 항로만 대조"],
+    ["항로가 여러 개인 구간","저장된 항로를 모두 대조. \"전체 노선\"에서는 맨 위의 기본 항로만 선으로 그리므로, 선이 없는 곳에 구역이 나올 수 있음"],
+    ["사용을 끈 노선","대조하지 않음"],
+    ["항로가 미입력인 구간","항로와 대조할 수 없어 빨강과 청록이 나오지 않음(노랑은 표시). Settings \"항로\"의 \"미입력\" 표시로 확인"],
+    ["고도","저장된 항로의 순항 고도가 아니라 공항에서의 거리로 어림한 값과 비교. 교체공항 항로만 순항 고도를 Settings에 적힌 값으로 비교"]])];
   return '<section class="guide" data-hsec="Map"'+(HELPTAB==="Map"?'':' hidden')+'><h3 class="vh">Map</h3><p class="hlead">Settings에서 사용 중인 노선의 <b>항로와 공항에 영향이 있는 공역 NOTAM</b>을 지도에 표시합니다.</p>'+
   S("표시대상",ul([
     ["항로에 걸리는 위험·제한구역","저장된 항로가 지나고 고도까지 겹치는 위험·제한·금지구역, 군 훈련 구역, 로켓·미사일 발사 구역 등. 상한 10,000ft 이상만",sw("--red","빨강")],
     ["공항","출발·도착·교체공항이 구역 안에 있거나 본문에 적힌 것, 부정기편 SODO 연락. 고도와 관계없이 모두",sw("--note-edge","노랑")],
     ["그 밖에 항로가 지나는 구역","항로가 지나지만 빨강이 아닌 것. 고도가 안 겹치는 위험·제한구역, 무인기·기구·낙하산 같은 활동 구역. 상한 10,000ft 이상만",sw("--mother","청록")],
     ["기타","위치만 있고 반경이 없는 공역 NOTAM. 낙하산이 내리는 곳, 기구(풍선)를 띄우는 곳, 화산 등. 항로에 걸린다는 뜻이 아니며, 항로와의 거리나 고도와 관계없이 모두 표시",sw("--metc","보라 점")],
+    RT,
     ["처음 켜져 있는 것","빨강과 노랑. 청록과 보라 점은 지도 위 단추를 누르면 표시"],
     ["둘 이상에 해당하면","빨강, 노랑, 청록, 보라 순서로 하나만 표시. SODO 연락은 항상 노랑"],
     ["표시 기간","선택한 시간(지금, 24시간 안, 3일 안)에 유효한 NOTAM"]]))+
@@ -1507,9 +1515,7 @@ function mapGuide(){let no=0;const ul=helpList,tb=(h,l)=>'<div class="gt"><table
     ["교체공항 항로(점선)","\"전체 노선\"에서는 숨겨 두고, 단추를 누르거나 노선을 고르면 표시. 걸리는 구역은 선을 숨겨도 항상 표시"],
     ["구역 누르기","누른 곳의 NOTAM만 목록에 표시. \"원문\"을 누르면 NOTAM 전체 내용 표시"]]))+
   S("항로가 지나는지 보는 방법",ul([
-    ST_RT,
-    ["대조 범위","목적공항 항로(갈 때, 올 때)와 교체공항 항로 모두. Dashboard의 \"항로 · FIR\"은 목적공항 항로만 대조"],
-    ["교체공항 항로","도착공항에서 교체공항까지의 항로. 목록에 \"CTS → SDJ 교체\"처럼 구분"],
+    ["교체공항 항로","목록에 \"CTS → SDJ 교체\"처럼 구분"],
     ["계산 방법","항로의 지점을 이은 선이 구역 안을 지나는지 계산. 구역은 NOTAM에 적힌 좌표와 반경 그대로이며 여유 거리는 더하지 않음"],
     ["공항 주변","출발·도착공항 30NM 안에서만 지나는 구역은 빨강이 아니라 청록. 이착륙 구간은 실제 경로가 저장된 항로와 다를 수 있음"]]))+
   S("고도가 겹치는지 보는 방법",ul([["예상 고도","실제 계획 고도가 아니라 가까운 공항(출발 또는 도착)에서의 거리로 어림한 값"]])+tb(["구간","예상 고도","예"],[
@@ -2430,7 +2436,7 @@ async function stClick(t,e){const s=t.dataset,id=s.id,x=id!=null?stRows().find(v
 let HELPTAB="Dashboard";
 /* 특이 NOTAM 기준 자세히(2026-12-30 사용자 요청). 공항 = specialCat·autoItems, 공역 = nuc/ops_check/chk_fir.py·chk_area.py·firItems. 기준을 바꾸면 LOGIC_RULES.md 4-4, 4-7과 함께 고침 */
 /* "저장된 항로"의 뜻(2026-12-30 사용자 문구). 도움말 Dashboard·Check·Map 탭이 함께 씀 */
-const ST_RT=["저장된 항로","JPP(JetPlanner Pro) Stored route에 등재된 목적공항·교체공항 항로를 Settings에 입력해 둔 것. JPP와 자동으로 연결되지 않으므로, JPP의 항로가 바뀌면 Settings도 수정 필요"];
+const ST_RT=["저장된 항로","JPP(JetPlanner Pro) Stored route에 등재된 목적공항·교체공항 항로를 Settings의 \"항로\" 메뉴에 입력해 둔 것. JPP와 자동으로 연결되지 않으므로, JPP의 항로가 바뀌면 Settings도 수정 필요"];
 const SP_GUIDE=(()=>{const T=(t,h,l,n)=>'<details data-spg style="margin-top:10px"><summary>'+t+'</summary><div class="guide"><div class="gt"><table><thead><tr>'+h.map(x=>'<th scope="col">'+x+'</th>').join("")+'</tr></thead><tbody>'+l.map(c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><ul>'+n.map(x=>'<li>'+x+'</li>').join("")+'</ul></div></details>';
   return {apt:T("공항 기준 자세히 보기",["분류","표시대상","표시제외"],[
       ["공항 폐쇄·운영시간","공항 폐쇄, 운영시간 변경, 커퓨","유도로·주기장처럼 공항 일부만 닫는 것"],
