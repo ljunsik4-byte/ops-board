@@ -398,8 +398,9 @@
 2. **바로 가기**: "로그인됨 · 클라우드 저장" 카드 바로 위에 인물 트래커 바로 가기, 이름은 영어 "People Tracker"(새 탭). 웹사이트는 같은 저장소의 /tracker/ 사본(회사망용), 회사 파일은 github.io의 같은 주소, 아티팩트는 claude.ai 링크(https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8). "새 인터뷰 알림" 링크는 사용자 요청으로 뺌(2026-12-18). 웹사이트에서 숨기거나 표시하려면 index.html의 SHOW_TRACKER를 false/true로 바꿈(현재 표시).
 
 ## 변경 기록
+- 2026-12-30: Check 검수와 Dashboard 항로 대조도 "CENTERED AT 좌표 WITH RADIUS OF 10KM"처럼 반경이 좌표 뒤에 적힌 원과 "1,330M"처럼 쉼표가 든 거리를 읽음(사용자 승인). 걸리는 기준은 그대로. 검사 test_watch.
 - 2026-12-30: Map에서 VTBB의 조건부 항로(CDR) 안내 NOTAM을 뺌(사용자 요청). 검사 test_map.
-- 2026-12-30: Map 목록에 "숙지하기" 추가(사용자 요청). Map에서만 숨기고 "숙지한 것 보기"로 다시 꺼냄. "WITH RADIUS OF 1,330M"처럼 적힌 원도 Map에 그림. 검사 t_map, test_map.
+- 2026-12-30: Map 목록에 "숙지하기" 추가(사용자 요청). Map에서만 숨기고 "숙지한 것 보기"로 다시 꺼냄. "CENTERED AT … WITH RADIUS OF 1,330M"처럼 적힌 원도 읽음(Map). 검사 t_map, test_map.
 - 2026-12-30: Map 오른쪽 목록을 넓히고 글자를 키움(사용자 요청).
 - 2026-12-30: Map을 처음 열면 항로에 걸리는 위험·제한구역과 공항만 켜 둠(사용자 요청). 검사 t_map.
 - 2026-12-30: Map에서 RJJJ의 EASTBOUND·WESTBOUND PACOTS NOTAM을 뺌(사용자 요청). 검사 test_map.

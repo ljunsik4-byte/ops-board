@@ -118,7 +118,7 @@ def text(full):
 
 def shapes(full):
     """원문의 구역 모양 → [("면", 점들) | ("원", 중심, NM) | ("띠", 점들, NM)]. 호로 적힌 변은 직선으로 봄"""
-    b, G, end = text(full), [], None
+    b, G, end = re.sub(r"(?<=\d),(?=\d{3} ?(?:NM|KM|M)\b)", "", text(full)), [], None  # "1,330M"
     for m in COORD.finditer(b):
         g = m.groups()
         la, ns, lo, ew = g[:4] if g[0] else (g[5], g[4], g[7], g[6])
@@ -135,7 +135,9 @@ def shapes(full):
         if w and len(q["pts"]) > 1: out.append(("띠", q["pts"], nm(w)))
         elif c and not w: out += [("원", p, nm(c[-1])) for p in q["pts"]]
         elif len(q["pts"]) > 2: out.append(("면", q["pts"]))
-        elif len(q["pts"]) == 1 and CIRCLE.match(q["post"].lstrip(" ,:-(")): out.append(("원", q["pts"][0], nm(CIRCLE.match(q["post"].lstrip(" ,:-(")))))
+        elif len(q["pts"]) == 1:
+            c = CIRCLE.match(re.sub(r"^[ ,:(-]*(?:WITH (?:AN? )?)?", "", q["post"]))  # "CENTERED AT 좌표 WITH RADIUS OF 10KM"
+            if c: out.append(("원", q["pts"][0], nm(c)))
     return out
 
 
