@@ -272,6 +272,11 @@ def sup_text(s, apt, M):
     return "%s 원문 확인: 무엇이 바뀌는지 적히지 않음(%s%s)%s" % ("SUP" if any(r.startswith("SUP") for r in s["refs"]) else "AMDT", no, " " + s["item"] + " 항목" if s["item"] else "", (", 종료일 변경 %s → %s" % (str(L[0].get("to") or "없음")[:10], new[:10]) if L else ", 바뀐 종료일 " + new[:10]) if new else "")
 
 
+def amdt_trigger(full):
+    """AIP 개정(AMDT)이 시행된다고 알리는 TRIGGER NOTAM. 항로 대조에서 뺌. SUP의 시행을 알리는 것은 빼지 않음"""
+    return bool(re.match(r"TRIGGER NOTAM[ -]*(?:PERM[ -]*)?(?:AIRAC )?(?:AIP )?(?:[A-Z]+ )?(?:AMDT|AMENDMENT)\b", body(full)))
+
+
 def trigger_info(full):
     if sup_only(full): return False
     b = body(full)
@@ -717,7 +722,7 @@ def route_check(work, F, routes, firs, exe=None, now=None):
     N, G = {}, {}
     for f, r in P: G.setdefault((f["dep"], f["arr"], r["name"], r["rt"]), []).append(f)
     for e in firs[0]:
-        if rep_only(e.get("full")) or cdr_only(e.get("full")): continue
+        if rep_only(e.get("full")) or cdr_only(e.get("full")) or amdt_trigger(e.get("full")): continue
         s, t = ts(e.get("from")), ts(e.get("to"))
         if any(on_route(k[3], e.get("full")) and any(not (s and s > f["t1"]) and not (t and t < f["t0"] and not e.get("est")) for f in L) for k, L in G.items()): N[(e["loc"], e["no"])] = e["full"]
     if not N: return a1, a2, miss, 0
@@ -1219,9 +1224,9 @@ def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_a
     if nodata: miss.append("NOTAM 자료 없는 공항 " + ", ".join(nodata))
     old = sorted(set(stale) & ({f["dep"] for f in F} | {f["arr"] for f in F} | {x for f in F for x in f["altn"]}))
     if old: miss.append("NOTAM 수집이 늦은 공항 " + ", ".join(old))
-    seen = {f["flt"] for f in F} | {str(x) for x in a.get("unplanned") or []}
-    lost = list(dict.fromkeys([str(x) for x in a.get("unread") or [] if re.search(r"\d{3}", str(x))] + [m[1] for x in a.get("unsure") or [] for m in [re.match(r"\s*(\d{3,4})\b", str(x))] if m and m[1] not in seen]))
-    if [x for x in lost if x not in seen]: miss.append("캡처에서 읽지 못해 검수하지 않은 편 " + ", ".join(scrub(x) for x in lost if x not in seen))
+    known_flt = {f["flt"] for f in F} | {str(x) for x in a.get("unplanned") or []}   # seen(확인한 NOTAM)과 이름이 겹치면 안 됨
+    lost = list(dict.fromkeys([str(x) for x in a.get("unread") or [] if re.search(r"\d{3}", str(x))] + [m[1] for x in a.get("unsure") or [] for m in [re.match(r"\s*(\d{3,4})\b", str(x))] if m and m[1] not in known_flt]))
+    if [x for x in lost if x not in known_flt]: miss.append("캡처에서 읽지 못해 검수하지 않은 편 " + ", ".join(scrub(x) for x in lost if x not in known_flt))
     if lack: miss.append("못 읽은 칸 " + ", ".join(lack))
     # 편에 걸리는지 판단하지 못한 폐쇄·운영시간·커퓨 공지만 재확인에 넘김. 거기서도 정해지지 않을 때만 "확인하지 못함"에 적음(사용자 요청 2026-12-27)
     maybe = []
