@@ -425,6 +425,7 @@
 2. **바로 가기**: "로그인됨 · 클라우드 저장" 카드 바로 위에 인물 트래커 바로 가기, 이름은 영어 "People Tracker"(새 탭). 웹사이트는 같은 저장소의 /tracker/ 사본(회사망용), 회사 파일은 github.io의 같은 주소, 아티팩트는 claude.ai 링크(https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8). "새 인터뷰 알림" 링크는 사용자 요청으로 뺌(2026-12-18). 웹사이트에서 숨기거나 표시하려면 index.html의 SHOW_TRACKER를 false/true로 바꿈(현재 표시).
 
 ## 변경 기록
+- 2026-12-30: 도움말에 "저장된 항로"의 뜻(JPP Stored route에 등재된 목적공항·교체공항 항로를 Settings에 입력해 둔 것, 자동 연결 아님)을 적고 Dashboard·Check·Map 탭의 표현을 맞춤(사용자 요청). 대시보드 "항로 · FIR"은 목적공항 항로만, Map과 Check는 교체공항 항로도 대조한다는 점을 함께 적음. 대조 방법은 그대로. 검사 t_fir.
 - 2026-12-30: Settings 노선에 구간별 비상공항 칸 추가(사용자 요청, 2의 5번). 검사 t_routes.
 - 2026-12-30: 도움말 "수집 방법"의 화면 반영 설명을 공항 특이 NOTAM도 몇 분 안에 나오는 것(PR 90)에 맞춤.
 - 2026-12-30: Dashboard의 공항 특이 NOTAM과 항로·FIR이 사이트 배포를 기다리지 않고 새 NOTAM을 보여 줌(사용자 요청, 4-4). 검사 test_dash·t_fast.
