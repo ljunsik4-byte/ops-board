@@ -17,7 +17,7 @@ SETS = [("야간", "data/night-locations.json", "data/night-notams.json"),
         ("주간", "data/day-locations.json", "data/day-notams.json")]
 # 공역(FIR): AIM 차단 방지로 하루 2번만(10시간 안에 받았으면 건너뜀 → 05:07·16:07에만 돎), 간격 8초, 공항 수집이 되는 날만
 FIR_SET = ("공역", "data/fir-locations.json", "data/fir-notams.json")
-FIR_SKIP_MIN = 600
+FIR_SKIP_MIN = 180
 FIR_REST_SEC = 60  # 공항 수집 뒤 쉬는 시간
 AIRPORT_STALE_HOURS = 15  # 하루 2번(간격 11·13시간)이라 13시간보다 길게
 FIR_ENV = {"LOC_WAIT": "8", "PAGE_WAIT": "8", "MAX_MINUTES": "15", "STALE_HOURS": "20"}
