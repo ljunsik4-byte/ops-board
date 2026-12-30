@@ -96,7 +96,7 @@
   "ROAH": "2026-12-30T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T23:14Z",
+ "faa_updated": "2026-12-30T23:30Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -2728,18 +2728,6 @@
   },
   {
    "loc": "VHHH",
-   "no": "A2975/26",
-   "cat": "",
-   "from": "2026-12-30T18:01",
-   "to": "2026-12-30T23:30",
-   "est": false,
-   "d": "",
-   "e": "TWY J BTN TWY W AND TWY J9 CLSD DUE WIP.",
-   "full": "(A2975/26 NOTAMN\nQ) VHHK/QMXLC/IV/BO /A /000/999/2219N11355E005\nA) VHHH B) 2612301801 C) 2612302330\nE) TWY J BTN TWY W AND TWY J9 CLSD DUE WIP.)",
-   "seen": "2026-12-27T20:07Z"
-  },
-  {
-   "loc": "VHHH",
    "no": "A2976/26",
    "cat": "",
    "from": "2027-01-01T18:01",
@@ -3136,30 +3124,6 @@
   },
   {
    "loc": "VTBS",
-   "no": "A5189/26",
-   "cat": "",
-   "from": "2026-12-29T19:00",
-   "to": "2026-12-30T23:30",
-   "est": false,
-   "d": "",
-   "e": "TWY CLSD DUE TO WIP DETAIL AS FLW: -TWY F -TWY F1 TO TWY F12 -TWY F15 -TWY W -TWY Y -TWY Z",
-   "full": "(A5189/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612291900 C) 2612302330\nD) DAILY 1900-2330\nE) TWY CLSD DUE TO WIP DETAIL AS FLW:\n-TWY F\n-TWY F1 TO TWY F12\n-TWY F15\n-TWY W\n-TWY Y\n-TWY Z)",
-   "seen": "2026-12-28T07:07Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "A5191/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-30T19:00",
-   "to": "2026-12-30T23:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 02L/20R CLSD DUE TO WIP",
-   "full": "(A5191/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612301900 C) 2612302330\nE) RWY 02L/20R CLSD DUE TO WIP)",
-   "seen": "2026-12-28T07:07Z"
-  },
-  {
-   "loc": "VTBS",
    "no": "A5215/26",
    "cat": "",
    "from": "2026-12-30T02:05",
@@ -3229,30 +3193,6 @@
    "e": "TWY CLSD DUE TO WIP DETAIL AS FLW: -TWY E BTN TWY E17 AND TWY E19 -TWY D15",
    "full": "(C7500/26 NOTAMR C7395/26\nQ) VTBB/QMXLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612250719 C) 2701061000\nE) TWY CLSD DUE TO WIP DETAIL AS FLW:\n-TWY E BTN TWY E17 AND TWY E19\n-TWY D15)",
    "seen": "2026-12-25T12:07Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "C7560/26",
-   "cat": "",
-   "from": "2026-12-29T19:00",
-   "to": "2026-12-30T23:30",
-   "est": false,
-   "d": "",
-   "e": "TWY CLSD DUE TO WIP DETAIL AS FLW: -TWY F -TWY F1 TO TWY F12 -TWY F15 -TWY W -TWY Y -TWY Z",
-   "full": "(C7560/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612291900 C) 2612302330\nD) DAILY 1900-2330\nE) TWY CLSD DUE TO WIP DETAIL AS FLW:\n-TWY F\n-TWY F1 TO TWY F12\n-TWY F15\n-TWY W\n-TWY Y\n-TWY Z)",
-   "seen": "2026-12-28T07:07Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "C7562/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-30T19:00",
-   "to": "2026-12-30T23:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 02L/20R CLSD DUE TO WIP",
-   "full": "(C7562/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612301900 C) 2612302330\nE) RWY 02L/20R CLSD DUE TO WIP)",
-   "seen": "2026-12-28T07:07Z"
   },
   {
    "loc": "VTBS",
