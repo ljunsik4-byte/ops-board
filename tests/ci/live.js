@@ -14,5 +14,7 @@ module.exports=async function open(opts={}){const b=await chromium.launch();cons
   return {b,p,errs}};
 /* 노선 창의 교체공항을 v(띄어쓰기로 구분)로 맞춤: 모두 삭제한 뒤 추가 칸에 넣음. altsNow는 지금 보이는 교체공항(3레터) */
 const leg=f=>f==="altns"?"out":"in";
-module.exports.alts=async(p,f,v)=>{const k=leg(f);for(let b;b=await p.$(`[data-st="adel"][data-leg="${k}"]`);)await b.click();await p.fill(`[data-sa="${k}"]`,v);if(v)await p.click(`[data-st="aadd"][data-leg="${k}"]`)};
+/* 창을 연 채로 노선("r")·항로("p") 메뉴를 바꿈(입력은 그대로) */
+const tab=module.exports.tab=(p,v)=>p.evaluate(v=>{const o=RS.tab;if(o!==v){RS.tab=v;stDraw()}return o},v);
+module.exports.alts=async(p,f,v)=>{const k=leg(f),was=await tab(p,"r");for(let b;b=await p.$(`[data-st="adel"][data-leg="${k}"]`);)await b.click();await p.fill(`[data-sa="${k}"]`,v);if(v)await p.click(`[data-st="aadd"][data-leg="${k}"]`);await tab(p,was)};
 module.exports.altsNow=(p,f)=>p.evaluate(f=>codesOf(RS.drafts[RS.open][f]).join(" "),f);
