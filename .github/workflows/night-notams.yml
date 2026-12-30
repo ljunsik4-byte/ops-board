@@ -5,6 +5,8 @@ on:
   # 2026-12-20: 미니PC(NUC)가 05·11·16·21시 7분(실패 시 37분 재시도)에 주 수집. 여기는 NUC가 꺼졌을 때만 도는 예비 실행.
   # GitHub 예약은 실제로 30~40분 늦게 시작하므로, 최근 150분 안에 수집 결과가 있으면 건너뜀.
   # 2026-12-21: 특이 4종 필터 없이 전체 NOTAM 저장(scripts/collect_night.py, NUC와 같은 코드). 호출 수는 그대로.
+  # 2026-12-30 사용자 요청: 공항도 공역처럼 하루 2번(KST 05:07·16:07)만 AIM에서 받음(그 사이는 NUC가 NMS 자료를 합침).
+  # 예비 실행도 05:47·16:47이 본 확인(150분 안에 결과가 있으면 건너뜀)이고, 11:47·21:47은 10시간 넘게 결과가 없을 때만 돎.
   schedule:
     - cron: "47 20 * * *"
     - cron: "47 2 * * *"
@@ -39,15 +41,15 @@ jobs:
         env:
           PROBE: ${{ github.event.inputs.probe }}
           ONLY: ${{ github.event.inputs.only }}
-          # 예비 실행: NUC가 최근 150분 안에 이미 수집했으면 건너뜀
-          SKIP_IF_RECENT: ${{ github.event_name == 'schedule' && '150' || '' }}
+          # 예비 실행: NUC가 최근 150분(11:47·21:47 실행은 10시간) 안에 이미 수집했으면 건너뜀
+          SKIP_IF_RECENT: ${{ github.event_name == 'schedule' && ((github.event.schedule == '47 2 * * *' || github.event.schedule == '47 12 * * *') && '600' || '150') || '' }}
       # 2026-12-21: 주간 노선(크로스체크용, 대시보드 미표시)도 같은 방식으로 예비 수집
       - run: python scripts/collect_night.py
         if: ${{ !github.event.inputs.probe && !github.event.inputs.only }}
         env:
           LOC_FILE: data/day-locations.json
           OUT_FILE: data/day-notams.json
-          SKIP_IF_RECENT: ${{ github.event_name == 'schedule' && '150' || '' }}
+          SKIP_IF_RECENT: ${{ github.event_name == 'schedule' && ((github.event.schedule == '47 2 * * *' || github.event.schedule == '47 12 * * *') && '600' || '150') || '' }}
       # 2026-12-22: 노선 경유 FIR(공역) 예비 수집. 하루 2번만(10시간 안에 받았으면 건너뜀), 실패해도 공항 결과는 그대로 커밋
       - run: sleep 60 && python scripts/collect_night.py
         if: ${{ !github.event.inputs.probe && !github.event.inputs.only }}
