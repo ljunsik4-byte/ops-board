@@ -604,8 +604,8 @@ def on_route(rt, full):
     return any(re.search(r"(?<![A-Z0-9])%s(?![A-Z0-9])" % re.escape(x), b) for x in set(re.findall(r"[A-Z0-9]+", rt)) - {"DCT"} if re.fullmatch(r"[A-Z]{3,5}|[A-Z]{1,2}\d{1,3}", x))
 
 
-# 사용자가 이미 아는 것이라 알리지 않기로 한 (편명, 공역): NOTAM E) 항목 전문. 편명 "*"는 모든 편(ZYSH A6304/26, 사용자 요청 2026-12-30: 이 NOTAM만 빼고 다른 VOR/DME 중단은 계속 알림). 번호와 기간만 바뀐 대체본도 빼고, 다른 편이나 내용·좌표가 한 글자라도 달라진 것은 다시 알림
-KNOWN = {("684", "RKRR"): "VORTAC SOT 116.900MHZ/CH116X U/S DUE TO REPLACEMENT 1. USE 3705N12701E INSTEAD OF SOT 2. CAN NOT USE DME/DME NAVIGATION ON AIRWAY USING SOT AS CRITICAL DME 3. NON-RNAV ACFT REQUEST RADAR VECTOR TO DAEGU / INCHEON ACC BEFORE FLYING ON THE AIRWAYS WITHIN THE SOT COVERAGE",
+# 사용자가 이미 아는 것이라 알리지 않기로 한 (편명, 공역): NOTAM E) 항목 전문. 편명 "*"는 모든 편(사용자 요청 2026-12-30: SOT 중단과 ZYSH의 CHI 중단. 이 둘만 빼고 다른 VOR/DME 중단은 계속 알림). 번호와 기간만 바뀐 대체본도 빼고, 다른 편이나 내용·좌표가 한 글자라도 달라진 것은 다시 알림
+KNOWN = {("*", "RKRR"): "VORTAC SOT 116.900MHZ/CH116X U/S DUE TO REPLACEMENT 1. USE 3705N12701E INSTEAD OF SOT 2. CAN NOT USE DME/DME NAVIGATION ON AIRWAY USING SOT AS CRITICAL DME 3. NON-RNAV ACFT REQUEST RADAR VECTOR TO DAEGU / INCHEON ACC BEFORE FLYING ON THE AIRWAYS WITHIN THE SOT COVERAGE",
          ("*", "ZYSH"): "CHANGHAI VOR/DME 'CHI' 116.8MHZ/CH115X U/S DUE TO MAINT."}
 
 
