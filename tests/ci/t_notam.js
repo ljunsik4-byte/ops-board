@@ -34,6 +34,8 @@ const H=36e5,iso=t=>new Date(t).toISOString().slice(0,16),ap=["night-notams.json
  q=await mk(url["PUS/KIX"],{...da,"night-notams.json":null},NOW+7*H);ok(/못 불러옴/.test(await q.textContent("#when"))&&await q.locator("#when .old").count()===1&&/불러오지 못했습니다/.test((await secs(q))[0].no),"읽기 실패");await q.close();
  /* 수집 간격이 최대 13시간이라 16시간까지는 정상(2026-12-30) */
  for(const [h,n] of [[14,0],[25,2]]){q=await mk(url["PUS/KIX"],da,upd+h*H);ok(await q.locator("#when .old").count()===n&&/분 전 AIM 수집 · 오래됨/.test(await q.textContent("#when"))===(n>0),"AIM 오래됨 "+h+"시간");await q.close()}
+ /* NOTAM이 제공되지 않는 군 비행장: 수집 목록에 있든 없든 0건으로 보이지 않고, 자료가 들어오면 그대로 보임 */
+ {const u="http://ops.test/ops-board/notam.html#"+encodeURIComponent(JSON.stringify({d:"RKPK",a:"RJBB",f:[],o:["RJOT"],i:[],e:["PGUA"],g:[],b:0}));for(const [l,e,w] of [[["RJOT"],[],1],[["RJOT","PGUA"],[],1],[["RJOT","PGUA"],[N("P1/26","PGUA","QMRLC","000/999",near)],0]]){q=await mk(u,{...da,"day-notams.json":base(l,e)});const x=(await secs(q)).find(x=>x.c==="PGUA"),m=await q.textContent("#sum a.em");ok(/별도로 확인/.test(x.no)===!!w&&/UAM확인 필요/.test(m)===!!w&&x.x.length===e.length&&!/ 0건|UAM0건/.test(m+x.h),"군 비행장 표시 "+l+e.length+m);await q.close()}}
  q=await mk("http://ops.test/ops-board/notam.html");ok(/노선이 없습니다/.test(await q.textContent("#res"))&&await q.isHidden("#print"),"노선 없는 주소");await q.close();
  q=await mk(url["ICN/HKG"]);await q.setViewportSize({width:360,height:800});ok(await q.evaluate(()=>document.documentElement.scrollWidth<=360),"폰 가로 넘침");await q.close();
  ok(n>100,"검사한 원문이 너무 적음 "+n);ok(!errs.length,"오류 "+errs);await b.close();console.log("비상 NOTAM 점검 원문",n,"건, 실패",bad);process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});
