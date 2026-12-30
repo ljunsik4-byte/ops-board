@@ -1342,8 +1342,13 @@ function firNote(){if(MODE!=="supa")return "";const F=FIRHIT;if(!F)return '<p cl
 /* ===== Map: 공역 NOTAM 지도 (2026-12-26 사용자 요청) =====
    미니PC(nuc/ops_check/chk_map.py)가 구역 모양과 저장 항로의 지점 좌표를 entries owner "__firmap__" 한 줄에 저장한 것을 읽어 그림. 항로·좌표는 공개 저장소에 두지 않음.
    바탕 지도는 저장소의 map/land.json(Natural Earth, 공개 자료)이라 외부 지도 서비스에 접속하지 않음. NOTAM 원문은 누를 때 data/fir-notams.json에서 읽음 */
-const MAP={d:null,err:"",land:null,raw:null,at:0,busy:false,t:"24",rt:"",wait:0,lay:{hit:true,near:false,check:true,etc:false}/* 처음 켜 두는 것(2026-12-30 사용자 요청) */,alt:{all:false,one:true},pick:null,want:null,v:null,seq:0};
-function mapClear(){MAP.d=null;MAP.err="";MAP.at=0;MAP.busy=false;MAP.rt="";MAP.pick=null;MAP.want=null;MAP.v=null;MAP.wait=0;MAP.seq++}
+const MAP={d:null,err:"",land:null,raw:null,at:0,busy:false,t:"24",rt:"",wait:0,lay:{hit:true,near:true,check:false,etc:false}/* 처음 켜 두는 것(2026-12-30 사용자 요청) */,alt:{all:false,one:true},acked:false,pick:null,want:null,v:null,seq:0};
+function mapClear(){MAP.d=null;MAP.err="";MAP.at=0;MAP.busy=false;MAP.rt="";MAP.pick=null;MAP.want=null;MAP.v=null;MAP.wait=0;MAP.acked=false;MAP.seq++}
+/* Map 숙지하기(2026-12-30 사용자 요청): 지도와 목록에서만 숨김. comments rec "ack:auto:map:<FIR>:<번호>"라 대시보드 숙지("ack:auto:<공항>:")·Check와 섞이지 않고, 번호가 바뀐 NOTAM은 다시 나옴 */
+const mapAckRec=id=>"ack:auto:map:"+id,mapIsAck=id=>!!(COMMENTS[mapAckRec(id)]||[]).length;
+async function mapAck(id,b){const rec=mapAckRec(id),cur=(COMMENTS[rec]||[]).map(c=>c.id),y=($("#maplist")||{}).scrollTop||0;b.disabled=true;b.textContent="저장 중…";
+  try{if(cur.length)await delCmtIds(rec,cur);else await putCmt(rec,"숙지함");MAP.show=null;if(state.menu!=="map")return;renderMapBody();const L=$("#maplist");if(L)L.scrollTop=y}
+  catch(e){const n=$('[data-mapack="'+CSS.escape(id)+'"]')||b;n.disabled=false;n.textContent="저장하지 못했습니다. 다시 누르기"}}
 const mapX=lo=>(lo<-30?lo+360:lo)*Math.PI/180,mapY=la=>Math.log(Math.tan(Math.PI/4+Math.max(-80,Math.min(80,la))*Math.PI/360));
 function mapTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!Array.isArray(j.areas)||!Array.isArray(j.routes))return null;
   const S=(v,n)=>String(v==null?"":v).slice(0,n),L=v=>(Array.isArray(v)?v:[]).map(x=>S(x,40)),N=p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]),xy=p=>[mapX(+p[1]),mapY(+p[0])];
@@ -1364,19 +1369,20 @@ async function mapLoad(){if(MODE!=="supa"||MAP.busy)return;MAP.busy=true;const s
   finally{if(seq===MAP.seq){MAP.busy=false;MAP.at=Date.now()}}
   if(state.menu==="map")keep(render)}
 /* 사용 중인 노선의 항로만. 노선을 고르지 않으면 방향마다 기본 항로(저장 목록의 맨 앞), 고르면 그 방향에 저장된 항로 전부 */
-function mapRoutes(){if(!MAP.d)return [];const on=new Set();ROUTES.filter(r=>!r.off&&r.arr).forEach(r=>{on.add(r.dep+"-"+r.arr);on.add(r.arr+"-"+r.dep)});const al=mapAltOn()?mapAlts():null;return MAP.d.routes.filter(r=>r.alt?al&&al.has(r.k):on.has(r.k)&&(MAP.rt?r.k===MAP.rt:true))}
-/* 교체공항 항로(2026-12-30 사용자 요청): 점선. 전체 보기에서는 꺼 두고(alt.all), 노선을 고르면 그 편이 내리는 공항에서 가는 것만 보여 줌(alt.one). 단추는 지금 보는 쪽만 바꿈.
+function mapRoutes(){if(!MAP.d)return [];const on=new Set();ROUTES.filter(r=>!r.off&&r.arr).forEach(r=>{on.add(r.dep+"-"+r.arr);on.add(r.arr+"-"+r.dep)});const al=mapAlts();return MAP.d.routes.filter(r=>r.alt?al.has(r.k):on.has(r.k)&&(MAP.rt?r.k===MAP.rt:true))}
+/* 교체공항 항로(2026-12-30 사용자 요청): 걸리는 NOTAM은 늘 표시하고, 단추는 점선만 켜고 끔. 선은 전체 보기에서는 꺼 두고(alt.all), 노선을 고르면 그 편이 내리는 공항에서 가는 것만 보여 줌(alt.one). 단추는 지금 보는 쪽만 바꿈.
    mapAlts = 사용 중인 노선(고른 노선)의 "내리는 공항-교체공항". 갈 때는 altns, 올 때는 altnsIn */
 const mapAltOn=()=>MAP.rt?MAP.alt.one:MAP.alt.all;
 function mapAlts(){const s=new Set();ROUTES.filter(r=>!r.off&&r.arr).forEach(r=>altLegs(r).forEach(([c,l],i)=>{if(!MAP.rt||MAP.rt===(i?r.arr+"-"+r.dep:r.dep+"-"+r.arr))l.forEach(a=>{if(a!==c)s.add(c+"-"+a)})}));return s}
-const mapDraw1=()=>mapRoutes().filter(r=>r.pts.length>1&&(MAP.rt||r.main||r.alt));
+const mapDraw1=()=>mapRoutes().filter(r=>r.pts.length>1&&(r.alt?mapAltOn():MAP.rt||r.main));
 const mapRtName=k=>k.split("-").map(c=>ICAO2IATA[c]||c).join(" → ");
 const mapLv=a=>{const [l,h]=a.lv,f=v=>"FL"+String(v).padStart(3,"0");return l<=0&&h>=999?"전 고도":l<=0?f(h)+" 이하":h>=999?f(l)+" 이상":f(l)+"~"+f(h)};
 /* 2026-12-27 사용자 요청: 저장 항로에 걸리는 것, 사용 중인 노선의 출발·도착·교체공항(국내·해외)이 구역 안에 들거나 본문에 언급된 것(좌표가 없으면 목록에만), 부정기편 SODO 연락, 항로가 지나지만 고도가 안 겹치거나 무인기·낙하산 등인 것(거르지 않고 구분만 적음)을 표시. 나머지 구역은 표시하지 않음 */
 function mapHome(){const s=new Set();ROUTES.filter(r=>!r.off&&r.arr&&(!MAP.rt||MAP.rt===r.dep+"-"+r.arr||MAP.rt===r.arr+"-"+r.dep)).forEach(r=>[r.dep,r.arr].concat(altAll(r)).forEach(c=>s.add(c)));return s}
-function mapAreas(){if(!MAP.d)return [];const now=Date.now(),end=now+(+MAP.t)*3600e3,R=new Set(mapRoutes().map(r=>r.i)),H=mapHome(),y=MAP.lay;
-  return MAP.d.areas.filter(a=>a.win.some(w=>w[1]>now&&w[0]<=end)).map(a=>{const hs=a.hit.filter(i=>R.has(i)),nr=a.near.filter(x=>H.has(x[0])&&!x[1]).map(x=>x[0]),mn=a.men.filter(c=>H.has(c)&&!nr.includes(c)),lo=a.low.filter(i=>R.has(i)),ap=a.apr.filter(i=>R.has(i)),up=a.lv[1]>=100||a.id===MAP.show&&(MAP.pick||[]).includes(a.id)/* 항로가 지나는 구역은 상한이 10,000ft(FL100) 미만이면 뺌. Dashboard에서 눌러 온 것은 보여 줌 */,c=a.sodo?"near":up&&a.stop&&hs.length?"hit":nr.length||mn.length?"near":up&&(hs.length||lo.length||ap.length)?"check":a.pt?"etc":"";return Object.assign({},a,{c,hs,nr,mn,lo,ap})})
-    .filter(a=>y[a.c])}
+/* 숙지한 것은 빼고, "숙지한 것 보기"에서는 숙지한 것만(켜고 끈 종류와 관계없이). Dashboard에서 눌러 온 것은 숙지했어도 보여 줌 */
+function mapAreas(){return mapAreas0().filter(a=>MAP.acked?a.ack:MAP.lay[a.c]&&(!a.ack||a.id===MAP.show&&(MAP.pick||[]).includes(a.id)))}
+function mapAreas0(){if(!MAP.d)return [];const now=Date.now(),end=now+(+MAP.t)*3600e3,R=new Set(mapRoutes().map(r=>r.i)),H=mapHome();
+  return MAP.d.areas.filter(a=>a.win.some(w=>w[1]>now&&w[0]<=end)).map(a=>{const hs=a.hit.filter(i=>R.has(i)),nr=a.near.filter(x=>H.has(x[0])&&!x[1]).map(x=>x[0]),mn=a.men.filter(c=>H.has(c)&&!nr.includes(c)),lo=a.low.filter(i=>R.has(i)),ap=a.apr.filter(i=>R.has(i)),up=a.lv[1]>=100||a.id===MAP.show&&(MAP.pick||[]).includes(a.id)/* 항로가 지나는 구역은 상한이 10,000ft(FL100) 미만이면 뺌. Dashboard에서 눌러 온 것은 보여 줌 */,c=a.sodo?"near":up&&a.stop&&hs.length?"hit":nr.length||mn.length?"near":up&&(hs.length||lo.length||ap.length)?"check":a.pt?"etc":"";return Object.assign({},a,{c,hs,nr,mn,lo,ap,ack:mapIsAck(a.id)})}).filter(a=>a.c)}
 function mapBounds(P){return P.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[9,9,-9,-9])}
 function mapFit(b,pad){const cv=$("#mapcv");if(!cv){MAP.v=null;return}if(!b){const P=mapDraw1().flatMap(r=>r.pts.map(p=>p.q));b=P.length?mapBounds(P):[mapX(100),mapY(0),mapX(148),mapY(46)]}
   const w=cv.clientWidth||600,h=cv.clientHeight||400;pad=pad||44;const s=Math.min((w-pad*2)/Math.max(b[2]-b[0],.004),(h-pad*2)/Math.max(b[3]-b[1],.004));MAP.v={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,s:Math.min(s,6000)}}
@@ -1410,7 +1416,7 @@ function mapAltTxt(a,why){const M=MAP.d.routes,g={};[...new Set(a.hs.concat(a.lo
   return Object.keys(g).sort().map(w=>'<div class="malt">'+esc(g[w].slice(0,6).join(", ")+(g[w].length>6?" 외 "+(g[w].length-6):""))+' 교체'+(w?' ('+w+')':'')+'</div>').join("")}
 function mapItem(a){const h=FIRHIT&&FIRHIT.hits.find(x=>x.loc+":"+x.no===a.id&&x.cat===FIR_CATS[0]),M=MAP.d.routes,al=a.hs.concat(a.lo,a.ap).some(i=>M[i].alt),rs=[...new Set(a.hs.concat(a.lo,a.ap).filter(i=>!M[i].alt).map(i=>M[i].k))],why=(h,l,p)=>h?"":l?"고도 안 겹침":p?"공항 30NM 안에서 지남":"",mw=why(...[a.hs,a.lo,a.ap].map(x=>x.some(i=>!M[i].alt))),tg=[!al&&mw,{ifr:"IFR 제외",vfr:"VFR만 해당",mil:"군용기만 해당"}[a.tag],a.sh.length?"":"좌표 없음 (지도에 없음)",a.pt?a.pt+(a.sh.length>1?" 지점 "+a.sh.length+"곳":" 지점"):a.c!=="near"||a.info?"":a.sodo?"부정기편 SODO 연락":a.stop?"위험·제한구역":"활동 구역"].filter(Boolean),now=Date.now(),on=a.win.some(w=>w[0]<=now&&w[1]>now);
   return '<div class="mapit'+((MAP.pick||[]).includes(a.id)?" sel":"")+'" data-mapid="'+esc(a.id)+'"><div><span class="pill '+({hit:"imp",near:"chk",etc:"etc"}[a.c]||"oth")+'">'+({hit:"위험·제한구역",near:"공항",etc:"기타"}[a.c]||(a.stop?"위험·제한구역":"활동 구역"))+'</span> <b>'+esc(a.no)+'</b> '+esc(a.loc)+(on?' <span class="pill on">지금 적용</span>':'')+tg.map(t=>' <span class="pill off">'+t+'</span>').join('')+'</div>'+
-    (a.sodo?'<div>'+esc(a.sodo)+'</div>':h?'<div>'+esc(h.text)+'</div>':'')+(a.nr.length||a.mn.length?'<div>'+esc(a.nr.map(c=>(ICAO2IATA[c]||c)+' 포함').concat(a.mn.map(c=>(ICAO2IATA[c]||c)+' 언급')).join(' · '))+'</div>':'')+(rs.length?'<div>'+esc(firRoutes(rs))+(al&&mw?' ('+mw+')':'')+'</div>':'')+(al?mapAltTxt(a,why):'')+(a.txt?'<div>'+esc(a.txt)+'</div>':'')+(a.c==="etc"?'<div>'+(a.pt==="화산"?"가까이 날지 말라는 안내이지만 얼마나 떨어져야 하는지는 적혀 있지 않습니다. ":a.pt==="기구"?"띄우는 곳만 적혀 있고, 바람을 따라 움직입니다. ":"")+'위치만 있어 항로에 걸리는지 확인하지 못했습니다.</div>':'')+(a.exc?'<div>예외: '+esc(a.exc)+'</div>':'')+'<div class="m">'+esc(mapLv(a))+' · '+esc(firWhen(a,now))+'</div><div class="a">'+(a.sh.length?'<button class="linkbtn" type="button" data-mapa="'+esc(a.id)+'">지도에서 보기</button>':'')+'<button class="linkbtn" type="button" data-mapraw="'+esc(a.id)+'">원문</button></div></div>'}
+    (a.sodo?'<div>'+esc(a.sodo)+'</div>':h?'<div>'+esc(h.text)+'</div>':'')+(a.nr.length||a.mn.length?'<div>'+esc(a.nr.map(c=>(ICAO2IATA[c]||c)+' 포함').concat(a.mn.map(c=>(ICAO2IATA[c]||c)+' 언급')).join(' · '))+'</div>':'')+(rs.length?'<div>'+esc(firRoutes(rs))+(al&&mw?' ('+mw+')':'')+'</div>':'')+(al?mapAltTxt(a,why):'')+(a.txt?'<div>'+esc(a.txt)+'</div>':'')+(a.c==="etc"?'<div>'+(a.pt==="화산"?"가까이 날지 말라는 안내이지만 얼마나 떨어져야 하는지는 적혀 있지 않습니다. ":a.pt==="기구"?"띄우는 곳만 적혀 있고, 바람을 따라 움직입니다. ":"")+'위치만 있어 항로에 걸리는지 확인하지 못했습니다.</div>':'')+(a.exc?'<div>예외: '+esc(a.exc)+'</div>':'')+'<div class="m">'+esc(mapLv(a))+' · '+esc(firWhen(a,now))+'</div><div class="a">'+(a.sh.length?'<button class="linkbtn" type="button" data-mapa="'+esc(a.id)+'">지도에서 보기</button>':'')+'<button class="linkbtn" type="button" data-mapraw="'+esc(a.id)+'">원문</button>'+(TEAM?"":'<button class="linkbtn" type="button" data-mapack="'+esc(a.id)+'" title="'+(a.ack?"누르면 숙지를 해제해 Map에 다시 나옵니다":"누르면 Map에서 숨깁니다. Dashboard와 Check에는 그대로 나옵니다")+'">'+(a.ack?"✓ 숙지됨 (해제)":"숙지하기")+'</button>')+'</div></div>'}
 function mapNote(){const D=MAP.d,t=Date.parse(D.src.replace(/Z?$/,"Z")),w=[],n=[],rs=mapRoutes(),bad=rs.filter(r=>r.pts.length<2),R=mapDraw1(),on=ROUTES.filter(r=>!r.off&&r.arr);
   if(MAP.wait)n.push("<b>방금 저장한 노선·항로를 대조하는 중입니다. 보통 1~2분 걸립니다.</b>");
   if(isNaN(t)||Date.now()-t>16*3600e3)w.push("16시간 넘게 새로 갱신되지 않았습니다.");if(!D.nav)w.push("좌표 자료가 없어 항로를 그리지 못했습니다.");else if(bad.length)w.push("그리지 못한 항로: "+[...new Set(bad.map(r=>mapRtName(r.k)+(r.alt?" 교체":"")))].slice(0,5).join(", "));
@@ -1420,8 +1426,8 @@ function mapNote(){const D=MAP.d,t=Date.parse(D.src.replace(/Z?$/,"Z")),w=[],n=[
   if(D.stale.length)w.push("최근 수집에 실패한 공역: "+D.stale.join(" "));
   const lk=[...new Set(R.flatMap(r=>r.lack))],od=[...new Set(R.flatMap(r=>r.old))];
   n.push("공역 NOTAM을 마지막으로 받은 시각: <b>"+(isNaN(t)?"없음":esc(kstT(t)))+"</b>","항로가 지나는 구역은 상한 고도가 10,000ft 이상인 것만 표시합니다.","항공로 폐쇄와 고도 제한은 이 지도에 나오지 않습니다. Dashboard의 항로 · FIR에서 봅니다.");
-  if(mapAltOn()){const has=new Set(D.routes.filter(r=>r.alt).map(r=>r.k)),no=[...mapAlts()].filter(k=>!has.has(k)).map(mapRtName);
-    if(!D.alt)w.push("교체공항 항로를 아직 받지 못했습니다. 약 20분 뒤 다시 확인해 주세요.");else{n.push("점선은 도착공항에서 교체공항까지 저장된 항로입니다.");if(no.length)n.push("저장된 항로가 없어 그리지 못한 교체공항 구간: "+esc(no.join(", "))+" (Settings에서 넣을 수 있습니다)")}}
+  {const has=new Set(D.routes.filter(r=>r.alt).map(r=>r.k)),no=[...mapAlts()].filter(k=>!has.has(k)).map(mapRtName);
+    if(!D.alt)w.push("교체공항 항로를 아직 받지 못했습니다. 약 20분 뒤 다시 확인해 주세요.");else{n.push("교체공항 항로에 걸리는 구역도 함께 표시합니다. "+(mapAltOn()?"점선이 그 항로입니다.":"항로 선은 \"교체공항 항로\" 단추를 누르면 나옵니다."));if(no.length)n.push("저장된 항로가 없어 대조하지 못한 교체공항 구간: "+esc(no.join(", "))+" (Settings에서 넣을 수 있습니다)")}}
   if(lk.length)n.push(MAP.rt?"좌표를 몰라 건너뛰고 앞뒤를 직선으로 이은 항로 지점: "+esc(lk.join(", ")):"항로 지점 "+lk.length+"곳은 좌표를 몰라 건너뛰고, 앞뒤 지점을 직선으로 이었습니다.");if(od.length&&MAP.rt)n.push("2013년 공개 자료의 좌표를 쓴 항로 지점: "+esc(od.join(", ")));
   n.push('표시 기준은 <button class="linkbtn" type="button" data-menu="help" data-help="Map" style="padding:0">도움말</button>의 Map에 자세히 적혀 있습니다.');
   return '<ul class="mapnote">'+mapNo()+w.map(x=>'<li class="w">'+esc(x)+'</li>').join("")+n.map(x=>'<li>'+x+'</li>').join("")+'</ul>'}
@@ -1434,7 +1440,7 @@ function renderMapBody(){const B=$("#body");if(!B)return;
   if(MODE!=="supa"){B.innerHTML='<div class="empty">로그인하면 볼 수 있습니다.</div>';return}
   if(!MAP.busy&&Date.now()-MAP.at>(MAP.d?(MAP.wait?15e3:10*60e3):60e3))mapLoad();
   if(!MAP.d){B.innerHTML='<div class="empty">'+(MAP.busy?"지도 자료를 불러오는 중…":esc(MAP.err||"지도 자료가 아직 없습니다. 미니PC가 다음에 공역 NOTAM을 확인할 때(약 20분마다) 만들어집니다."))+'</div>';return}
-  if(MAP.want){const a=MAP.d.areas.find(x=>x.id===MAP.want);MAP.want=null;MAP.rt="";if(a&&a.sh.length){MAP.pick=[a.id];MAP.show=a.id;MAP.go=a.b;if(!a.win.some(w=>w[1]>Date.now()&&w[0]<=Date.now()+(+MAP.t)*3600e3))MAP.t="72";const L=MAP.lay;MAP.lay={hit:true,near:true,check:true,etc:true};const c=(mapAreas().find(x=>x.id===a.id)||{}).c;MAP.lay=L;if(c)L[c]=true}}
+  if(MAP.want){const a=MAP.d.areas.find(x=>x.id===MAP.want);MAP.want=null;MAP.rt="";MAP.acked=false;if(a&&a.sh.length){MAP.pick=[a.id];MAP.show=a.id;MAP.go=a.b;if(!a.win.some(w=>w[1]>Date.now()&&w[0]<=Date.now()+(+MAP.t)*3600e3))MAP.t="72";const L=MAP.lay;MAP.lay={hit:true,near:true,check:true,etc:true};const c=(mapAreas().find(x=>x.id===a.id)||{}).c;MAP.lay=L;if(c)L[c]=true}}
   if(!$("#mapcv")){B.innerHTML='<div class="mapctl" id="mapctl"></div><div class="mapgrid"><div class="mapbox"><canvas id="mapcv" tabindex="0" role="img" aria-label="공역 NOTAM 구역과 항로 지도. 화살표 키로 이동, 더하기와 빼기 키로 확대·축소"></canvas><div class="mapzoom"><button type="button" data-mapz="in" aria-label="확대">＋</button><button type="button" data-mapz="out" aria-label="축소">－</button><button type="button" class="t" data-mapz="fit">전체</button></div></div><div class="maplist" id="maplist"></div></div><div id="mapnote"></div>';mapBind($("#mapcv"))}
   const ks=[...new Set(mapRoutes0().map(r=>r.k))].sort((a,b)=>mapRtName(a).localeCompare(mapRtName(b)));if(MAP.rt&&!ks.includes(MAP.rt))MAP.rt="";
   const A=mapAreas(),ids=new Set(A.map(a=>a.id));if(MAP.pick){MAP.pick=MAP.pick.filter(x=>ids.has(x));if(!MAP.pick.length)MAP.pick=null}
@@ -1444,16 +1450,17 @@ function renderMapBody(){const B=$("#body");if(!B)return;
     chip("hit","항로에 걸리는 위험·제한구역","var(--red)")+chip("near","공항","var(--note-edge)")+chip("check","그 밖에 항로가 지나는 구역","var(--mother)")+chip("etc","기타","var(--metc)")+'<button class="chip" type="button" data-mapalt aria-pressed="'+mapAltOn()+'"><i class="dash"></i>교체공항 항로</button>';
   /* 한 목록에 모두: 항로·SODO, 공항이 들어가는 것, 공항이 언급된 것, 그 밖에 항로가 지나는 것 */
   const rk=a=>a.c==="hit"&&a.hs.every(i=>MAP.d.routes[i].alt)?.5:a.c==="etc"?5:a.c==="check"?(a.stop?3:4):a.c!=="near"||a.sodo?0:a.nr.length?1:a.sh.length?2:2.5,at=a=>Math.min(...a.win.filter(w=>w[1]>Date.now()).map(w=>w[0])),P=MAP.pick?MAP.pick.map(id=>A.find(a=>a.id===id)):A.sort((a,b)=>rk(a)-rk(b)||at(a)-at(b));
-  const ne=P.filter(a=>a.c==="etc").length;$("#maplist").innerHTML='<h3><span>'+(MAP.pick?"고른 구역 "+P.length+"건":(MAP.lay.near?"항로·공항에 영향 있는 구역 ":"항로에 영향 있는 구역 ")+(P.length-ne)+"건"+(ne?" · 기타 "+ne+"건":""))+'</span>'+(MAP.pick?'<button class="linkbtn" type="button" data-mapz="clear">선택 해제</button>':'')+'</h3>'+(P.length?P.map(mapItem).join(""):'<div class="mapit"><span class="hint">'+(MAP.lay.hit&&MAP.lay.near&&MAP.lay.check&&MAP.lay.etc?"이 시간에 영향 있는 구역이 없습니다.":"꺼 둔 표시가 있습니다. 위 단추를 눌러 켜세요.")+'</span></div>');
+  const ne=P.filter(a=>a.c==="etc").length,nk=mapAreas0().filter(a=>a.ack).length;$("#maplist").innerHTML='<h3><span>'+(MAP.pick?"고른 구역 "+P.length+"건":MAP.acked?"숙지한 구역 "+P.length+"건":(MAP.lay.near?"항로·공항에 영향 있는 구역 ":"항로에 영향 있는 구역 ")+(P.length-ne)+"건"+(ne?" · 기타 "+ne+"건":""))+'</span>'+(MAP.pick?'<button class="linkbtn" type="button" data-mapz="clear">선택 해제</button>':MAP.acked?'<button class="linkbtn" type="button" data-mapz="acked">돌아가기</button>':nk?'<button class="linkbtn" type="button" data-mapz="acked">숙지한 것 보기 ('+nk+')</button>':'')+'</h3>'+(P.length?P.map(mapItem).join(""):'<div class="mapit"><span class="hint">'+(MAP.acked?"이 시간에 숙지한 구역이 없습니다.":MAP.lay.hit&&MAP.lay.near&&MAP.lay.check&&MAP.lay.etc?"이 시간에 영향 있는 구역이 없습니다.":"꺼 둔 표시가 있습니다. 위 단추를 눌러 켜세요.")+'</span></div>');
   $("#mapnote").innerHTML=mapNote();
   if(MAP.go){mapFit(MAP.go,110);MAP.go=null}mapPaint()}
 function mapRoutes0(){const s=MAP.rt;MAP.rt="";const r=mapRoutes().filter(x=>!x.alt&&x.pts.length>1);MAP.rt=s;return r}
 function mapZoom(f,px,py){const cv=$("#mapcv"),V=MAP.v;if(!cv||!V)return;px=px==null?cv.clientWidth/2:px;py=py==null?cv.clientHeight/2:py;const s=Math.max(120,Math.min(40000,V.s*f)),dx=px-cv.clientWidth/2,dy=py-cv.clientHeight/2;V.x+=dx/V.s-dx/s;V.y-=dy/V.s-dy/s;V.s=s;mapPaint()}
 function mapPan(dx,dy){const V=MAP.v;if(!V)return;V.x=Math.max(mapX(80),Math.min(mapX(200),V.x-dx/V.s));V.y=Math.max(mapY(-25),Math.min(mapY(62),V.y+dy/V.s));mapPaint()}
 function mapClick(t){const s=t.dataset;
-  if(s.mapz){if(s.mapz==="in")mapZoom(1.6);else if(s.mapz==="out")mapZoom(1/1.6);else if(s.mapz==="fit"){mapFit();mapPaint()}else{MAP.pick=null;renderMapBody()}return}
+  if(s.mapz){if(s.mapz==="in")mapZoom(1.6);else if(s.mapz==="out")mapZoom(1/1.6);else if(s.mapz==="fit"){mapFit();mapPaint()}else if(s.mapz==="acked"){MAP.acked=!MAP.acked;MAP.pick=null;renderMapBody();$("#maplist").scrollTop=0}else{MAP.pick=null;renderMapBody()}return}
   if(s.mapt)MAP.t=s.mapt;else if(s.mapl)MAP.lay[s.mapl]=!MAP.lay[s.mapl];else if(s.mapalt!=null){const k=MAP.rt?"one":"all";MAP.alt[k]=!MAP.alt[k]}
   else if(s.mapraw){mapRaw(s.mapraw);return}
+  else if(s.mapack){mapAck(s.mapack,t);return}
   else if(s.mapa){const a=mapAreas().find(x=>x.id===s.mapa);if(!a)return;MAP.pick=[a.id];MAP.go=a.b;renderMapBody();const b=$(".mapbox");if(b.getBoundingClientRect().top<0||b.getBoundingClientRect().bottom>innerHeight)b.scrollIntoView({block:"center"});return}
   renderMapBody();const f=s.mapalt!=null?"[data-mapalt]":s.mapt?'[data-mapt="'+s.mapt+'"]':'[data-mapl="'+s.mapl+'"]',n=$(f);if(n)n.focus({preventScroll:true})}
 /* Map 적용 기준 설명 (2026-12-27 사용자 요청). 도움말의 Map 부분. 기준을 바꾸면 LOGIC_RULES.md 4-4와 함께 고침. 공개 파일이라 회사 항로는 적지 않음 */
@@ -1464,11 +1471,11 @@ function mapGuide(){const ul=l=>'<ul>'+l.map(x=>'<li>'+x+'</li>').join("")+'</ul
     ["<i class=\"sw\" style=\"--mc:var(--note-edge)\"></i>노랑<br>공항","① 노선의 출발·도착·교체공항이 구역 안에 있는 것<br>② NOTAM 본문에 그 공항이 적힌 것<br>③ 부정기편 SODO 연락","고도와 관계없이 모두"],
     ["<i class=\"sw\" style=\"--mc:var(--mother)\"></i>청록<br>그 밖에 항로가 지나는 구역","항로가 지나지만 빨강이 아닌 것. 고도가 안 겹치는 위험·제한구역, 무인기·기구·낙하산 같은 활동 구역","상한 10,000ft 이상"],
     ["<i class=\"sw\" style=\"--mc:var(--metc)\"></i>보라 점<br>기타","위치만 적혀 있고 반경이 없는 공역 NOTAM. 낙하산이 내리는 곳, 기구(풍선)를 띄우는 곳, 화산 등입니다. 반경이나 구역이 적힌 것(화산재 구역 등)은 여기가 아니라 노랑이나 청록으로 갑니다. 항로나 공항과 가까운지 따지지 않고 모두 표시","고도와 관계없이 모두"]])+
-  '<p>Map을 처음 열면 <b>빨강과 청록만</b> 켜져 있습니다. 노랑(공항)과 보라 점(기타)은 지도 위 단추를 누르면 나옵니다.</p><p>둘 이상에 해당하면 빨강, 노랑, 청록 순서로 한 번만 나옵니다. SODO 연락은 늘 노랑입니다.</p><p><b>보라 점은 위치만 나타내며, 영향 범위나 항로에 걸린다는 뜻이 아닙니다.</b> 특히 기구는 띄운 뒤 바람을 따라 움직입니다. 화산은 이름과 경보 단계가 목록에 함께 나옵니다. 고도와 시간은 목록과 원문에서 확인해 주세요.</p>'+
+  '<p>Map을 처음 열면 <b>빨강과 노랑(공항)만</b> 켜져 있습니다. 청록(그 밖에 항로가 지나는 구역)과 보라 점(기타)은 지도 위 단추를 누르면 나옵니다.</p><p>둘 이상에 해당하면 빨강, 노랑, 청록 순서로 한 번만 나옵니다. SODO 연락은 늘 노랑입니다.</p><p><b>보라 점은 위치만 나타내며, 영향 범위나 항로에 걸린다는 뜻이 아닙니다.</b> 특히 기구는 띄운 뒤 바람을 따라 움직입니다. 화산은 이름과 경보 단계가 목록에 함께 나옵니다. 고도와 시간은 목록과 원문에서 확인해 주세요.</p>'+
   '</div></details><details><summary><i class="hn">2</i>항로가 지나는지 보는 방법</summary><div>'+ul([
     "Settings의 노선마다 저장된 항로의 지점을 이어, 그 선이 구역 안을 지나는지 계산합니다. 구역은 NOTAM에 적힌 좌표와 반경(NM) 그대로입니다. 여유 거리는 더하지 않습니다.",
     "저장된 항로를 모두 대조합니다. \"전체 노선\"에서는 기본 항로(목록의 맨 앞)만 그리므로, 선이 없는 곳의 구역이 나올 수 있습니다. 노선을 고르면 그 방향의 항로가 모두 그려집니다.",
-    "<b>교체공항 항로(점선):</b> 도착공항에서 교체공항까지 저장된 항로입니다. 전체 노선에서는 \"교체공항 항로\" 단추를 켰을 때만, 노선을 고르면 그 편의 것만 바로 나옵니다. 보이는 동안에는 그 항로에 걸리는 구역도 같은 기준으로 함께 나오고, 목록에 \"CTS → SDJ 교체\"처럼 따로 적습니다. 단추를 끄면 점선과 그 구역이 함께 빠집니다.",
+    "<b>교체공항 항로(점선):</b> 도착공항에서 교체공항까지 저장된 항로입니다. 그 항로에 걸리는 구역은 같은 기준으로 늘 함께 나오고, 목록에 \"CTS → SDJ 교체\"처럼 따로 적습니다. 항로 선은 겹쳐 보이지 않게 숨겨 두며, 전체 노선에서는 \"교체공항 항로\" 단추를 켰을 때, 노선을 고르면 그 편의 것만 바로 그립니다.",
     "출발·도착공항 30NM 안에서만 지나는 구역은 빨강으로 올리지 않고 청록에 \"공항 30NM 안에서 지남\"으로 적습니다. 이착륙 구간은 실제 경로가 저장된 항로와 달라 고도로 판단하기 어렵기 때문입니다."])+
   '</div></details><details><summary><i class="hn">3</i>고도가 겹치는지 보는 방법</summary><div><p>실제 계획 고도가 아니라 <b>가까운 공항(출발 또는 도착)에서의 거리로 어림</b>합니다.</p>'+tb(["구간","예상 고도","예"],[
     ["상승·강하","공항에서 1NM당 200~400ft","공항에서 60NM이면 12,000~24,000ft"],
@@ -1498,11 +1505,15 @@ function mapGuide(){const ul=l=>'<ul>'+l.map(x=>'<li>'+x+'</li>').join("")+'</ul
     ["활동 구역","무인기, 기구, 낙하산, 일반 훈련처럼 금지·제한구역이 아닌 것입니다."],
     ["IFR 제외 · VFR만 해당 · 군용기만 해당","NOTAM에 그렇게 적힌 것입니다. 빼지 않고 표시만 하며, IFR 제외라도 고도가 겹치면 빨강입니다."],
     ["예외:","\"EXC …\"로 적힌 예외 조건을 원문 그대로 옮긴 것입니다."]])+
-  '</div></details><details><summary><i class="hn">8</i>자료와 갱신</summary><div>'+ul([
+  '</div></details>'+(TEAM?'':'<details><summary><i class="hn">8</i>숙지하기</summary><div>'+ul([
+    "목록에서 \"숙지하기\"를 누르면 그 NOTAM이 지도와 목록에서 빠집니다. Map에서만 숨기며 Dashboard와 Check에는 그대로 나옵니다.",
+    "목록 위 \"숙지한 것 보기\"를 누르면 숨긴 것만 모아 보여 주고, \"✓ 숙지됨 (해제)\"를 누르면 다시 나옵니다.",
+    "NOTAM 번호로 기억합니다. 번호가 바뀐 새 NOTAM은 다시 나옵니다."])+'</div></details>')+
+  '<details><summary><i class="hn">'+(TEAM?8:9)+'</i>자료와 갱신</summary><div>'+ul([
     "공역 NOTAM은 국토부 AIM에서 매일 05시와 16시(KST)에 받고, 약 20분 안에 항로와 대조합니다. 마지막으로 받은 시각은 지도 아래에 나옵니다.",
     "Settings에서 노선, 교체공항, 기본 항로, 교체공항 항로를 저장하면 이미 받은 NOTAM으로 바로 다시 대조합니다. 보통 1~2분 걸리고, Check 검수가 돌고 있으면 그만큼 늦습니다.",
     "수집이 늦거나 실패했을 때, 기본 항로가 없는 노선이나 좌표가 없는 공항이 있을 때는 지도 아래에 주황색으로 알립니다."])+
-  '</div></details><details><summary><i class="hn">9</i>이 화면만으로 판단하면 안 되는 것</summary><div>'+ul([
+  '</div></details><details><summary><i class="hn">'+(TEAM?9:10)+'</i>이 화면만으로 판단하면 안 되는 것</summary><div>'+ul([
     "고도는 어림값입니다. 평소보다 낮게 순항하는 편은 \"고도 안 겹침\"이어도 걸릴 수 있습니다.",
     "편별 통과 시각은 보지 않습니다. 고른 시간(지금, 24시간, 3일) 안에 적용되면 모두 나옵니다.",
     "하루 두 번만 받으므로 그 사이에 나온 급한 NOTAM은 아직 없을 수 있습니다.",
@@ -2818,7 +2829,7 @@ function init(){
   $("#view").addEventListener("click",async e=>{
     const t=e.target.closest("button");if(!t)return;
     if(t.dataset.tomap!=null){MAP.want=t.dataset.tomap;go("map");return}
-    if(t.dataset.mapz||t.dataset.mapt||t.dataset.mapl||t.dataset.mapalt!=null||t.dataset.mapa||t.dataset.mapraw){mapClick(t);return}
+    if(t.dataset.mapz||t.dataset.mapt||t.dataset.mapl||t.dataset.mapalt!=null||t.dataset.mapa||t.dataset.mapraw||t.dataset.mapack){mapClick(t);return}
     if(t.dataset.st&&t.closest("#stbox,#st-back")){await stClick(t,e);return}
     if(t.dataset.irrsel!=null){IRR.sel=+t.dataset.irrsel;const f=irrF(),r=irrRow(IRR.sel),k=r?irrKey(r):"";/* 다른 편을 고르면 ADT·CHD·INF는 "-"부터 */if(f.pfor!==k){["adt","chd","inf"].forEach(x=>delete f[x]);f.pfor=k;irrSave()}renderIrrDraft();return}
     if(t.dataset.irrrefi!=null){IRR.refi=Math.max(0,+t.dataset.irrrefi);IRR.refdel=null;renderIrrDraft();return}
