@@ -96,7 +96,7 @@
   "ROAH": "2026-12-30T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T21:00Z",
+ "faa_updated": "2026-12-30T21:14Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -2981,18 +2981,6 @@
    "e": "TXL T BTN TWY V AND TWY U CLSD DUE TO WIP",
    "full": "(A5217/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1355N10036E005\nA) VTBD B) 2612310200 C) 2612311000\nD) 0200-0500 0630-1000\nE) TXL T BTN TWY V AND TWY U CLSD DUE TO WIP)",
    "seen": "2026-12-30T12:07Z"
-  },
-  {
-   "loc": "VTBD",
-   "no": "A5220/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-30T15:59",
-   "to": "2026-12-30T22:00",
-   "est": false,
-   "d": "",
-   "e": "ILS RWY 21L U/S",
-   "full": "(A5220/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2612301559 C) 2612302200\nE) ILS RWY 21L U/S)",
-   "seen": "2026-12-30T16:00Z"
   },
   {
    "loc": "VTBD",
