@@ -96,7 +96,7 @@
   "ROAH": "2026-12-30T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T22:24Z",
+ "faa_updated": "2026-12-30T22:34Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -581,30 +581,6 @@
    "e": "INTERMEDIATE HOLDING POSITION LIGHT ON TWY W1 BTN TWY W1/P U/S.",
    "full": "(A4601/26 NOTAMR A4559/26\nQ) RCAA/QMXXX/IV/BO/A/000/999/2505N12114E005\nA) RCTP\nB) 2612290809 C) 2701032200EST\nE) INTERMEDIATE HOLDING POSITION LIGHT ON TWY W1 BTN TWY W1/P U/S.)",
    "seen": "2026-12-29T10:03Z"
-  },
-  {
-   "loc": "RCTP",
-   "no": "A4615/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-30T17:00",
-   "to": "2026-12-30T22:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 05R/23L CLSD DUE TO WIP.",
-   "full": "(A4615/26 NOTAMN\nQ) RCAA/QMRLC/IV/NBO/A/000/999/2505N12114E005\nA) RCTP\nB) 2612301700 C) 2612302230\nE) RWY 05R/23L CLSD DUE TO WIP.)",
-   "seen": "2026-12-30T09:56Z"
-  },
-  {
-   "loc": "RCTP",
-   "no": "A4616/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-30T17:00",
-   "to": "2026-12-30T22:30",
-   "est": false,
-   "d": "",
-   "e": "SCHEDULED CLOSURE OF RWY 05L/23R SUSPENDED. REF AIP RCTP AD 2.20.1, ITEM 4.",
-   "full": "(A4616/26 NOTAMN\nQ) RCAA/QMRXX/IV/NBO/A/000/999/2505N12114E005\nA) RCTP\nB) 2612301700 C) 2612302230\nE) SCHEDULED CLOSURE OF RWY 05L/23R SUSPENDED.\nREF AIP RCTP AD 2.20.1, ITEM 4.)",
-   "seen": "2026-12-30T09:56Z"
   },
   {
    "loc": "RCTP",
