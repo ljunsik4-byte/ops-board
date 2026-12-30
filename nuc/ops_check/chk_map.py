@@ -1,8 +1,8 @@
 """MOD "Map" 화면용 자료: 좌표로 적힌 공역 NOTAM의 구역 모양과 저장 항로의 지점 좌표를 한 줄로 묶어 저장.
 chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결과는 Supabase entries owner "__firmap__" 한 줄에만 저장.
-항로와 지점 좌표는 회사 자료·배포 제한 자료라 파일·로그·저장소에 남기지 않음. NOTAM 원문은 사이트가 data/fir-notams.json에서 읽으므로 넣지 않음"""
+항로와 지점 좌표는 회사 자료·배포 제한 자료라 파일·로그·저장소에 남기지 않음. NOTAM 원문은 사이트가 data/fir-notams.json에서 읽으므로, 아직 그 파일에 없는 것(raw)만 넣음"""
 import json, math, os, re, time
-import chk_area as A, chk_check as C, chk_fir as F
+import chk_area as A, chk_check as C, chk_fir as F, chk_src as N
 
 FMT = "10"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
@@ -148,6 +148,13 @@ def build(rmap, j, now, nav, more=(), alts=None):
     return {"src": j.get("updated") or "", "nav": bool(nav), "alt": alts is not None, "routes": routes, "areas": areas, "apts": sorted(apt), "unread": bad, "locs": j.get("locations") or [], "stale": sorted(j.get("stale") or [])}
 
 
+def extra(out, j, site):
+    """지도에 담았지만 배포된 사이트 파일에 아직 없거나 내용이 다른 NOTAM의 원문 {"FIR:번호": 원문}. 사이트를 못 읽었으면 비움"""
+    if site is None or site is j: return {}
+    have = {(e["loc"], e["no"]): e.get("full") for e in site["entries"]}; want = {(a["l"], a["n"]) for a in out["areas"]} | {tuple(x.split(" ", 1)) for x in out["unread"]}
+    return {"%s:%s" % (e["loc"], e["no"]): e["full"] for e in j["entries"] if (e["loc"], e["no"]) in want and have.get((e["loc"], e["no"])) != e.get("full")}
+
+
 def poke(mod, seen, states, log):
     """Settings에서 노선이나 항로가 새로 저장되었으면 다음 확인 시각을 기다리지 않게 함(1분마다 부름). seen에는 마지막으로 본 저장 시각만 남김"""
     try:
@@ -171,11 +178,11 @@ def tick(mod, http, url, data, state, log, now=None):
     except OSError: pass
     with open(state, "w") as f: f.write("")
     try:
-        j = http("GET", data + "fir-notams.json?t=%d" % now); rmap = mod.routes(); alts = mod.alts(); more = {c for c in mod.settings()[1] if re.fullmatch(r"[A-Z]{4}", c)}
-        sig = F.sha(FMT, sorted(more), sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()), None if alts is None else sorted((k, sorted(r.items(), key=str)) for k, r in alts.items()))
+        j, site = N.take("fir", lambda: http("GET", data + "fir-notams.json?t=%d" % now), now); rmap = mod.routes(); alts = mod.alts(); more = {c for c in mod.settings()[1] if re.fullmatch(r"[A-Z]{4}", c)}
+        sig = F.sha(FMT, sorted(more), sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()), None if alts is None else sorted((k, sorted(r.items(), key=str)) for k, r in alts.items()), N.sig(j))
         rows = mod.get({"select": "id,src:data->>src,sig:data->>sig,at:data->>at", "data->>owner": "eq.__firmap__", "order": "created_at"}); old = rows[0] if rows else {}
         if old.get("src") == (j.get("updated") or "") and old.get("sig") == sig and now - float(old.get("at") or 0) < 86400: return 0
-        out = dict(build(rmap, j, now, A.load(), more, alts), at=int(now))
+        out = dict(build(rmap, j, now, A.load(), more, alts), at=int(now)); out["raw"] = extra(out, j, site)
         mod.save_row(old.get("id"), {"owner": "__firmap__", "title": "공역 NOTAM 지도 자료", "img": "-", "src": out["src"], "sig": sig, "at": str(int(now)), "body": json.dumps(out, ensure_ascii=False, separators=(",", ":"))})
         log("공역 지도", len(out["areas"]), "건, 항로에 걸림", sum(bool(a["hit"]) for a in out["areas"]), "건"); return 1
     except Exception as e: log("공역 지도 실패", type(e).__name__, getattr(e, "code", "") or ""); return 0
