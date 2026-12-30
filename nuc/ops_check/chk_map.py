@@ -4,7 +4,7 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, math, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F
 
-FMT = "8"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "9"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
 HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. Settings 노선에 저장된 공항은 따로 더함(Mod.settings). 화면은 사용 중인 노선의 공항만 씀
@@ -46,9 +46,14 @@ def volcano(full):
     return " · ".join(([n[1] + " 화산"] if n else []) + (["경보 %s단계" % v[1]] if v else []))
 
 
+def shapes(full):
+    """chk_area.shapes와 같음. "CENTERED AT … WITH RADIUS OF 1,330M"처럼 적힌 원도 읽음"""
+    return A.shapes(re.sub(r"(\d),(\d{3})(?= ?(?:M|NM|KM)\b)", r"\1\2", re.sub(r"\bWITH\s+(?:A\s+)?(?=RADIUS\b)", "", full or "")))
+
+
 def rings(full):
     """SODO 연락 NOTAM의 구역: 금지구역과, "FM OUTSIDE OF PROHIBITED AREA TO 10NM"처럼 적힌 완충구역(금지구역 바깥에서 그 거리까지). 모양을 못 읽으면 Q)의 중심과 반경"""
-    S = A.shapes(full); m = re.search(r"BUFFER ZONE [^.]*?OUTSIDE OF[^.]*? TO (\d+(?:\.\d+)?) ?NM", A.text(full))
+    S = shapes(full); m = re.search(r"BUFFER ZONE [^.]*?OUTSIDE OF[^.]*? TO (\d+(?:\.\d+)?) ?NM", A.text(full))
     out = [(s, "") for s in S] + [(("원", s[1], s[2] + float(m[1])), "buffer") for s in S if m and s[0] == "원"]
     q = re.search(r"Q\)[^)]*?/(\d{4})([NS])(\d{5})([EW])(\d{3})", re.sub(r"\s+", "", full))
     if not out and q: out = [(("원", (A.deg(q[1], 2) * (1 if q[2] == "N" else -1), A.deg(q[3], 3) * (1 if q[4] == "E" else -1)), float(q[5])), "")]
@@ -126,7 +131,7 @@ def build(rmap, j, now, nav, more=(), alts=None):
     for e in j["entries"]:
         full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full); how = how or ("check" if other(full) else "")
         if not F.soon(e, now) or pacots(e): continue  # PACOTS: 2026-12-30 사용자 요청으로 지도에서 뺌
-        sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
+        sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
         pt, dots = spots(full, how) if xy and not S and how else ("", [])
         if not S and not men and not dots:
             if not how or not xy: continue
