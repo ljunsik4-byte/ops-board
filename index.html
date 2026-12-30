@@ -187,11 +187,6 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .witem .wb{min-width:0;line-height:1.5;overflow-wrap:anywhere}.witem .wt{line-height:1.5}.witem .wb>.pill{margin-right:6px;font-family:inherit;font-size:12px;font-weight:500}
 .witem .wt{font-weight:500;padding:0;margin-right:8px;text-align:left;color:var(--fg)}
 .witem .wa{white-space:nowrap;display:flex;gap:10px;line-height:1.6}.witem .wa .linkbtn{padding:0;font-size:12.5px}
-.conv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted)}
-.conv label{display:flex;align-items:center;gap:5px;font-weight:600}
-.conv input{width:110px;font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);text-align:right}
-.dconv{margin:0}.dconv input{width:84px;padding:4px 8px;font-size:13px}
-.conv input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .memo-ta{width:100%;box-sizing:border-box;min-height:calc(100vh - 230px);font:inherit;font-size:14.5px;line-height:1.7;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);resize:vertical;box-shadow:var(--shadow)}
 .memo-ta:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .memo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px}
@@ -1708,7 +1703,6 @@ async function memoSave(){const ta=$("#memo-ta"),st=$("#memo-st");if(!ta)return;
 function renderMemoBody(){const ta=$("#memo-ta"),d=memoDoc();
   if(ta){if(document.activeElement!==ta&&d&&d.body!==ta.value&&!memoTimer)ta.value=d.body||"";return}
   $("#body").innerHTML='<textarea id="memo-ta" class="memo-ta" spellcheck="false" placeholder="일하면서 체크할 것을 자유롭게 적어 두세요. 자동으로 저장됩니다."'+(canWrite&&MODE!=="wait"?"":" disabled")+'>'+esc(d?d.body||"":"")+'</textarea>';
-  const KG=2.20462,num=v=>{const n=parseFloat(String(v).replace(/,/g,""));return isFinite(n)?n:null},fmt=n=>String(Math.round(n*10)/10);
     $("#memo-ta").addEventListener("input",()=>{const st=$("#memo-st");if(st)st.textContent="입력 중…";clearTimeout(memoTimer);memoTimer=setTimeout(()=>{memoTimer=null;memoSave()},800)});
   $("#memo-ta").addEventListener("blur",()=>{if(memoTimer){clearTimeout(memoTimer);memoTimer=null;memoSave()}})}
 function validStatus(e){const t=nowMs();
@@ -1833,7 +1827,7 @@ function renderShell(){
   let h="";
   if(m==="home"){
     h='<div class="head"><div><h1>Dashboard</h1><p>'+esc(new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,"."))+' 기준으로 주의할 NOTAM·공지·AIP를 공항별, 항로·FIR별로 봅니다.</p></div>'+dateBtn()+'</div>'+
-      '<div class="bar"><div class="conv dconv" title="kg ⇄ lbs 환산 (1 kg = 2.20462 lbs)"><label>kg<input id="conv-kg" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="kg"></label><span aria-hidden="true">⇄</span><label>lbs<input id="conv-lb" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="lbs"></label></div><span style="margin-left:auto"></span>'+sbox("공항(DAD, VVDN), FIR, ILS, 활주로…")+'</div><div id="body" style="display:grid;gap:20px"></div>';
+      '<div class="bar"><span style="margin-left:auto"></span>'+sbox("공항(DAD, VVDN), FIR, ILS, 활주로…")+'</div><div id="body" style="display:grid;gap:20px"></div>';
   }else if(m==="todo"){
     h='<div class="head"><div><h1>Do list</h1><p>기한 안에 처리할 업무를 마감일 순으로 봅니다. 체크하면 완료로 옮겨집니다.</p></div></div><div id="formslot"></div>'+
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("업무, 담당, 공항 검색")+addBtn("업무 추가")+'</div><div class="stats" id="stats"></div><div id="body"></div>';
@@ -1861,7 +1855,7 @@ function renderShell(){
       '<div class="bar"><span id="segslot"></span><span style="margin-left:auto"></span>'+sbox("공항, 회항, 태풍, 대응 절차…")+addBtn(lbl)+'</div><div class="stats" id="stats"></div><div id="body" style="display:grid;gap:16px"></div>';
   }else if(m==="memo"){
     h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div>'+
-      '<div class="conv"><label>kg<input id="conv-kg" inputmode="decimal" autocomplete="off" placeholder="0"></label><span aria-hidden="true">⇄</span><label>lbs<input id="conv-lb" inputmode="decimal" autocomplete="off" placeholder="0"></label><span class="hint">1 kg = 2.20462 lbs</span></div><div id="body"></div>';
+      '<div id="body"></div>';
   }else if(m==="settings"){
     h='<div class="head"><div><h1>Settings</h1></div></div><div id="body"></div>';
   }else{
@@ -2900,7 +2894,6 @@ function init(){
     if(e.target.dataset&&e.target.dataset.irrf){if(e.target.type==="checkbox")return;const f=irrF(),k=e.target.dataset.irrf;f[k]=e.target.value;irrSave();if(k==="out"||k==="alt"||k==="ph"){renderIrrDraft();return}irrUpdateOut();return}
     if(e.target.id==="irr-q"){IRR.q=e.target.value;const l=$("#irr-list");if(l)l.innerHTML=irrListHTML();return}
     if(e.target.id==="snow-in"){state.snowText=e.target.value;LS.set("snow-last",e.target.value.slice(0,20000));renderSnowBody();return}
-    if(e.target.id==="conv-kg"||e.target.id==="conv-lb"){const KG=2.20462,n=parseFloat(String(e.target.value).replace(/,/g,"")),o=$(e.target.id==="conv-kg"?"#conv-lb":"#conv-kg");if(o)o.value=isFinite(n)?String(Math.round((e.target.id==="conv-kg"?n*KG:n/KG)*10)/10):"";return}
     if(e.target.id==="q"){state.q[state.menu]=e.target.value.trim();keep(render)}
   });
   $("#view").addEventListener("click",e=>{const t=e.target.closest("[data-htab]");if(!t)return;HELPTAB=t.dataset.htab;
