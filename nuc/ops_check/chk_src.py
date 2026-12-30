@@ -1,0 +1,53 @@
+"""NOTAM 자료 고르기. NUC의 수집기(자동화 담당, notam_api)가 NMS와 AIM을 합쳐 약 3분마다 저장하는 파일이 있으면 그것을, 없거나 오래됐으면 배포된 사이트 파일을 씀.
+사이트에는 30분에 한 번만 올라가므로, 이 파일을 읽어야 NMS에서 새로 확인된 NOTAM이 Map·항로 대조·Check에 몇 분 안에 들어감(2026-12-30 사용자 요청). 읽기만 하고 고치지 않음"""
+import datetime as dt, hashlib, json, os, time
+
+DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "notam_api", "merged")
+MAX_AGE = 30 * 60    # 합친 시각이 이보다 오래되면 수집이 멈춘 것으로 보고 쓰지 않음
+
+
+def ep(s): return dt.datetime.strptime(s, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc).timestamp()
+
+
+def local(name, now=None):
+    """NUC에 저장된 합친 파일. 없거나, 읽지 못하거나, 오래됐으면 None"""
+    try:
+        with open(os.path.join(DIR, name + "-notams.json"), encoding="utf-8") as f: j = json.load(f)
+        ep(j["updated"]); return j if j["entries"] and abs((now or time.time()) - ep(j["faa_updated"])) <= MAX_AGE else None
+    except (OSError, ValueError, KeyError, TypeError): return None
+
+
+def take(name, fetch, now=None):
+    """(쓸 자료, 사이트 파일). fetch()는 사이트 파일을 받아 옴. NUC 파일이 사이트보다 AIM이나 NMS 시각이 이르면 사이트 것을 씀. 사이트를 못 읽어도 NUC 파일이 있으면 계속함"""
+    mine = local(name, now)
+    try: site = fetch()
+    except (OSError, ValueError):
+        if not mine: raise
+        return mine, None
+    old = lambda k: (mine.get(k) or "") < (site.get(k) or "")
+    return (site if not mine or old("updated") or old("faa_updated") else mine), site
+
+
+def sig(j):
+    """내용이 바뀌었는지 보는 값. 시각만 바뀐 것은 같은 것으로 봄"""
+    rows = sorted([str(e.get(k) or "") for k in ("loc", "no", "from", "to", "est", "full")] for e in j["entries"])
+    return hashlib.sha256(json.dumps([rows, sorted(j.get("stale") or [])], ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def fresh(mark, states, log, now=None):
+    """NUC의 공역 파일 내용이 바뀌었으면 states(다음 확인 시각)를 지워 바로 다시 대조하게 함. 1분마다 부르므로 파일이 그대로면 열지 않음"""
+    try:
+        t = str(os.stat(os.path.join(DIR, "fir-notams.json")).st_mtime_ns)
+        try:
+            with open(mark) as f: old = f.read().split()
+        except OSError: old = []
+        if old[:1] == [t]: return 0
+        j = local("fir", now)
+        if not j: return 0
+        s = sig(j); new = old[1:] != [s]
+        for p in states if new else ():
+            if os.path.exists(p): os.remove(p)
+        with open(mark, "w") as f: f.write(t + " " + s)
+        return int(new)
+    except FileNotFoundError: return 0
+    except Exception as e: log("NUC NOTAM 확인 실패", type(e).__name__); return 0

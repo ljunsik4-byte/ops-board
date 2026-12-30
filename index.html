@@ -1361,7 +1361,7 @@ function mapTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)
     if(s[0]==="d")return N(s[1])?{k:"d",p:[xy(s[1])]}:null;/* 반경 없이 지점만 */
     return s[0]==="b"&&p.length>1&&+s[2]>0?{k:"b",p:p.map(xy),w:+s[2]/60*Math.PI/180/Math.max(.2,Math.cos(+p[0][0]*Math.PI/180))}:null};
   const box=P=>P.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[9,9,-9,-9]);
-  return {src:S(j.src,40),nav:j.nav!==false,alt:j.alt===true,unread:L(j.unread),stale:L(j.stale),locs:L(j.locs),apts:Array.isArray(j.apts)?L(j.apts):null,at:(+j.at||0)*1e3,
+  return {src:S(j.src,40),nav:j.nav!==false,alt:j.alt===true,unread:L(j.unread),stale:L(j.stale),raw:new Map(Object.entries(j.raw&&typeof j.raw==="object"?j.raw:{}).map(x=>[x[0],S(x[1],8000)])),locs:L(j.locs),apts:Array.isArray(j.apts)?L(j.apts):null,at:(+j.at||0)*1e3,
     routes:j.routes.map((r,i)=>({i,k:S(r.d,8)+"-"+S(r.a,8),n:S(r.n,12),main:!!r.main,alt:!!r.alt,pts:(Array.isArray(r.pts)?r.pts:[]).filter(p=>Array.isArray(p)&&N(p.slice(1))).map(p=>({n:S(p[0],8),q:xy(p.slice(1))})),lack:L(r.lack),old:L(r.old)})),
     areas:j.areas.map(a=>{const sh=(Array.isArray(a.s)?a.s:[]).map(shape).filter(Boolean),lv=Array.isArray(a.lv)?a.lv.map(Number):[0,999];const men=L(a.men).filter(c=>/^[A-Z]{4}$/.test(c));if(!a.l||!a.n||!sh.length&&!men.length)return null;const w=Math.max(0,...sh.map(s=>s.w||0)),b=box(sh.flatMap(s=>s.p));
       return {id:S(a.l,8)+":"+S(a.n,20),loc:S(a.l,8),no:S(a.n,20),stop:a.k==="stop",info:a.k==="info",men,lv,pt:S(a.pt,10),txt:S(a.txt,60),sodo:S(a.sodo,200),tag:S(a.tag,4),low:(Array.isArray(a.low)?a.low:[]).map(Number),apr:(Array.isArray(a.apr)?a.apr:[]).map(Number),exc:S(a.exc,300),near:Object.entries(a.near&&typeof a.near==="object"?a.near:{}).filter(x=>/^[A-Z]{4}$/.test(x[0])&&isFinite(x[1])).map(x=>[x[0],+x[1]]),to:S(a.to,20),est:!!a.est,hit:(Array.isArray(a.hit)?a.hit:[]).map(Number),sh,b:[b[0]-w,b[1]-w,b[2]+w,b[3]+w],win:(Array.isArray(a.win)?a.win:[]).filter(x=>Array.isArray(x)&&x[1]>x[0]).map(x=>[x[0]*1e3,x[1]*1e3])}}).filter(Boolean)}}
@@ -1371,6 +1371,10 @@ async function mapLoad(){if(MODE!=="supa"||MAP.busy)return;MAP.busy=true;const s
   catch(e){if(seq!==MAP.seq)return;MAP.err="지도 자료를 불러오지 못했습니다."}
   finally{if(seq===MAP.seq){MAP.busy=false;MAP.at=Date.now()}}
   if(state.menu==="map")keep(render)}
+/* Map을 보고 있으면 1분마다 미니PC의 계산 시각만 확인하고, 새로 계산됐을 때만 다시 읽음(2026-12-30 사용자 요청: NMS에서 확인된 NOTAM을 바로 표시) */
+async function mapCheck(){if(MODE!=="supa"||state.menu!=="map"||document.visibilityState!=="visible"||!MAP.d||MAP.busy||MAP.wait)return;const seq=MAP.seq;
+  try{const q=await sb.from("entries").select("at:data->>at").eq("data->>owner","__firmap__").order("created_at");if(seq!==MAP.seq||q.error||!MAP.d)return;const t=(+(q.data&&q.data[0]&&q.data[0].at)||0)*1e3;if(t>MAP.d.at)await mapLoad()}catch(e){}}
+setInterval(mapCheck,60e3);
 /* 사용 중인 노선의 항로만. 노선을 고르지 않으면 방향마다 기본 항로(저장 목록의 맨 앞), 고르면 그 방향에 저장된 항로 전부 */
 function mapRoutes(){if(!MAP.d)return [];const on=new Set();ROUTES.filter(r=>!r.off&&r.arr).forEach(r=>{on.add(r.dep+"-"+r.arr);on.add(r.arr+"-"+r.dep)});const al=mapAlts();return MAP.d.routes.filter(r=>r.alt?al.has(r.k):on.has(r.k)&&(MAP.rt?r.k===MAP.rt:true))}
 /* 교체공항 항로(2026-12-30 사용자 요청): 걸리는 NOTAM은 늘 표시하고, 단추는 점선만 켜고 끔. 선은 전체 보기에서는 꺼 두고(alt.all), 노선을 고르면 그 편이 내리는 공항에서 가는 것만 보여 줌(alt.one). 단추는 지금 보는 쪽만 바꿈.
@@ -1524,11 +1528,11 @@ function mapGuide(){const ul=l=>'<ul>'+l.map(x=>'<li>'+x+'</li>').join("")+'</ul
     "저장된 항로로만 봅니다. 그날 다른 항로로 계획한 편은 맞지 않을 수 있습니다.",
     "호(ARC)로 적힌 변은 직선으로 그립니다. 좌표가 없는 항로 지점은 건너뛰고 앞뒤를 직선으로 이으며, 일부 지점은 오래된 공개 자료의 좌표입니다. 노선을 고르면 어느 지점인지 지도 아래에 나옵니다.",
     "표현이 특이한 NOTAM은 빠지거나 잘못 나뉠 수 있습니다. 운항 판단은 회사 NOTAM과 원문으로 확인하세요."])+'</div></details></section>'}
-async function mapRaw(id){if(!MAP.d)return;const a=MAP.d.areas.find(x=>x.id===id)||{loc:id.split(":")[0],no:id.split(":")[1]||""};let f="";
-  try{if(!MAP.raw||MAP.raw.src!==MAP.d.src){const r=await fetch("data/fir-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();MAP.raw={src:MAP.d.src,m:new Map(j.entries.map(e=>[e.loc+":"+e.no,e.full]))}}f=MAP.raw.m.get(id)||""}catch(e){}
+async function mapRaw(id){if(!MAP.d)return;const a=MAP.d.areas.find(x=>x.id===id)||{loc:id.split(":")[0],no:id.split(":")[1]||""};let f=MAP.d.raw.get(id)||"",nms=!!f;/* raw = 사이트 파일에 아직 올라오지 않은 NOTAM의 원문 */
+  try{if(!f&&(!MAP.raw||MAP.raw.at!==MAP.d.at)){const r=await fetch("data/fir-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();MAP.raw={at:MAP.d.at,m:new Map(j.entries.map(e=>[e.loc+":"+e.no,e]))}}if(!f){const e=MAP.raw.m.get(id);if(e){f=e.full;nms=e.src==="faa"}}}catch(e){}
   if(!f){const h=FIRHIT&&FIRHIT.hits.find(x=>x.loc+":"+x.no===id);f=h?h.full:"원문을 찾지 못했습니다. 최근 수집에서 빠졌거나 불러오지 못했습니다."}
   const old=$("#zoom");if(old)old.remove();const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");
-  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(a.no)+'</div><div class="zm">'+["자동 수집(국토부 AIM)",aptLabel(a.loc)].concat(a.id?[mapLv(a),firWhen(a,Date.now())]:[]).map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+'</div><div class="zb">'+esc(f)+'\n\n운항 판단은 담당자 공지·브리핑으로 재확인하세요.</div></div>';
+  z.innerHTML='<div class="zc"><button class="btn ghost zx" type="button" id="zclose">닫기 (Esc)</button><div class="zt">'+esc(a.no)+'</div><div class="zm">'+["자동 수집("+(nms?"NMS":"국토부 AIM")+")",aptLabel(a.loc)].concat(a.id?[mapLv(a),firWhen(a,Date.now())]:[]).map(m=>'<span>'+esc(m)+'</span>').join("<span>·</span>")+'</div><div class="zb">'+esc(f)+'\n\n운항 판단은 담당자 공지·브리핑으로 재확인하세요.</div></div>';
   z.addEventListener("click",ev=>{if(ev.target===z||ev.target.id==="zclose")z.remove()});document.body.appendChild(z);$("#zclose").focus()}
 function mapBind(cv){const P=new Map();let moved=0,gap=0;const at=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]},two=()=>{const [a,b]=[...P.values()];return [Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2]};
   cv.addEventListener("pointerdown",e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,at(e));if(P.size===1)moved=0;else{moved=99;gap=two()[0]}});
