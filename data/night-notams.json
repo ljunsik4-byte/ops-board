@@ -96,7 +96,7 @@
   "ROAH": "2026-12-30T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T23:40Z",
+ "faa_updated": "2026-12-30T23:50Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -271,18 +271,6 @@
   },
   {
    "loc": "PGSN",
-   "no": "A0382/26",
-   "cat": "",
-   "from": "2026-10-01T00:00",
-   "to": "2026-12-31T23:59",
-   "est": false,
-   "d": "",
-   "e": "GSN NAV NDB U/S",
-   "full": "(A0382/26 NOTAMN\nQ) PGZU/QNBAS////000/999/1507N14543E005\nA) PGSN\nB) 2610010000\nC) 2612312359\nE) GSN NAV NDB U/S\n)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "PGSN",
    "no": "A0408/26",
    "cat": "",
    "from": "2026-11-02T22:16",
@@ -316,6 +304,19 @@
    "e": "RWY 07 RAI LGT U/S",
    "full": "(A0448/26 NOTAMN\nQ) PGZU/QLJAS////000/999/1507N14543E005\nA) PGSN\nB) 2612272318\nC) 2702262359\nE) RWY 07 RAI LGT U/S\n)",
    "seen": "2026-12-28T00:19Z"
+  },
+  {
+   "loc": "PGSN",
+   "no": "A0450/26",
+   "cat": "",
+   "from": "2026-12-30T23:47",
+   "to": "2027-12-31T23:59",
+   "est": false,
+   "d": "",
+   "e": "GSN NAV NDB U/S",
+   "full": "(A0450/26 NOTAMN\nQ) PGZU/QNBAS////000/999/1507N14543E005\nA) PGSN\nB) 2612302347\nC) 2712312359\nE) GSN NAV NDB U/S)",
+   "seen": "2026-12-30T23:50Z",
+   "src": "faa"
   },
   {
    "loc": "PGUM",
