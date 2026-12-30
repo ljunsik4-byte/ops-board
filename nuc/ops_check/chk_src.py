@@ -17,10 +17,20 @@ def local(name, now=None):
     except (OSError, ValueError, KeyError, TypeError): return None
 
 
+def one(j):
+    """여러 공역에 걸친 NOTAM은 NMS가 공역마다 한 건씩 주므로, 번호와 원문이 같으면 코드가 앞선 공역의 것 하나만 남김(같은 내용이 여러 번 나오지 않게)"""
+    seen, out = set(), []
+    for e in sorted(j["entries"], key=lambda e: str(e.get("loc"))):
+        k = (e.get("no"), " ".join(str(e.get("full") or "").split()))
+        if k not in seen: seen.add(k); out.append(e)
+    return dict(j, entries=out)
+
+
 def take(name, fetch, now=None):
     """(쓸 자료, 사이트 파일). fetch()는 사이트 파일을 받아 옴. NUC 파일이 사이트보다 AIM이나 NMS 시각이 이르면 사이트 것을 씀. 사이트를 못 읽어도 NUC 파일이 있으면 계속함"""
     mine = local(name, now)
-    try: site = fetch()
+    if mine and name == "fir": mine = one(mine)
+    try: site = fetch(); site = one(site) if name == "fir" else site
     except (OSError, ValueError):
         if not mine: raise
         return mine, None

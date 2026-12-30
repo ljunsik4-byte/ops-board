@@ -1,10 +1,10 @@
 """미니PC(NUC) 노선 공항 NOTAM 주 수집기 (2026-12-20, 2026-12-21부터 전체 NOTAM 저장).
 2026-12-22: 노선 경유 FIR(공역)도 수집. 하루 2번(05:07·16:07)만, 공항 결과를 먼저 올린 뒤 따로 돌려 공항 수집에 영향 없음.
-작업 스케줄러가 pythonw로 실행: KST 05:07·11:07·16:07·21:07 본 실행, 각 :37에 재시도(--skip-if-recent 60).
+작업 스케줄러가 pythonw로 실행: KST 05:07·16:07 본 실행(2026-12-30부터 하루 2번. 그 사이는 notam_api가 NMS 자료를 합쳐 올림), 각 :37에 재시도(--skip-if-recent 60).
 1) 이 저장소 사본을 main 최신으로 맞춤(수집 전용 사본이라 로컬 변경은 버림)
 2) scripts/collect_night.py 실행
 3) data/night-notams.json이 바뀌면 커밋·푸시(밀리면 최신 main 위에 다시 올림) → 푸시되면 사이트 검사·배포 자동
-4) 전체 실패, 8시간 넘게 못 받은 공항, 푸시 실패가 있으면 텔레그램 '저장된 메시지'로 알림
+4) 전체 실패, 15시간 넘게 못 받은 공항, 푸시 실패가 있으면 텔레그램 '저장된 메시지'로 알림
    (같은 문제는 한 번만 알리고, 풀리면 '정상화' 알림)
 비밀값(GitHub 토큰, 텔레그램 api)은 저장소 밖 설정 파일에만 둠: 기본 C:\\자동화\\notam\\config.ini
 """
@@ -19,6 +19,7 @@ SETS = [("야간", "data/night-locations.json", "data/night-notams.json"),
 FIR_SET = ("공역", "data/fir-locations.json", "data/fir-notams.json")
 FIR_SKIP_MIN = 600
 FIR_REST_SEC = 60  # 공항 수집 뒤 쉬는 시간
+AIRPORT_STALE_HOURS = 15  # 하루 2번(간격 11·13시간)이라 13시간보다 길게
 FIR_ENV = {"LOC_WAIT": "8", "PAGE_WAIT": "8", "MAX_MINUTES": "15", "STALE_HOURS": "20"}
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -145,11 +146,11 @@ class Runner:
     def problems(self, results, extra):
         p = list(extra)
         for name, out_file, code in results:
-            hours = int(FIR_ENV["STALE_HOURS"]) if name == FIR_SET[0] else 8
+            hours = int(FIR_ENV["STALE_HOURS"]) if name == FIR_SET[0] else AIRPORT_STALE_HOURS
             p += ["[%s] %s" % (name, x) for x in self.problems_one(os.path.join(REPO, out_file), code, hours)]
         return p
 
-    def problems_one(self, path, code, hours=8):
+    def problems_one(self, path, code, hours=AIRPORT_STALE_HOURS):
         p = []
         try:
             j = json.load(open(path, encoding="utf-8"))
@@ -157,7 +158,7 @@ class Runner:
             j = {}
         if code not in (0, None) and not j.get("ok"):
             p.append("전체 수집 실패(AIM 응답 없음 등). 이전 결과를 그대로 보여 주는 중")
-        # 한 번 실패한 공항은 다음 수집에서 보통 다시 받으므로, 8시간 넘게 못 받았을 때만 알림
+        # 한 번 실패한 공항은 다음 수집에서 보통 다시 받으므로, 15시간 넘게 못 받았을 때만 알림
         stale = j.get("stale") or []
         if stale:
             p.append("%d시간 넘게 새로 못 받은 곳: %s" % (hours, ", ".join(stale)))

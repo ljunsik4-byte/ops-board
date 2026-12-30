@@ -7,7 +7,7 @@
   조회 방식(공항 수·페이지·간격)은 그대로라 AIM 호출 수는 늘지 않음.
 - 2026-12-22 사용자 요청: 노선 경유 FIR(공역)도 같은 방식으로 수집(data/fir-locations.json → data/fir-notams.json).
   AIM 차단 방지로 하루 2번만, 간격을 늘리고(LOC_WAIT·PAGE_WAIT), 오래됨 기준(STALE_HOURS)도 따로 둠.
-- 공식 Open API가 아니므로 호출 최소화: 하루 4번, 공항 사이 5초, 페이지 사이 3초
+- 공식 Open API가 아니므로 호출 최소화: 하루 2번(2026-12-30부터), 공항 사이 5초, 페이지 사이 3초
 - 2026-12-20: 미니PC(NUC)가 주 수집기(nuc/run_notam.py), GitHub Actions는 예비.
   누락 방지: 요청 3번까지 재시도, 실패 공항은 끝에서 한 번 더 조회, AIM이 아예 응답하지 않으면 일찍 멈추고 이전 결과 유지,
   공항별 마지막 성공 시각(last_ok)과 오래된 공항(stale) 기록.
@@ -26,7 +26,7 @@ OUT_FILE = os.path.join(ROOT, os.environ.get("OUT_FILE") or "data/night-notams.j
 # 조회 간격(초)과 "오래 못 받음" 기준(시간). 공역(FIR) 수집은 호출 측에서 더 길게 지정
 LOC_WAIT = int(os.environ.get("LOC_WAIT") or 5)
 PAGE_WAIT = int(os.environ.get("PAGE_WAIT") or 3)
-STALE_HOURS = int(os.environ.get("STALE_HOURS") or 8)
+STALE_HOURS = int(os.environ.get("STALE_HOURS") or 15)
 MAX_PAGES = 20
 # 다 못 받은 곳: {공항·FIR: "받은 건수/전체 건수"} → 말없이 빠지지 않도록 결과 파일에 남기고 NUC가 알림
 PARTIAL = {}
@@ -179,7 +179,7 @@ def main():
             seen.add(k)
             e["seen"] = pm[k].get("seen", "") if k in pm else (nowiso + "Z" if prev.get("entries") is not None else "")
             uniq.append(e)
-    # 공항별 마지막 성공 시각과, 8시간(STALE_HOURS) 넘게 새로 못 받은 공항(stale) → NUC 실행기가 텔레그램으로 알림
+    # 공항별 마지막 성공 시각과, 15시간(STALE_HOURS) 넘게 새로 못 받은 공항(stale) → NUC 실행기가 텔레그램으로 알림
     last_ok = {l: v for l, v in (prev.get("last_ok") or {}).items() if l in locs}
     for l in ok:
         last_ok[l] = nowiso + "Z"
