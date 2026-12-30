@@ -12,3 +12,7 @@ module.exports=async function open(opts={}){const b=await chromium.launch();cons
   if(opts.seed)await p.addInitScript(s=>{if(!localStorage.getItem('fake-supa-db'))localStorage.setItem('fake-supa-db',s)},JSON.stringify(opts.seed));
   await p.goto('http://ops.test/ops-board/');await p.waitForTimeout(2500);
   return {b,p,errs}};
+/* 노선 창의 교체공항을 v(띄어쓰기로 구분)로 맞춤: 모두 삭제한 뒤 추가 칸에 넣음. altsNow는 지금 보이는 교체공항(3레터) */
+const leg=f=>f==="altns"?"out":"in";
+module.exports.alts=async(p,f,v)=>{const k=leg(f);for(let b;b=await p.$(`[data-st="adel"][data-leg="${k}"]`);)await b.click();await p.fill(`[data-sa="${k}"]`,v);if(v)await p.click(`[data-st="aadd"][data-leg="${k}"]`)};
+module.exports.altsNow=(p,f)=>p.evaluate(f=>codesOf(RS.drafts[RS.open][f]).join(" "),f);
