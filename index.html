@@ -237,26 +237,28 @@ details.ended{border:1px dashed var(--line);border-radius:12px;padding:10px 14px
 details.ended summary{cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:500}
 details.ended[open] summary{margin-bottom:10px}
 .st-l{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);min-width:0}
-.st-top{padding:14px 14px 8px;display:grid;gap:10px}.st-top .row{display:flex;gap:8px;align-items:center}#stbox+.ended{margin-top:16px}.st-top .sbox{flex:1;min-width:0}.st-top .sbox input{min-width:0;width:100%}.st-top .btn{flex:none}.st-top .hint{margin:8px 0 0;color:var(--muted)}
-@media(min-width:1000px){.st-b:last-child{margin-right:64px}.st-r .st-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;min-height:44px}}
+.st-top{padding:14px 14px 8px;display:grid;gap:10px}.st-top .row{display:flex;gap:8px;align-items:center}.st-top .sbox{flex:1;min-width:0}.st-top .sbox input{min-width:0;width:100%}.st-top .btn{flex:none}.st-top .hint{margin:8px 0 0;color:var(--muted)}
+
 /* 노선 창(2026-12-30 사용자 요청): 두 번 눌러 열고 ESC로 닫음 */
 .st-dlg{width:min(1320px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 20px 60px rgba(0,0,0,.3)}.st-dlg:focus{outline:none}.st-dlg::backdrop{background:rgba(0,0,0,.45)}.st-dw{padding:0 28px 28px}.st-cl{width:36px;padding:0;justify-content:center}
 .st-quit{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;border:1px solid var(--line);border-radius:10px;background:var(--sub);padding:8px 12px}.st-quit b{margin-right:auto;font-weight:600}
 .st-ul{list-style:none;margin:0;padding:0}.st-ul li{border-top:1px solid var(--line-soft)}.st-ul li.on>.st-r{background:var(--accent-soft)}.st-ul li.off .st-b b{color:var(--muted)}
-.st-r{display:flex;align-items:center}.st-b{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:grid;gap:1px;padding:9px 6px 9px 14px;min-height:54px}.st-b:focus-visible,.st-sw:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.st-b b{font-size:14.5px;font-weight:600}
+.st-r{display:flex;align-items:center}.st-b{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:8px 6px 8px 16px;min-height:48px}.st-b:focus-visible,.st-sw:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.st-b b{font-size:14.5px;font-weight:600}
 .st-s{font-size:12.5px;color:var(--muted);font-weight:400}.st-s.w,.st-none{color:var(--warn)}.st-t{padding:0 14px}
 .st-sw{all:unset;cursor:pointer;padding:12px 14px}.st-sw i{display:flex;width:36px;height:20px;box-sizing:border-box;padding:3px;border-radius:99px;background:var(--faint)}.st-sw i::before{content:"";width:14px;height:14px;border-radius:50%;background:#fff}.st-sw[aria-checked="true"] i{background:var(--accent);justify-content:flex-end}.st-sw:disabled{opacity:.5}
 .st-det{display:grid;gap:16px;min-width:0}.st-det>*{min-width:0}.st-det p,.st-det dl,.st-det h3,.st-det h4,.st-det h5{margin:0}
 .st-h{position:sticky;top:0;z-index:3;background:var(--panel);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 8px}.st-ht{margin-right:auto;min-width:0}.st-h h3{font-size:20px;font-weight:600}#st-dm{flex-basis:100%;font-size:13px;color:var(--warn);overflow-wrap:anywhere}#st-dm:empty{display:none}
 .st-det dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;font-size:13.5px}.st-det dt{color:var(--muted)}.st-det .st-band:has(.st-ntm){display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:5px}.st-det .st-ntm{height:32px;padding:0 12px;font-size:13px;letter-spacing:0;text-decoration:none}.st-det dd{margin:0;overflow-wrap:anywhere}
-.st-sec{border-top:1px solid var(--line);padding-top:14px}.st-rt,.st-ab,.st-al{display:grid;gap:8px;align-content:start;min-width:0}.st-rt .st-i,.st-al .st-i{margin-bottom:-8px}.st-rt>.st-none,.st-al>.st-none,.st-al>.hint{padding:6px 14px}.st-ab{margin-top:16px}.st-det .st-band{background:var(--accent-soft);border-radius:8px;padding:9px 14px;font-size:16px;font-weight:700;letter-spacing:.02em}.st-band+div .st-i:first-child{border-top:0;padding-top:6px}.st-ab .hint{margin:0}.st-2,.st-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.st-f{gap:10px;grid-template-columns:1fr 1fr 3fr}.st-2>section{padding-right:24px}.st-2>section+section{padding:0 0 0 24px;border-left:1px solid var(--line)}.st-2>section{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:8px;min-width:0}
+.st-sec{border-top:1px solid var(--line);padding-top:14px}.st-rt,.st-ab,.st-al{display:grid;gap:8px;align-content:start;min-width:0}.st-rt .st-i,.st-al .st-i{margin-bottom:-8px}.st-rt>.st-none,.st-al>.st-none,.st-al>.hint{padding:6px 14px}.st-ab{margin-top:16px}.st-det .st-band{background:var(--accent-soft);border-radius:8px;padding:9px 14px;font-size:16px;font-weight:700;letter-spacing:.02em}.st-band+div .st-i:first-child{border-top:0;padding-top:6px}.st-ab .hint{margin:0}.st-2,.st-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.st-f{gap:10px;grid-template-columns:1fr 1fr 3fr}.st-2>section{padding-right:24px}.st-2>section+section{padding:0 0 0 24px;border-left:1px solid var(--line)}.st-2>section{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:8px;min-width:0}
 .st-det h4{font-size:14.5px;font-weight:600}.st-det h4 small,.st-det h5 small{font-weight:400;color:var(--muted);margin-left:4px}.st-det h5{font-size:13.5px;font-weight:600}.st-none{font-size:13px}
 .st-i{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:12px 14px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}.st-m{font-size:13px;color:var(--muted);margin-top:2px}
 .st-det label{display:grid;gap:4px;font-size:12.5px;color:var(--muted);font-weight:500;min-width:0}.st-det input,.st-det textarea{width:100%;font:inherit;font-size:13.5px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}.st-det textarea{resize:vertical;line-height:1.55;field-sizing:content;min-height:60px}.st-det input[data-sf],.st-det input[data-sa],.st-det input[data-p="n"]{text-transform:uppercase}.st-det input::placeholder{text-transform:none}
-.st-e{border:1px solid var(--line);border-radius:10px;background:var(--sub);padding:10px 12px;display:grid;gap:8px}.st-eh{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}.st-eh label{width:104px}.st-eh .linkbtn{min-height:34px;padding:0 6px}.st-x{color:var(--red)}.st-add{justify-content:center;border-style:dashed;color:var(--accent)}.st-ah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.st-ah .linkbtn{min-height:32px;padding:0 6px}.st-aa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.st-em{list-style:none;margin:0;padding:0 14px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}.st-em li{display:flex;align-items:baseline;gap:5px}.st-em span{color:var(--muted);font-size:12.5px}.st-em .linkbtn{min-height:32px;padding:0 6px}.st-am{grid-column:1/-1;font-size:13px;color:var(--warn)}.st-am:empty{display:none}
-.st-tool{display:grid;gap:10px}.st-tool h3{margin:0;font-size:15px;font-weight:600}
+.st-e{border:1px solid var(--line);border-radius:10px;background:var(--sub);padding:10px 12px;display:grid;gap:8px}.st-eh{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}.st-eh label{width:104px}.st-eh .linkbtn{min-height:34px;padding:0 6px}.st-x{color:var(--red)}.st-add{justify-content:center;border-style:dashed;color:var(--accent)}.st-ah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.st-ah .linkbtn{min-height:32px;padding:0 6px}.st-aa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.st-em{list-style:none;margin:0;padding:0 14px;font-size:15px}.st-em li{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid var(--line-soft)}.st-em li:first-child{border-top:0}.st-em b{min-width:44px}.st-em .linkbtn{margin-left:auto}.st-em span{color:var(--muted);font-size:12.5px}.st-em .linkbtn{min-height:32px;padding:0 6px}.st-am{grid-column:1/-1;font-size:13px;color:var(--warn)}.st-am:empty{display:none}
+.st-tool{display:grid;gap:10px;margin-top:16px;border:1px dashed var(--line);border-radius:12px;padding:12px 16px}#st-bm:empty,#st-msg:empty{display:none}.st-bk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.st-bk .row{display:flex;flex-wrap:wrap;gap:8px}
+.st-tabs{display:flex;border-bottom:1px solid var(--line)}.st-tabs button{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 26px;font-size:18px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;text-align:center}.st-tabs button[aria-pressed="false"]:hover{color:var(--fg)}.st-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.st-tabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}.st-lead{margin:14px 0;color:var(--muted)}
+.st-h h3 small{font-size:14px;font-weight:500;color:var(--accent);margin-left:4px}.st-det .st-pair{background:color-mix(in srgb,var(--accent) 24%,var(--panel))}.st-em .w{color:var(--warn)}
 @media(max-width:700px){.st-2{grid-template-columns:minmax(0,1fr)}.st-2>section,.st-2>section+section{padding:0;border-left:0}.st-2>section+section{margin-top:28px}.st-f{grid-template-columns:1fr 1fr}.st-f label:last-child{grid-column:1/-1}}
-@media(max-width:560px){.st-det input,.st-det textarea,.st-top input{font-size:16px}.st-top .chip{padding:7px 12px}.st-dlg{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}.st-dw{padding:0 16px 24px}.st-det .btn{height:40px}}
+@media(max-width:560px){.st-tabs button{flex:1}.st-b{grid-template-columns:78px minmax(0,1fr);gap:10px}.st-det input,.st-det textarea,.st-top input{font-size:16px}.st-top .chip{padding:7px 12px}.st-dlg{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}.st-dw{padding:0 16px 24px}.st-det .btn{height:40px}}
 .tbl tr.ackd .b{opacity:.7}
 .tbl tr.done .t{text-decoration:line-through}
 .tbl .t{font-weight:500;color:var(--fg)}
@@ -1848,7 +1850,7 @@ function renderShell(){
     h='<div class="head"><div><h1>Memo</h1><p>일하면서 체크할 것을 메모장처럼 적어 두는 곳입니다. 적는 대로 자동 저장됩니다.</p></div><span class="hint" id="memo-st"></span></div>'+
       '<div class="conv"><label>kg<input id="conv-kg" inputmode="decimal" autocomplete="off" placeholder="0"></label><span aria-hidden="true">⇄</span><label>lbs<input id="conv-lb" inputmode="decimal" autocomplete="off" placeholder="0"></label><span class="hint">1 kg = 2.20462 lbs</span></div><div id="body"></div>';
   }else if(m==="settings"){
-    h='<div class="head"><div><h1>Settings</h1><p>'+(TEAM?"저장된 노선과 항로를 봅니다. 노선을 두 번 누르면(폰은 한 번) 창이 열립니다. 수정은 담당자만 할 수 있습니다.":"노선을 두 번 누르면(폰은 한 번) 교체공항과 항로를 보고 고치는 창이 열립니다. 사용을 끈 노선은 Dashboard에서 빠집니다.")+'</p></div></div><div id="body"></div>';
+    h='<div class="head"><div><h1>Settings</h1></div></div><div id="body"></div>';
   }else{
     h='<div class="head"><div><h1>도움말</h1></div></div><div id="body"></div>';
   }
@@ -2196,11 +2198,12 @@ function altParse(t){const L=String(t||"").split(/\r?\n/).map(l=>l.trim().replac
   return {name:m?m[1].toUpperCase():"",rt:m?m[2]:rt,note:L.filter(l=>l[0]==="#").map(l=>l.replace(/^[#\s]+/,"")).join(" · ")}}
 /* Claude 크로스체크용: altList("KIX") → {RJOT:{name,rt,note},…} */
 function altList(arr){const s=fplRow(altKey(toICAO(arr))),o={};Object.entries(s?s.alt:{}).forEach(([c,t])=>{if(String(t).trim())o[c]=altParse(t)});return o}
-/* Settings 화면(2026-12-30 사용자 요청): 노선 목록과 항로를 한 화면에. 노선을 두 번 누르면(폰은 한 번) 창(#stdlg)에 노선 정보와 갈 때·올 때별 항로, 교체공항, 교체공항 항로가 나옴.
+/* Settings 화면(2026-12-30 사용자 요청): "노선"(RS.tab "r": 사용, 구간, 경유 FIR, 교체공항, 비상공항, NOTAM 단추)과 "항로"(RS.tab "p": 기본 항로, 교체공항 항로) 두 메뉴.
+   목록은 구간 이름만 적고 빠진 자료가 있을 때만 "미입력: …"을 붙임. 두 번 누르면(폰은 한 번) 창(#stdlg)이 열리고 "항로 보기"·"노선 보기"로 오감.
    저장소는 그대로(노선 settings.routes, 항로 owner "__fpl__")이고 "저장" 하나가 바뀐 것만 나눠 씀. 저장 직전 서버의 최신값을 읽어 이 노선에서 고친 것만 합침.
    RS.drafts = 노선별 입력(메뉴를 옮겨도 남음). 키는 rtMap과 같은 "노선명#순번", 새 노선은 "__new", 노선 목록에 없는 항로는 "orp:"+저장 키 */
 let ROUTE_BAKS=[];
-const ST0=()=>({q:"",reg:"",miss:false,sel:null,open:null,note:"",quit:false,msg:"",drafts:{},busy:false,sig:"",del:"",bak:-1,back:null});
+const ST0=()=>({tab:"r",q:"",reg:"",miss:false,sel:null,open:null,note:"",quit:false,msg:"",drafts:{},busy:false,sig:"",del:"",bak:-1,back:null});
 let RS=ST0();
 async function backupRoutes(old){if(!Array.isArray(old)||!old.length)return;const b={date:new Date().toISOString(),list:old.map(r=>({name:r.name,dep:r.dep,arr:r.arr,firs:r.firs,altns:r.altns,altnsIn:r.altnsIn,emgs:r.emgs,emgsIn:r.emgsIn,off:!!r.off,night:!!r.night}))};
   const {error}=await sb.from("entries").insert({type:"todo",data:{owner:"__routes__",title:"노선 백업",date:b.date,body:JSON.stringify(b.list)}});if(error)throw error;ROUTE_BAKS.unshift(b);ROUTE_BAKS=ROUTE_BAKS.slice(0,10);
@@ -2229,27 +2232,36 @@ function stRows(){const pairs=new Set(ROUTES.map(fplKey)),arrs=new Set(ROUTES.fl
   /* 고치는 사이 다른 화면에서 없어진 노선도 입력을 잃지 않게 남김 */
   Object.keys(RS.drafts).forEach(id=>{if(id!=="__new"&&!L.some(x=>x.id===id))L.unshift({id,orp:RS.drafts[id].orp,r:RS.drafts[id].r0})});
   if(RS.drafts.__new)L.unshift({id:"__new",r:{name:"새 노선",dep:"",arr:"",firs:[],altns:[]}});return L}
-/* 저장된 항로 수와 빠진 것. 항로를 못 읽었으면 null */
-function stCount(x){if(!FPL)return null;const s=fplRow(fplKey(x.r)),o=fplParse(s&&s.out).length,i=fplParse(s&&s.in).length,al=altLegs(x.r).map(([c,l])=>{const a=fplRow(altKey(c));return l.filter(v=>!a||!String(a.alt[v]||"").trim()).map(apN).join("·")}),lg=k=>stLeg(x.r.dep,x.r.arr,k);
-  return {o,i,miss:x.orp||x.id==="__new"?[]:[o?"":lg("out"),i?"":lg("in"),al[0]&&"교체공항 "+apN(x.r.arr)+"/"+al[0],al[1]&&"교체공항 "+apN(x.r.dep)+"/"+al[1]].filter(Boolean)}}
-function stShown(){const q=RS.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return stRows().filter(x=>{const r=x.r;if(x.id==="__new")return true;if(RS.reg&&regionOf(r.arr)!==RS.reg)return false;if(RS.miss&&!(stCount(x)||{miss:[]}).miss.length)return false;
+/* 목록에 적을 미입력 자료. 두 구간 모두 없으면 이름만, 한쪽이면 구간을 붙임. 경유 FIR은 RKRR이 항상 들어가 비는 일이 없음. 항로를 못 읽었으면 항로 쪽은 비움 */
+function stMiss(x){if(x.orp||x.id==="__new")return [];const r=x.r,L=[],t=(n,o,i)=>{if(!o||!i)L.push(n+(o?" "+stLeg(r.dep,r.arr,"in"):i?" "+stLeg(r.dep,r.arr,"out"):""))};
+  if(RS.tab==="r"){t("교체공항",(r.altns||[]).length,(r.altnsIn||[]).length);t("비상공항",(r.emgs||[]).length,(r.emgsIn||[]).length);return L}
+  if(!FPL)return L;const s=fplRow(fplKey(r));t("기본 항로",fplParse(s&&s.out).length,fplParse(s&&s.in).length);
+  altLegs(r).forEach(([c,l])=>{const m=l.filter(a=>!stAltHas(c,a));if(m.length)L.push("교체공항 "+apN(c)+"/"+m.map(apN).join("·"))});return L}
+const stAltHas=(c,a)=>{const s=fplRow(altKey(c));return !!s&&!!String(s.alt[a]||"").trim()};
+/* 지금 메뉴에 나오는 줄: 노선 목록에 없는 항로는 "항로"에만, 추가 중인 노선은 "노선"에만 */
+const stTabRows=()=>stRows().filter(x=>RS.tab==="r"?!x.orp:x.id!=="__new");
+function stShown(){const q=RS.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return stTabRows().filter(x=>{const r=x.r;if(x.id==="__new")return true;if(RS.reg&&regionOf(r.arr)!==RS.reg)return false;if(RS.miss&&!stMiss(x).length)return false;
   const h=[r.name].concat([r.dep,r.arr].concat(altAll(r)).flatMap(c=>[c,apN(c),aptName(c)])).join(" ").toLowerCase();return q.every(t=>h.includes(t))})}
 const stCan=()=>!TEAM&&MODE==="supa";
-function stListHTML(){const L=stShown(),dis=RS.busy?" disabled":"";
-  return (L.length?'<ul class="st-ul">'+L.map(x=>{const r=x.r,c=stCount(x),open=x.id===RS.sel,al=altAll(r),an=l=>(l||[]).map(apN).join(" · ");
-    const st=RS.drafts[x.id]?"수정 중 (저장 안 됨)":x.orp?"노선 목록에 없음":!c?"":c.miss.length?"항로 없음: "+c.miss.join(", "):"항로 "+stLeg(r.dep,r.arr,"out")+" "+c.o+" · "+stLeg(r.dep,r.arr,"in")+" "+c.i+(al.length?" · 교체공항 "+al.length:"");
-    return '<li class="'+(open?"on":"")+(r.off?" off":"")+'"><div class="st-r"><button type="button" class="st-b" data-st="sel" data-id="'+esc(x.id)+'" aria-haspopup="dialog"><span><b>'+esc(r.name)+'</b> <span class="st-s">'+(x.orp||x.id==="__new"?"":"교체공항 "+esc(apN(r.arr)+": "+(an(r.altns)||"없음")+" / "+apN(r.dep)+": "+(an(r.altnsIn)||"미입력")))+'</span></span><span class="st-s'+(RS.drafts[x.id]||c&&c.miss.length||x.orp?" w":"")+'">'+esc(st)+'</span></button>'+
-      (x.orp||x.id==="__new"?"":stCan()?'<button type="button" class="st-sw" role="switch" aria-checked="'+!r.off+'" aria-label="'+esc(r.name)+' 사용" data-st="on" data-id="'+esc(x.id)+'"'+dis+'><i></i></button>':'<span class="st-s st-t">'+(r.off?"끔":"사용")+'</span>')+'</div></li>'}).join("")+'</ul>':'<p class="hint" style="padding:16px;margin:0">조건에 맞는 노선이 없습니다.</p>')}
+function stListHTML(){const L=stShown(),dis=RS.busy?" disabled":"",isR=RS.tab==="r";
+  return (L.length?'<ul class="st-ul">'+L.map(x=>{const r=x.r,m=stMiss(x),st=RS.drafts[x.id]?"수정 중 (저장 안 됨)":x.orp?"노선 목록에 없음":m.length?"미입력: "+m.join(", "):"";
+    return '<li class="'+(x.id===RS.sel?"on":"")+(r.off?" off":"")+'"><div class="st-r"><button type="button" class="st-b" data-st="sel" data-id="'+esc(x.id)+'" aria-haspopup="dialog"><b>'+esc(r.name)+'</b>'+(st?'<span class="st-s w">'+esc(st)+'</span>':'')+'</button>'+
+      (!isR||x.id==="__new"?"":stCan()?'<button type="button" class="st-sw" role="switch" aria-checked="'+!r.off+'" aria-label="'+esc(r.name)+' 사용" data-st="on" data-id="'+esc(x.id)+'"'+dis+'><i></i></button>':'<span class="st-s st-t">'+(r.off?"끔":"사용")+'</span>')+'</div></li>'}).join("")+'</ul>':'<p class="hint" style="padding:16px;margin:0">조건에 맞는 노선이 없습니다.</p>')}
 function stPairs(x,d){const dep=d?toICAO(d.dep):x.r.dep,arr=d?toICAO(d.arr):x.r.arr;return [apN(dep)||"출발",apN(arr)||"도착",arr]}
 function stViewItem(x,def){return '<div class="st-i"><b>'+esc(x.n||"-")+'</b><div><div class="st-p">'+esc(x.p||"경로 없음")+'</div>'+(def||x.m?'<div class="st-m">'+(def?'<span class="pill soon">기본</span> ':'')+esc(x.m)+'</div>':'')+'</div></div>'}
 function stEditItem(x,at,i,ph){return '<div class="st-e"><div class="st-eh"><label>항로명<input data-p="n" '+at+' value="'+esc(x.n)+'" placeholder="'+ph+'" maxlength="12"></label>'+(i==null?'':'<span>'+(i?'<button type="button" class="linkbtn" data-st="dtop" '+at+'>기본으로</button>':'<span class="pill soon">기본</span>')+'<button type="button" class="linkbtn st-x" data-st="ddel" '+at+'>삭제</button></span>')+'</div>'+
   '<label>경로<textarea rows="2" spellcheck="false" data-p="p" '+at+' placeholder="IFOCS 경로를 그대로 붙여 넣기">'+esc(x.p)+'</textarea></label><label>비고<input data-p="m" '+at+' value="'+esc(x.m)+'" placeholder="NDB 명칭, 거리, 고도 등"></label></div>'}
-/* 왼쪽 출발/도착, 오른쪽 도착/출발 칸: 편마다 항로, 교체공항, 교체공항 항로. 교체공항은 하나씩 추가·삭제(2026-12-30 사용자 문의: 한 칸에 이어 적는 방식이라 추가하는 법을 알기 어려웠음) */
-function stDirsHTML(x){const d=RS.drafts[x.id],[dep,arr]=stPairs(x,d),s=fplRow(fplKey(x.r));if(x.orp==="alt")return '<section><h4 class="st-band">교체공항 항로</h4><div class="st-al" data-leg="out">'+stAltsHTML(x,"out")+'</div></section>';
-  return LEGS.map(([k])=>{const L=d?d[k]:stItems(s&&s[k]),w=!d&&s&&L.length?fplHint(fplKey(x.r),k,s[k]).split(" · 확인: ")[1]:"";
-    return '<section><h4 class="st-band">'+esc(k==="out"?dep+"/"+arr:arr+"/"+dep)+(d||x.orp?'':'<a class="btn ghost st-ntm" data-ntm="'+k+'" href="'+esc(ntmURL(x.r,k))+'" target="_blank" rel="noopener" title="회사 NOTAM 시스템이 멈췄을 때 이 편의 NOTAM 원문을 보고 인쇄합니다">NOTAM ↗</a>')+'</h4><div class="st-rt">'+(d?L.map((r,i)=>stEditItem(r,'data-dir="'+k+'" data-i="'+i+'"',i,"J01")).join("")+'<button type="button" class="btn ghost st-add" data-st="dadd" data-dir="'+k+'">항로 추가</button>':
-      (L.map((r,i)=>stViewItem(r,!i)).join("")||'<p class="st-none">저장된 항로가 없습니다.</p>')+(w?'<p class="st-none">확인: '+esc(w)+'</p>':''))+'</div>'+
-      (x.orp?'':'<div class="st-ab">'+'<h4 class="st-band">교체공항</h4><div class="st-al" data-leg="'+k+'">'+stAltsHTML(x,k)+'</div>'+(d?'<div class="st-aa"><input data-sa="'+k+'" aria-label="추가할 교체공항 코드" value="'+esc(d.na[k])+'" placeholder="공항 코드 (예: ICN)" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button type="button" class="btn ghost st-add" data-st="aadd" data-leg="'+k+'">교체공항 추가</button><p class="st-am" role="status" data-leg="'+k+'"></p></div>':'')+'</div><div class="st-ab" data-emg="'+k+'">'+stEmgHTML(x,k)+'</div>')+'</section>'}).join("")}
+/* 왼쪽 출발/도착, 오른쪽 도착/출발 칸. 노선 = 교체공항·비상공항 코드, 항로 = 기본 항로와 교체공항 항로. 교체공항은 하나씩 추가·삭제(2026-12-30 사용자 문의) */
+function stDirsHTML(x){const d=RS.drafts[x.id],[dep,arr]=stPairs(x,d),isR=RS.tab==="r"&&!x.orp,s=fplRow(fplKey(x.r)),al=k=>'<div class="st-ab"><h4 class="st-band">'+(isR?'교체공항':'교체공항 항로')+'</h4><div class="st-al" data-leg="'+k+'">'+(isR?stAltCodesHTML(x,k):stAltsHTML(x,k))+'</div>';if(x.orp==="alt")return '<section>'+al("out")+'</div></section>';
+  return LEGS.map(([k])=>{const L=d?d[k]:stItems(s&&s[k]),w=!isR&&!d&&s&&L.length?fplHint(fplKey(x.r),k,s[k]).split(" · 확인: ")[1]:"";
+    return '<section><h4 class="st-band st-pair">'+esc(k==="out"?dep+"/"+arr:arr+"/"+dep)+(d||!isR?'':'<a class="btn ghost st-ntm" data-ntm="'+k+'" href="'+esc(ntmURL(x.r,k))+'" target="_blank" rel="noopener" title="회사 NOTAM 시스템이 멈췄을 때 이 편의 NOTAM 원문을 보고 인쇄합니다">NOTAM ↗</a>')+'</h4>'+
+      (isR?al(k)+(d?'<div class="st-aa"><input data-sa="'+k+'" aria-label="추가할 교체공항 코드" value="'+esc(d.na[k])+'" placeholder="공항 코드 (예: ICN)" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button type="button" class="btn ghost st-add" data-st="aadd" data-leg="'+k+'">교체공항 추가</button><p class="st-am" role="status" data-leg="'+k+'"></p></div>':'')+'</div><div class="st-ab" data-emg="'+k+'">'+stEmgHTML(x,k)+'</div>':
+      '<div class="st-rt">'+(d?L.map((r,i)=>stEditItem(r,'data-dir="'+k+'" data-i="'+i+'"',i,"J01")).join("")+'<button type="button" class="btn ghost st-add" data-st="dadd" data-dir="'+k+'">항로 추가</button>':
+      (L.map((r,i)=>stViewItem(r,!i)).join("")||'<p class="st-none">저장된 항로가 없습니다.</p>')+(w?'<p class="st-none">확인: '+esc(w)+'</p>':''))+'</div>'+(x.orp?'':al(k)+'</div>'))+'</section>'}).join("")}
+/* 노선 창의 교체공항: 코드와 항로가 저장돼 있는지만. 수정 중에는 모르는 코드나 내리는 공항도 보이고 지울 수 있게 */
+function stAltCodesHTML(x,k){const d=RS.drafts[x.id],c=toICAO(d?k==="out"?d.arr:d.dep:k==="out"?x.r.arr:x.r.dep),L=d?[...new Set(codesOf(d[k==="out"?"altns":"altnsIn"]).map(toICAO))]:altLegs(x.r)[k==="out"?0:1][1];
+  return L.length?'<ul class="st-em">'+L.map(a=>{const bad=!/^[A-Z]{4}$/.test(a)?"모르는 공항 코드":a===c?"내리는 공항과 같음":"",has=!FPL||stAltHas(c,a);
+    return '<li><b>'+esc(apN(a))+'</b>'+(aptName(a)?' <span>'+esc(aptName(a))+'</span>':'')+(bad?' <span class="w">'+bad+'</span>':FPL?' <span'+(has?'':' class="w"')+'>항로 '+(has?"있음":"없음")+'</span>':'')+(d?'<button type="button" class="linkbtn st-x" data-st="adel" data-leg="'+k+'" data-alt="'+esc(a)+'" aria-label="교체공항 '+esc(apN(a))+' 삭제">삭제</button>':'')+'</li>'}).join("")+'</ul>':'<p class="st-none">아직 넣지 않았습니다.</p>'}
 /* 비상공항: 항로 없이 공항 코드만. 구간마다 따로 두고 추가·삭제 단추로 고침 */
 const EMGK={out:"emgs",in:"emgsIn"};
 function stEmgHTML(x,k,m){const d=RS.drafts[x.id],f=EMGK[k],L=d?[...new Set(codesOf(d[f]).map(toICAO))]:x.r[f]||[],leg=d?stLeg(toICAO(d.dep),toICAO(d.arr),k):stLeg(x.r.dep,x.r.arr,k);
@@ -2262,40 +2274,40 @@ function stEmgAdd(d,k){const f=EMGK[k],L=[...new Set(String(d.ne[k]).toUpperCase
 function stAltAdd(d,k){const f=k==="out"?"altns":"altnsIn",land=toICAO(k==="out"?d.arr:d.dep),L=[...new Set(String(d.na[k]).toUpperCase().split(/[^A-Z0-9가-힣]+/).filter(Boolean).map(toICAO))],h=codesOf(d[f]).map(toICAO),bad=L.filter(c=>!/^[A-Z]{4}$/.test(c)),nw=L.filter(c=>!h.includes(c));
   if(bad.length)return "모르는 공항 코드입니다. 4레터로 넣어 주세요: "+bad.join(", ");if(nw.includes(land))return apN(land)+"은(는) 이 편이 내리는 공항입니다.";if(h.length+nw.length>6)return "교체공항은 구간마다 6개까지 넣을 수 있습니다.";
   d[f]=codesOf(d[f]).concat(nw.map(apN)).join(" ");d.na[k]="";return L.length&&!nw.length?"이미 있는 교체공항입니다.":""}
-function stAltDraw(x,k,m){const q=t=>$('#stdlg '+t),i=q('[data-sa="'+k+'"]');q('.st-al[data-leg="'+k+'"]').innerHTML=stAltsHTML(x,k);i.value=RS.drafts[x.id].na[k];q('.st-am[data-leg="'+k+'"]').textContent=m;return i}
+function stAltDraw(x,k,m){const q=t=>$('#stdlg '+t),i=q('[data-sa="'+k+'"]');q('.st-al[data-leg="'+k+'"]').innerHTML=stAltCodesHTML(x,k);i.value=RS.drafts[x.id].na[k];q('.st-am[data-leg="'+k+'"]').textContent=m;return i}
 const stAltCodes=(d,k)=>[...new Set(codesOf(d[k==="out"?"altns":"altnsIn"]).map(toICAO))].filter(a=>/^[A-Z]{4}$/.test(a)&&a!==toICAO(k==="out"?d.arr:d.dep));
 function stAltsHTML(x,k){const d=RS.drafts[x.id],c=d?d.al[k].c||toICAO(k==="out"?d.arr:d.dep):k==="out"?x.r.arr:x.r.dep,s=fplRow(altKey(c)),on=x.orp?[]:d?stAltCodes(d,k):altLegs(x.r)[k==="out"?0:1][1],old=stOldAlts(c).filter(a=>!on.includes(a)),
     same=x.orp?[]:[...rtMap(ROUTES)].filter(([id,r])=>id!==x.id&&altLegs(r).some(l=>l[0]===c&&l[1].some(a=>on.includes(a)))).map(e=>e[1].name),nm=esc(apN(c)),no=a=>old.includes(a)?' <small>노선 설정에 없음</small>':'';
-  const hd=(a,t,x)=>'<div class="st-ah"><h5>'+nm+'/'+esc(apN(a))+t+'</h5>'+(x?'<button type="button" class="linkbtn st-x" data-st="adel" data-leg="'+k+'" data-alt="'+esc(a)+'" aria-label="교체공항 '+esc(apN(a))+' 삭제">삭제</button>':'')+'</div>',
-    /* 모르는 코드이거나 내리는 공항과 같아 항로 칸이 없는 것도 보이고 지울 수 있게 */
-    odd=d&&!x.orp?[...new Set(codesOf(d[k==="out"?"altns":"altnsIn"]).map(toICAO))].filter(a=>!on.includes(a)).map(a=>hd(a,' <small>'+(a===c?'내리는 공항과 같음':'모르는 공항 코드')+'</small>',1)).join(""):"";
-  const L=odd+on.concat(old).map(a=>{const t=s&&String(s.alt[a]||"").trim(),v=t&&stAlt(t);
-    return d?hd(a,no(a),on.includes(a))+stEditItem(d.al[k].alt[a]||stAlt(d.al[k].ba[a]),'data-leg="'+k+'" data-alt="'+esc(a)+'"',null,"A01"):
+  const hd=(a,t)=>'<div class="st-ah"><h5>'+nm+'/'+esc(apN(a))+t+'</h5></div>';
+  const L=on.concat(old).map(a=>{const t=s&&String(s.alt[a]||"").trim(),v=t&&stAlt(t);
+    return d?hd(a,no(a))+stEditItem(d.al[k].alt[a]||stAlt(d.al[k].ba[a]),'data-leg="'+k+'" data-alt="'+esc(a)+'"',null,"A01"):
       '<div class="st-i"><b>'+nm+'/'+esc(apN(a))+'</b><div>'+(v?'<div class="st-p">'+esc(v.p||"경로 없음")+'</div><div class="st-m">'+esc([v.n,v.m].filter(Boolean).join(" · "))+no(a)+'</div>':'<span class="st-none">저장된 항로가 없습니다.</span>')+'</div></div>'}).join("");
-  return (on.length||old.length?'':'<p class="'+(k==="in"&&!d?"st-none":"hint")+'">'+(d?"아래에 공항 코드를 넣고 추가를 누르면 항로 칸이 생깁니다.":k==="in"?"아직 넣지 않았습니다.":"없음")+'</p>')+L+
+  return (on.length||old.length?'':'<p class="st-none">교체공항이 없습니다. "노선"에서 넣으면 항로 칸이 생깁니다.</p>')+L+
     (d&&same.length?'<p class="hint">'+nm+'에 내리는 편이 함께 쓰는 항로입니다. 여기서 고치면 '+esc(same.slice(0,4).join(", "))+(same.length>4?" 외 "+(same.length-4)+"개":"")+'에도 반영됩니다.</p>':'')}
 /* 비상 NOTAM(2026-12-30 사용자 요청): 노선의 공항·FIR 코드만 주소의 # 뒤에 넣어 notam.html을 새 탭으로 엶(# 뒤는 서버로 가지 않음). 항로는 넣지 않음 */
 function ntmURL(r,k){const n={},l=[r.dep,r.arr].concat(altAll(r),r.emgs||[],r.emgsIn||[]);l.forEach(c=>{if(ICAO2IATA[c])n[c]=ICAO2IATA[c]});return "notam.html#"+encodeURIComponent(JSON.stringify({d:r.dep,a:r.arr,f:r.firs,o:r.altns,i:r.altnsIn,e:r.emgs||[],g:r.emgsIn||[],b:k==="in"?1:0,n}))}
 function stDetailHTML(x){const d=RS.drafts[x.id],r=x.r,can=stCan(),dis=RS.busy?" disabled":"",id=' data-id="'+esc(x.id)+'"',f=(k,l,ph,m)=>'<label>'+l+'<input data-sf="'+k+'" value="'+esc(d[k])+'" placeholder="'+ph+'" maxlength="'+m+'" autocomplete="off"></label>';
-  return '<div class="st-det"'+id+(RS.busy?' inert':'')+'><div class="st-h"><div class="st-ht"><h3>'+esc(r.name)+'</h3><span class="st-s">'+(d?"수정 중 · 저장해야 반영됩니다":x.orp?"노선 목록에 없음":(r.off?"사용 안 함":"사용 중")+(aptName(r.arr)?" · "+esc(aptName(r.arr)):""))+'</span></div>'+
-    (!can?'':d?'<button type="button" class="btn ghost" data-st="cancel"'+id+dis+'>취소</button><button type="button" class="btn" data-st="save"'+id+dis+'>저장</button>':'<button type="button" class="btn ghost" data-st="edit"'+id+dis+'>수정</button>')+'<button type="button" class="btn ghost st-cl" data-st="close" aria-label="창 닫기 (ESC)" title="닫기 (ESC)"'+dis+'>✕</button>'+
+  return '<div class="st-det"'+id+(RS.busy?' inert':'')+'><div class="st-h"><div class="st-ht"><h3>'+esc(r.name)+(x.orp?'':' <small>'+(RS.tab==="r"?"노선":"항로")+'</small>')+'</h3><span class="st-s">'+(d?"수정 중 · 저장해야 반영됩니다":x.orp?"노선 목록에 없음":(r.off?"사용 안 함":"사용 중")+(aptName(r.arr)?" · "+esc(aptName(r.arr)):""))+'</span></div>'+
+    (d||x.orp?'':'<button type="button" class="btn ghost" data-st="cross"'+id+dis+'>'+(RS.tab==="r"?"항로 보기":"노선 보기")+'</button>')+(!can?'':d?'<button type="button" class="btn ghost" data-st="cancel"'+id+dis+'>취소</button><button type="button" class="btn" data-st="save"'+id+dis+'>저장</button>':'<button type="button" class="btn ghost" data-st="edit"'+id+dis+'>수정</button>')+'<button type="button" class="btn ghost st-cl" data-st="close" aria-label="창 닫기 (ESC)" title="닫기 (ESC)"'+dis+'>✕</button>'+
     (RS.quit?'<div class="st-quit" role="alert"><b>저장하지 않은 수정이 있습니다.</b><button type="button" class="btn ghost" data-st="stay">계속 수정</button><button type="button" class="btn ghost st-x" data-st="drop"'+id+'>저장하지 않고 닫기</button></div>':'')+'<p id="st-dm" role="status">'+esc(d?d.msg:RS.note)+'</p></div>'+
-    (x.orp?'<p class="hint">이 구간은 노선 목록에 없지만 저장된 항로가 남아 있습니다.</p>':d?'<div class="st-f">'+f("dep","출발","PUS",4)+f("arr","도착","KIX",4)+f("firs","경유 FIR (4레터)","RKRR RJJJ",120)+'</div>':
+    (x.orp?'<p class="hint">이 구간은 노선 목록에 없지만 저장된 항로가 남아 있습니다.</p>':RS.tab==="p"?'':d?'<div class="st-f">'+f("dep","출발","PUS",4)+f("arr","도착","KIX",4)+f("firs","경유 FIR (4레터)","RKRR RJJJ",120)+'</div>':
       '<dl><dt>경유 FIR</dt><dd>'+esc((r.firs||[]).join(" ")||"없음")+'</dd></dl>')+
-    (!FPL?'<p class="hint">저장된 항로를 불러오지 못했습니다. 새로고침해 주세요.</p>':'<div class="st-2 st-sec" id="st-dirs">'+stDirsHTML(x)+'</div>')+
-    (d&&!x.orp&&x.id!=="__new"?'<div class="st-sec"><button type="button" class="linkbtn st-x" data-st="del"'+id+dis+'>'+(RS.del===x.id?"한 번 더 누르면 노선이 삭제됩니다":"노선 삭제")+'</button></div>':'')+'</div>'}
-function stTopHTML(){const R=stRows().filter(x=>!x.orp&&x.id!=="__new"),chip=(at,on,t)=>'<button type="button" class="chip" data-st="'+at+'" aria-pressed="'+on+'">'+t+'</button>',n=R.filter(x=>(stCount(x)||{miss:[]}).miss.length).length,off=R.filter(x=>x.r.off).length;
-  return '<div class="frow">'+[["","전체"]].concat(REGIONS).map(([k,t])=>{const c=R.filter(x=>!k||regionOf(x.r.arr)===k).length;return !k||c?chip('reg" data-v="'+k,RS.reg===k,t+" "+c):""}).join("")+(FPL?chip("miss",RS.miss,"항로 빠진 노선 "+n):"")+'</div><p class="hint" id="st-msg" role="status">'+esc(RS.msg||"사용 "+(R.length-off)+" · 끔 "+off)+'</p>'}
+    (!FPL&&RS.tab==="p"?'<p class="hint">저장된 항로를 불러오지 못했습니다. 새로고침해 주세요.</p>':'<div class="st-2 st-sec" id="st-dirs">'+stDirsHTML(x)+'</div>')+
+    (d&&RS.tab==="r"&&!x.orp&&x.id!=="__new"?'<div class="st-sec"><button type="button" class="linkbtn st-x" data-st="del"'+id+dis+'>'+(RS.del===x.id?"한 번 더 누르면 노선이 삭제됩니다":"노선 삭제")+'</button></div>':'')+'</div>'}
+function stTopHTML(){const R=stTabRows().filter(x=>!x.orp&&x.id!=="__new"),chip=(at,on,t)=>'<button type="button" class="chip" data-st="'+at+'" aria-pressed="'+on+'">'+t+'</button>',n=R.filter(x=>stMiss(x).length).length;
+  return '<div class="frow">'+[["","전체"]].concat(REGIONS).map(([k,t])=>{const c=R.filter(x=>!k||regionOf(x.r.arr)===k).length;return !k||c?chip('reg" data-v="'+k,RS.reg===k,t+" "+c):""}).join("")+(n||RS.miss?chip("miss",RS.miss,"미입력 "+n):"")+'</div><p class="hint" id="st-msg" role="status">'+esc(RS.msg||(RS.tab==="p"&&!FPL?"저장된 항로를 불러오지 못했습니다. 새로고침해 주세요.":""))+'</p>'}
+const ST_LEAD={r:"어디를 다니는지 정합니다. 사용을 끈 노선은 Dashboard에서 빠집니다.",p:"구간마다 어떤 길로 가는지 정합니다. Check와 Map이 이 항로로 NOTAM을 대조합니다."};
+function stTabsHTML(){return '<div class="st-tabs" role="group" aria-label="Settings 메뉴">'+[["r","노선"],["p","항로"]].map(([k,t])=>'<button type="button" data-st="tab" data-v="'+k+'" aria-pressed="'+(RS.tab===k)+'">'+t+'</button>').join("")+'</div><p class="st-lead">'+ST_LEAD[RS.tab]+' 두 번 누르면(폰은 한 번) 창이 열립니다.'+(TEAM?" 수정은 담당자만 할 수 있습니다.":"")+'</p>'}
 function stBackHTML(){const b=RS.back,dis=RS.busy?" disabled":"";let s="";
   if(b){const M=rtMap(b.list),C=rtMap(ROUTES),J=l=>l.length?l.join(", "):"없음",nm=k=>k.replace(/#1$/,"");s='<p style="margin:0;font-size:13.5px">'+esc(b.label)+" ("+b.list.length+"개). 되살아나는 노선: "+esc(J([...M.keys()].filter(k=>!C.has(k)).map(nm)))+" / 빠지는 노선: "+esc(J([...C.keys()].filter(k=>!M.has(k)).map(nm)))+" / 내용이 바뀌는 노선: "+esc(J([...M.keys()].filter(k=>C.has(k)&&rtVal(M.get(k))!==rtVal(C.get(k))).map(nm)))+'</p>'}
-  return '<h3>이전 노선으로 되돌리기</h3><p class="hint" style="margin:0">노선을 고치거나 삭제하기 직전 상태를 최근 10개까지 보관합니다(사용 켜고 끄기 제외). 항로는 바뀌지 않습니다.</p>'+s+'<div class="row"><button type="button" class="btn ghost" data-st="bak"'+dis+'>'+(b?"더 이전 것 보기":"이전 노선 보기")+'</button><button type="button" class="btn ghost" data-st="ex"'+dis+'>예시 노선 보기</button>'+(b?'<button type="button" class="btn" data-st="back"'+dis+'>이대로 되돌리기</button>':'')+'</div><p class="hint" id="st-bm" role="status" style="margin:0">'+esc(RS.backMsg||"")+'</p>'}
+  return '<div class="st-bk"><p class="hint" style="margin:0">노선을 잘못 고쳤을 때 저장 직전 상태로 되돌립니다(최근 10개). 항로는 바뀌지 않습니다.</p><div class="row"><button type="button" class="btn ghost" data-st="bak"'+dis+'>'+(b?"더 이전 것 보기":"이전 노선 보기")+'</button>'+(b?'<button type="button" class="btn" data-st="back"'+dis+'>이대로 되돌리기</button>':'')+'</div></div>'+s+'<p class="hint" id="st-bm" role="status" style="margin:0">'+esc(RS.backMsg||"")+'</p>'}
 const stSig=()=>JSON.stringify([MODE,TEAM,ROUTES.map(rtVal),FPL]);
 /* 목록과 열린 창을 다시 그림. 누른 단추의 초점과 창의 스크롤은 유지 */
 function stDraw(){const box=$("#stbox");if(!box)return;RS.sig=stSig();
   if(!$("#stdlg"))box.innerHTML='<div id="st-main"></div><dialog id="stdlg" class="st-dlg" tabindex="-1" aria-label="노선 상세"></dialog>';
   const a=document.activeElement,fo=a&&box.contains(a)?a.id?"#"+a.id:a.dataset.st?'[data-st="'+a.dataset.st+'"]'+["id","v","dir","i"].map(k=>a.dataset[k]!=null?'[data-'+k+'="'+CSS.escape(a.dataset[k])+'"]':"").join(""):"":"",caret=a&&a.id==="st-q"?a.selectionStart:null;
   const x=RS.open==null?null:stRows().find(v=>v.id===RS.open),D=$("#stdlg"),top=D.scrollTop,dis=RS.busy?" disabled":"";if(!x)RS.open=null;
-  $("#st-main").innerHTML='<section class="st-l" aria-label="노선 목록"><div class="st-top"><div class="row"><label class="sbox" for="st-q">'+ic("search")+'<input id="st-q" type="search" autocomplete="off" placeholder="공항 검색 (KIX, 간사이)" value="'+esc(RS.q)+'"></label>'+(stCan()?'<button type="button" class="btn ghost" data-st="add"'+dis+'>노선 추가</button>':'')+'</div><div id="st-top">'+stTopHTML()+'</div></div><div id="st-list">'+stListHTML()+'</div></section>';
+  $("#st-main").innerHTML=stTabsHTML()+'<section class="st-l" aria-label="'+(RS.tab==="r"?"노선":"항로")+' 목록"><div class="st-top"><div class="row"><label class="sbox" for="st-q">'+ic("search")+'<input id="st-q" type="search" autocomplete="off" placeholder="공항 검색 (KIX, 간사이)" value="'+esc(RS.q)+'"></label>'+(stCan()&&RS.tab==="r"?'<button type="button" class="btn ghost" data-st="add"'+dis+'>노선 추가</button>':'')+'</div><div id="st-top">'+stTopHTML()+'</div></div><div id="st-list">'+stListHTML()+'</div></section>'+(stCan()&&RS.tab==="r"?'<div id="st-back" class="st-tool"></div>':'');
   D.innerHTML=x?'<div class="st-dw">'+stDetailHTML(x)+'</div>':"";const was=D.open;if(x&&!was)D.showModal();else if(!x&&was)D.close();D.scrollTop=was?top:0;
   const bk=$("#st-back");if(bk)bk.innerHTML=stBackHTML();
   const n=!x&&was?box.querySelector('.st-b[data-id="'+CSS.escape(RS.sel||"")+'"]'):fo&&box.querySelector(fo);if(n&&(!x||D.contains(n))){n.focus({preventScroll:true});if(caret!=null&&n.id==="st-q")n.setSelectionRange(caret,caret)}
@@ -2315,7 +2327,7 @@ document.addEventListener("cancel",e=>{if(e.target.id==="stdlg"){e.preventDefaul
 document.addEventListener("dblclick",e=>{const b=e.target.closest&&e.target.closest("#st-list .st-b");if(b)stOpen(b.dataset.id)});
 /* 검색 글자를 치는 동안에는 검색칸을 건드리지 않음(한글 조합이 끊기지 않게) */
 function stFilter(){$("#st-list").innerHTML=stListHTML()}
-function renderSettings(){if(!$("#stbox")){RS.open=null;RS.quit=false;$("#body").innerHTML='<div id="stbox"></div>'+(TEAM?'':'<details class="ended"><summary>되돌리기 · 가져오기</summary><div style="display:grid;gap:20px"><div id="st-back" class="st-tool"></div><div class="st-tool"><h3>가져오기</h3><p class="hint" style="margin:0">정리해 드린 JSON 파일(예: flight-planning-seed.json)을 고르면 NOTAM·공지·교체공항·대응 절차를 한 번에 등록합니다. 제목이 같은 항목은 건너뜁니다.</p><div class="row"><input type="file" id="impfile" accept=".json,application/json"'+(canWrite&&MODE!=="wait"?"":" disabled")+'><span class="hint" id="impmsg"></span></div></div></div></details>');stDraw();return}
+function renderSettings(){if(!$("#stbox")){RS.open=null;RS.quit=false;$("#body").innerHTML='<div id="stbox"></div>';stDraw();return}
   /* 입력하는 중에는 다시 그리지 않음(다음에 단추를 누르거나 동기화될 때 반영) */
   const a=document.activeElement;if(RS.sig===stSig()||a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.closest("#stbox"))return;stDraw()}
 /* 구간(출발·도착)이 정해지거나 바뀌면 그 구간에 저장된 항로를 불러옴. 이미 고친 항로는 그대로 둠 */
@@ -2331,7 +2343,7 @@ function stInput(t){const det=t.closest(".st-det"),id=det&&det.dataset.id,d=RS.d
   if(s.se){d.ne[s.se]=t.value;const m=t.parentNode.querySelector(".st-am");if(m)m.textContent="";return}
   d[s.sf]=t.value;if(!FPL||s.sf==="firs")return;
   const dep=toICAO(d.dep),arr=toICAO(d.arr),ok=c=>/^[A-Z]{4}$/.test(c);
-  if(ok(arr)&&arr!==d.al.out.c)stArr(d.al.out,arr);if(ok(dep)&&dep!==d.al.in.c)stArr(d.al.in,dep);if(ok(dep)&&ok(arr)&&dep+"-"+arr!==d.k){const was=d.k;stPair(d,dep+"-"+arr);if(was&&m)m.textContent=d.msg=d.over?"구간이 바뀌었습니다. 고친 항로는 새 구간에 저장됩니다.":"구간이 바뀌어 새 구간에 저장된 항로를 불러왔습니다. 이전 구간의 항로는 지우지 않습니다."}
+  if(ok(arr)&&arr!==d.al.out.c)stArr(d.al.out,arr);if(ok(dep)&&dep!==d.al.in.c)stArr(d.al.in,dep);if(ok(dep)&&ok(arr)&&dep+"-"+arr!==d.k){const was=d.k;stPair(d,dep+"-"+arr);if(was&&m)m.textContent=d.msg=d.over?"구간이 바뀌었습니다. 고친 항로는 새 구간에 저장됩니다.":"구간이 바뀌었습니다. 이전 구간의 항로는 지우지 않습니다."}
   const x=stRows().find(v=>v.id===id);if(!x)return;$("#st-dirs").innerHTML=stDirsHTML(x)}
 async function fplPut(cur,no,title,body){const row={type:"notice",data:{owner:"__fpl__",no,title,body:JSON.stringify(body),img:""}};
   const q=cur?await sb.from("entries").update({data:row.data,updated_at:new Date().toISOString()}).eq("id",cur.id):await sb.from("entries").insert(row);if(q.error)throw q.error}
@@ -2385,6 +2397,7 @@ async function stClick(t,e){const s=t.dataset,id=s.id,x=id!=null?stRows().find(v
   /* 마우스는 한 번 누르면 고르기만 하고 두 번 누르면 창(dblclick). 손가락·펜·키보드(Enter)는 한 번에 엶. 두 번 누르기가 끊기지 않게 목록은 다시 그리지 않음 */
   if(s.st==="sel"){if(!e||e.detail===0||/touch|pen/.test(e.pointerType||"")){stOpen(id);return}RS.sel=id;document.querySelectorAll("#st-list li").forEach(l=>l.classList.toggle("on",l.contains(t)));return}
   if(s.st==="close"){stClose();return}if(s.st==="stay"){RS.quit=false;stDraw();return}if(s.st==="drop"&&!RS.busy){delete RS.drafts[id];RS.quit=false;RS.msg="저장하지 않고 닫았습니다.";stClose();return}
+  if(s.st==="tab"){if(RS.tab!==s.v){RS.tab=s.v;RS.miss=false;RS.msg="";stDraw()}return}if(s.st==="cross"&&x&&!RS.busy){RS.tab=RS.tab==="r"?"p":"r";RS.miss=false;RS.msg="";stOpen(id);return}
   if(s.st==="reg"){RS.reg=s.v;RS.msg="";stDraw();return}if(s.st==="miss"){RS.miss=!RS.miss;RS.msg="";stDraw();return}
   if(!stCan()||RS.busy)return;
   if(!FPL&&(s.st==="add"||s.st==="edit")){RS.msg="저장된 항로를 불러오지 못해 지금은 고칠 수 없습니다. 새로고침해 주세요.";stDraw();return}
@@ -2394,7 +2407,7 @@ async function stClick(t,e){const s=t.dataset,id=s.id,x=id!=null?stRows().find(v
   if(s.st==="save"){await stSave(id);return}
   if(s.st==="on"&&x){const off=!x.r.off,ok=await stList(l=>{const c=rtMap(l).get(id);return c?l.map(r=>r===c?Object.assign({},r,{off}):r):x.r.name+" 노선이 다른 화면에서 삭제되어 바꾸지 않았습니다."},false,x.r.name+(off?" 노선을 껐습니다. Dashboard에서 빠집니다.":" 노선을 다시 사용합니다."));if(!ok)await supaLoad().catch(()=>{});stDraw();return}
   if(s.st==="del"&&x){if(RS.del!==id){RS.del=id;stDraw();return}RS.del="";const ok=await stList(l=>{const c=rtMap(l).get(id);return c?l.filter(r=>r!==c):l},true,x.r.name+" 노선을 삭제했습니다. 저장된 항로는 남아 있습니다.");if(ok){delete RS.drafts[id];RS.sel=RS.open=null}else if(RS.drafts[id])RS.drafts[id].msg=RS.msg;stDraw();return}
-  if(s.st==="bak"||s.st==="ex"){RS.backMsg="";if(s.st==="ex")RS.back={label:"예시 노선",list:DEFAULT_ROUTES};else if(!ROUTE_BAKS.length)RS.backMsg="아직 저장된 이전 노선이 없습니다.";else{RS.bak=(RS.bak+1)%ROUTE_BAKS.length;const b=ROUTE_BAKS[RS.bak];RS.back={label:kst(Date.parse(b.date))+" 저장 직전 노선, "+(RS.bak+1)+"/"+ROUTE_BAKS.length,list:normRoutes(b.list)}}stDraw();return}
+  if(s.st==="bak"){RS.backMsg="";if(!ROUTE_BAKS.length)RS.backMsg="아직 저장된 이전 노선이 없습니다.";else{RS.bak=(RS.bak+1)%ROUTE_BAKS.length;const b=ROUTE_BAKS[RS.bak];RS.back={label:kst(Date.parse(b.date))+" 저장 직전 노선, "+(RS.bak+1)+"/"+ROUTE_BAKS.length,list:normRoutes(b.list)}}stDraw();return}
   if(s.st==="back"&&RS.back){const seen=JSON.stringify(ROUTES.map(rtVal)),b=RS.back;let srvNow=null;const ok=await stList(l=>{if(JSON.stringify(l.map(rtVal))!==seen){srvNow=l;return "다른 화면에서 노선이 먼저 바뀌었습니다. 위 내용을 다시 확인하고 한 번 더 누르세요."}return b.list},true,"노선을 되돌렸습니다.");
     if(srvNow)ROUTES=srvNow;RS.backMsg=RS.msg;if(ok){RS.back=null;RS.bak=-1}stDraw();return}
   /* 항로 줄 추가·삭제·기본으로 */
@@ -2406,16 +2419,6 @@ async function stClick(t,e){const s=t.dataset,id=s.id,x=id!=null?stRows().find(v
   if(!s.dir)return;const L=d[s.dir],i=+s.i;d.ask="";d.msg="";
   if(s.st==="dadd")L.push(stBlank());else if(s.st==="ddel")L.splice(i,1);else if(s.st==="dtop")L.unshift(L.splice(i,1)[0]);
   const v=stRows().find(v=>v.id===di);$("#st-dm").textContent="";$("#st-dirs").innerHTML=stDirsHTML(v);const n=s.st==="ddel"?$('[data-st="dadd"][data-dir="'+s.dir+'"]'):$('input[data-dir="'+s.dir+'"][data-i="'+(s.st==="dadd"?L.length-1:0)+'"]');if(n)n.focus()}
-async function importEntries(list){
-  const have=new Set(ENTRIES.map(e=>e.type+"|"+e.title));
-  const add=(Array.isArray(list)?list:[]).filter(o=>o&&TYPES[o.type]&&typeof o.title==="string"&&o.title.trim()&&!have.has(o.type+"|"+o.title)).slice(0,500).map(o=>{const c={};
-    ["title","body","no","from","to","date","due","owner"].forEach(k=>{if(o[k]!=null)c[k]=String(o[k]).slice(0,k==="body"?5000:300)});c.apts=Array.isArray(o.apts)?o.apts.map(String).slice(0,30):[];return {type:o.type,o:c}});
-  if(!add.length)return 0;
-  if(MODE==="db"){for(const a of add)await db.collection("entries").add(Object.assign({},a.o,{type:a.type,by:myId||"",at:Date.now()}))}
-  else if(MODE==="supa"){const {error}=await sb.from("entries").insert(add.map(a=>({type:a.type,data:pick(a.o)})));if(error)throw error;await supaLoad()}
-  else{add.forEach((a,i)=>ENTRIES.push(Object.assign({},a.o,{id:"e"+Date.now()+"-"+i,type:a.type,by:"local",at:Date.now()})));if(!LS.set("airac-entries",ENTRIES))throw {code:"local"};render()}
-  return add.length;
-}
 /* 도움말에서 보고 있는 화면 탭 */
 let HELPTAB="Dashboard";
 /* 특이 NOTAM 기준 자세히(2026-12-30 사용자 요청). 공항 = specialCat·autoItems, 공역 = nuc/ops_check/chk_fir.py·chk_area.py·firItems. 기준을 바꾸면 LOGIC_RULES.md 4-4, 4-7과 함께 고침 */
@@ -2856,7 +2859,7 @@ document.addEventListener("click",async ev=>{const s=$("#chkslot");if(!s)return;
   if(t.id==="chkclose"){CHK.open=false;CHK.showDone=false;renderChk();return}
   if(t.id==="chkdone"){CHK.showDone=!CHK.showDone;renderChk();return}
   const x=CHK.list.find(y=>y.key===(t.dataset.chkgo||t.dataset.chkok));if(!x)return;
-  if(t.dataset.chkgo){CHK.open=false;CHK.showDone=false;if(x.go.entry)openEntry(x.go.entry);else if(x.go.aip)openAip(x.go.aip);else go(x.go.menu);renderChk();return}
+  if(t.dataset.chkgo){CHK.open=false;CHK.showDone=false;if(x.go.entry)openEntry(x.go.entry);else if(x.go.aip)openAip(x.go.aip);else{if(x.go.menu==="settings")RS.tab="r";go(x.go.menu)}renderChk();return}
   if(t.dataset.chkok){const rec="chk:"+x.key;t.disabled=true;try{const cur=(COMMENTS[rec]||[]).map(c=>c.id);if(cur.length)await delCmtIds(rec,cur);else await putCmt(rec,"확인함")}catch(err){}render();return}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&CHK.open){CHK.open=false;CHK.showDone=false;renderChk()}});
 
@@ -2921,8 +2924,6 @@ function init(){
     if(e.target.id==="irr-ym"){IRR.ym=e.target.value;renderIrrDraft();return}
     if(e.target.id==="irr-tz"){IRR.tz=e.target.value;LS.set("irr-tz",IRR.tz);renderIrrDraft();return}
     if(e.target.id==="irr-file"){const fl=e.target.files&&e.target.files[0];if(!fl)return;IRR.err="";fl.arrayBuffer().then(xlsxRows).then(rows=>{IRR.rows=irrParse(rows);IRR.file=fl.name;IRR.sel=null;IRR.q=""}).catch(er=>{IRR.err="읽지 못했습니다: "+er.message}).finally(()=>renderIrrDraft());return}
-    if(e.target.id==="impfile"){const f=e.target.files&&e.target.files[0];if(!f)return;const m=$("#impmsg");m.textContent="읽는 중…";
-      f.text().then(t=>{const d=JSON.parse(t);return importEntries(Array.isArray(d)?d:d.entries)}).then(n=>{m.textContent=n?n+"건을 등록했습니다.":"새로 등록할 항목이 없습니다."}).catch(()=>{m.textContent="파일을 읽지 못했습니다. 정리해 드린 JSON 파일인지 확인해 주세요."});e.target.value="";return}
     if(e.target.id==="ref"){state.ref=e.target.value||todayISO();render();return}
     const c=e.target.closest("[data-done]");if(c)patchEntry(c.dataset.done,{done:c.checked}).catch(()=>{c.checked=!c.checked});
   });
@@ -2943,7 +2944,7 @@ function init(){
       if(/^[A-Z]{4}$/.test(c)&&!isFir(c)&&!onlyAip&&!TEAM){state.q.plan=c;go("plan")}else{state.q.aip=c==="ALL"?"":c;go("aip")}return}
     if(t.dataset.goroute!==undefined){const ro=ROUTES.find(r=>r.name===t.dataset.goroute);state.q.plan=ro&&ro.arr||"";go("plan");return}
     if(t.dataset.go){go(t.dataset.go,t.dataset.sub);return}
-    if(t.dataset.menu){if(t.dataset.help)HELPTAB=t.dataset.help;go(t.dataset.menu);return}
+    if(t.dataset.menu){if(t.dataset.help)HELPTAB=t.dataset.help;if(t.dataset.menu==="settings")RS.tab="r";go(t.dataset.menu);return}
     if(t.dataset.plan){state.planView=t.dataset.plan;state.form=null;go("plan");return}
     if(t.dataset.seg){if(state[t.dataset.seg]!==t.dataset.v){try{history.replaceState(snap(),"","#"+state.menu)}catch(e){}state[t.dataset.seg]=t.dataset.v;try{history.pushState(snap(),"","#"+state.menu)}catch(e){}}state.form=null;render();return}
     if(t.dataset.cy){state.cycle=t.dataset.cy;state.q.aip="";const q=$("#q");if(q)q.value="";state.imp.clear();state.cmt=false;render();return}
