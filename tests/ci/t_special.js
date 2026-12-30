@@ -59,6 +59,8 @@ const CAT=[ /* [Q코드, 본문, 기대 분류("" = 표시 안 함)] */
  /* Flight planning에는 안 나옴 */
  ok(await p.evaluate(()=>{state.q.plan="";go("plan");return !document.querySelector("#view [data-nzoom]")&&!entries("notam").some(e=>e.auto)}),"Flight planning에 특이 NOTAM이 나옴");
  /* 자료를 못 읽거나 오래되면 알림 */
- ok(await p.evaluate(()=>{AUTO_FAIL.add("day-notams.json");go("home");const a=$("#view .nnote").textContent.includes("읽지 못해");AUTO_FAIL.clear();DAY.updated=new Date(Date.now()-12*36e5).toISOString();renderHome();return a&&$("#view .nnote").textContent.includes("9시간 넘게")}),"자료 문제 알림");
+ /* 2026-12-30: 안내 줄은 짧게, NMS 자료가 없거나 6시간을 넘으면 알림 */
+ ok(await p.evaluate(()=>{go("home");const f=h=>{NIGHT.faa_updated=DAY.faa_updated=h==null?undefined:new Date(Date.now()-h*36e5).toISOString().slice(0,16)+"Z";renderHome();return $("#view .nnote").textContent};const a=f(5),b=f(7),c=f(null);f(0);return /^자동수집 NMS API 3분마다 확인/.test(a)&&!/NMS 자료/.test(a)&&/6시간 넘게/.test(b)&&/NMS 자료를 받지 못해/.test(c)}),"NMS 안내와 알림");
+ ok(await p.evaluate(()=>{AUTO_FAIL.add("day-notams.json");go("home");const a=$("#view .nnote").textContent.includes("읽지 못해");AUTO_FAIL.clear();DAY.updated=new Date(Date.now()-15*36e5).toISOString();renderHome();const n=$("#view .nnote").textContent.includes("16시간 넘게");DAY.updated=new Date(Date.now()-17*36e5).toISOString();renderHome();return a&&!n&&$("#view .nnote").textContent.includes("16시간 넘게")}),"자료 문제 알림");
  ok(!errs.length,"페이지 오류 "+errs.join(" | "));
  console.log("특이 NOTAM 검사: 분류",CAT.length,"건, 실패",fails.length);fails.forEach(f=>console.log(" ✗",f));await b.close();process.exit(fails.length?1:0)})();

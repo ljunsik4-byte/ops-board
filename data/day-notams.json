@@ -99,7 +99,7 @@
   "ZYTX": "2026-12-30T12:09Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T13:31Z",
+ "faa_updated": "2026-12-30T13:45Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -8836,6 +8836,19 @@
    "e": "RWY23R ILS U/S DUE TO MAINT.",
    "full": "(L2082/26 NOTAMN\nQ)ZLHW/QICAS/I/NBO/A/000/999/3427N10845E005\nA)ZLXY B)2612301700 C)2612302130\nE) RWY23R ILS U/S DUE TO MAINT.)",
    "seen": "",
+   "src": "faa"
+  },
+  {
+   "loc": "ZLXY",
+   "no": "L2083/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-30T17:00",
+   "to": "2026-12-30T21:30",
+   "est": false,
+   "d": "",
+   "e": "DUE TO RWY23R ILS/DME MAINT,FLW IAC PROCEDURE U/S: 1.ZLXY-5L-7 :IAC RNAV ILS/DME Z RWY23R . 2.ZLXY-5L-8 :IAC ILS/DME Y RWY23R.",
+   "full": "(L2083/26 NOTAMN\nQ)ZLHW/QPIAU/I/NBO/A/000/999/3427N10845E005\nA)ZLXY B)2612301700 C)2612302130\nE) DUE TO RWY23R ILS/DME MAINT,FLW IAC PROCEDURE U/S:\n1.ZLXY-5L-7 :IAC RNAV ILS/DME Z RWY23R .\n2.ZLXY-5L-8 :IAC ILS/DME Y RWY23R.)",
+   "seen": "2026-12-30T13:45Z",
    "src": "faa"
   },
   {

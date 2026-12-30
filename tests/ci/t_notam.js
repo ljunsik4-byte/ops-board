@@ -31,7 +31,9 @@ const H=36e5,iso=t=>new Date(t).toISOString().slice(0,16),ap=["night-notams.json
  await q.click('[data-tm="day"]');await q.selectOption("#add","RJOT");await q.click('[data-b="1"]');ok((await secs(q)).some(x=>x.h.startsWith("추가 TAK")),"공항 추가");
  await q.evaluate(()=>{window.__p=0;window.print=()=>window.__p++});await q.click("#print");ok(await q.evaluate(()=>window.__p)===1,"인쇄");await q.emulateMedia({media:"print"});ok(await q.isHidden(".pick")&&await q.isVisible(".ph")&&/비공식 비상용/.test(await q.textContent(".ph")),"인쇄 모양");await q.close();
  /* 파일을 못 읽으면 0건으로 보이지 않음, 오래된 자료, 노선 없는 주소, 폰 */
- q=await mk(url["PUS/KIX"],{...da,"night-notams.json":null},NOW+7*H);ok(/못 불러옴/.test(await q.textContent("#when"))&&/오래됨/.test(await q.textContent("#when"))&&/불러오지 못했습니다/.test((await secs(q))[0].no),"읽기 실패·오래됨");await q.close();
+ q=await mk(url["PUS/KIX"],{...da,"night-notams.json":null},NOW+7*H);ok(/못 불러옴/.test(await q.textContent("#when"))&&await q.locator("#when .old").count()===1&&/불러오지 못했습니다/.test((await secs(q))[0].no),"읽기 실패");await q.close();
+ /* 수집 간격이 최대 13시간이라 16시간까지는 정상(2026-12-30) */
+ for(const [h,n] of [[14,0],[25,2]]){q=await mk(url["PUS/KIX"],da,upd+h*H);ok(await q.locator("#when .old").count()===n&&/분 전 AIM 수집 · 오래됨/.test(await q.textContent("#when"))===(n>0),"AIM 오래됨 "+h+"시간");await q.close()}
  q=await mk("http://ops.test/ops-board/notam.html");ok(/노선이 없습니다/.test(await q.textContent("#res"))&&await q.isHidden("#print"),"노선 없는 주소");await q.close();
  q=await mk(url["ICN/HKG"]);await q.setViewportSize({width:360,height:800});ok(await q.evaluate(()=>document.documentElement.scrollWidth<=360),"폰 가로 넘침");await q.close();
  ok(n>100,"검사한 원문이 너무 적음 "+n);ok(!errs.length,"오류 "+errs);await b.close();console.log("비상 NOTAM 점검 원문",n,"건, 실패",bad);process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});
