@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="app-ver" content="dev">
 </head><body style="margin:0">
-<title>My Ops Desk</title>
+<title>AIS Desk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
@@ -1257,7 +1257,7 @@ function supRel(loc,s){const df=e=>{if(!s.end||s.item||!s.refs.some(k=>/^SUP/.te
   const E=ENTRIES.filter(e=>["notam","notice","altn"].includes(e.type)&&!/^__/.test(e.owner||"")&&(e.apts||[]).map(toICAO).includes(loc)&&supRefs([e.title,e.no,e.body].join("\n")).some(k=>s.refs.includes(k))).map(e=>({src:e.type==="notam"?"메일 NOTAM":"공지",title:e.title,end:String(e.to||"").slice(0,10)}));
   return R.concat(E).map(x=>({...x,chg:!x.perm&&df(x.end)}))}
 function supHTML(loc,s){if(!s)return "";const L=supRel(loc,s),no=s.refs.join(", "),day=s.end.length>10?fmtD(s.end):s.end;
-  return '<span class="supl">'+(L.length?L.map(x=>'<span>MOD '+x.src+' · '+esc(x.title||no)+(x.perm?"":" ("+(x.end?"~ "+esc(fmtD(x.end)):"종료일 없음")+")")+(x.chg?' <b>종료일 변경 → '+esc(day)+'</b>':"")+'</span>').join(""):'<span>MOD에 이 공항의 '+esc(no)+' 내용 없음'+(day?' · 바뀐 종료일 '+esc(day):"")+'</span>')+
+  return '<span class="supl">'+(L.length?L.map(x=>'<span>AIS Desk '+x.src+' · '+esc(x.title||no)+(x.perm?"":" ("+(x.end?"~ "+esc(fmtD(x.end)):"종료일 없음")+")")+(x.chg?' <b>종료일 변경 → '+esc(day)+'</b>':"")+'</span>').join(""):'<span>AIS Desk에 이 공항의 '+esc(no)+' 내용 없음'+(day?' · 바뀐 종료일 '+esc(day):"")+'</span>')+
     (s.item?'<span>'+esc(no)+' 중 '+esc(s.item)+' 항목만 해당'+(day?' · 바뀐 종료일 '+esc(day):"")+'</span>':"")+'</span>'}
 /* 등화 고장·축소의 위치, 없으면 -1. 착륙·이륙 최저치에 영향이 있는 등화만(2026-12-25 사용자 요청, 일부 고장 포함). ALS_RE=진입등, RWL_RE=활주로 중심선등·접지구역등·활주로등·시단등·종단등.
    연쇄섬광등, 시단 식별등, 정지선등, 유도로등, 예비 전원 운용, 최저치 표의 조건("NO ALS", "WITH ALS OUT")은 아님 */
@@ -1811,7 +1811,7 @@ const SHOW_TRACKER=true;
 function renderSide(){
   const c=counts();
   const nav=(id,label,cnt,red)=>'<button class="nav" data-menu="'+id+'" aria-current="'+(state.menu===id)+'">'+ic(id)+'<span>'+label+'</span>'+(cnt?'<span class="cnt'+(red?" red":"")+'">'+cnt+'</span>':'')+'</button>';
-  $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
+  $("#side").innerHTML='<div class="logo"><i>AD</i>AIS Desk</div>'+
     (TEAM?"":'<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>')+
     nav("home","Dashboard")+
     '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check"):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+(TEAM?"":nav("snow","SNOWTAM"))+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?nav("snow","SNOWTAM"):nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
@@ -3211,7 +3211,7 @@ function setupScreen(msg){
     LS.set("board-supa-cfg",{url,key});overlay("");connectSupa()});
 }
 function loginScreen(msg){
-  overlay('<div class="ov"><form class="form ovcard" id="loginform"><div class="logo" style="padding:0"><i>MO</i>My Ops Desk</div><h3>로그인</h3>'+
+  overlay('<div class="ov"><form class="form ovcard" id="loginform"><div class="logo" style="padding:0"><i>AD</i>AIS Desk</div><h3>로그인</h3>'+
     '<label class="fld" for="lg-email">이메일<input id="lg-email" type="email" autocomplete="username" required></label>'+
     '<label class="fld" for="lg-pw">비밀번호<input id="lg-pw" type="password" autocomplete="current-password" required></label>'+
     '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="lg-nokeep"'+(sessionOnly()?" checked":"")+'> 이 PC에 로그인 유지 안 함 (회사·공용 PC, 브라우저를 닫으면 로그아웃)</label>'+

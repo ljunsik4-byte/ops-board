@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>비상 NOTAM · My Ops Desk</title>
+<title>비상 NOTAM · AIS Desk</title>
 <meta name="robots" content="noindex">
 <!-- 회사 NOTAM 시스템 장애용(2026-12-30 사용자 요청). Settings 노선 창의 구간별 "NOTAM" 단추가 새 탭으로 엶.
      공개 파일: 자동 수집한 공개 NOTAM(data/*.json)만 읽음. 노선은 주소의 # 뒤로 받아 서버에 보내지 않고, 항로 등 회사 자료는 받지 않음. 기준은 LOGIC_RULES "비상 NOTAM" -->
@@ -135,7 +135,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 for(const i of["d","dep","arr"]){$("#"+i).value=S[i];$("#"+i).addEventListener("change",e=>{S[i]=e.target.value;draw()})}
 $("#add").addEventListener("change",e=>{const c=e.target.value;if(c&&!S.add.includes(c))S.add.push(c);e.target.value="";draw()});
 addEventListener("hashchange",()=>location.reload());
-if(!R){$(".pick").hidden=$("#print").hidden=true;$("#res").innerHTML='<p class="no">노선이 없습니다. My Ops Desk의 Settings에서 노선 창을 열고 "NOTAM"을 눌러 주세요.</p>'}
+if(!R){$(".pick").hidden=$("#print").hidden=true;$("#res").innerHTML='<p class="no">노선이 없습니다. AIS Desk의 Settings에서 노선 창을 열고 "NOTAM"을 눌러 주세요.</p>'}
 else{$("#ttl").textContent=nm(R.d)+"/"+nm(R.a)+" NOTAM";document.title=$("#ttl").textContent;
  const raw=Promise.all(SRC.map(([f,fir])=>get(RAW+f,fir,{signal:AbortSignal.timeout(2e4)})));
  Promise.all(SRC.map(([f,fir])=>get("data/"+f,fir))).then(l=>{load(l);setInterval(when,6e4);
