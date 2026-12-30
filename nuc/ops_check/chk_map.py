@@ -4,7 +4,7 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, math, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F
 
-FMT = "9"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "10"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
 HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. Settings 노선에 저장된 공항은 따로 더함(Mod.settings). 화면은 사용 중인 노선의 공항만 씀
@@ -108,6 +108,12 @@ def pacots(e):
     return e["loc"] == "RJJJ" and A.text(e.get("full")).startswith(("EASTBOUND PACOTS", "WESTBOUND PACOTS"))
 
 
+def bkk_cdr(e):
+    """방콕 FIR(VTBB)의 조건부 항로(CDR) 사용 안내. 구역(좌표)이나 위험·제한구역, 폐쇄가 함께 적힌 것은 아님"""
+    full = e.get("full"); b = A.text(full)
+    return e["loc"] == "VTBB" and bool(re.search(r"\bCDR ?\d*\b|\bCONDITIONAL ROUTES?\b", b)) and not A.COORD.search(b) and A.kind(full) != "stop" and not re.search(r"\bCLSD\b|\bCLOSED\b|\bCLOSURE\b|\bSUSPENDED\b", b)
+
+
 def named(full, ports):
     """본문에 ICAO 코드나 공항 이름으로 언급된 공항"""
     b = A.text(full); W = set(re.findall(r"\b[A-Z]{4}\b", b))
@@ -130,7 +136,7 @@ def build(rmap, j, now, nav, more=(), alts=None):
     G = [cut(p) for p in P]; areas, bad = [], []; want = {*HOME, *more, *(c for k in rmap for c in k)}; apt = {c: nav[0][c][0][0] for c in sorted(want) if nav and c in nav[0]}
     for e in j["entries"]:
         full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full); how = how or ("check" if other(full) else "")
-        if not F.soon(e, now) or pacots(e): continue  # PACOTS: 2026-12-30 사용자 요청으로 지도에서 뺌
+        if not F.soon(e, now) or pacots(e) or bkk_cdr(e): continue  # PACOTS, VTBB의 CDR: 2026-12-30 사용자 요청으로 지도에서 뺌
         sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
         pt, dots = spots(full, how) if xy and not S and how else ("", [])
         if not S and not men and not dots:
