@@ -117,7 +117,7 @@
   "PGUA": "2026-12-30T15:38Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T18:04Z",
+ "faa_updated": "2026-12-30T18:14Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -8510,18 +8510,6 @@
    "d": "",
    "e": "DEP/ARR ACFT MAY BE DLA DUE TO VIP MOV.",
    "full": "(A5112/26 NOTAMN\nQ) VVHN/QFAXX/IV/BO/A/000/999/2113N10548E005\nA) VVNB B) 2612310455 C) 2612310505\nE) DEP/ARR ACFT MAY BE DLA DUE TO VIP MOV.)",
-   "seen": ""
-  },
-  {
-   "loc": "VVNB",
-   "no": "J1438/26",
-   "cat": "",
-   "from": "2026-12-30T18:00",
-   "to": "2026-12-30T18:05",
-   "est": false,
-   "d": "",
-   "e": "GPS RAIM PREDICTION FOR: TSO-146A FDE 01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH 2612301800/2612301805.",
-   "full": "(J1438/26 NOTAMN\nQ) VVHN/QGAAU/I/NBO/A/000/999/2113N10548E025\nA) VVNB B) 2612301800 C) 2612301805\nE) GPS RAIM PREDICTION FOR:\nTSO-146A FDE\n01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH\n2612301800/2612301805.)",
    "seen": ""
   },
   {
