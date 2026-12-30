@@ -1,6 +1,6 @@
 {
  "source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색",
- "updated": "2026-12-30T12:07Z",
+ "updated": "2026-12-30T15:34Z",
  "locations": [
   "RKPK",
   "RKTU",
@@ -65,38 +65,37 @@
  ],
  "failed": [],
  "last_ok": {
-  "RKPK": "2026-12-30T12:07Z",
-  "RKTU": "2026-12-30T12:07Z",
-  "RKSS": "2026-12-30T12:07Z",
-  "RKSI": "2026-12-30T12:07Z",
-  "ZGGG": "2026-12-30T12:07Z",
-  "ZGSZ": "2026-12-30T12:07Z",
-  "VHHH": "2026-12-30T12:07Z",
-  "VMMC": "2026-12-30T12:07Z",
-  "RCTP": "2026-12-30T12:07Z",
-  "VVCR": "2026-12-30T12:07Z",
-  "VVTS": "2026-12-30T12:07Z",
-  "VVDN": "2026-12-30T12:07Z",
-  "VVPB": "2026-12-30T12:07Z",
-  "VTBS": "2026-12-30T12:07Z",
-  "VTBD": "2026-12-30T12:07Z",
-  "VTBU": "2026-12-30T12:07Z",
-  "VTCC": "2026-12-30T12:07Z",
-  "VLVT": "2026-12-30T12:07Z",
-  "RPVM": "2026-12-30T12:07Z",
-  "RPSP": "2026-12-30T12:07Z",
-  "WADD": "2026-12-30T12:07Z",
-  "WADL": "2026-12-30T12:07Z",
-  "WARR": "2026-12-30T12:07Z",
-  "PGUM": "2026-12-30T12:07Z",
-  "PGSN": "2026-12-30T12:07Z",
-  "RJBB": "2026-12-30T12:07Z",
-  "WBKK": "2026-12-30T12:07Z",
-  "WBSB": "2026-12-30T12:07Z",
-  "ROAH": "2026-12-30T12:07Z"
+  "RKPK": "2026-12-30T15:34Z",
+  "RKTU": "2026-12-30T15:34Z",
+  "RKSS": "2026-12-30T15:34Z",
+  "RKSI": "2026-12-30T15:34Z",
+  "ZGGG": "2026-12-30T15:34Z",
+  "ZGSZ": "2026-12-30T15:34Z",
+  "VHHH": "2026-12-30T15:34Z",
+  "VMMC": "2026-12-30T15:34Z",
+  "RCTP": "2026-12-30T15:34Z",
+  "VVCR": "2026-12-30T15:34Z",
+  "VVTS": "2026-12-30T15:34Z",
+  "VVDN": "2026-12-30T15:34Z",
+  "VVPB": "2026-12-30T15:34Z",
+  "VTBS": "2026-12-30T15:34Z",
+  "VTBD": "2026-12-30T15:34Z",
+  "VTBU": "2026-12-30T15:34Z",
+  "VTCC": "2026-12-30T15:34Z",
+  "VLVT": "2026-12-30T15:34Z",
+  "RPVM": "2026-12-30T15:34Z",
+  "RPSP": "2026-12-30T15:34Z",
+  "WADD": "2026-12-30T15:34Z",
+  "WADL": "2026-12-30T15:34Z",
+  "WARR": "2026-12-30T15:34Z",
+  "PGUM": "2026-12-30T15:34Z",
+  "PGSN": "2026-12-30T15:34Z",
+  "RJBB": "2026-12-30T15:34Z",
+  "WBKK": "2026-12-30T15:34Z",
+  "WBSB": "2026-12-30T15:34Z",
+  "ROAH": "2026-12-30T15:34Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T15:00Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -109,19 +108,6 @@
    "e": "RWY 24 DIRECTION SIGN FOR TWY C EXIT LGT U/S",
    "full": "(A0004/26 NOTAMN\nQ) PGZU/QXXXX//////\nA) PGSN\nB) 2601100900\nC) 2701100900\nE) RWY 24 DIRECTION SIGN FOR TWY C EXIT LGT U/S\n)",
    "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "PGSN",
-   "no": "A0026/22",
-   "cat": "",
-   "from": "2022-02-23T23:10",
-   "to": "",
-   "est": false,
-   "d": "",
-   "e": "RWY 06 5000FT DIST REMAINING SIGN LGT U/S",
-   "full": "(A0026/22 NOTAMN\nQ) PGZU/QXXXX//////\nA) PGSN\nB) 2202232310\nC) PERM\nE) RWY 06 5000FT DIST REMAINING SIGN LGT U/S)",
-   "seen": "",
-   "src": "faa"
   },
   {
    "loc": "PGSN",
@@ -146,32 +132,6 @@
    "e": "GSN SVC AUTOMATED WX BCST SYSTEM CHANGED TO 670-288-5565",
    "full": "(A0055/26 NOTAMN\nQ) PGZU/QXXXX////000/999/1507N14544E005\nA) PGSN\nB) 2602262218\nC) PERM\nE) GSN SVC AUTOMATED WX BCST SYSTEM CHANGED TO 670-288-5565\n)",
    "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "PGSN",
-   "no": "A0119/21",
-   "cat": "",
-   "from": "2021-09-16T00:27",
-   "to": "",
-   "est": false,
-   "d": "",
-   "e": "RWY 07 VASI DECOMMISSIONED",
-   "full": "(A0119/21 NOTAMN\nQ) PGZU/QLVXX//////\nA) PGSN\nB) 2109160027\nC) PERM\nE) RWY 07 VASI DECOMMISSIONED)",
-   "seen": "",
-   "src": "faa"
-  },
-  {
-   "loc": "PGSN",
-   "no": "A0120/21",
-   "cat": "",
-   "from": "2021-09-16T00:30",
-   "to": "",
-   "est": false,
-   "d": "",
-   "e": "RWY 25 VASI DECOMMISSIONED",
-   "full": "(A0120/21 NOTAMN\nQ) PGZU/QLVXX//////\nA) PGSN\nB) 2109160030\nC) PERM\nE) RWY 25 VASI DECOMMISSIONED)",
-   "seen": "",
-   "src": "faa"
   },
   {
    "loc": "PGSN",
@@ -316,19 +276,6 @@
    "e": "RWY 07 RAI LGT U/S",
    "full": "(A0448/26 NOTAMN\nQ) PGZU/QLJAS////000/999/1507N14543E005\nA) PGSN\nB) 2612272318\nC) 2702262359\nE) RWY 07 RAI LGT U/S\n)",
    "seen": "2026-12-28T00:19Z"
-  },
-  {
-   "loc": "PGUM",
-   "no": "A0400/16",
-   "cat": "",
-   "from": "2016-12-08T13:24",
-   "to": "",
-   "est": false,
-   "d": "",
-   "e": "RWY 24L PAPI UNUSABLE BEYOND 5 DEG LEFT AND 12 DEG RIGHT OF RWY CL",
-   "full": "(A0400/16 NOTAMN\nQ) PGZU/QLPXX//////\nA) PGUM\nB) 1612081324\nC) PERM\nE) RWY 24L PAPI UNUSABLE BEYOND 5 DEG LEFT AND 12 DEG RIGHT OF RWY CL)",
-   "seen": "",
-   "src": "faa"
   },
   {
    "loc": "PGUM",
@@ -1940,6 +1887,30 @@
   },
   {
    "loc": "ROAH",
+   "no": "4825/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-02T14:00",
+   "to": "2027-01-31T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 18R/36L CLSD DUE TO MAINT EXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR",
+   "full": "(4825/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/2612N12738E005\nA)ROAH B)2701021400 C)2701312130\nD)02-03 09-10 16-17 23-24 30-31 1400/2130\nE)RWY 18R/36L CLSD DUE TO MAINT\nEXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR)",
+   "seen": "2026-12-30T15:34Z"
+  },
+  {
+   "loc": "ROAH",
+   "no": "4826/26",
+   "cat": "",
+   "from": "2027-01-02T14:00",
+   "to": "2027-01-31T21:30",
+   "est": false,
+   "d": "",
+   "e": "TWY T1 THRU T9,C,J1,J2,R,B(FM W1 TO J2),W1(FM W2 TO B),W2,W3,W3C CLSD DUE TO MAINT EXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR",
+   "full": "(4826/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/2612N12738E005\nA)ROAH B)2701021400 C)2701312130\nD)02-03 09-10 16-17 23-24 30-31 1400/2130\nE)TWY T1 THRU T9,C,J1,J2,R,B(FM W1 TO J2),W1(FM W2 TO B),W2,W3,W3C\nCLSD DUE TO MAINT\nEXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR)",
+   "seen": "2026-12-30T15:34Z"
+  },
+  {
+   "loc": "ROAH",
    "no": "4830/26",
    "cat": "",
    "from": "2027-01-01T15:30",
@@ -2164,8 +2135,7 @@
    "d": "",
    "e": "RWY 18R/36L CLSD DUE TO MAINT EXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR",
    "full": "(H4836/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/2612N12738E005\nA)ROAH B)2701021400 C)2701312130\nD)02-03 09-10 16-17 23-24 30-31 1400/2130\nE)RWY 18R/36L CLSD DUE TO MAINT\nEXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR)",
-   "seen": "2026-12-30T14:01Z",
-   "src": "faa"
+   "seen": "2026-12-30T14:01Z"
   },
   {
    "loc": "ROAH",
@@ -2177,8 +2147,7 @@
    "d": "",
    "e": "TWY T1 THRU T9,C,J1,J2,R,B(FM W1 TO J2),W1(FM W2 TO B),W2,W3,W3C CLSD DUE TO MAINT EXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR",
    "full": "(H4837/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/2612N12738E005\nA)ROAH B)2701021400 C)2701312130\nD)02-03 09-10 16-17 23-24 30-31 1400/2130\nE)TWY T1 THRU T9,C,J1,J2,R,B(FM W1 TO J2),W1(FM W2 TO B),W2,W3,W3C\nCLSD DUE TO MAINT\nEXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR)",
-   "seen": "2026-12-30T14:01Z",
-   "src": "faa"
+   "seen": "2026-12-30T14:01Z"
   },
   {
    "loc": "ROAH",
@@ -2274,8 +2243,7 @@
    "d": "",
    "e": "ILS CAT I RWY 21, GP 331.7MHZ PART U/S.",
    "full": "(B6854/26 NOTAMN\nQ) RPHI/QIGAS/I /NBO/A /000/999/0934N12346E005\nA) RPSP B) 2612301237 C) 2701071040\nE) ILS CAT I RWY 21, GP 331.7MHZ PART U/S.)",
-   "seen": "",
-   "src": "faa"
+   "seen": ""
   },
   {
    "loc": "RPVM",
