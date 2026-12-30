@@ -13,6 +13,15 @@ let bad=0,n0=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  const save=async()=>{await act("save");await w();return p.evaluate(()=>{const d=document.querySelector("#st-dm");return d&&d.textContent||document.querySelector("#st-msg").textContent})},sw=n=>p.getAttribute(`[data-st="on"][data-id="${n}#1"]`,"aria-checked");
  await p.evaluate(()=>go("settings"));await w();
  ok(await p.$$eval(".st-b b",x=>x.map(e=>e.textContent).join())==="PUS/KIX,PUS/TPE,PUS/HAN","목록 순서");
+ /* 두 메뉴: 노선 목록은 이름과 빠진 자료만, 모두 있으면 이름만. 미입력 칩은 빠진 것이 있을 때만 */
+ {const L=()=>p.$$eval("#st-list .st-b",x=>x.map(e=>e.textContent)),set=(n,x)=>other(`l.map(r=>r.name==="${n}"?Object.assign(r,${x}):r)`).then(()=>p.evaluate(()=>supaLoad())).then(()=>w(80)),keep=JSON.stringify((await db()).settings);
+  ok((await L()).join("|")==="PUS/KIX미입력: 교체공항, 비상공항|PUS/TPE미입력: 교체공항, 비상공항|PUS/HAN미입력: 교체공항, 비상공항","노선 목록 "+await L());
+  await set("PUS/KIX",'{altns:["RJOT"],altnsIn:["RKSS"],emgs:["RJFF"],emgsIn:["RKPC"]}');await set("PUS/TPE",'{altns:["RCKH"],emgsIn:["RKPC"]}');ok((await L()).slice(0,2).join("|")==="PUS/KIX|PUS/TPE미입력: 교체공항 TPE/PUS, 비상공항 PUS/TPE","한쪽 미입력 "+await L());
+  ok(/^미입력 2$/.test(await p.textContent('[data-st="miss"]')),"미입력 수");await p.click('[data-st="miss"]');ok((await L()).length===2,"미입력만");await p.click('[data-st="tab"][data-v="p"]');
+  ok((await L()).join("|")==="PUS/KIX미입력: 기본 항로, 교체공항 KIX/TAK, 교체공항 PUS/GMP|PUS/TPE미입력: 기본 항로, 교체공항 TPE/KHH|PUS/HAN미입력: 기본 항로","항로 목록 "+await L());ok(!await p.$("#stbox .st-sw,[data-st=add],#st-back"),"항로 메뉴에 노선 단추");
+  await p.dblclick('[data-st="sel"][data-id="PUS/KIX#1"]');ok(!await p.$("#stdlg [data-ntm],#stdlg [data-emg],#stdlg dt"),"항로 창에 노선 자료");await p.click('[data-st="cross"]');ok(await p.$$eval("#stdlg [data-ntm]",x=>x.length)===2&&/노선/.test(await p.textContent(".st-det h3"))&&/TAK\s*항로 없음/.test(await p.textContent('.st-al[data-leg="out"]'))&&!await p.$("#stdlg .st-rt"),"노선 보기");await p.click('[data-st="cross"]');ok(await p.$("#stdlg .st-rt"),"항로 보기");await shut();
+  await p.click('[data-st="tab"][data-v="r"]');await p.evaluate(()=>{ROUTES=[ROUTES[0]];stDraw()});ok((await L()).join()==="PUS/KIX"&&!await p.$('[data-st="miss"]'),"모두 입력했는데 표시가 남음");
+  await p.evaluate(k=>{const d=JSON.parse(localStorage.getItem("fake-supa-db"));d.settings=JSON.parse(k);localStorage.setItem("fake-supa-db",JSON.stringify(d));return supaLoad()},keep);await w();ok((await db()).entries.length===1,"보기만 했는데 저장함")}
  /* 창: 한 번 누르면 고르기만, 두 번 누르면 열림. ESC·✕·바깥 누르기로 닫힘. 저장 안 한 수정은 묻고, 백스페이스로는 닫히지 않음 */
  {const O=()=>p.$("#stdlg[open]"),B='#stbox [data-st="sel"][data-id="PUS/KIX#1"]';await p.click(B);await w(400);ok(!await O()&&await p.$(".st-ul li.on"),"한 번에 열림");await p.dblclick(B);ok(await O()&&!await p.$(".st-det input"),"두 번 눌러도 안 열림");
   await p.keyboard.press("Backspace");ok(await O(),"백스페이스로 닫힘");await p.keyboard.press("Escape");ok(!await O()&&await p.evaluate(()=>document.activeElement.dataset.id==="PUS/KIX#1"),"ESC로 안 닫힘");await p.keyboard.press("Enter");ok(await O(),"Enter로 안 열림");await p.click('[data-st="close"]');ok(!await O(),"✕로 안 닫힘");
@@ -26,7 +35,7 @@ let bad=0,n0=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  /* 다른 기기가 TPE를 고치고 CEB를 추가한 뒤 이 화면은 HAN만 저장: 묻지 않고 합침 */
  await edit("PUS/HAN");await other(`l.map(r=>r.name==="PUS/TPE"?Object.assign(r,{altns:["RCSS"]}):r).concat({name:"PUS/CEB",dep:"RKPK",arr:"RPVM",firs:["RKRR"],altns:["RPSP"]})`);
  await open.alts(p,"altns","HPH");ok(/저장했습니다/.test(await save()),"다른 노선 변경인데 막음");
- ok((await get("PUS/TPE")).altns.join()==="RCSS"&&(await get("PUS/CEB")).altns.join()==="RPSP"&&(await get("PUS/HAN")).altns.join()==="VVCI","합친 값");ok(await p.evaluate(()=>/TPE: TSA/.test($("#st-list").textContent)&&/PUS\/CEB/.test($("#st-list").textContent)),"합친 값이 화면에 안 보임");
+ ok((await get("PUS/TPE")).altns.join()==="RCSS"&&(await get("PUS/CEB")).altns.join()==="RPSP"&&(await get("PUS/HAN")).altns.join()==="VVCI","합친 값");ok(await p.evaluate(()=>ROUTES.find(r=>r.name==="PUS/TPE").altns[0]==="RCSS"&&/PUS\/CEB/.test($("#st-list").textContent)),"합친 값이 화면에 안 보임");
  ok(JSON.parse((await baks()).pop().data.body).some(r=>r.name==="PUS/CEB"),"백업이 서버의 저장 직전 값이 아님");
  /* 같은 노선을 양쪽에서 고침: 한 번 묻고, 그 사이 또 바뀌면 다시 물음. 끈 상태는 서버 값을 지킴 */
  await edit("PUS/TPE");await open.alts(p,"altns","KHH");await other(`l.map(r=>r.name==="PUS/TPE"?Object.assign(r,{altns:["RCMQ"],off:true}):r)`);
@@ -43,7 +52,7 @@ let bad=0,n0=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  /* 추가: 필요한 값, 모르는 코드, FIR, 같은 노선 */
  await act("add");ok(/도착 공항을 넣어/.test(await save()),"빈 노선이 저장됨");await f("arr","QQQ");ok(/모르는 공항 코드.*QQQ/.test(await save()),"모르는 코드");
  await f("arr","kix");ok(/이미 있습니다/.test(await save()),"같은 노선");await f("arr","CTS");await f("firs","RJJ");ok(/4레터.*RJJ/.test(await save()),"FIR 확인");await f("firs","RKRR RJJJ");await open.alts(p,"altns","ngo aoj hkd sdj hnd nrt kix");ok(/6개/.test(await save()),"교체공항 7개");await open.alts(p,"altns","AOJ");
- ok(/PUS\/CTS 저장/.test(await save())&&(await get("PUS/CTS")).arr==="RJCC"&&await names()==="PUS/CTS,PUS/KIX,PUS/TPE","추가 "+await names());ok(await p.textContent(".st-det h3")==="PUS/CTS","추가한 노선이 열리지 않음");
+ ok(/PUS\/CTS 저장/.test(await save())&&(await get("PUS/CTS")).arr==="RJCC"&&await names()==="PUS/CTS,PUS/KIX,PUS/TPE","추가 "+await names());ok(await p.textContent(".st-det h3")==="PUS/CTS 노선","추가한 노선이 열리지 않음");
  /* 최신값을 못 읽거나 저장에 실패하면 덮지 않고 입력을 남김 */
  const fail=op=>p.evaluate(op=>{window.__f=window.__f||sb.from;sb.from=t=>{const q=window.__f(t);if(t==="settings"){const r=q.run;q.run=function(){return this.op===op?{data:null,error:{message:"x"}}:r.call(this)}}return q}},op),unfail=()=>p.evaluate(()=>{sb.from=window.__f});
  for(const op of ["select","upsert"]){await edit("PUS/KIX");await fail(op);await open.alts(p,"altns","NGO FUK");m=await save();ok(/저장하지 못했습니다/.test(m)&&await open.altsNow(p,"altns")==="NGO FUK"&&(await get("PUS/KIX")).altns.length===1&&await p.evaluate(()=>ROUTES.find(r=>r.name==="PUS/KIX").altns.length===1&&!document.querySelector(".st-det").inert),op+" 실패 처리: "+m);
@@ -54,7 +63,7 @@ let bad=0,n0=0;const ok=(c,m)=>{if(!c){bad++;console.log(" ✗",m)}};
  /* 노선을 못 읽어 예시가 보이는 화면에서 켜고 꺼도 서버 노선이 남음 */
  const keep0=await names();await shut();await p.evaluate(()=>{ROUTES=DEFAULT_ROUTES;stDraw()});await p.click('#stbox [data-st="on"] >> nth=0');await w();ok(await names()===keep0&&await p.evaluate(()=>ROUTES.length===3),"예시 노선이 서버를 덮음 "+await names());
  /* 되돌리기: 달라지는 노선을 보여 주고, 그 사이 서버가 바뀌면 다시 물음 */
- await p.click("details.ended summary");await p.click('[data-st="bak"]');ok(/저장 직전 노선, 1\/\d+/.test(await p.textContent("#st-back"))&&/내용이 바뀌는 노선: PUS\/TPE/.test(await p.textContent("#st-back")),"되돌리기 미리보기 "+await p.textContent("#st-back"));
+ await p.click('[data-st="bak"]');ok(/저장 직전 노선, 1\/\d+/.test(await p.textContent("#st-back"))&&/내용이 바뀌는 노선: PUS\/TPE/.test(await p.textContent("#st-back")),"되돌리기 미리보기 "+await p.textContent("#st-back"));
  await other(`l.map(r=>r.name==="PUS/CTS"?Object.assign(r,{altns:[]}):r)`);await p.click('[data-st="back"]');await w();ok(/먼저 바뀌었/.test(await p.textContent("#st-bm"))&&(await get("PUS/TPE")).altns.join()==="RCSS","바뀐 뒤 되돌림");await p.click('[data-st="back"]');await w();ok((await get("PUS/TPE")).altns.join()==="RCKH"&&(await get("PUS/CTS")).altns.join()==="RJSA","되돌리기 결과");
  /* 백업은 최근 10개만 */
  for(let i=0;i<11;i++){await edit("PUS/KIX");await open.alts(p,"altns",i%2?"NGO":"FUK");await save()}ok((await baks()).length===10,"백업 수 "+(await baks()).length);
