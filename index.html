@@ -1065,7 +1065,7 @@ let COMMENTS={},ENTRIES=[],ROUTES=DEFAULT_ROUTES;
 let db=null,user=null,myId=null,canWrite=true,names={},MODE="wait";
 /* 팀 공용 계정(2026-12-27 사용자 요청): 아래 메뉴만 보고, 수정은 못 함. Check에 캡처를 올려 검수하는 것만 됨.
    계정의 app_metadata.mod_role이 "team"이면 켜짐(본인이 바꿀 수 없는 값). 여기는 화면만 가리는 것이고, 실제로 막는 것은 Supabase 권한(supabase/team-account.sql) */
-let TEAM=false;const TEAM_MENUS=["home","check","snow","map","aip","settings","help"];
+let TEAM=false;const TEAM_MENUS=["home","check","map","aip","snow","settings","help"];
 
 RECORDS.forEach(r=>{r.cat=r.label.replace(/\s+[\d\/]+$/,"").trim()});
 RECORDS.forEach(r=>(r.refs||[]).forEach(x=>{if(!/대체|정정|수정/.test(x.rel))return;const k=x.no.replace(/^.*?(SUP|AMDT)\s*/,"$1 ");
@@ -1773,7 +1773,7 @@ function renderSide(){
   $("#side").innerHTML='<div class="logo"><i>MO</i>My Ops Desk</div>'+
     (TEAM?"":'<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.gq||"")+'"><kbd>/</kbd></label>')+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check"):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+nav("snow","SNOWTAM")+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?"":nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
+    '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check"):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+(TEAM?"":nav("snow","SNOWTAM"))+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?nav("snow","SNOWTAM"):nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot">'+(SHOW_TRACKER&&!TEAM?'<a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a>':'')+'<div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · '+(TEAM?"팀 공용 계정":"클라우드 저장"):MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (TEAM?'보기와 Check 검수, SNOWTAM 풀이만 됩니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">새로 불러오기</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
