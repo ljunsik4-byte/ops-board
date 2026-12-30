@@ -96,7 +96,7 @@
   "ROAH": "2026-12-30T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T21:14Z",
+ "faa_updated": "2026-12-30T21:24Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -1661,6 +1661,19 @@
    "e": "TWY B1,B3,B5,B6,B7,B8,B9,B10,B12,B14,Y,J3(BTN Y AND Z),J4(BTN Y AND Z),W6(BTN Y AND Z),W8(BTN Y AND Z) CLSD DUE TO CONST",
    "full": "(B3624/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2701021400 C)2701312330\nD)02-04 07 09-11 14 16-18 20-21 23-25 28 30-31\n1400/2330\nE)TWY B1,B3,B5,B6,B7,B8,B9,B10,B12,B14,Y,J3(BTN Y AND Z),J4(BTN Y AND\nZ),W6(BTN Y AND Z),W8(BTN Y AND Z) CLSD DUE TO CONST)",
    "seen": "2026-12-30T18:17Z"
+  },
+  {
+   "loc": "RJBB",
+   "no": "B3642/26",
+   "cat": "",
+   "from": "2026-12-31T20:30",
+   "to": "2027-01-31T20:30",
+   "est": false,
+   "d": "",
+   "e": "TWY-CL-LGT FOR TWY J4(BTN S1 AND S4) U/S DUE TO MAINT",
+   "full": "(B3642/26 NOTAMN\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612312030 C)2701312030\nE)TWY-CL-LGT FOR TWY J4(BTN S1 AND S4) U/S DUE TO MAINT)",
+   "seen": "2026-12-30T21:24Z",
+   "src": "faa"
   },
   {
    "loc": "RKPK",
