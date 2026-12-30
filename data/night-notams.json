@@ -96,7 +96,7 @@
   "ROAH": "2026-12-30T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T21:44Z",
+ "faa_updated": "2026-12-30T21:54Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -1715,6 +1715,32 @@
    "src": "faa"
   },
   {
+   "loc": "RJBB",
+   "no": "B3646/26",
+   "cat": "",
+   "from": "2026-12-31T20:30",
+   "to": "2027-01-31T20:30",
+   "est": false,
+   "d": "",
+   "e": "TWY-CL-LGT FOR TWY J4(BTN L AND S1),S1(BTN J3 AND J4) U/S DUE TO MAINT",
+   "full": "(B3646/26 NOTAMN\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612312030 C)2701312030\nE)TWY-CL-LGT FOR TWY J4(BTN L AND S1),S1(BTN J3 AND J4) U/S DUE TO\nMAINT)",
+   "seen": "2026-12-30T21:47Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJBB",
+   "no": "B3647/26",
+   "cat": "",
+   "from": "2026-12-31T20:30",
+   "to": "2027-01-31T20:30",
+   "est": false,
+   "d": "",
+   "e": "TWY-CL-LGT FOR TWY S1(INT OF U),R(INT OF S1) U/S DUE TO MAINT",
+   "full": "(B3647/26 NOTAMN\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2612312030 C)2701312030\nE)TWY-CL-LGT FOR TWY S1(INT OF U),R(INT OF S1) U/S DUE TO MAINT)",
+   "seen": "2026-12-30T21:50Z",
+   "src": "faa"
+  },
+  {
    "loc": "RKPK",
    "no": "A1273/26",
    "cat": "",
@@ -3192,18 +3218,6 @@
   },
   {
    "loc": "VTBS",
-   "no": "A5193/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-28T19:00",
-   "to": "2026-12-30T21:45",
-   "est": false,
-   "d": "",
-   "e": "RWY 01/19 CLSD DUE TO WIP",
-   "full": "(A5193/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612281900 C) 2612302145\nD) 28 1900-2330, 30 2030-2145\nE) RWY 01/19 CLSD DUE TO WIP)",
-   "seen": "2026-12-28T07:07Z"
-  },
-  {
-   "loc": "VTBS",
    "no": "A5215/26",
    "cat": "",
    "from": "2026-12-30T02:05",
@@ -3213,19 +3227,6 @@
    "e": "ACFT STAND NR 525 CLSD DUE TO WIP",
    "full": "(A5215/26 NOTAMR A4907/26\nQ) VTBB/QMPLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612300205 C) 2701311659\nE) ACFT STAND NR 525 CLSD DUE TO WIP)",
    "seen": "2026-12-30T07:07Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "A5221/26",
-   "cat": "정밀접근 불가",
-   "from": "2026-12-30T20:07",
-   "to": "2026-12-30T21:45",
-   "est": false,
-   "d": "",
-   "e": "ILS RWY 01/19 U/S",
-   "full": "(A5221/26 NOTAMN\nQ) VTBB/QICAS/I/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612302007 C) 2612302145\nE) ILS RWY 01/19 U/S)",
-   "seen": "2026-12-30T20:10Z",
-   "src": "faa"
   },
   {
    "loc": "VTBS",
@@ -3309,18 +3310,6 @@
    "d": "",
    "e": "RWY 02L/20R CLSD DUE TO WIP",
    "full": "(C7562/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612301900 C) 2612302330\nE) RWY 02L/20R CLSD DUE TO WIP)",
-   "seen": "2026-12-28T07:07Z"
-  },
-  {
-   "loc": "VTBS",
-   "no": "C7564/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-28T19:00",
-   "to": "2026-12-30T21:45",
-   "est": false,
-   "d": "",
-   "e": "RWY 01/19 CLSD DUE TO WIP",
-   "full": "(C7564/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2612281900 C) 2612302145\nD) 28 1900-2330, 30 2030-2145\nE) RWY 01/19 CLSD DUE TO WIP)",
    "seen": "2026-12-28T07:07Z"
   },
   {
