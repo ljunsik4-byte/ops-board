@@ -434,4 +434,17 @@ def sv(v):
     x = {"flt": ["1"], "apt": "PGSN", "no": "A1/26", "text": "SUP 원문 확인: 무엇이 바뀌는지 적히지 않음", "raw": S1["full"], "src": "자동 수집"}; R = {"first": [], "wx": [], "notam": [], "check": [x]}
     C.ask = lambda *a: ({"items": [dict({"item": "check:0", "quote": "REF AIP SUP 68/26", "text": "활주로 폐쇄", "note": ""}, **v)]}, 0); C.verify("", [], VF, R, {}, {}, {}); C.ask = ask3; return [(y["flt"], y["text"]) for y in R["check"]]
 ok(all(sv(v) == [(["1"], "SUP 원문 확인: 무엇이 바뀌는지 적히지 않음")] for v in ({"verdict": "fix"}, {"verdict": "drop", "why": "none"}, {"verdict": "drop", "why": "wrong"})), "재확인이 SUP 원문 확인을 고치거나 뺌")
+# 판단 못 한 NOTAM(2026-12-30): 알릴 것·빼도 되는 것·모르는 것을 가르고, 확인한 것과 이미 나온 것은 빼고, 내용이 바뀌면 다시 나옴
+def un(e, q="", no="A1/26", **k): return dict(loc="PGSN", no=no, full="(%s NOTAMN\n%sA) PGSN\nE) %s)" % (no, "Q) PGZU/Q%s/IV/NBO/A/000/999/\n" % q if q else "", e), **{"from": I(VF[0]["t0"] - 9e4)[:16], "to": I(VF[0]["t0"] + 9e5)[:16], "est": False}, **k)
+uu = lambda *L, **k: [(x["no"], x["flt"]) for x in C.unsure(VF, list(L), k.get("res", []), k.get("done", []), k.get("M"), k.get("seen", ()))]
+U1 = un("EXER CTN DRG LDG/TKOF RWY 07/25 DUE MEASURED FRICTION LVL BLW MNM LVL", no="A111/26"); UK = C.chk_sort.key("PGSN", C.body(U1["full"]))
+ok([x[0] for x in uu(U1)] == ["A111/26"], "모르는 NOTAM이 안 나옴"); ok(not uu(U1, seen={UK}) and not uu(U1, done=["PGSN A111/26"]) and not uu(U1, res=[{"apt": "PGSN", "no": "A111/26"}]) and not uu(U1, M={"M1": {"apts": ["SPN"], "no": "A111/26"}}), "확인했거나 이미 나온 NOTAM이 다시 나옴")
+ok(not uu(dict(U1, no="A9/26", full=U1["full"].replace("A111/26", "A9/26")), seen={UK}) and uu(un("EXER CTN DRG LDG/TKOF RWY 06/24 DUE MEASURED FRICTION LVL BLW MNM LVL"), seen={UK}), "번호만 바뀐 것이 다시 나오거나 활주로가 바뀐 것이 안 나옴")
+ok(not uu(dict(U1, to=I(VF[0]["t0"] - 8e4)[:16])), "편 시간에 안 걸리는 것이 나옴")
+for s in ("TWY A3,A5 CLSD DUE TO SN", "UNMANNED ACFT: AREA: RADIUS 404M", "TOWER CRANE ERECTED HGT 36FT AGL", "AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV", "PAR RWY 18R U/S", "TRIGGER NOTAM - PERM AIRAC AIP AMDT 12/26 WEF 23 DEC 2026 NEW TWY NAMES", "RWY 07 WINDCONE LGT U/S", "LILING VOR/DME 'LIG' 112.4MHZ/CH71X U/S DUE TO TROUBLE", C.KNOWN[("*", "RKRR")]): ok(not uu(un(s)), "빼기로 한 것이 나옴: " + s[:40])
+for s in ("TWY A CLSD. RWY 07/25 SUSPENDED DUE TO WIP", "CRANE ERECTED. DISPLACED THR RWY 07 300M", "TWY B WIP, BACKTRACK ON RWY REQUIRED", "WIP ON AREAS NEAR TWY E1: THE BEGINNING OF RWY 09"): ok(uu(un(s)), "빼면 안 되는 것이 빠짐: " + s[:40])
+ok(uu(un("CONST ON TWY A", "MRLC")) and not uu(un("CONST ON TWY A", "MXLC")) and not uu(un("STOP-BAR-LGT FOR A1 U/S", "LRAS")), "Q코드 대조 이상")
+kd = lambda s: C.kind_of("(A1/26\nE) %s)" % s)
+ok([kd(s) for s in ("ILS-LOC,GP,DME FOR RWY 16L ON TEST, DO NOT USE DUE TO MAINT", "LGT SYSTEM ON RWY 25R/07L U/S.", "RWY 07 RAI LGT U/S", "DUE TO VOR U/S,FLW SID PROCEDURE U/S: 1.SID RWY01L", "AP HR OF OPS CHANGED TO: 2200-1900.", "RWY34R RVR EQPT E U/S.", "TWY A CLSD")] == ["접근", "등화 ", "등화 ", "절차", "운영시간", "최저치", ""], "빠진 표현을 못 알아봄 %s" % [kd("LGT SYSTEM ON RWY 25R/07L U/S.")])
+h9 = C.MISS_HRS.search("AP HR OF OPS CHANGED TO: 2200-1900."); ok(C.open_at(h9, 17 * 3600) and C.open_at(h9, 23 * 3600) and not C.open_at(h9, 20 * 3600), "운영시간 안팎 판단 이상")
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))

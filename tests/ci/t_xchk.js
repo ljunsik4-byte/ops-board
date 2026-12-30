@@ -79,6 +79,16 @@ ok(await p.evaluate(()=>{const n=xresNorm({id:"z",data:{state:"done",res:{flight
 // 확인 표시: 저장되고 되돌릴 수 있음
 await p.click('[data-xack="first:0"]');await p.waitForTimeout(300);await p.evaluate(()=>{XCHK_SIG="";return xchkLoad()});ok(await p.evaluate(()=>document.querySelector('[data-xack="first:0"]').getAttribute("aria-pressed"))==="true","확인 표시 저장 안 됨");
 await p.click('[data-xack="first:0"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.querySelector('[data-xack="first:0"]').getAttribute("aria-pressed"))==="false","확인 표시 되돌리기 안 됨");
+// 판단 못 한 NOTAM: 편별 결과와 섞이지 않고, 확인하면 다음 결과에서도 확인된 것으로 보이고, 되돌릴 수 있음
+await p.evaluate(()=>{const u=(k,no)=>({flt:["901"],apt:"RKPK",no,key:"RKPK:"+k,raw:"(원문 "+k+")",text:"<b>GROOVING</b> "+k});return xresSave(XRES[0].batch,{flights:2,list:[{flt:"901",rt:"PUS → KIX"},{flt:"902",rt:"KIX → PUS"}],wx:[],unk:[u("a","A1/26"),u("b","A2/26"),{flt:["901"],text:"key 없음"}]})});await p.waitForTimeout(200);
+const uk=()=>p.evaluate(()=>[...document.querySelectorAll("#xunk [data-xunk]")].map(x=>x.dataset.xunk+x.getAttribute("aria-pressed")).join());
+ok(await uk()==="RKPK:afalse,RKPK:bfalse"&&await p.evaluate(()=>!document.querySelector("#xunk b b,#xunk .ckit b")&&/처음 보는 내용 2건/.test(document.querySelector("#xunk").textContent)&&/이상 없는 편 2/.test(document.querySelector("#xclean").textContent)),"판단 못 한 NOTAM 표시 이상 "+await uk());
+await p.click('[data-xunk="RKPK:a"]');await p.waitForTimeout(300);ok(await uk()==="RKPK:atrue,RKPK:bfalse","판단 못 한 NOTAM 확인 안 됨");
+await p.evaluate(()=>syncAll());await p.waitForTimeout(400);ok(await p.evaluate(()=>ENTRIES.every(e=>e.owner!=="__xunk__")),"확인 기록이 일반 항목에 섞임");
+await p.click('[data-xunk="RKPK:a"]');await p.waitForTimeout(300);ok(await uk()==="RKPK:afalse,RKPK:bfalse","판단 못 한 NOTAM 되돌리기 안 됨");
+await p.click("[data-xunkall]");await p.waitForTimeout(300);ok(await uk()==="RKPK:atrue,RKPK:btrue"&&!(await p.$("[data-xunkall]")),"모두 확인 안 됨");
+await p.screenshot({path:process.env.SHOT||"/tmp/xunk.png",fullPage:true});
+await p.evaluate(()=>xunkAck([{key:"RKPK:a"},{key:"RKPK:b"}],false));await p.waitForTimeout(200);
 // 실패 기록, 지난 검수에서 골라 보기
 await p.evaluate(()=>xresSave(xGroups()[1].id,null,"fail","읽지 못함"));await p.waitForTimeout(200);ok(await p.evaluate(()=>document.querySelectorAll("#body .tbl tbody tr").length)===2,"지난 검수 줄 수 이상");
 await p.click("#body [data-xsel]");await p.waitForTimeout(200);ok(await p.evaluate(()=>/선택한 결과/.test(document.getElementById("body").textContent)&&/읽지 못함/.test(document.getElementById("body").textContent)),"지난 검수 보기 안 됨");

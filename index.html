@@ -2387,6 +2387,7 @@ function renderHelp(){
       ["2. 기상","출발·도착·교체공항의 예보(TAF)와 관측(METAR)을 편 시간에 맞춰 봅니다. 출발공항은 저시정, 뇌우, 눈·어는 비만 알립니다. 목적공항이 악기상인데 EXTRA가 2000 이하이면 \"DISC 부족\"으로 표시합니다. 보홀(RPSP)은 예보와 관측을 내지 않는 공항이라 기상을 볼 수 없습니다. 다른 공항에서 자료를 받지 못하면 확인하지 못했다고 적습니다."],
       ["3. NOTAM","편 시간에 걸리는 활주로 폐쇄와 이착륙 최저치에 영향이 있는 것입니다. 기상이 좋으면 등화·최저치·접근시설 관련 NOTAM은 뺍니다."],
       ["4. 확인","정상으로 짠 계획에는 아무것도 나오지 않습니다. 공지에 정해진 DISC(예: CAN 5000)를 싣지 않은 편처럼 계획이 정해진 것과 다를 때와, 같은 목적지의 교체공항 차이, 고도 제한 같은 항로 NOTAM, 내용 없이 번호만 적혀 원문을 봐야 하는 AIP SUP·AMDT NOTAM, 자료가 없어 확인하지 못한 것입니다."],
+      ["판단 못 한 NOTAM","편 시간에 걸리지만 알릴 것인지 빼도 되는 것인지 판단하지 못한 NOTAM을 원문 그대로 보여 줍니다. 처음 나온 내용만 나오고, 확인을 누르면 번호가 바뀌어도 내용이 같은 한 다시 나오지 않습니다."],
       ["띄우기 전 재확인","검수가 끝나면 띄울 항목마다 원문, 기상, 비행계획과 다시 대조해 맞는 것만 올립니다. 폐쇄나 운영시간처럼 안전과 관련된 것은 애매하면 남깁니다. 다시 대조하지 못한 항목에는 \"재확인 못 함\"이라고 적습니다."],
       ["검수하는 편","캡처에 보이고 RTE나 교체공항이 채워진 편만 봅니다. 둘 다 비어 있으면 아직 계획 전으로 보고 언급하지 않습니다."],
       ["RTE 오류",'<dl>'+[["뜻","JPP(JetPlanner Pro)에 저장된 항로가 아닌 항로로 비행계획을 돌렸다는 표시입니다."],
@@ -2444,8 +2445,9 @@ function zoomEntry(id){const e=ENTRIES.find(x=>x.id===id);if(!e)return;const old
    - 캡처: type "notice" + owner "__xchk__" + batch(한 번에 올린 묶음) + img(원본 data URL) + thumb(작은 미리보기).
      원본 해상도 그대로 저장(PNG·JPEG·WEBP는 원본 파일 그대로, 3.5MB 넘으면 같은 해상도 JPEG로만 다시 저장). batch가 없는 예전 캡처는 한 장을 한 묶음으로 봄.
    - 결과: type "notice" + owner "__xres__" + batch + state(run·done·fail) + res + ack(확인 표시). img:"-"라서 일반 불러오기(supaLoad)에서 빠짐.
+   - 판단 못 한 NOTAM을 확인한 기록(2026-12-30 사용자 요청): type "notice" + owner "__xunk__" + key(공항+본문으로 만든 이름, nuc/ops_check/chk_sort.py) + img:"-". 확인을 풀면 줄을 지움. 미니PC가 읽어 다음 검수부터 뺌.
    회사용 오프라인 파일(Supabase 없음)에는 메뉴가 안 보임. */
-let XCHK=[],XRES=[],XCHK_MSG="",XCHK_BUSY=false,XCHK_SIG="",XCHK_SEQ=0,XSEL="";const XCHK_IMG={},XCHK_MAX=3.5e6;
+let XCHK=[],XRES=[],XUNK=new Map(),XCHK_MSG="",XCHK_BUSY=false,XCHK_SIG="",XCHK_SEQ=0,XSEL="";const XCHK_IMG={},XCHK_MAX=3.5e6;
 /* 미니PC(nuc/ops_check)가 1분마다 새 캡처를 찾아 자동 검수(2026-12-23부터). 10분 넘게 시작하지 않으면 미니PC 문제로 보고 안내함 */
 const XLATE=10*60e3;
 const XSEC=[["first","주의","바로 바꿔야 할 것"],["wx","기상","목적공항(DISC 부족) · 교체공항 · 출발공항"],["notam","NOTAM","편 시간에 걸리는 활주로 폐쇄와 이착륙 최저치 영향"],["check","확인","문제는 아니지만 알아 둘 것"]];
@@ -2536,16 +2538,17 @@ function xMiss(s){
   s=s.replace(/(^| \/ )해당 여부가 불확실한 공지 .*?(?= \/ (?:항로 |기상 |수집이|NOTAM |좌표|조건부|누락|메일 공지|코멘트|내 기준|저장|못 읽은|목록이|띄우기)|$)/,"");
   return s.split(" / ").filter(x=>x&&!/^목록이 .*아래로 이어짐$/.test(x)).map(x=>/^기상 자료 /.test(x)?x.replace(/RPSP TAF·METAR 없음(, )?/,"").replace(/, $/,"").replace(/^기상 자료 ?$/,""):x).filter(Boolean).join(" / ")}
 function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{},t=(v,n)=>{v=v==null?"":String(v);n=n||2000;return v.length>n?v.slice(0,n-1)+"…":v};
-  const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({fl:[...new Set((Array.isArray(x&&x.flt)?x.flt:String(x&&x.flt||"").split(" · ")).map(v=>t(v,12).trim()).filter(Boolean))].slice(0,80),flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,600),rt:t(x&&x.rt,80),text:t(x&&x.text),apt:t(x&&x.apt,8),no:t(x&&x.no,40),src:t(x&&x.src,40),eid:t(x&&x.eid,60),raw:t(x&&x.raw,6000)})).filter(x=>x.text);
+  const li=v=>(Array.isArray(v)?v:[]).slice(0,60).map(x=>({fl:[...new Set((Array.isArray(x&&x.flt)?x.flt:String(x&&x.flt||"").split(" · ")).map(v=>t(v,12).trim()).filter(Boolean))].slice(0,80),flt:t(Array.isArray(x&&x.flt)?x.flt.join(" · "):x&&x.flt,600),rt:t(x&&x.rt,80),text:t(x&&x.text),apt:t(x&&x.apt,8),no:t(x&&x.no,40),src:t(x&&x.src,40),eid:t(x&&x.eid,60),key:t(x&&x.key,60),raw:t(x&&x.raw,6000)})).filter(x=>x.text);
   return {id:r.id,batch:t(d.batch,80),state:["run","done","fail"].includes(d.state)?d.state:"fail",shots:+d.shots||0,upAt:Date.parse(d.upAt)||Date.parse(r.created_at)||0,startAt:Date.parse(d.startAt)||0,doneAt:Date.parse(d.doneAt)||0,msg:t(d.msg,300),
-    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,list:(Array.isArray(q.list)?q.list:[]).slice(0,120).map(x=>({flt:t(x&&x.flt,12).trim(),rt:t(x&&x.rt,40)})).filter(x=>x.flt),hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),ok:t(q.ok),rule:t(q.rule,60),miss:xMiss(t(q.miss,6000)),skip:t(q.skip,6000),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(x=>x&&!xHeld(x))}}
+    ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,list:(Array.isArray(q.list)?q.list:[]).slice(0,120).map(x=>({flt:t(x&&x.flt,12).trim(),rt:t(x&&x.rt,40)})).filter(x=>x.flt),hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),unk:li(q.unk).filter(x=>x.key),ok:t(q.ok),rule:t(q.rule,60),miss:xMiss(t(q.miss,6000)),skip:t(q.skip,6000),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(x=>x&&!xHeld(x))}}
 async function xchkLoad(){if(MODE!=="supa")return;const seq=++XCHK_SEQ;
-  const [a,b,c]=await Promise.all([sb.from("entries").select("id,created_at,batch:data->>batch,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false}),
-    sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false}),xrFetch().catch(()=>null)]);
+  const [a,b,c,u]=await Promise.all([sb.from("entries").select("id,created_at,batch:data->>batch,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false}),
+    sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false}),xrFetch().catch(()=>null),sb.from("entries").select("id,key:data->>key").eq("data->>owner","__xunk__")]);
   if(seq!==XCHK_SEQ)return;if(!XR_BUSY)xrTake(c);const er=a.error||b.error;if(er){XCHK_SIG="";XCHK_MSG="캡처와 결과를 불러오지 못했습니다: "+er.message;keep(render);return}
   XCHK=(a.data||[]).map(r=>({id:r.id,batch:String(r.batch||r.id),at:Date.parse(r.created_at)||0,title:String(r.title||""),w:+r.w||0,h:+r.h||0,thumb:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.thumb||"")?r.thumb:""})).sort((x,y)=>y.at-x.at);
+  if(!u.error){XUNK=new Map();(u.data||[]).forEach(x=>XUNK.set(x.key,(XUNK.get(x.key)||[]).concat(x.id)))}
   XRES=(b.data||[]).map(xresNorm).sort((x,y)=>y.upAt-x.upAt);
-  const sig=JSON.stringify([XCHK.map(x=>x.id),XRES,XCHK_MSG,xLate()]);if(sig===XCHK_SIG)return;XCHK_SIG=sig;keep(render)}
+  const sig=JSON.stringify([XCHK.map(x=>x.id),XRES,[...XUNK.keys()],XCHK_MSG,xLate()]);if(sig===XCHK_SIG)return;XCHK_SIG=sig;keep(render)}
 function kstT(ms){return new Date(ms+9*3600e3).toISOString().slice(5,16).replace("-",".").replace("T"," ")+" KST"}
 /* 한 번에 올린 캡처 묶음 = 검수 1건. 결과만 남고 캡처를 지운 건도 포함. 최근 것이 먼저 */
 function xGroups(){const m=new Map();XCHK.forEach(x=>{const g=m.get(x.batch)||{id:x.batch,at:x.at,shots:[],r:null};g.at=Math.min(g.at,x.at);g.shots.push(x);m.set(x.batch,g)});
@@ -2597,9 +2600,19 @@ function xFlights(r){const A=xByFlight(r),F=A.filter(o=>o.q<9),C=A.filter(o=>o.q
     (gen.length?'<div class="ckcard" id="xgen"><header><h3 class="red">편이 적히지 않은 항목</h3></header>'+gen.map(x=>row(x)).join("")+'</div>':"")+
     (F.length?'<div class="ckcard" id="xflts">'+F.map(fl).join("")+'</div>':"")+
     (com.length?'<div class="ckcard" id="xcom"><header><h3>여러 편 공통</h3><span class="hint">3편 이상에 똑같이 걸리는 NOTAM·확인 '+com.length+'건</span></header>'+com.map(x=>row(x)).join("")+'</div>':"")+
-    '<div class="ckcard" id="xrest">'+(C.length?'<p class="ckp" id="xonly"><b>공통 항목만 있는 편 '+C.length+'</b> '+names(C)+'</p>':"")+
+    xUnkHTML(r)+'<div class="ckcard" id="xrest">'+(C.length?'<p class="ckp" id="xonly"><b>공통 항목만 있는 편 '+C.length+'</b> '+names(C)+'</p>':"")+
     '<p class="ckp" id="xclean"><b>'+(sure?"이상 없는 편 ":"확인한 범위에서 이상 없는 편 ")+(Z.length+rest)+'</b> '+(Z.length?names(Z):rest?'<span class="hint">편명이 저장되지 않은 이전 결과입니다.</span>':"")+'</p>'+
     (r.hasWx?"":'<p class="ckp red" id="xnowx">기상을 확인하지 못했습니다.</p>')+(r.miss?'<p class="ckp" id="xfoot">'+foot([["확인하지 못함",r.miss]])+'</p>':"")+(f2?'<p class="ckp hint" id="xinfo">'+f2+'</p>':"")+'</div>'}
+/* 판단 못 한 NOTAM: 처음 나온 것만. 확인하면 이 기록에서도 흐리게 바뀌고 다음 검수부터 나오지 않음 */
+function xUnkHTML(r){if(!r.unk||!r.unk.length)return "";const n=r.unk.filter(x=>!XUNK.has(x.key)).length;
+  return '<div class="ckcard" id="xunk"><header><h3>판단 못 한 NOTAM</h3><span class="hint">'+(n?"처음 보는 내용 "+n+"건 · ":"모두 확인함 · ")+(TEAM?"운항에 영향이 있는지 직접 봐 주세요.":"확인을 누르면 다음부터 나오지 않습니다.")+'</span></header>'+
+    r.unk.map(x=>{const d=XUNK.has(x.key);return '<div class="ckrow ckit'+(d?" done":"")+'"><div><div class="who"><span>'+esc([x.apt,x.no,x.fl.length>4?x.fl.slice(0,4).join(" · ")+" 외 "+(x.fl.length-4)+"편":x.fl.join(" · ")+"편"].filter(Boolean).join(" · "))+'</span></div><div>'+esc(x.text)+'</div>'+xRawHTML("unk",x)+'</div>'+
+      (TEAM?"":'<button class="btn ghost" type="button" data-xunk="'+esc(x.key)+'" data-xno="'+esc(x.apt+" "+x.no)+'" aria-pressed="'+d+'">'+(d?"✓ 확인함":"확인")+'</button>')+'</div>'}).join("")+
+    (!TEAM&&n>1?'<div class="xall"><button class="btn ghost" type="button" data-xunkall="'+esc(r.id)+'">'+n+'건 모두 확인</button></div>':"")+'</div>'}
+async function xunkAck(L,on){let er=null;
+  if(on)er=(await sb.from("entries").insert(L.map(x=>({type:"notice",data:{owner:"__xunk__",title:"판단 못 한 NOTAM 확인",img:"-",no:x.no,key:x.key}})))).error;
+  else for(const x of L)for(const id of XUNK.get(x.key)||[]){er=(await sb.from("entries").delete().eq("id",id).eq("data->>owner","__xunk__")).error;if(er)break}
+  XCHK_SIG="";XCHK_MSG=er?"확인 표시를 저장하지 못했습니다: "+er.message:"";await xchkLoad()}
 function xResHTML(g){const r=g.r,n=g.shots.length||r.shots;
   const head='<div class="bar" style="align-items:baseline"><h2 style="margin-right:0">'+(XSEL?"선택한 결과":"최신 결과")+'</h2><span class="hint">'+esc(kstT(g.at))+' 올림'+(n?" · 사진 "+n+"장":"")+(r.n?" · "+r.n+"편":"")+(r.doneAt?" · "+esc(kstT(r.doneAt).slice(6))+(r.state==="done"?" 완료":" 실패"):"")+'</span>'+(XSEL?'<button class="linkbtn" type="button" data-xsel="">최신 결과로</button>':'')+'</div>';
   const list=r.state==="fail"?'<div class="ckcard"><header><h3 class="red">검수하지 못했습니다</h3></header><p class="ckp">'+esc(r.msg||"이유가 기록되지 않았습니다.")+'</p></div>':xFlights(r);
@@ -2800,6 +2813,8 @@ function init(){
   $("#view").addEventListener("click",e=>{const m=e.target.closest("[data-zoom]");if(m){e.stopPropagation();zoomEntry(m.dataset.zoom)}});
   /* 크로스체크 캡처: 열기·삭제·올리기(파일 선택, 끌어 놓기, Check 탭에서 Ctrl+V) */
   document.addEventListener("click",e=>{if(!e.target.closest)return;const ak=e.target.closest("[data-xack]");if(ak){ak.disabled=true;xresAck(ak.dataset.xrid,ak.dataset.xack);return}
+    const uk=e.target.closest("[data-xunk],[data-xunkall]");if(uk){const s=uk.dataset,r=s.xunkall&&XRES.find(x=>String(x.id)===s.xunkall);uk.disabled=true;
+      if(r)xunkAck(r.unk.filter(x=>!XUNK.has(x.key)).map(x=>({key:x.key,no:x.apt+" "+x.no})),true);else if(s.xunk)xunkAck([{key:s.xunk,no:s.xno}],!XUNK.has(s.xunk));return}
     const fb=e.target.closest("[data-xfo],[data-xfall],[data-xall]");if(fb){const s=fb.dataset,r=XRES.find(x=>String(x.id)===(s.xrid||s.xfall));if(!r)return;const S=xOpenSet(r);
       if(s.xall){fb.disabled=true;const K=xItems(r).filter(x=>x.fl.includes(s.xall)).map(x=>x.id),on=!K.every(k=>r.ack[k]);if(on)S.delete(s.xall);xresAck(r.id,K,on);return}
       if(s.xfo)S.has(s.xfo)?S.delete(s.xfo):S.add(s.xfo);else{const F=xByFlight(r).filter(o=>o.q<9).map(o=>o.f),all=F.every(f=>S.has(f));F.forEach(f=>all?S.delete(f):S.add(f))}
