@@ -100,7 +100,7 @@ function draw(){
   return{t,c,i,j,at,bad,part,late,li,cut:cut.length,all:all.length}});
  $("#sum").innerHTML=secs.map(s=>'<a href="#s'+s.i+'" data-go="s'+s.i+'" class="'+(s.bad||s.part||s.late?"bad":"")+'"><small>'+s.t+'</small><b>'+(s.t==="FIR"?s.c:nm(s.c))+'</b><small>'+(s.j?s.li.length+"건":"자료 없음")+'</small></a>').join("");
  const wt=kd(w[0])+" ~ "+kd(w[1])+" KST ("+zd(z(w[0]))+"Z ~ "+zd(z(w[1]))+"Z)",tm=f=>{const l=D.filter(d=>d.fir===f&&d.j).map(d=>ms(d.j.updated));return l.length?kd(Math.min(...l)):"못 불러옴"};
- $("#res").innerHTML='<table class="sheet"><thead><tr><th><div class="ph"><b>'+nm(L.d)+" → "+nm(L.a)+' NOTAM</b>'+({no:'<span>공항만 (FIR 제외)</span>',cut:'<span>FIR 간추림</span>'}[S.fir]||"")+'<span>유효 시간 '+wt+'</span><span>수집: 공항 '+tm(false)+(S.fir!=="no"?', FIR '+tm(true):"")+' KST</span><span>출처 국토부 AIM · 비공식 비상용, 최종 확인은 AIM</span></div></th></tr></thead><tbody><tr><td><p class="mut scr" style="margin-bottom:14px">유효 시간 '+wt+'</p>'+
+ $("#res").innerHTML='<table class="sheet"><thead><tr><th><div class="ph"><b>'+nm(L.d)+" → "+nm(L.a)+' NOTAM</b>'+({no:'<span>공항만 (FIR 제외)</span>',cut:'<span>FIR 간추림</span>'}[S.fir]||"")+'<span>유효 시간 '+wt+'</span><span>AIM 수집: 공항 '+tm(false)+(S.fir!=="no"?', FIR '+tm(true):"")+' KST</span><span>출처 국토부 AIM, NMS · 비공식 비상용, 최종 확인은 AIM</span></div></th></tr></thead><tbody><tr><td><p class="mut scr" style="margin-bottom:14px">유효 시간 '+wt+'</p>'+
   (L.al.length?"":'<p class="no" style="margin:0 0 14px">'+nm(L.d)+" → "+nm(L.a)+' 편의 교체공항이 Settings에 없습니다. "공항 추가"에서 직접 고르세요.</p>')+secs.map(s=>
   '<section id="s'+s.i+'"><header><h2>'+s.t+" "+(s.t==="FIR"||nm(s.c)===s.c?s.c:nm(s.c)+" ("+s.c+")")+'</h2><span class="mut">'+(s.j?s.li.length+"건":"")+'</span></header>'+
   (!s.j?'<p class="no">'+(fail()?"NOTAM 자료를 불러오지 못했습니다. 새로고침하거나 AIM에서 직접 확인하세요.":"자동 수집 대상이 아니라 자료가 없습니다. AIM에서 직접 확인하세요.")+'</p>':(s.bad?'<p class="no">최근 수집에 실패해 '+(s.at?kd(ms(s.at))+" KST":"이전")+' 자료입니다.</p>':"")+(s.part?'<p class="no">일부만 수집됐습니다('+esc(s.part)+'건). AIM에서 직접 확인하세요.</p>':"")+
@@ -110,9 +110,11 @@ function draw(){
 }
 /* 맨 위 수집 시각. 파일이 둘(공항)이면 더 오래된 쪽. 1분마다 고침 */
 function when(){NOW=Date.now();
+ /* NMS를 합친 시각. 사이트에는 바뀐 것이 있을 때만 올라와서 6시간을 넘으면 멈춘 것으로 봄(대시보드 autoWarn과 같은 기준) */
+ const nms=g=>{const t=Math.min(...g.map(d=>d.j.faa_updated?ms(d.j.faa_updated):NaN));return isNaN(t)?"NMS 자료 없음 (AIM 자료만 표시)":"NMS 반영 "+kd(t)+" KST"+(NOW-t>6*H?" · 오래됨":"")};
  const box=(f,l,n)=>{const ds=D.filter(d=>d.fir===f),g=ds.filter(d=>d.j);if(g.length<ds.length)return '<div class="old"><span class="mut">'+l+'</span><strong>못 불러옴</strong><em>새로고침해 주세요</em></div>';
-  const t=Math.min(...g.map(d=>ms(d.j.updated))),a=Math.max(0,NOW-t),o=a>8*H;return '<div class="'+(o?"old":"")+'"><span class="mut">'+l+" "+g.reduce((s,d)=>s+d.j.locations.length,0)+'곳</span><strong>'+kd(t)+' KST</strong><em>'+Math.floor(a/H)+"시간 "+Math.floor(a%H/6e4)+"분 전 수집"+(o?" · 오래됨":"")+'</em><span class="mut">'+n+'</span></div>'};
- $("#when").innerHTML=box(false,"공항","매일 05·11·16·21시 수집")+box(true,"FIR","매일 05·16시 수집")}
+  const t=Math.min(...g.map(d=>ms(d.j.updated))),a=Math.max(0,NOW-t),o=a>16*H;return '<div class="'+(o?"old":"")+'"><span class="mut">'+l+" "+g.reduce((s,d)=>s+d.j.locations.length,0)+'곳</span><strong>'+kd(t)+' KST</strong><em>'+Math.floor(a/H)+"시간 "+Math.floor(a%H/6e4)+"분 전 AIM 수집"+(o?" · 오래됨":"")+'</em><span class="mut">'+n+'</span><span class="mut">'+nms(g)+'</span></div>'};
+ $("#when").innerHTML=box(false,"공항","AIM 매일 05·16시 수집")+box(true,"FIR","AIM 매일 05·16시 수집")}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();/* 주소의 #는 노선 정보라 바꾸지 않음 */$("#"+g.dataset.go).scrollIntoView();return}
  const b=e.target.closest("button");if(!b||!D.length)return;const d=b.dataset;
  if(d.b)S.back=d.b==="1";else if(d.tm)S.tm=d.tm;else if(d.fir)S.fir=d.fir;else if(d.del)S.add=S.add.filter(c=>c!==d.del);
