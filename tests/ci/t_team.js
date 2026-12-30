@@ -10,7 +10,7 @@ const seed={entries:[e("n1","notam",{title:"메일 노탐 제목",no:"A9001/26",
   e("r1","notice",{owner:"__xres__",img:"-",batch:"b1",state:"done",shots:1,upAt:now,startAt:now,doneAt:now,ack:{"notam:0":true},res:{flights:2,list:[{flt:"101",rt:"PUS → KIX"},{flt:"103",rt:"PUS → KIX"}],wx:[],first:[it("101","교체공항 빈칸")],notam:[it("103","활주로 폐쇄",{apt:"RJBB",no:"A9001/26",eid:"n1",src:"메일 정리"})],check:[]}})],
  comments:[{id:"c9",rec:"n1",text:"담당 코멘트",created_at:now},{id:"c8",rec:"chk:zz",text:"확인함",created_at:now}],settings:[{owner:"u-test",routes:[{name:"PUS/KIX",dep:"RKPK",arr:"RJBB",firs:["RKRR","RJJJ"],altns:["RJGG"]}]}]};
 (async()=>{const {b,p,errs}=await open({seed,team:true,w:1300});p.setDefaultTimeout(5000);const fails=[],ok=(c,m)=>{if(!c)fails.push(m)},w=ms=>p.waitForTimeout(ms||150);
- const M=["home","check","snow","map","aip","settings","help"];
+ const M=["home","check","map","aip","snow","settings","help"];
  ok(await p.evaluate(()=>TEAM&&!canWrite),"팀 계정으로 알아보지 못함");
  ok(await p.evaluate(()=>[...document.querySelectorAll("#side [data-menu]")].map(x=>x.dataset.menu).join())===M.join(),"사이드바 메뉴 "+await p.evaluate(()=>$("#side").textContent));
  ok(await p.evaluate(()=>!$("#gq")&&!$("#logoutall")&&!!$("#logout")&&!$("#side a[href^=tracker]")&&!$("#chkbtn")),"전체 검색·모든 기기 로그아웃·트래커·점검이 남아 있음");
