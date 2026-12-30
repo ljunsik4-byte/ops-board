@@ -63,7 +63,7 @@
   "ZYSH": "2026-12-30T07:13Z"
  },
  "stale": [],
- "faa_updated": "2026-12-30T17:54Z",
+ "faa_updated": "2026-12-30T18:04Z",
  "entries": [
   {
    "loc": "KZAK",
@@ -199,18 +199,6 @@
   },
   {
    "loc": "KZAK",
-   "no": "A6283/26",
-   "cat": "",
-   "from": "2026-12-30T15:00",
-   "to": "2026-12-30T18:00",
-   "est": false,
-   "d": "",
-   "e": "AIRSPACE W237H ACT F) SFC G) FL230",
-   "full": "(A6283/26 NOTAMN\nQ) KZAK/QROLT/IV/NBO/W/000/230/\nA) KZAK\nB) 2612301500\nC) 2612301800\nE) AIRSPACE W237H ACT\nF) SFC\nG) FL230\n)",
-   "seen": "2026-12-30T07:13Z"
-  },
-  {
-   "loc": "KZAK",
    "no": "A6284/26",
    "cat": "",
    "from": "2026-12-30T19:30",
@@ -255,18 +243,6 @@
    "d": "",
    "e": "AIRSPACE W237J ACT F) SFC G) FL270",
    "full": "(A6287/26 NOTAMN\nQ) KZAK/QROLT/IV/NBO/W/000/270/\nA) KZAK\nB) 2612301930\nC) 2612310300\nE) AIRSPACE W237J ACT\nF) SFC\nG) FL270\n)",
-   "seen": "2026-12-30T07:13Z"
-  },
-  {
-   "loc": "KZAK",
-   "no": "A6288/26",
-   "cat": "",
-   "from": "2026-12-30T15:00",
-   "to": "2026-12-30T18:00",
-   "est": false,
-   "d": "",
-   "e": "AIRSPACE W237J ACT F) SFC G) FL230",
-   "full": "(A6288/26 NOTAMN\nQ) KZAK/QROLT/IV/NBO/W/000/230/\nA) KZAK\nB) 2612301500\nC) 2612301800\nE) AIRSPACE W237J ACT\nF) SFC\nG) FL230\n)",
    "seen": "2026-12-30T07:13Z"
   },
   {
