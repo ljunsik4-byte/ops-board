@@ -63,6 +63,8 @@ jobs:
         run: node tests/ci/t_fpl.js
       - name: Route save conflict test (t_routes)
         run: node tests/ci/t_routes.js
+      - name: Emergency NOTAM page test (t_notam)
+        run: node tests/ci/t_notam.js
       - name: New version reload test (t_ver)
         run: node tests/ci/t_ver.js
       - name: Auto check script test (ops_check)
