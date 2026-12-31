@@ -2,7 +2,9 @@
    실행: node tests/ci/t_unk.js  (SHOT=파일 을 주면 화면 저장) */
 const open=require('./live.js');const now=new Date().toISOString(),d=h=>new Date(Date.now()+h*36e5).toISOString().slice(0,16);
 const full=(no,loc,e,q)=>"("+no+" NOTAMN\nQ) RKRR/Q"+(q||"XXXX")+"/IV/NBO/A/000/999/3511N12856E005\nA) "+loc+" B) 2612200000 C) PERM\nE) "+e+")";
-const it=(key,loc,no,e,o,q)=>Object.assign({key,loc,no,e,full:full(no,loc,e,q),from:"2026-12-20T00:00",to:"",est:false,seen:"",fir:false},o),doc=(loc,no,ref)=>Object.assign(it("",loc,no,"TRIGGER NOTAM - AIRAC AIP "+ref+" WEF 24 DEC 2026"),{refs:[ref]});
+/* 기간은 원문 B), C)가 기준(2026-12-31, ntmFix)이라 원문의 기간을 칸과 같게 적음 */
+const ym=t=>t.slice(2,4)+t.slice(5,7)+t.slice(8,10)+t.slice(11,13)+t.slice(14,16);
+const it=(key,loc,no,e,o,q)=>{const x=Object.assign({key,loc,no,e,full:full(no,loc,e,q),from:"2026-12-20T00:00",to:"",est:false,seen:"",fir:false},o);x.full=x.full.replace("B) 2612200000 C) PERM","B) "+ym(x.from)+" C) "+(x.to?ym(x.to):"PERM"));return x},doc=(loc,no,ref)=>Object.assign(it("",loc,no,"TRIGGER NOTAM - AIRAC AIP "+ref+" WEF 24 DEC 2026"),{refs:[ref]});
 const I=[it("RKPK:1","RKPK","A9001/26","ODD <b>THING</b>",{seen:now}),it("RKPK:1","RKPK","A9002/26","ODD <b>THING</b>"),it("RKPK:rwy","RKPK","A9003/26","RWY 18L/36R CLSD",{},"MRLC"),it("RKPK:mail","RKPK","A9004/26","MAILED"),
  it("RKPK:late","RKPK","A9005/26","LATER",{from:d(24*5)}),it("RKPK:end","RKPK","A9006/26","ENDED",{to:d(-1)}),it("KJFK:1","KJFK","A9007/26","ELSEWHERE"),it("FIR:1","RKRR","Z9001/26","ODD AIRSPACE",{fir:true}),it("FIR:hit","RKRR","Z9002/26","SHOWN ALREADY",{fir:true}),it("FIR:far","KZNY","Z9003/26","FAR AIRSPACE",{fir:true})];
 const D=[doc("RJJJ","Q9001/26","SUP 901/26"),doc("RJBB","Q9002/26","SUP 901/26"),doc("RKRR","Z9004/26","SUP 902/26"),doc("RJJJ","Q9003/26","SUP 903/26"),doc("KZNY","A9008/26","SUP 904/26")];
