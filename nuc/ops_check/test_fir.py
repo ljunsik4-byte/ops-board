@@ -34,6 +34,25 @@ rm2 = {("RKPK", "RJBB"): C.fpl_parse("J01 AAAAA Y901 BBBBB"), ("RJBB", "RKPK"): 
 r5 = F.build(rm2, dict(J, entries=[CR("Z6/26", "BBBBB-AAAAA", 4, 5), CR("Z7/26", "AAAAA-BBBBB", 4, 5), CR("Z8/26", "BBBBB-AAAAA", 3, 4)]), {}, now, nav)
 ok([(h["no"], h["cat"], h["text"], h["routes"], h["seen"]) for h in r5["hits"]] == [("Z6/26", "조건부 항로", "CDR BBBBB-AAAAA (FL110~FL600) 사용 가능", ["RJBB-RKPK"], "")], "조건부 항로 이상(반대 방향·항공로로 이어진 것·끝난 것은 빠져야 함) %s" % r5["hits"])
 ok([[dt.datetime.fromtimestamp(x, dt.timezone.utc).strftime("%d%H%M") for x in v] for v in r5["hits"][0]["win"]] == [["251300", "252100"]], "조건부 항로 시간 이상 %s" % r5["hits"][0]["win"])
+# GPS 교란, 화산재, 계획 경로 지정(2026-12-31 사용자 요청)
+G = lambda q, e: N("G1/26", q, e)
+ok(F.gnss(G("GWXX", "PILOTS HAVE REPORTED THAT GPS SIGNALS ARE UNRELIABLE OR LOST INTERMITTENTLY IN INCHEON FIR.")) and F.gnss(G("XXXX", "GNSS INTERFERENCE REPORTED WI 100NM OF AAAAA")) and F.gnss(G("XXXX", "POSSIBLE JAMMING OF GPS")), "GPS 교란을 못 고름")
+ok(not F.gnss(G("XXXX", "ROUTE V301 NA EXCEPT FOR ACFT EQUIPPED WITH SUITABLE RNAV SYSTEM WITH GPS. FYU VOR UNUSABLE BEYOND 15 NM.")) and not F.gnss(G("GAAU", "GPS RAIM OUTAGES PREDICTED FOR RNP APCH")) and not F.gnss(G("PIAU", "RNP APCH GPS NOT AVBL")), "GPS 교란이 아닌 것을 고름")
+ok(F.ash(G("WWLW", "ABCD VOLCANO ERUPTED. VOLCANIC ASH CLOUD MOV NE FL300")).startswith("ABCD 화산재 정보") and F.ash(G("WWLW", "VA CLD OBS AT 0100Z SFC/FL200")) and not F.ash(G("WWLW", "ABCD VOLCANO ON ALERT LVL 3. AVOID FLY CLOSE DUE TO PHREATIC ERUPTIONS.")) and not F.ash(G("WWLW", "ABCD VOLCANO NO VOLCANIC ASH OBSERVED")), "화산재 판별 이상")
+r8 = F.build(rmap, dict(J, entries=[G("GWXX", "GPS SIGNALS ARE UNRELIABLE IN FUKUOKA FIR"), N("G2/26", "WWLW", "ABCD VOLCANO ERUPTED. ASH PLUME FL250 MOV E"), N("G3/26", "WWLW", "ABCD VOLCANO ON ALERT LVL 2")]), {}, now, nav, fir={"RJJJ": {"RKPK-RJBB", "RJBB-RKPK"}})
+ok([(h["no"], h["cat"], h["routes"]) for h in r8["hits"]] == [("G2/26", "화산재", ["RJBB-RKPK", "RKPK-RJBB"]), ("G1/26", "GPS 교란", ["RJBB-RKPK", "RKPK-RJBB"])] or sorted((h["no"], h["cat"]) for h in r8["hits"]) == [("G1/26", "GPS 교란"), ("G2/26", "화산재")], "GPS 교란·화산재 올리기 이상 %s" % [(h["no"], h["cat"]) for h in r8["hits"]])
+ok(not F.build(rmap, dict(J, entries=[G("GWXX", "GPS SIGNALS ARE UNRELIABLE IN FUKUOKA FIR")]), {}, now, nav, fir={})["hits"], "경유 FIR이 아닌데 올림")
+def fake2(work, prompt, tools, exe=None):
+    ids = {l.split()[0].strip("("): i for i, l in enumerate([l for l in prompt.split("\n") if l.startswith("[id ")], 1)} if False else {}
+    L = [l for l in prompt.split("\n") if l.startswith("[id ")]; out = []
+    for l in L:
+        k = int(l.split("]")[0][4:]); body = prompt.split(l + "\n", 1)[1].split("\n")[0]
+        out.append({"id": k, "kind": "plan", "routes": [0], "quote": "SHALL FILE FPL AS FLW", "text": "AAAAA 경유 도착편은 AAAAA Y901 BBBBB로 계획"})
+    return {"items": out}, 0
+keep = C.ask; C.ask = fake2
+r9 = F.build(rmap, dict(J, entries=[N("L1/26", "ARXX", "ALL ACFT OVERFLY AAAAA SHALL FILE FPL AS FLW: AAAAA Y901 BBBBB"), N("L2/26", "ARCA", "AIRAC AIP AMDT 10/24 PART ENR 1.10 ALL ACFT VIA AAAAA SHALL FILE FPL AS FLW: AAAAA Y901")]), {}, now, nav)
+ok([(h["no"], h["cat"]) for h in r9["hits"]] == [("L1/26", "계획 경로 지정")] and not r9["pending"], "계획 경로 지정 이상(AIP 개정 내용은 빼야 함) %s %s" % ([(h["no"], h["cat"]) for h in r9["hits"]], r9["pending"]))
+C.ask = keep
 class Mod:
     row, n, fail = None, 0, False
     def routes(self): return rmap

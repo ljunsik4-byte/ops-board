@@ -50,4 +50,10 @@ ok(M.extra({"areas": [], "unread": ["RJJJ P2/26"]}, mine, site).keys() == {"RJJJ
 W.site = lambda name: J("2026-12-30T12:07Z", "", E("S-" + name)); s = N.dt.datetime.now(N.dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"); x = W.notams(); ok([e["no"] for e in x[0]] == ["S-night", "S-day"] and x[2] == "NOTAM 기준 12.30 21:07 KST 수집", "Check: 사이트 자료 %s" % x[2])
 for k in ("night", "day", "fir"): put(J("2026-12-30T12:07Z", s, E("L-" + k)), k)
 x = W.notams(); ok([e["no"] for e in x[0]] == ["L-night", "L-day"] and x[2].startswith("NOTAM 기준 12.30 21:07 KST 수집, NMS "), "Check: 공항 NOTAM %s" % x[2]); ok(W.firs()[0][0]["no"] == "L-fir", "Check: 공역 NOTAM")
+# 비엔티안(VLVT)은 공역 NOTAM이 공항 수집에 들어옴(2026-12-31): 공역에 관한 것만 공역 자료에 더함
+V = lambda no, q, sc: {"loc": "VLVT", "no": no, "full": "(%s NOTAMN\nQ) VLVT/Q%s/IV/BO/%s/000/999/1759N10234E005\nA) VLVT\nE) X)" % (no, q, sc)}
+d = N.dual({"entries": [{"loc": "RKRR", "no": "A1"}], "locations": ["RKRR"]}, lambda k: {"entries": [V("L1", "RACH", "E"), V("L2", "FFCG", "A"), V("L3", "OATT", "AE"), V("L4", "MXLC", ""), V("L5", "WELW", ""), dict(V("L6", "RACH", "E"), loc="VTBS")]} if k == "night" else {"entries": [V("L1", "RACH", "E")]})
+ok([e["no"] for e in d["entries"]] == ["A1", "L1", "L3", "L5"] and d["locations"] == ["RKRR", "VLVT"], "VLVT 공역 NOTAM 더하기 %s" % [e["no"] for e in d["entries"]])
+def boom(k): raise OSError()
+d = N.dual({"entries": [], "locations": ["RKRR"]}, boom); ok(d["entries"] == [] and d["locations"] == ["RKRR"], "공항 자료를 못 읽으면 그대로")
 print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))
