@@ -52,6 +52,9 @@ def fake2(work, prompt, tools, exe=None):
 keep = C.ask; C.ask = fake2
 r9 = F.build(rmap, dict(J, entries=[N("L1/26", "ARXX", "ALL ACFT OVERFLY AAAAA SHALL FILE FPL AS FLW: AAAAA Y901 BBBBB"), N("L2/26", "ARCA", "AIRAC AIP AMDT 10/24 PART ENR 1.10 ALL ACFT VIA AAAAA SHALL FILE FPL AS FLW: AAAAA Y901")]), {}, now, nav)
 ok([(h["no"], h["cat"]) for h in r9["hits"]] == [("L1/26", "계획 경로 지정")] and not r9["pending"], "계획 경로 지정 이상(AIP 개정 내용은 빼야 함) %s %s" % ([(h["no"], h["cat"]) for h in r9["hits"]], r9["pending"]))
+r10 = F.build(rmap, dict(J, entries=[N("L3/24A02", "ARCA", "AIRAC AIP AMDT 10/24 PART ENR 1.10 FPL PROC AMD AS FLW"), N("L3/24B02", "ARCA", "ALL ACFT VIA AAAAA SHALL FILE FPL AS FLW: AAAAA Y901 BBBBB"), N("L4/24B02", "ARXX", "ALL ACFT OVERFLY AAAAA SHALL FILE FPL AS FLW: AAAAA Y901 BBBBB")]), {}, now, nav)
+ok([h["no"] for h in r10["hits"]] == ["L4/24B02"] and not r10["pending"], "여러 쪽 AIP 개정 안내의 뒤쪽이 계획 경로 지정으로 나옴 %s" % [h["no"] for h in r10["hits"]])
+ok(F.base("A2839/24B04") == "A2839/24" and F.base("A5125/26") == "A5125/26", "번호 묶기 이상")
 C.ask = keep
 class Mod:
     row, n, fail = None, 0, False
