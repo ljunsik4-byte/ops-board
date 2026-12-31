@@ -22,6 +22,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if "notams.json" in u.path: return self.out({"updated": "2026-12-23T07:07Z", "stale": ["RKSS"] if "night" in u.path else [], "entries": NOTAMS if "night" in u.path else []})
         if self.headers.get("Authorization") != "Bearer a-" + REFRESH[0]: return self.out({}, 401)
         if u.path.endswith("/comments"): return self.out(CMT) if CMT is not None else self.out({}, 500)
+        if u.path.endswith("/settings"): return self.out([{"routes": [{"dep": "RKPK", "arr": "RPVM", "firs": ["RKRR", "RPHI"]}, {"dep": "RKPK", "arr": "RJBB", "firs": ["RKRR", "RPHI"], "off": True}]}])
         L = DB
         if "data->>owner" in q: L = [x for x in L if x["data"].get("owner") == q["data->>owner"][3:]]
         if q.get("data->img") == "is.null": L = [x for x in L if "img" not in x["data"] and x["type"] in ("notam", "notice", "altn")]
@@ -458,4 +459,16 @@ ok(len(ms([D1, D2])) <= 1 and not C.missed(VF, [D2], [{"flt": ["1", "2"], "apt":
 R9 = un("TRANSMISSOMETER RWY 07 U/S.", no="B654/26"); q9 = C.NO_WX; a9 = [x["no"] for x in C.missed(VF, [R9], [], [], {})]; C.NO_WX = {"PGSN"}
 ok(a9 == ["B654/26"] and not C.missed(VF, [R9], [], [], {}) and [x[0] for x in uu(R9)] == ["B654/26"], "기상 자료 없는 공항의 RVR 장비 고장 처리 이상"); C.NO_WX = q9
 h9 = C.MISS_HRS.search("AP HR OF OPS CHANGED TO: 2200-1900."); ok(C.open_at(h9, 17 * 3600) and C.open_at(h9, 23 * 3600) and not C.open_at(h9, 20 * 3600), "운영시간 안팎 판단 이상")
+# 관제 장애(2026-12-31)
+ok(W.Mod().fir_pairs() == {k: {"RKPK-RPVM", "RPVM-RKPK"} for k in ("RKRR", "RPHI")}, "경유 FIR 읽기 이상")
+OT = C.time.time(); od = lambda h: dt.datetime.fromtimestamp(OT + h * 3600, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+ON = lambda no, e, a, b, loc="RPHI", q="CEAS": {"loc": loc, "no": no, "from": od(a), "to": od(b), "est": False, "full": "(%s NOTAMN\nQ)%s/Q%s/IV/NBO/E/000/999/1430N12100E999\nA)%s B)1 C)2\nE)%s\nF)SFC G)UNL)" % (no, loc, q, loc, e)}
+OX, OF = "MANILA ACC RADAR AND VHF COMMUNICATIONS U/S DUE TO POWER FAILURE", [dict(RF("1", "J01RKPK", OT + 7200), dep="RKPK", arr="RPVM", t1=OT + 7200 + 4 * 3600), dict(RF("2", "J01RPVM", OT + 40 * 3600), dep="RPVM", arr="RKPK", t1=OT + 44 * 3600), dict(RF("3", "J01RKPK", OT + 7200), dep="RKPK", arr="RJBB", t1=OT + 10800)]
+OP = {"RPHI": {"RKPK-RPVM", "RPVM-RKPK"}}; oz = lambda L, p=OP: [(x["flt"], x["apt"], x["no"], x["text"]) for x in C.outage(OF, L, p, {}, None)]
+ok(oz([ON("B1/26", OX, 0, 24), ON("B2/26", OX, 5.5, 45), ON("B3/26", OX, 7, 20), ON("B4/26", OX, 0, 24, "RJJJ"), ON("B5/26", "TAGAYTAY RADAR U/S DUE TO MAINT", 0, 24), ON("B6/26", OX, 0, 24, q="NVAS")]) == [(["1"], "RPHI", "B1/26", "관제 레이더·관제 통신·관제 업무 중단 또는 장애"), (["1", "2"], "RPHI", "B2/26", "관제 레이더·관제 통신·관제 업무 중단 또는 장애")], "관제 장애 편 고르기 이상 %s" % oz([ON("B1/26", OX, 0, 24), ON("B2/26", OX, 5.5, 45)]))
+C.ask = asks; del SEEN[:]; ov = []; vk = VOK; VOK = lambda p: (ov.append(p), vk(p))[1]
+of = [f for f in C.norm(READ, dt.datetime.now(dt.timezone.utc))[0] if f["t0"] and f["dep"] and f["arr"]]; op = {"RPHI": {"%s-%s" % (f["dep"], f["arr"]) for f in of}}; og = lambda p, L: C.run("", ["capture1.png"], NOTAMS, [], dt.datetime.now(dt.timezone.utc), firs=(L, []), pairs=p)[0]
+r = og(op, [ON("B1/26", OX, -72, 96)]); h = [x for x in r["first"] if x.get("no") == "B1/26"]
+ok(len(h) == 1 and set(h[0]["flt"]) == {f["flt"] for f in of} and h[0]["apt"] == "RPHI" and not any(k.startswith("_") for k in h[0]) and "경유 FIR로 이미 확인함" in "".join(ov) and "관제 장애" not in r["miss"], "검수에서 관제 장애를 놓침 %s %s" % (h, r["miss"]))
+r = og(None, []); ok("관제 장애 NOTAM 확인 못 함" in r["miss"], "경유 FIR을 못 읽었는데 알리지 않음"); r = og(op, [ON("B1/26", OX, 200, 300)]); ok(not any(x.get("no") == "B1/26" for x in r["first"]), "편 시간 밖의 관제 장애가 나옴"); C.ask = ask0; VOK = vk
 print("실패", len(bad)); [print(" ✗", x) for x in bad]; sys.exit(bool(bad))
