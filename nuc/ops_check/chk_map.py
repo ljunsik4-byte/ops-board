@@ -4,7 +4,7 @@ chk_watch.py가 검수할 캡처가 없을 때 chk_fir.py 다음에 부름. 결�
 import json, math, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F, chk_src as N
 
-FMT = "10"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
+FMT = "11"            # 계산이나 저장 모양을 바꾸면 올림(다음 실행 때 다시 저장)
 
 
 HOME = ("RKSI", "RKSS", "RKPK", "RKPC", "RKTN", "RKTU", "RKPU", "RKJB", "RKJJ", "RKNY", "RKPS", "RKTH", "RKJY", "RKNW")  # 늘 볼 국내공항. Settings 노선에 저장된 공항은 따로 더함(Mod.settings). 화면은 사용 중인 노선의 공항만 씀
@@ -109,6 +109,13 @@ def bkk_cdr(e):
     return e["loc"] == "VTBB" and bool(re.search(r"\bCDR ?\d*\b|\bCONDITIONAL ROUTES?\b", b)) and not A.COORD.search(b) and A.kind(full) != "stop" and not re.search(r"\bCLSD\b|\bCLOSED\b|\bCLOSURE\b|\bSUSPENDED\b", b)
 
 
+def notice(full, how):
+    """좌표 없이 공항 이름만 적힌 NOTAM 가운데 막힌 공역이 아니라 절차나 변경을 글로 알리는 것(흐름 관리, 비행계획 작성 절차, AIP 개정 안내, 태평양 횡단 항로 등).
+    2026-12-31 사용자 결정으로 지도 목록에서 뺌. 위험·제한구역, 활동(Q줄이 W·R), 임시로 막거나 따로 떼어 두거나 닫은 공역은 아님"""
+    if how == "stop" or re.search(r"Q\)\s*\w{4}\s*/\s*Q[WR]", full or ""): return False
+    return not re.search(r"\bPINK AWY\b|\bAIRSPACE (?:RESERV\w*|UPGRADED|CLOSED|CLSD|BLOCKED)|\bTEMPO (?:RESTRICTED|DANGER|PROHIBITED|RESERVED)|\bCLSD\b|\bCLOSED\b", A.text(full))
+
+
 def named(full, ports):
     """본문에 ICAO 코드나 공항 이름으로 언급된 공항"""
     b = A.text(full); W = set(re.findall(r"\b[A-Z]{4}\b", b))
@@ -133,6 +140,7 @@ def build(rmap, j, now, nav, more=(), alts=None):
         full = e.get("full") or ""; how = "stop" if F.is_sodo(e) else A.kind(full); how = how or ("check" if other(full) else "")
         if not F.soon(e, now) or pacots(e) or bkk_cdr(e): continue  # PACOTS, VTBB의 CDR: 2026-12-30 사용자 요청으로 지도에서 뺌
         sodo = F.is_sodo(e); men = named(full, want); xy = A.COORD.search(A.text(full)); K = rings(full) if sodo else [(s, "") for s in A.shapes(full)] if xy and (how or men) else []; S = [s for s, _ in K]
+        if men and not S and notice(full, how): men = []
         pt, dots = spots(full, how) if xy and not S and how else ("", [])
         if not S and not men and not dots:
             if not how or not xy: continue
@@ -178,7 +186,7 @@ def tick(mod, http, url, data, state, log, now=None):
     except OSError: pass
     with open(state, "w") as f: f.write("")
     try:
-        j, site = N.take("fir", lambda: http("GET", data + "fir-notams.json?t=%d" % now), now); rmap = mod.routes(); alts = mod.alts(); more = {c for c in mod.settings()[1] if re.fullmatch(r"[A-Z]{4}", c)}
+        j, site = N.take("fir", lambda: http("GET", data + "fir-notams.json?t=%d" % now), now); j = N.dual(j, lambda k: N.take(k, lambda: http("GET", data + k + "-notams.json?t=%d" % now), now)[0]); rmap = mod.routes(); alts = mod.alts(); more = {c for c in mod.settings()[1] if re.fullmatch(r"[A-Z]{4}", c)}
         sig = F.sha(FMT, sorted(more), sorted((k, [r["rt"] for r in L]) for k, L in rmap.items()), None if alts is None else sorted((k, sorted(r.items(), key=str)) for k, r in alts.items()), N.sig(j))
         rows = mod.get({"select": "id,src:data->>src,sig:data->>sig,at:data->>at", "data->>owner": "eq.__firmap__", "order": "created_at"}); old = rows[0] if rows else {}
         if old.get("src") == (j.get("updated") or "") and old.get("sig") == sig and now - float(old.get("at") or 0) < 86400: return 0
