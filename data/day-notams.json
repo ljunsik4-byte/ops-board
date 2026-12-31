@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T07:09Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T17:30Z",
+ "faa_updated": "2026-12-31T18:01Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -7604,18 +7604,6 @@
   },
   {
    "loc": "VVNB",
-   "no": "J1442/26",
-   "cat": "",
-   "from": "2026-12-31T17:56",
-   "to": "2026-12-31T18:01",
-   "est": false,
-   "d": "",
-   "e": "GPS RAIM PREDICTION FOR: TSO-146A FDE 01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH 2612311756/2612311801.",
-   "full": "(J1442/26 NOTAMN\nQ) VVHN/QGAAU/I/NBO/A/000/999/2113N10548E025\nA) VVNB B) 2612311756 C) 2612311801\nE) GPS RAIM PREDICTION FOR:\nTSO-146A FDE\n01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH\n2612311756/2612311801.)",
-   "seen": ""
-  },
-  {
-   "loc": "VVNB",
    "no": "J1446/26",
    "cat": "",
    "from": "2027-01-01T17:52",
@@ -8654,6 +8642,19 @@
    "e": "RWY17R/35L CLSD. ACFT SHALL CROSS RWY17R/35L VIA TWY P1,P4.",
    "full": "(F5431/26 NOTAMN\nQ)ZSHA/QMRLC/IV/NBO/A/000/999/3109N12148E005\nA)ZSPD B)2701021730 C)2701022230\nE) RWY17R/35L CLSD. ACFT SHALL CROSS RWY17R/35L VIA TWY P1,P4.)",
    "seen": "2026-12-31T10:14Z",
+   "src": "faa"
+  },
+  {
+   "loc": "ZSPD",
+   "no": "F5432/26",
+   "cat": "",
+   "from": "2027-01-03T18:00",
+   "to": "2027-01-03T21:00",
+   "est": false,
+   "d": "",
+   "e": "FLW TWY CLSD: 1. TWY L22. ACFT SHALL CROSS TWY L22 VIA TWY W1,W6. 2. TWY L25,L25A,L26,L26A",
+   "full": "(F5432/26 NOTAMN\nQ)ZSHA/QMXLC/IV/M/A/000/999/3109N12148E005\nA)ZSPD B)2701031800 C)2701032100\nE) FLW TWY CLSD:\n1. TWY L22. ACFT SHALL CROSS TWY L22 VIA TWY W1,W6.\n2. TWY L25,L25A,L26,L26A)",
+   "seen": "2026-12-31T18:01Z",
    "src": "faa"
   },
   {
