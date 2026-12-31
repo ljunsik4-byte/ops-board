@@ -56,4 +56,8 @@ d = N.dual({"entries": [{"loc": "RKRR", "no": "A1"}], "locations": ["RKRR"]}, la
 ok([e["no"] for e in d["entries"]] == ["A1", "L1", "L3", "L5"] and d["locations"] == ["RKRR", "VLVT"], "VLVT 공역 NOTAM 더하기 %s" % [e["no"] for e in d["entries"]])
 def boom(k): raise OSError()
 d = N.dual({"entries": [], "locations": ["RKRR"]}, boom); ok(d["entries"] == [] and d["locations"] == ["RKRR"], "공항 자료를 못 읽으면 그대로")
+x = N.ends({"loc": "VTBB", "no": "H1/26", "to": "", "full": "(H1/26 NOTAMN\nA) VTBB B) 2612010815 C) 2612010943\nE) TEST)"})
+ok(x["to"] == "2026-12-01T09:43" and x["est"] is False, "원문 C)로 종료 시각 채우기 %s" % x)
+ok(N.ends({"to": "", "full": "A) VTBB B) 2612010815 C) 2612310943 EST\nE) X"})["est"] is True and N.ends({"to": "", "full": "B) 2612010815 C) PERM\nE) X"})["to"] == "" and N.ends({"to": "2027-01-01T00:00", "full": "C) 2612010943"})["to"] == "2027-01-01T00:00", "종료 시각 채우기 예외")
+d = N.dual({"entries": [{"loc": "VTBB", "no": "H1/26", "to": "", "full": "B) 2612010815 C) 2612010943\nE) X"}], "locations": []}, boom); ok(d["entries"][0]["to"] == "2026-12-01T09:43", "dual이 종료 시각을 채움")
 print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))
