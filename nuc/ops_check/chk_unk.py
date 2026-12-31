@@ -6,8 +6,12 @@ import hashlib, json, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F, chk_sort as K, chk_src as N
 
 SETS, EVERY, AGAIN = ("night", "day", "fir"), 20 * 60, 6 * 3600   # EVERY: 파일이 그대로여도 항로가 바뀌었는지 보는 간격. AGAIN: 결과가 같아도 다시 저장하는 간격(화면이 멈춘 것을 알아보게)
-VER = "1"            # 고르는 기준을 바꾸면 올림
+VER = "2"            # 고르는 기준을 바꾸면 올림
 TRIG = re.compile(r"TRIGGER NOTAM")
+# 절차(SID·STAR·계기접근)를 못 쓴다는 말. 다른 내용(불꽃놀이, 크레인 등)에 섞여 있어도 빼지 않음(2026-12-31 사용자 요청)
+_P, _X = r"\b(?:SIDS?|STARS?|IAP|IAC|(?:FLT|FLIGHT|INSTR|INSTRUMENT|APCH|APPROACH|DEPARTURE|ARRIVAL|DEP|ARR) (?:PROC|PROCEDURES?|ROUTES?))\b", r"\b(?:U/S|UNSERVICEABLE|NOT (?:AVBL|AVAILABLE|AUTHORI[SZ]ED|USABLE)|UNAVBL|UNAVAILABLE|UNUSABLE|SUSPENDED|WITHDRAWN|DO NOT USE)(?!\w)"
+PROC = re.compile(r"%s[^.;]{0,120}%s|%s[^.;]{0,60}%s" % (_P, _X, _X, _P))
+RVR = re.compile(r"\bRVR\b|TRANSMISSOMETER")
 # 공역에서 빼도 되는 내용. 좌표 대조(chk_fir)와 이름 대조(Claude)를 거치고 남은 것에만 씀
 FDROP = [(n, re.compile(p)) for n, p in [
     ("무인기·기구·VFR·군", r"UNMANNED|DRONE|\bUA[SV]?\b|BALLOON|PARACHUT|\bPJE\b|GLIDER|KITE|FIREWORK|MODEL ACFT|LASER|AERIAL (?:SURVEY|PHOTO)|SEARCHLIGHT|\bALL VFR ACFT\b|APPLIES ONLY TO THE MIL"),
@@ -27,14 +31,17 @@ def trig(b): return bool(TRIG.search(b[:60]))
 
 
 def airport(e):
-    """공항 NOTAM을 빼도 되는 이유. 모르겠으면 빈칸. 절차·접근 중단(kind_of)을 chk_sort.why보다 먼저 봄(불꽃놀이 때문에 SID를 못 쓰는 것이 "불꽃놀이"로 빠지지 않게)"""
+    """공항 NOTAM을 빼도 되는 이유. 모르겠으면 빈칸. Q코드만 보고 빼지 않고 본문을 읽음.
+    폐쇄·접근·절차 등 중요한 종류(kind_of, PROC)는 빼지 않고 보냄. 특이 NOTAM에 나오는 것은 화면이 빼므로, 여기서 빼면 양쪽 모두에서 사라질 수 있음(2026-12-31)"""
     f = e.get("full") or ""; b = C.body(f)
     if not b: return ""                   # 본문을 읽지 못하면 그대로 보여 줌
     if C.light_only(f): return "무관한 등화"
     if C.par_only(f): return "PAR"
     if trig(b): return "TRIGGER"
     if C.known("*", e["loc"], f): return "이미 아는 것"
-    k = C.kind_of(f); return "종류:" + k if k else K.why(f, b)
+    k = C.kind_of(f)
+    if k == "최저치" and RVR.search(b): return "RVR 장비"   # 대시보드 특이 NOTAM에서도 빼는 것
+    return "" if k or PROC.search(b) else K.why(f, b)
 
 
 def fir(e, rt):
@@ -44,14 +51,14 @@ def fir(e, rt):
     if F.is_sodo(e) or F.atc(e) or F.gnss(e) or F.ash(e): return "항로 대조에서 다룸"
     if C.known("*", e["loc"], f): return "이미 아는 것"
     if s == "KK" or re.match(r"CHECKLIST|CNL", b): return "목록·취소"
-    if s in ("OL", "OB") or re.match(r"\s*OBST", b): return "장애물"
+    if re.match(r"\s*OBST", b) or s in ("OL", "OB") and re.search(r"OBST|CRANE|MAST|TOWER|ANTENNA|BUILDING|BLDG|TURBINE", b): return "장애물"
     if C.on_route(rt, f): return "항로 대조에서 다룸"
     if s[0] == "N" and re.search(r"U/S|LIMITED|UNUSABLE|NOT AVBL|WITHDRAWN|MAINT", b): return "항행시설"
     if trig(C.body(f)): return "TRIGGER"
     k, lv = A.kind(f), A.levels(f)
     if k and A.COORD.search(b):           # 좌표로 적힌 구역: 모양을 읽었으면 항로와 대조했고, 못 읽은 높은 구역은 "구역 모양을 읽지 못함"으로 이미 알림
         return "낮은 구역" if lv[1] < 60 else "좌표 대조" if A.shapes(f) else "모양 못 읽음" if k == "stop" and lv[1] >= 240 else "활동" if k == "check" else ""
-    n = next((n for n, p in FDROP if p.search(b)), "") or ("흐름 관리" if s == "AF" else "")
+    n = next((n for n, p in FDROP if p.search(b)), "")
     if n: return n
     if s in ("RD", "RR", "RP", "RT", "RA", "RM", "RO", "WM", "WE") and re.search(r"\bACT\b|ACTIVATED|HR OF OPS|HOURS OF OPERATION", b): return "이름만 적힌 구역"   # 하루 2건쯤이라 넣지 않기로 함(사용자 결정 2026-12-31)
     return "다른 항공로" if s in ("AR", "AN", "AP", "AX", "AT") and re.search(r"(?<![A-Z0-9])[A-Z]{1,2}\d{1,3}(?![A-Z0-9])", b) else ""

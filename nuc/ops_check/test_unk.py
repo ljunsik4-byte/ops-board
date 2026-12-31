@@ -11,7 +11,10 @@ air = lambda t, **k: U.airport(E("A1/26", t, **k)); fir = lambda t, rt="AAAAA B1
 # 공항: 모르는 것만 빈칸
 ok(air("STRANGE NEW THING HAS HAPPENED") == "" and air("SOMETHING ODD", q="FAXX") == "", "모르는 공항 NOTAM을 뺌")
 ok(air("TWY A CLSD") == "유도로·주기장" and air("CRANE ERECTED 500M FM ARP") == "장애물·크레인", "아는 내용을 남김")
-ok(air("DUE TO FIREWORK DISPLAY ACT, DO NOT USE THE FLT PROCEDURES AS FLW: SID RWY 17L") == "종류:절차", "불꽃놀이 때문에 못 쓰는 절차가 불꽃놀이로 빠짐")
+ok(air("DUE TO FIREWORK DISPLAY ACT, DO NOT USE THE FLT PROCEDURES AS FLW: SID RWY 17L") == "", "불꽃놀이 때문에 못 쓰는 절차가 불꽃놀이로 빠짐")
+ok(not any(map(air, ("SID NOT AVBL DUE TO PSN VORTAC U/S", "DUE TO VOR/DME U/S, FLW PROCEDURES U/S: STAR RWY19L:KEXAT-2", "DUE TO CRANE, SID RWY 36 NOT AVBL", "STAR RWY 07 SUSPENDED DUE TO DRONE ACT", "IAP VOR RWY10 NOT AVAILABLE", "LGT SYSTEM ON RWY 25R/07L U/S", "RWY 01 CLSD"))), "절차·접근·폐쇄는 화면이 가리게 보냄")
+ok(air("RVR RWY 03 U/S") == "RVR 장비" and air("ADD NEW OBST: CRANE. FLIGHT PROCEDURE AFFECTED: NONE") == "장애물·크레인", "RVR 장비나 장애물 표를 남김")
+ok(air("STRANGE THING", q="OBCE") == "" and fir("STRANGE THING", q="OBCE") == "" and fir("DO NOT ENTER X FIR", q="AFXX") == "", "Q코드만 보고 뺌")
 ok(U.airport({"loc": "RKPK", "no": "A1/26", "full": "본문 표시 없는 글"}) == "", "본문을 못 읽은 것을 뺌")
 ok(all(g("TRIGGER NOTAM - " + t) == "TRIGGER" for g in (air, fir) for t in ("PERM AIRAC AIP AMDT NR14/2026 WEF 24 DEC 2026 UPDATES OF LDA", "AIRAC AIP SUP 69/26 WEF 24 DEC 2026", "AIRAC AMDT")), "TRIGGER NOTAM은 넣지 않음")
 # 공역
