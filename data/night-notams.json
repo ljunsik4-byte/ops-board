@@ -96,7 +96,7 @@
   "ROAH": "2026-12-31T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T20:13Z",
+ "faa_updated": "2026-12-31T20:31Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -1004,102 +1004,6 @@
   },
   {
    "loc": "RJBB",
-   "no": "3201/26",
-   "cat": "",
-   "from": "2026-11-29T10:26",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY J4(BTN L AND S1),S1(BTN J3 AND J4) U/S DUE TO MAINT",
-   "full": "(3201/26 NOTAMR 2880/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291026 C)2612312030\nE)TWY-CL-LGT FOR TWY J4(BTN L AND S1),S1(BTN J3 AND J4) U/S DUE TO\nMAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3202/26",
-   "cat": "",
-   "from": "2026-11-29T10:27",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY J4(BTN S1 AND S4) U/S DUE TO MAINT",
-   "full": "(3202/26 NOTAMR 2881/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291027 C)2612312030\nE)TWY-CL-LGT FOR TWY J4(BTN S1 AND S4) U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3203/26",
-   "cat": "",
-   "from": "2026-11-29T10:29",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY J3(BTN S1 AND S4),S2 U/S DUE TO MAINT",
-   "full": "(3203/26 NOTAMR 2882/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291029 C)2612312030\nE)TWY-CL-LGT FOR TWY J3(BTN S1 AND S4),S2 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3204/26",
-   "cat": "",
-   "from": "2026-11-29T10:30",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY Y(BTN B9 AND B14) U/S DUE TO MAINT",
-   "full": "(3204/26 NOTAMR 2883/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291030 C)2612312030\nE)TWY-CL-LGT FOR TWY Y(BTN B9 AND B14) U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3205/26",
-   "cat": "",
-   "from": "2026-11-29T10:32",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY B10 U/S DUE TO MAINT",
-   "full": "(3205/26 NOTAMR 2884/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291032 C)2612312030\nE)TWY-CL-LGT FOR TWY B10 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3206/26",
-   "cat": "",
-   "from": "2026-11-29T10:33",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY B12 U/S DUE TO MAINT",
-   "full": "(3206/26 NOTAMR 2885/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291033 C)2612312030\nE)TWY-CL-LGT FOR TWY B12 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3207/26",
-   "cat": "",
-   "from": "2026-11-29T10:34",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY B14 U/S DUE TO MAINT",
-   "full": "(3207/26 NOTAMR 2886/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291034 C)2612312030\nE)TWY-CL-LGT FOR TWY B14 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "3208/26",
-   "cat": "",
-   "from": "2026-11-29T10:35",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY S1(INT OF U),R(INT OF S1) U/S DUE TO MAINT",
-   "full": "(3208/26 NOTAMR 2887/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291035 C)2612312030\nE)TWY-CL-LGT FOR TWY S1(INT OF U),R(INT OF S1) U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
    "no": "3426/26",
    "cat": "활주로 등화·ALS",
    "from": "2026-12-23T15:00",
@@ -1408,102 +1312,6 @@
    "d": "",
    "e": "CRANE EXIST ABV HORIZONTAL SFC PSN: 342559N1351420E (APRX QTE/102DEG 575M FM RJBB ARP) (SENNAN-GUN IN OSAKA) NUMBER: 1 RMK: (1)WX MNM,INSTRUMENT APCH PROC,SID,STAR NO CHANGE (2)RED FLAG INSTL",
    "full": "(B3031/26 NOTAMN\nQ)RJJJ/QOBCE/IV/M/A/000/003/3426N13514E005\nA)RJBB B)2611130000 C)2702120800\nD)0000/0800\nE)CRANE EXIST ABV HORIZONTAL SFC\nPSN: 342559N1351420E\n(APRX QTE/102DEG 575M FM RJBB ARP)\n(SENNAN-GUN IN OSAKA)\nNUMBER: 1\nRMK: (1)WX MNM,INSTRUMENT APCH PROC,SID,STAR NO CHANGE\n(2)RED FLAG INSTL\nF)SFC G)216FT AMSL)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3212/26",
-   "cat": "",
-   "from": "2026-11-29T10:26",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY J4(BTN L AND S1),S1(BTN J3 AND J4) U/S DUE TO MAINT",
-   "full": "(B3212/26 NOTAMR B2890/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291026 C)2612312030\nE)TWY-CL-LGT FOR TWY J4(BTN L AND S1),S1(BTN J3 AND J4) U/S DUE TO\nMAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3213/26",
-   "cat": "",
-   "from": "2026-11-29T10:27",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY J4(BTN S1 AND S4) U/S DUE TO MAINT",
-   "full": "(B3213/26 NOTAMR B2891/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291027 C)2612312030\nE)TWY-CL-LGT FOR TWY J4(BTN S1 AND S4) U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3214/26",
-   "cat": "",
-   "from": "2026-11-29T10:29",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY J3(BTN S1 AND S4),S2 U/S DUE TO MAINT",
-   "full": "(B3214/26 NOTAMR B2892/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291029 C)2612312030\nE)TWY-CL-LGT FOR TWY J3(BTN S1 AND S4),S2 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3215/26",
-   "cat": "",
-   "from": "2026-11-29T10:30",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY Y(BTN B9 AND B14) U/S DUE TO MAINT",
-   "full": "(B3215/26 NOTAMR B2893/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291030 C)2612312030\nE)TWY-CL-LGT FOR TWY Y(BTN B9 AND B14) U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3216/26",
-   "cat": "",
-   "from": "2026-11-29T10:32",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY B10 U/S DUE TO MAINT",
-   "full": "(B3216/26 NOTAMR B2894/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291032 C)2612312030\nE)TWY-CL-LGT FOR TWY B10 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3217/26",
-   "cat": "",
-   "from": "2026-11-29T10:33",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY B12 U/S DUE TO MAINT",
-   "full": "(B3217/26 NOTAMR B2895/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291033 C)2612312030\nE)TWY-CL-LGT FOR TWY B12 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3218/26",
-   "cat": "",
-   "from": "2026-11-29T10:34",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY B14 U/S DUE TO MAINT",
-   "full": "(B3218/26 NOTAMR B2896/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291034 C)2612312030\nE)TWY-CL-LGT FOR TWY B14 U/S DUE TO MAINT)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3219/26",
-   "cat": "",
-   "from": "2026-11-29T10:35",
-   "to": "2026-12-31T20:30",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY S1(INT OF U),R(INT OF S1) U/S DUE TO MAINT",
-   "full": "(B3219/26 NOTAMR B2897/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/3426N13514E005\nA)RJBB B)2611291035 C)2612312030\nE)TWY-CL-LGT FOR TWY S1(INT OF U),R(INT OF S1) U/S DUE TO MAINT)",
    "seen": "2026-12-21T12:07Z"
   },
   {
@@ -2060,18 +1868,6 @@
   },
   {
    "loc": "ROAH",
-   "no": "4506/26",
-   "cat": "",
-   "from": "2026-11-30T10:22",
-   "to": "2026-12-31T21:00",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY D2,D3,E7,N3 U/S DUE TO MAINT",
-   "full": "(4506/26 NOTAMR 4056/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/2612N12738E005\nA)ROAH B)2611301022 C)2612312100\nE)TWY-CL-LGT FOR TWY D2,D3,E7,N3 U/S DUE TO MAINT)",
-   "seen": "2026-12-27T07:07Z"
-  },
-  {
-   "loc": "ROAH",
    "no": "4547/26",
    "cat": "",
    "from": "2026-12-31T23:00",
@@ -2276,18 +2072,6 @@
   },
   {
    "loc": "ROAH",
-   "no": "H4515/26",
-   "cat": "",
-   "from": "2026-11-30T10:22",
-   "to": "2026-12-31T21:00",
-   "est": false,
-   "d": "",
-   "e": "TWY-CL-LGT FOR TWY D2,D3,E7,N3 U/S DUE TO MAINT",
-   "full": "(H4515/26 NOTAMR H4066/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/2612N12738E005\nA)ROAH B)2611301022 C)2612312100\nE)TWY-CL-LGT FOR TWY D2,D3,E7,N3 U/S DUE TO MAINT)",
-   "seen": "2026-12-27T07:07Z"
-  },
-  {
-   "loc": "ROAH",
    "no": "H4558/26",
    "cat": "",
    "from": "2026-12-31T23:00",
@@ -2405,6 +2189,19 @@
    "e": "OBST(VESSEL) PASS ACROSS RWY 18L APCH AREA BTN POINT A AND B ELEV: 123FT AMSL (NAHA-SHI IN OKINAWA) RMK: REF AIP ROAH AD 2.23",
    "full": "(H4912/26 NOTAMN\nQ)RJJJ/QOBCE/IV/M/A/000/002/2612N12738E005\nA)ROAH B)2701012220 C)2701012300EST\nE)OBST(VESSEL) PASS ACROSS RWY 18L APCH AREA\nBTN POINT A AND B\nELEV: 123FT AMSL\n(NAHA-SHI IN OKINAWA)\nRMK: REF AIP ROAH AD 2.23)",
    "seen": "2026-12-31T00:07Z"
+  },
+  {
+   "loc": "ROAH",
+   "no": "H4915/26",
+   "cat": "",
+   "from": "2026-12-31T20:27",
+   "to": "2027-01-31T21:00",
+   "est": false,
+   "d": "",
+   "e": "TWY-CL-LGT FOR TWY D2,D3,E7,N3 U/S DUE TO MAINT",
+   "full": "(H4915/26 NOTAMR H4515/26\nQ)RJJJ/QLXAS/IV/M/A/000/999/2612N12738E005\nA)ROAH B)2612312027 C)2701312100\nE)TWY-CL-LGT FOR TWY D2,D3,E7,N3 U/S DUE TO MAINT)",
+   "seen": "2026-12-31T20:31Z",
+   "src": "faa"
   },
   {
    "loc": "RPSP",
