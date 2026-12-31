@@ -11,6 +11,7 @@ function Q(table){this.t=table;this.op="select";this.f=[];this.vals=null;this.on
 Q.prototype.select=function(c){if(this.op==="select")this.cols=c;else this.sel=true;return this};
 Q.prototype.is=function(k,v){this.f.push([k,v,"is"]);return this};
 Q.prototype.order=function(){return this};
+Q.prototype.range=function(a,b){this.rg=[a,b];return this};
 Q.prototype.eq=function(k,v){this.f.push([k,v]);return this};
 Q.prototype.maybeSingle=function(){this.maybe=true;return this};
 Q.prototype.single=function(){this.one=true;return this};
@@ -20,7 +21,7 @@ Q.prototype.upsert=function(v){this.op="upsert";this.vals=v;return this};
 Q.prototype.delete=function(){this.op="delete";return this};
 Q.prototype.then=function(res,rej){try{res(this.run())}catch(e){rej&&rej(e)}};
 Q.prototype.run=function(){const db=load();const rows=db[this.t]=db[this.t]||[];const m=r=>this.f.every(([k,v,op])=>{const x=getp(r,k);return op==="is"?(v===null?x==null:x===v):x===v});const now=new Date().toISOString();
-  if(this.op==="select"){let d=rows.filter(m).map(r=>proj(JSON.parse(JSON.stringify(r)),this.cols));if(this.maybe)return {data:d[0]||null,error:null};return {data:d,error:null}}
+  if(this.op==="select"){let d=rows.filter(m).map(r=>proj(JSON.parse(JSON.stringify(r)),this.cols));if(this.rg)d=d.slice(this.rg[0],this.rg[1]+1);if(this.maybe)return {data:d[0]||null,error:null};return {data:d,error:null}}
   if(this.op==="insert"){const out=this.vals.map(v=>{const r=Object.assign({id:"r"+(seq++),created_at:now,updated_at:now},JSON.parse(JSON.stringify(v)));rows.push(r);return r});save(db);return {data:this.one?out[0]:out,error:null}}
   if(this.op==="update"){rows.filter(m).forEach(r=>Object.assign(r,JSON.parse(JSON.stringify(this.vals)),this.vals.updated_at?{}:{updated_at:now}));save(db);return {data:null,error:null}}
   if(this.op==="upsert"){const v=this.vals;const i=rows.findIndex(r=>r.owner===v.owner);if(i>=0)rows[i]=Object.assign(rows[i],v);else rows.push(v);save(db);return {data:null,error:null}}

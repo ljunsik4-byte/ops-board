@@ -1237,10 +1237,11 @@ let FAST_BUSY=false;
 async function fastCheck(){if(MODE!=="supa"||FAST_BUSY||document.visibilityState!=="visible")return;FAST_BUSY=true;const who=sbUser&&sbUser.id;
   try{const q=await sb.from("entries").select("id,kind:data->>kind,at:data->>at").eq("data->>owner","__firhit__").order("created_at");if(q.error)return;let ch=false;
     const get=async r=>{const x=await sb.from("entries").select("id,body:data->>body").eq("id",r.id);return x.error||MODE!=="supa"||(sbUser&&sbUser.id)!==who?null:x.data};
-    const n=(q.data||[]).find(r=>r.kind==="ntm"),l=(q.data||[]).find(r=>r.kind==="late"),h=(q.data||[]).find(r=>!r.kind);
+    const n=(q.data||[]).find(r=>r.kind==="ntm"),l=(q.data||[]).find(r=>r.kind==="late"),k=TEAM?null:(q.data||[]).find(r=>r.kind==="unk"),h=(q.data||[]).find(r=>!r.kind);
     if(n&&+n.at!==(FAST?FAST.at:0)){const d=await get(n),v=d&&fastTake(d);if(v){FAST=v;ch=true;const a=SITE_NTM["night-notams.json"],b=SITE_NTM["day-notams.json"];if(a)NIGHT=fastMix("night-notams.json",a);if(b)DAY=fastMix("day-notams.json",b)}}
     if(h&&+h.at&&FIRHIT&&+h.at!==FIRHIT.at){const d=await get(h),v=d&&firTake(d);if(v){FIRHIT=v;ch=true}}
     if(l?+l.at!==XLATE_AT:XLATEN.length){const d=l?await get(l):[];if(d){XLATEN=lateTake(d);XLATE_AT=l?+l.at||0:0;if(state.menu==="check")keep(render);else renderSide()}}
+    if(k&&+k.at!==(UNK?UNK.at:0)){const d=await get(k),v=d&&unkTake(d),a=v&&await xunkFetch();if(v&&MODE==="supa"){UNK=v;UNK_ERR=false;xunkTake(a);ch=true}}
     if(ch&&state.menu==="home")keep(render)}catch(e){}finally{FAST_BUSY=false}}
 setInterval(fastCheck,60e3);
 /* 검수 뒤에 나온 NOTAM(2026-12-31 사용자 요청). 미니PC(nuc/ops_check/chk_late.py)가 새 NOTAM을 아직 출발 전인 편과 다시 대조해 저장한 것(owner "__firhit__", kind "late").
@@ -1255,6 +1256,49 @@ function lateHTML(){const L=lateShow(),n=lateOpen().length;if(!L.length)return "
     L.slice().sort((a,b)=>off(a)-off(b)||b.found-a.found).map(x=>{const d=XUNK.has(x.key),fl=x.fl.map(f=>f.f+"편"+(f.t>now?"":"(출발함)")).join(" · ");
       return '<div class="ckrow ckit'+(off(x)?" done":"")+'" data-xlate="'+esc(x.key)+'"><div><div class="who">'+xTag(x.k)+'<span>'+esc([fl,x.fl.length===1?x.rt:"",x.apt,x.no,x.found?kstT(x.found)+" 발견":""].filter(Boolean).join(" · "))+'</span></div><div>'+xBold(x.text)+'</div>'+xRawHTML("notam",x)+'</div>'+
         (TEAM?"":'<button class="btn ghost" type="button" data-xunk="'+esc(x.key)+'" data-xno="'+esc(x.apt+" "+x.no)+'" aria-pressed="'+d+'">'+(d?"✓ 확인함":"확인")+'</button>')+'</div>'}).join("")+'</div>'}
+/* 분류 못 한 NOTAM과 자료 없음(2026-12-31 사용자 요청). 미니PC(nuc/ops_check/chk_unk.py)가 고른 것(owner "__firhit__", kind "unk")에서 화면에 이미 나오는 것, 메일로 받은 것, 확인한 것을 뺌.
+   확인은 Check의 "판단 못 한 NOTAM"과 같은 owner "__xunk__" 줄이라 한쪽에서 확인하면 양쪽에서 안 나옴. 자료 없음의 key는 "sup:<나라>:<번호>". 팀 계정은 확인 기록을 읽지 못하므로 보이지 않음 */
+let UNK=null,UNK_ERR=false,UNK_LAST=null;const UNK_BUSY=new Set();
+function unkTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!Array.isArray(j.items)||!Array.isArray(j.docs))return null;const S=(v,n)=>String(v==null?"":v).slice(0,n);
+  const f=x=>({loc:S(x.loc,8),no:S(x.no,20),from:S(x.from,20),to:S(x.to,20),est:!!x.est,seen:S(x.seen,40),e:S(x.e,2000),full:S(x.full,8000),fir:!!x.fir,key:S(x.key,80),refs:(Array.isArray(x.refs)?x.refs:[]).map(r=>S(r,20))}),ok=x=>x&&x.loc&&x.no&&x.full;
+  return {at:+j.at||0,items:j.items.filter(x=>ok(x)&&x.key).map(f),docs:j.docs.filter(ok).map(f).filter(x=>x.refs.length)}}
+/* 확인 기록 전체. 한 번에 1000줄까지만 오므로 나누어 읽음 */
+async function xunkFetch(){const out=[];for(let i=0;;i+=1000){const q=await sb.from("entries").select("id,key:data->>key").eq("data->>owner","__xunk__").order("id").range(i,i+999);if(q.error)return q;out.push(...(q.data||[]));if((q.data||[]).length<1000)return {data:out,error:null}}}
+function xunkTake(u){if(!u||u.error)return false;XUNK=new Map();(u.data||[]).forEach(x=>XUNK.set(x.key,(XUNK.get(x.key)||[]).concat(x.id)));return true}
+const NATS={RK:"한국",RJ:"일본",Z:"중국",VH:"홍콩",VM:"마카오",RC:"대만",RP:"필리핀",VL:"라오스",VT:"태국",VV:"베트남",VD:"캄보디아",WA:"인도네시아",WI:"인도네시아",WB:"말레이시아",WM:"말레이시아",WS:"싱가포르",BN:"브루나이",PG:"괌·사이판",KZ:"미국"};
+/* SUP·AMDT 번호는 나라마다 따로 매기므로 발행한 나라로 묶음 */
+function natOf(c){c=String(c||"");return c==="WBSB"?"BN":/^R[JO]/.test(c)?"RJ":/^Z[^KM]/.test(c)?"Z":c.slice(0,2)}
+function unkLists(){if(!UNK||TEAM)return {items:[],docs:[]};const now=nowMs(),A=autoAirports(),F=new Set(["RKRR"]);ROUTES.filter(r=>!r.off).forEach(r=>(r.firs||[]).forEach(f=>F.add(f)));
+  const mail=new Set(),reg=new Set(),add=(c,t)=>supRefs(t).forEach(k=>reg.add(natOf(toICAO(c))+":"+k));
+  ENTRIES.forEach(e=>{if(!["notam","notice","altn"].includes(e.type)||/^__/.test(e.owner||""))return;(e.apts||[]).forEach(a=>{add(a,[e.title,e.no,e.body].join("\n"));if(e.type==="notam"&&(e.ack||!e.to||tMs(e.to,true)>=now))(String(e.no||"").match(/[A-Z]\d{3,4}\/\d{2}/g)||[]).forEach(n=>mail.add(toICAO(a).slice(0,2)+n))})});
+  RECORDS.forEach(r=>add(r.apt,r.kind+" "+r.no));
+  const nf=x=>x.no+"|"+x.full.replace(/\s+/g,"").slice(0,3000),hit=new Set(FIRHIT?FIRHIT.hits.map(nf):[]),live=x=>!(x.to&&!x.est&&tMs(x.to)<=now),mine=x=>F.has(x.loc)||!!A[x.loc],isNew=x=>!!x.seen&&Date.now()-Date.parse(x.seen)<864e5;
+  const G=new Map(),D=new Map(),put=(M,k,x,o)=>{const g=M.get(k);if(g){g.L.push(x);g.isNew=g.isNew||isNew(x)}else M.set(k,Object.assign({key:k,L:[x],isNew:isNew(x)},o))};
+  UNK.items.forEach(x=>{if(XUNK.has(x.key)||!(x.fir?F.has(x.loc):A[x.loc])||!live(x)||x.from&&tMs(x.from)-now>3*864e5||mail.has(x.loc.slice(0,2)+x.no)||x.fir&&hit.has(nf(x)))return;
+    if(!x.fir){if(x._sp===undefined)x._sp=specialCat(x);if(x._sp)return}put(G,x.key,x,{fir:x.fir})});
+  UNK.docs.forEach(x=>{if(!mine(x)||!live(x))return;const n=natOf(x.loc);x.refs.forEach(r=>{const k="sup:"+n+":"+r;if(!reg.has(n+":"+r)&&!XUNK.has(k))put(D,k,x,{ref:r,nat:n})})});
+  const by=(a,b)=>b.isNew-a.isNew||a.L[0].loc.localeCompare(b.L[0].loc)||a.L[0].no.localeCompare(b.L[0].no);
+  return {items:[...G.values()].sort((a,b)=>a.fir-b.fir||by(a,b)),docs:[...D.values()].sort((a,b)=>b.isNew-a.isNew||a.nat.localeCompare(b.nat)||a.ref.localeCompare(b.ref))}}
+function unkHTML(hq){if(MODE!=="supa"||TEAM)return "";const warn=t=>'<p class="nnote"><b style="color:var(--warn)">'+t+'</b></p>';if(!UNK)return hq.length?"":warn(UNK_ERR?"분류 못 한 NOTAM을 불러오지 못했습니다":"분류 못 한 NOTAM 자료가 아직 없습니다");
+  const V=unkLists(),txt=x=>{const t=supBody(x.full)||x.full.replace(/\s+/g," ").trim();return t.endsWith(")")&&t.split(")").length>t.split("(").length?t.slice(0,-1).trim():t},nos=g=>[...new Set(g.L.map(x=>x.loc+" "+x.no))].join(" · "),now=nowMs();
+  const box=(id,name,help,L,head,title)=>{if(hq.length)L=L.filter(g=>{const h=(name+" "+head(g)+" "+(ICAO2IATA[g.L[0].loc]||"")+" "+(g.ref||"")+" "+g.L.map(x=>x.loc+" "+x.no+" "+txt(x)).join(" ")).toLowerCase();return hq.every(t=>tokHit(h,t))});if(!L.length)return "";
+    const n=L.filter(g=>g.isNew).length,H=[];L.forEach(g=>{const h=head(g),p=H.find(x=>x[0]===h);p?p[1].push(g):H.push([h,[g]])});
+    return '<details class="region" data-region="'+id+'"'+(hq.length||HOMEFOLD[id]?" open":"")+'><summary>'+name+'<span class="rcnt"><b>'+L.length+'건</b>'+(n?' · <b class="new">신규 '+n+'</b>':'')+'</span></summary><div class="watch"><p class="nnote" style="margin:0">'+help+'</p>'+
+      H.map(([h,gs])=>'<div class="wrow"><span class="rn">'+esc(h)+'</span><div class="witems">'+gs.map(g=>{const x=g.L[0],t=txt(x);
+        return '<div class="witem" data-unk="'+esc(g.key)+'"><span class="wp"><span class="pill auto">'+esc(title(g))+'</span>'+(g.isNew?'<span class="pill late">신규</span>':'')+'</span><div class="wb"><span class="wt">'+esc(t.length>200?t.slice(0,200)+"…":t)+'</span> <span class="wd">'+esc([nos(g),x.from&&tMs(x.from)>now?fmtU(x.from)+" 부터":"",x.to?"~ "+fmtU(x.to)+(x.est?" EST":""):"PERM"].filter(Boolean).join(" · "))+'</span>'+
+          '<details class="xraw"><summary>원문 보기</summary><pre>'+esc(x.full)+'</pre></details></div>'+(canWrite?'<span class="wa"><button class="linkbtn" type="button" data-uack="'+esc(g.key)+'"'+(UNK_BUSY.has(g.key)?" disabled":"")+' title="누르면 같은 내용은 다시 나오지 않습니다">확인</button></span>':'')+'</div>'}).join("")+'</div></div>').join("")+
+      (canWrite&&!hq.length&&L.length>1?'<div style="text-align:right"><button class="btn ghost" type="button" data-uackall="'+id+'">'+L.length+'건 모두 확인</button></div>':'')+'</div></details>'};
+  const late=UNK.at&&Date.now()-UNK.at*1e3>12*36e5?warn("분류 못 한 NOTAM이 12시간 넘게 새로 고쳐지지 않았습니다"):"",last=!hq.length&&UNK_LAST&&(UNK_LAST.err||Date.now()-UNK_LAST.at<6e5)?'<p class="nnote" id="unklast" role="status">'+(UNK_LAST.err?'<b style="color:var(--warn)">'+esc(UNK_LAST.err)+'</b>':UNK_LAST.keys.length+'건을 확인했습니다. <button class="linkbtn" type="button" data-uundo="" style="padding:0">되돌리기</button>')+'</p>':"";
+  return (hq.length?"":late)+last+box("UNK","분류 못 한 NOTAM","어느 분류에도 넣지 못한 NOTAM 중 처음 나온 내용입니다. 원문을 보고 확인을 누르면 같은 내용은 다시 나오지 않습니다.",V.items,g=>ICAO2IATA[g.L[0].loc]||g.L[0].loc,g=>g.fir?"공역":"공항")+
+    box("NODOC","자료 없음","새로 시행된다고 NOTAM이 알린 AIP SUP·AMDT 중 AIS Desk에 등록되지 않은 번호입니다. 등록하거나 확인을 누르면 나오지 않습니다.",V.docs,g=>NATS[g.nat]||g.nat,g=>g.ref)}
+/* 확인 저장과 되돌리기. 저장에 실패하면 목록에 그대로 두고 알림 */
+async function unkAck(L,on){L=L.filter(x=>!UNK_BUSY.has(x.key)&&(on?!XUNK.has(x.key):XUNK.has(x.key)));if(!L.length)return;L.forEach(x=>UNK_BUSY.add(x.key));let er=null;
+  try{if(on)er=(await sb.from("entries").insert(L.map(x=>({type:"notice",data:{owner:"__xunk__",title:"분류 못 한 NOTAM 확인",img:"-",no:x.no,key:x.key}})))).error;
+    else for(const x of L){for(const id of XUNK.get(x.key)||[]){er=(await sb.from("entries").delete().eq("id",id).eq("data->>owner","__xunk__")).error;if(er)break}if(er)break}
+    const u=await xunkFetch();if(!xunkTake(u))er=er||u.error}catch(e){er=e}
+  L.forEach(x=>UNK_BUSY.delete(x.key));UNK_LAST=er?{err:"확인 표시를 저장하지 못했습니다: "+(er.message||er)}:on?{at:Date.now(),keys:L}:null;keep(render)}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-uack],[data-uackall],[data-uundo]");if(!t||TEAM||!canWrite)return;t.disabled=true;const V=unkLists(),all=V.items.concat(V.docs),m=g=>({key:g.key,no:g.ref||g.L[0].loc+" "+g.L[0].no}),s=t.dataset;
+  if(s.uundo!=null)unkAck((UNK_LAST&&UNK_LAST.keys)||[],false);else unkAck((s.uackall?s.uackall==="UNK"?V.items:V.docs:all.filter(g=>g.key===s.uack)).map(m),true)});
 /* 특이 NOTAM 분류(2026-12-25 사용자 결정). 해당 없으면 "". 수집기의 cat과 별개로 여기서 Q코드와 E) 본문으로 판단. 기준은 LOGIC_RULES "특이 NOTAM" */
 const SPECIAL=["공항 폐쇄·운영시간","활주로 폐쇄","활주로 거리 단축","정밀접근","최저치 영향","소방·급유","SUP 원문 확인","AMDT 원문 확인"];
 /* AIP SUP·AMDT 번호만 적히고 내용이 없는 NOTAM(2026-12-29 사용자 요청, 예: "REF AIP SUP 68/26 … CONT UNTIL 2359 ON 14 JAN 2027").
@@ -1957,7 +2001,7 @@ function renderHome(){const wait=homeWait();if(wait){$("#body").innerHTML=wait;r
     '<div class="rtabs" role="group" aria-label="지역">'+regs.map(([id,name,gs])=>{const n=cnt(gs).nn;return '<button type="button" class="rtab'+(n?" hasnew":"")+'" data-rtab="'+id+'" aria-pressed="'+(id===tab)+'"'+(n?' title="새로 수집된 NOTAM '+n+'건"':'')+'>'+name+'</button>'}).join("")+
     regs.map(([id,,gs,unit])=>{const c=cnt(gs);return '<span class="rsum" data-rsum="'+id+'"'+(id===tab?"":" hidden")+'>'+[unit+' '+gs.length+'곳',c.sp?'<b>특이 NOTAM '+c.sp+'건</b>':'',c.ot?'그 외 '+c.ot+'건':'',c.nn?'<b class="new">신규 '+c.nn+'</b>':''].filter(Boolean).join(" · ")+'</span>'}).join("")+'</div>'+
     regs.map(([id,,gs])=>'<div class="region" data-region="'+id+'"'+(id===tab?"":" hidden")+'><div class="watch">'+gs.map(ag).join("")+'</div></div>').join("");
-  const watch=(BOOT.old?'<p class="nnote"><b style="color:var(--warn)">'+esc(BOOT.old)+'</b></p>':"")+nightNote()+aptSec+
+  const watch=(BOOT.old?'<p class="nnote"><b style="color:var(--warn)">'+esc(BOOT.old)+'</b></p>':"")+nightNote()+unkHTML(hq)+aptSec+
     sec("FIR","항로 · FIR",W.firs,"공역",(hq.length?"":firNote())+W.firs.map(g=>grp(esc(g.label),"",noGo(g)?'':'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join(""),"공역 NOTAM");
   const memos=entries("todo").filter(e=>e.owner==="메모"&&!e.done).sort((x,y)=>(x.at||0)-(y.at||0));
   const memoBox='<div class="memo"><div class="memo-h"><b>메모</b><span class="hint">일하면서 체크할 것. 체크하면 완료되고 Do list에서도 같이 관리됩니다.</span></div>'+
@@ -2555,7 +2599,7 @@ function renderHelp(){
   if($("#body .help"))return;/* 내용이 바뀌지 않으므로 다시 그리지 않음(펼친 항목 유지) */
   /* 항목마다 1. 2. 3. 번호. Check 결과 칸은 도움말 번호와 섞이지 않게 "주의"처럼 이름만 적음 */
   const ln=v=>v.replace(/다\. /g,"다.<br>"),row=(k,v,i)=>'<li><b><i class="hn">'+(i+1)+'</i>'+k+'</b><div>'+v+'</div></li>',
-    sec=(t,p,l)=>{if(TEAM)l=l.filter(x=>!["숙지하기","기준 숫자","전체 검색"].includes(x[0])).map(([k,v])=>[k,v.replace('"신규" 표시를 모두 누르거나 24시간이','24시간이')]);const L=l.map(([k,v])=>[k,ln(v)]);
+    sec=(t,p,l)=>{if(TEAM)l=l.filter(x=>!["분류 못 한 NOTAM","자료 없음","숙지하기","기준 숫자","전체 검색"].includes(x[0])).map(([k,v])=>[k,v.replace('"신규" 표시를 모두 누르거나 24시간이','24시간이')]);const L=l.map(([k,v])=>[k,ln(v)]);
       return '<section data-hsec="'+t+'"'+(HELPTAB===t?'':' hidden')+'><h3 class="vh">'+t+'</h3><p class="hlead">'+ln(p)+'</p><ol class="hl">'+L.map(([k,v],i)=>row(k,v,i)).join("")+'</ol></section>'};
   /* "항목 : 짧은 설명"(2026-12-30 사용자 예시). 색 표시는 대시보드에서 쓰는 것과 같은 pill */
   const P=(c,t)=>'<span class="pill '+c+'">'+t+'</span> ',I=helpList;
@@ -2566,6 +2610,8 @@ function renderHelp(){
       ["지역",I([["구분","국내, 일본, 중화권, 동남아, 기타, 노선 외 공항. 선택한 지역의 공항만 표시"],["빨간색 지역","신규 자동수집 NOTAM이 있는 지역. \"신규\" 표시를 모두 누르거나 24시간이 지나면 원래 색으로 변경",'<b style="color:var(--red)">일본</b> ']])],
       ["특이 NOTAM: 공항",I([["대상","사용 중인 노선의 출발·도착·교체공항 NOTAM"],["분류","공항 폐쇄·운영시간, 활주로 폐쇄, 활주로 거리 단축, 정밀접근, 최저치 영향, 소방·급유, SUP·AMDT 원문 확인"],["제외","유도로, PAPI, 장애물, 조류, 주기장"]])+SP_GUIDE.apt],
       ["특이 NOTAM: 공역",I([["대상","저장된 항로에 걸리는 공역 NOTAM. \"항로 · FIR\" 칸에 표시"],ST_RT,["대조 범위","목적공항 항로(갈 때, 올 때). 교체공항 항로는 이 칸이 아니라 Map과 Check에서 대조"],["분류","위험·제한구역, 우회·폐쇄, 관제 장애, 고도 제한, 부정기편 연락, 조건부 항로(CDR)"],["제외","흐름 관리(출발 간격, 출발 허가 시간 등), 항행시설(VOR·DME 등) 중단, 무인기·낙하산·기구"]])+SP_GUIDE.fir],
+      ["분류 못 한 NOTAM",I([["표시대상","사용 중인 노선의 공항과 경유 FIR NOTAM 중 어느 분류에도 넣지 못한 것. 처음 나온 내용만 표시"],["표시제외","특이 NOTAM으로 이미 표시된 것, 메일로 등록한 것, 유도로·장애물·조류·무인기처럼 제외하기로 한 내용, 좌표 없이 이름만 적힌 구역의 활성(예: DANGER AREA RK D118 ACT), 출발·도착 절차(SID·STAR) 중단"],["확인","누르면 번호가 바뀌어도 같은 내용은 다시 나오지 않음. Check의 \"판단 못 한 NOTAM\"에서도 제외. 내용이나 숫자가 바뀌면 다시 표시"],["되돌리기","확인한 뒤 10분 동안 표시"]])],
+      ["자료 없음",I([["표시대상","NOTAM(TRIGGER)이 새로 시행된다고 알린 AIP SUP·AMDT 중 AIS Desk에 등록되지 않은 번호. 나라별로 비교"],["할 일","AIP에서 그 번호의 원문을 찾아 필요한 내용을 등록. 등록하면 자동으로 제외"],["확인","등록할 필요가 없는 번호는 누르면 다시 나오지 않음"],["한계","NOTAM으로 알리지 않은 변경은 찾지 못함"]])],
       ["숙지하기",I([["누르면","Dashboard에서 제외"],["다시 표시","NOTAM 번호가 바뀌어 새로 나온 경우"]])],
       ["수집 방법",I([["NMS","NOTAM Management Service. 미국 FAA가 운영하는 NOTAM 시스템의 API로 3분마다 바뀐 NOTAM 확인, 하루 1회 전체 확인"],["국토부 AIM","공항과 공역 모두 하루 2회(매일 05·16시 KST) 수집. NMS와 교차 확인하고 NMS에 없는 NOTAM을 보완. 양쪽에 있으면 AIM 원문 표시"],["브루나이(WBSB)","NMS에 NOTAM이 없어 AIM으로만 확인. 하루 2회 AIM 수집 때만 확인"],["괌 앤더슨(UAM, PGUA)","군 비행장. NMS와 AIM 모두 받은 NOTAM이 없음. 별도 확인 필요"],
         ["주의","NMS는 미국 외 NOTAM의 공식 출처가 아님(각국이 발행한 NOTAM을 받아 제공). 최종 확인은 회사 NOTAM과 각국 원문으로"]])],
@@ -2734,10 +2780,10 @@ function xresNorm(r){const d=r.data||{},q=d.res&&typeof d.res==="object"?d.res:{
     ack:d.ack&&typeof d.ack==="object"?d.ack:{},n:+q.flights||0,list:(Array.isArray(q.list)?q.list:[]).slice(0,120).map(x=>({flt:t(x&&x.flt,12).trim(),rt:t(x&&x.rt,40)})).filter(x=>x.flt),hasWx:Array.isArray(q.wx),wx:li(q.wx),first:li(q.first),notam:li(q.notam),check:li(q.check),unk:li(q.unk).filter(x=>x.key),ok:t(q.ok),rule:t(q.rule,60),miss:xMiss(t(q.miss,6000)),skip:t(q.skip,6000),unsure:(Array.isArray(q.unsure)?q.unsure:[]).slice(0,30).map(x=>t(x,200)).filter(x=>x&&!xHeld(x))}}
 async function xchkLoad(){if(MODE!=="supa")return;const seq=++XCHK_SEQ;
   const [a,b,c,u]=await Promise.all([sb.from("entries").select("id,created_at,batch:data->>batch,title:data->>title,w:data->>w,h:data->>h,thumb:data->>thumb").eq("data->>owner","__xchk__").order("created_at",{ascending:false}),
-    sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false}),xrFetch().catch(()=>null),sb.from("entries").select("id,key:data->>key").eq("data->>owner","__xunk__")]);
+    sb.from("entries").select("id,created_at,data").eq("data->>owner","__xres__").order("created_at",{ascending:false}),xrFetch().catch(()=>null),xunkFetch()]);
   if(seq!==XCHK_SEQ)return;if(!XR_BUSY)xrTake(c);const er=a.error||b.error;if(er){XCHK_SIG="";XCHK_MSG="캡처와 결과를 불러오지 못했습니다: "+er.message;keep(render);return}
   XCHK=(a.data||[]).map(r=>({id:r.id,batch:String(r.batch||r.id),at:Date.parse(r.created_at)||0,title:String(r.title||""),w:+r.w||0,h:+r.h||0,thumb:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.thumb||"")?r.thumb:""})).sort((x,y)=>y.at-x.at);
-  if(!u.error){XUNK=new Map();(u.data||[]).forEach(x=>XUNK.set(x.key,(XUNK.get(x.key)||[]).concat(x.id)))}
+  xunkTake(u);
   XRES=(b.data||[]).map(xresNorm).sort((x,y)=>y.upAt-x.upAt);
   const sig=JSON.stringify([XCHK.map(x=>x.id),XRES,[...XUNK.keys()],XCHK_MSG,xLate()]);if(sig===XCHK_SIG)return;XCHK_SIG=sig;keep(render)}
 function kstT(ms){return new Date(ms+9*3600e3).toISOString().slice(5,16).replace("-",".").replace("T"," ")+" KST"}
@@ -3348,10 +3394,12 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* 2026-12-21: 동시에 여러 번 불러오면 늦게 도착한 옛 결과가 최신 목록을 덮지 않게, 마지막에 시작한 호출 결과만 반영 */
 let SUPA_SEQ=0;
 async function supaLoad(){const seq=++SUPA_SEQ;
-  const [en,cm,st,fp,fh]=await Promise.all([sb.from("entries").select("*").is("data->img",null).order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle(),fplQuery(),sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firhit__").is("data->>kind",null).order("created_at")]);
+  const [en,cm,st,fp,fh,uq,uk]=await Promise.all([sb.from("entries").select("*").is("data->img",null).order("created_at"),sb.from("comments").select("*").order("created_at"),sb.from("settings").select("*").maybeSingle(),fplQuery(),sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firhit__").is("data->>kind",null).order("created_at"),
+    TEAM?null:sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firhit__").eq("data->>kind","unk").order("created_at"),TEAM?null:xunkFetch()]);
   if(seq!==SUPA_SEQ)return;
   if(!fp.error)FPL=fplTake(fp.data);
-  FIRHIT_ERR=!!fh.error;if(!fh.error)FIRHIT=firTake(fh.data);fastCheck();
+  FIRHIT_ERR=!!fh.error;if(!fh.error)FIRHIT=firTake(fh.data);
+  if(uq){UNK_ERR=!!(uq.error||uk.error);if(!UNK_ERR){UNK=unkTake(uq.data);xunkTake(uk)}}/* 확인 기록을 못 받으면 확인한 것이 다시 보이므로 바꾸지 않음 */fastCheck();
   /* 못 받았으면 빈 목록으로 바꾸지 않음(숙지 기록만 못 받으면 숙지한 항목이 다시 나옴). 처음이면 대시보드에 알리고, 받은 적이 있으면 그 자료를 그대로 두고 알림 */
   const er=en.error||cm.error||(!BOOT.db&&st.error);if(er){const m=String(er.message||er);if(BOOT.db)BOOT.old="새로 불러오지 못해 "+new Date(BOOT.at).toISOString().slice(11,16).replace(":","")+"Z에 받은 자료를 보여 줍니다: "+m;else BOOT.err=m;
     keep(render);const x=$("#stats");if(x)x.insertAdjacentHTML("beforeend",'<span class="hint">불러오지 못했습니다: '+esc(m)+'</span>');return}
@@ -3382,7 +3430,7 @@ async function supaCommentDel(id){const {error}=await sb.from("comments").delete
 /* scope "local" = 이 기기만, "global" = 모든 기기(다른 기기의 로그인 갱신 토큰을 모두 폐기. 이미 열린 화면은 최대 1시간 뒤 끊김) */
 async function supaLogout(scope){let err=null;try{const r=await sb.auth.signOut({scope:scope||"local"});err=r&&r.error}catch(e){err=e}
   ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});state.snowText=null;IRR.f=null;IRT=null;IRT_SIG="";IRR_KINDS={};
-  BOOT.db=false;BOOT.err=BOOT.old="";FPL=null;FIRHIT=null;FAST=null;mapClear();RS=ST0();stDraw();
+  BOOT.db=false;BOOT.err=BOOT.old="";FPL=null;FIRHIT=null;FAST=null;UNK=null;UNK_LAST=null;XUNK=new Map();mapClear();RS=ST0();stDraw();
   ENTRIES=[];COMMENTS={};XLATEN=[];XLATE_AT=0;XCHK=[];XRES=[];XCHK_SIG="";XCHK_MSG="";XSEL="";XCHK_SEQ++;XRULE=null;XR_D=null;XR_BASE=XR_MSG="";XR_OPEN=false;xrDraw();Object.keys(XCHK_IMG).forEach(k=>delete XCHK_IMG[k]);ROUTES=DEFAULT_ROUTES;MODE="wait";TEAM=false;canWrite=true;const z=$("#zoom");if(z)z.remove();render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
 
 async function connect(){return connectSupa();
