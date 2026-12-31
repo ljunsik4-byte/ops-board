@@ -35,12 +35,6 @@ h3{font:700 17px/1.35 var(--sans);margin:0 0 6px}
 .tiny{font-size:13px;color:var(--soft)}
 .muted{color:var(--soft)}
 .upd{font:500 13px/1.45 var(--sans);color:var(--soft);flex:0 1 180px;word-break:keep-all}
-.news{list-style:none;margin:8px 0 0;padding:0}
-.news li{display:grid;grid-template-columns:5.5em 1fr;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
-.news li a{color:var(--ink);text-decoration:none;font-weight:600}
-.news li a:hover{text-decoration:underline}
-.news .d{color:var(--dim);font:500 13px/1.6 var(--sans);font-variant-numeric:tabular-nums}
-.news .m{grid-column:2;font-size:13px;color:var(--soft)}
 .av{--s:64px;width:var(--s);height:var(--s);border-radius:12px;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));color:#0e1116;font:800 calc(var(--s)*.4) var(--sans);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
 .libbar{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);margin:22px 0 4px;flex-wrap:wrap}
@@ -249,7 +243,7 @@ const dur=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h}�
 const ko=d=>{const [y,m,dd]=d.split('-');return `${y}년 ${+m}월 ${+dd}일`};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const V=document.getElementById('view');
-let D,N=null,A=null,F=null,X=null,O=null,oErr=false,predFilter='All',libFilter='All',newsFilter='All',searchQ='',lastQ='';
+let D,A=null,F=null,X=null,O=null,oErr=false,predFilter='All',libFilter='All',searchQ='',lastQ='';
 const PAL=['#2ec4a6','#a77bff','#ff7ab8','#4fd1ff','#9bd65a','#ff9f43','#6c8cff','#e6c84f','#ff6b6b','#5ee0c0'];
 const col=n=>C[n]||PAL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
 const pIdx=n=>D.people.findIndex(p=>p.name===n);
@@ -261,7 +255,7 @@ const filt=(cur,key)=>['All',...D.people.filter(p=>p.interviews.length).map(p=>p
 function menu(){
  const h=location.hash.slice(1)||'home';
  const on=k=>k==='home'?(h==='home'||h.startsWith('read-')||h.startsWith('art-')):k==='leader'?(h==='leader'||h.startsWith('person-')):h===k;
- document.getElementById('menu').innerHTML=[['home','Interviews'],['news','News'],['leader','Leader'],['predictions','Predictions'],['highlights','Highlights']].map(([k,l])=>`<a href="#${k}" ${on(k)?'aria-current="page"':''}>${l}</a>`).join('');
+ document.getElementById('menu').innerHTML=[['home','Interviews'],['leader','Leader'],['predictions','Predictions'],['highlights','Highlights']].map(([k,l])=>`<a href="#${k}" ${on(k)?'aria-current="page"':''}>${l}</a>`).join('');
 }
 
 function row({p,v,pi,ii}){
@@ -517,16 +511,6 @@ function search(q){
 }
 
 const kst=t=>{const d=new Date(t);if(isNaN(d))return '';const k=new Date(d.getTime()+9*3600e3);return `${k.getUTCMonth()+1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2,'0')}:${String(k.getUTCMinutes()).padStart(2,'0')}`};
-function news(){
- if(!N){V.innerHTML='<h1>News</h1><p class="muted">뉴스를 불러오는 중이거나 아직 없어요.</p>';return}
- const names=['All',...new Set(N.items.map(x=>x.person))];
- if(!names.includes(newsFilter))newsFilter='All';
- const list=N.items.filter(x=>newsFilter==='All'||x.person===newsFilter);
- V.innerHTML=`<h1>News</h1><p class="lead">팔로업하는 인물들의 최근 뉴스입니다. 미니PC가 매일 자동으로 모아 올려요.</p>
- <div class="libbar">${names.map(n=>`<button data-nf="${esc(n)}" aria-pressed="${n===newsFilter}">${esc(n==='All'?'전체':n)}</button>`).join('')}<span class="tiny" style="margin-left:auto">최신순 · ${list.length}건 · 업데이트 ${esc(kst(N.updated))}</span></div>
- <ul class="news">${list.map(x=>`<li><span class="d">${esc(x.date.slice(5).replace('-','/'))}</span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="m"><b style="color:${col(x.person)}">${esc(x.person)}</b>${x.source?` · ${esc(x.source)}`:''}</span></li>`).join('')||'<li class="muted">기사가 없어요.</li>'}</ul>`;
- V.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{newsFilter=b.dataset.nf;news()});
-}
 /* ── 읽음 표시 ──
    하이라이트처럼 My Ops Desk와 같은 entries 테이블에 읽은 글 하나를 한 줄로 저장한다(줄이 있으면 읽음).
    data.doc은 하이라이트의 doc과 같다: 'iv:<인터뷰 id>' | 'art:<아티클 id>'. data.img를 채워 My Ops Desk 목록에서는 빠진다. */
@@ -756,7 +740,6 @@ function route(){
  hideHlBtn();
  const h=location.hash.slice(1)||'home';V.style.removeProperty('--c');let m;
  if(h==='predictions')preds();
- else if(h==='news')news();
  else if(h==='highlights'){highlights();hlLoad().then(()=>{if(location.hash==='#highlights')highlights()})}
  else if(h==='leader')leaders();
  else if((m=h.match(/^person-(\d+)$/)))person(+m[1]);
@@ -768,7 +751,7 @@ function route(){
 }
 document.getElementById('gsearch').onsubmit=e=>{e.preventDefault();const q=document.getElementById('q').value.trim();if(!q)return;lastQ=q;if(location.hash==='#search')route();else location.hash='search'};
 function chg(t){return esc(t||'').replace(/^\s*- /,'').replace(/\n\s*- /g,'<br>')}
-function showUpd(){const a=[];if(D&&D.updated)a.push('인터뷰 업데이트 '+kst(D.updated));if(N&&N.updated)a.push('뉴스 업데이트 '+kst(N.updated));document.getElementById('upd').textContent=a.join(' · ')}
+function showUpd(){const a=[];if(D&&D.updated)a.push('인터뷰 업데이트 '+kst(D.updated));document.getElementById('upd').textContent=a.join(' · ')}
 /* 자료는 공개 저장소에 두지 않는다. My Ops Desk와 같은 Supabase 로그인 후 비공개 버킷 "tracker"에서만 읽는다(정책: 본인 계정만). */
 const SUPA={url:'https://ebpwucptelaiarwudrxq.supabase.co',key:'sb_publishable_iM0kXLcS0y3kAMePSdWmVA_CWL2YqOQ'},BUCKET='tracker';
 const sess=()=>{try{return localStorage.getItem('mod-session-only')==='1'}catch{return false}};
@@ -811,7 +794,6 @@ async function open(){
  getJ('articles_charts.json').then(async x=>{
   const cs=Object.values(x).flat(),{data}=await sb.storage.from(BUCKET).createSignedUrls(cs.map(c=>c.img),43200),m={};
   (data||[]).forEach(d=>{if(d.signedUrl)m[d.path]=d.signedUrl});cs.forEach(c=>{c.img=m[c.img]||c.img});X=x;reArt()}).catch(()=>{});
- getJ('news.json').then(n=>{N=n;showUpd();if(location.hash==='#news')route()}).catch(()=>{});
 }
 document.getElementById('logout').onclick=async()=>{await sb.auth.signOut({scope:'local'});location.reload()};
 if(!sb)V.innerHTML='<p>로그인 기능을 불러오지 못했어요. 새로고침해 주세요.</p>';
