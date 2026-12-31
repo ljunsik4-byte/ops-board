@@ -1206,12 +1206,13 @@ def verify(work, images, F, res, raws, good, M, exe=None, maybe=(), log=None, ne
 
 
 # ---------- 전체 ----------
-def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_at="", routes=None, firs=None, rule=None, comments=(), alts=(), seen=()):
+def run(work, images, notams, mails, now, exe=None, wxdate="", stale=(), notam_at="", routes=None, firs=None, rule=None, comments=(), alts=(), seen=(), keep=None):
     rule = rule or chk_rule.default(); use(rule); raws, able = {}, set()
     a, c1 = ask(work, READ_PROMPT % ", ".join(images), "Read", exe)
     if a.get("error"): raise Fail("국제선 목록 캡처로 읽지 못했습니다: " + scrub(a["error"])[:120])
     F, lack = norm(a, now)
     if not F: raise Fail("계획이 들어간 편을 찾지 못했습니다")
+    if keep is not None: keep.extend(F)   # 검수 뒤에 나온 NOTAM을 대조할 때 씀(chk_late.py)
     first, check = rules(F, routes)
     text, N, M, nodata = notam_input(F, notams, mails)
     b, c2 = ask(work, NOTAM_PROMPT + "\n" + text, "", exe)

@@ -21,6 +21,9 @@ MOD Check 탭에 새 캡처가 올라왔는지 보고, 있으면 오래된 것�
 ## 대시보드에 먼저 보일 공항 NOTAM
 `chk_dash.py`는 합친 공항 자료와 배포된 사이트 파일을 비교해, 다른 것만 MOD(entries owner `__firhit__`, kind `ntm`)에 저장합니다. 대시보드가 사이트 파일 위에 덧붙입니다. `dash.seen`에 마지막으로 본 값을 둡니다. 점검은 `python test_dash.py`.
 
+## 검수 뒤에 나온 NOTAM
+`chk_late.py`는 검수가 끝나면 그때의 NOTAM(공개 자료)을 `late` 폴더에 두고, 합친 NOTAM 파일이 바뀔 때마다 새로 나온 것만 아직 출발 전인 편과 대조합니다. 편과 알림은 MOD(entries owner `__firhit__`, kind `late`)에만 저장하고 파일이나 로그에 남기지 않습니다. 모두 출발하면 폴더의 자료를 지웁니다. `late` 폴더를 지우면 다음 검수부터 다시 시작합니다. 점검은 `python test_late.py`.
+
 ## 항로 지점 좌표
 좌표로 적힌 공역 NOTAM을 항로와 대조할 때 `chk_area.py`가 이 폴더의 아래 파일을 읽습니다. 파일은 미니PC에만 두고 저장소에 올리지 않습니다. 파일이 없으면 이 대조만 빠집니다.
 
