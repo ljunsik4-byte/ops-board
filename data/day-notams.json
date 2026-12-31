@@ -117,7 +117,7 @@
   "PGUA": "2026-12-30T20:09Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T05:44Z",
+ "faa_updated": "2026-12-31T05:54Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2869,18 +2869,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "3416/26",
-   "cat": "",
-   "from": "2026-12-03T23:22",
-   "to": "2026-12-31T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 87 CLSD DUE TO SN",
-   "full": "(3416/26 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2612032322 C)2612312200\nE)SPOT 87 CLSD DUE TO SN)",
-   "seen": "2026-12-21T12:09Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "3527/26",
    "cat": "",
    "from": "2026-12-08T22:11",
@@ -2989,18 +2977,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C3237/26",
-   "cat": "",
-   "from": "2026-12-03T23:22",
-   "to": "2026-12-31T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 87 CLSD DUE TO SN",
-   "full": "(C3237/26 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2612032322 C)2612312200\nE)SPOT 87 CLSD DUE TO SN)",
-   "seen": "2026-12-21T12:09Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "C3332/26",
    "cat": "",
    "from": "2026-12-08T22:11",
@@ -3094,6 +3070,19 @@
    "e": "TWY E2,E3,E5,M2 CLSD RMK: (1)REF AIP SUP 297/26 ITEM TWY:B (2)THE EXACT TIME OF NEXT PERIOD WILL BE NOTIFIED BY FURTHER NOTAM",
    "full": "(C3529/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612231500 C)2703181500\nE)TWY E2,E3,E5,M2 CLSD\nRMK: (1)REF AIP SUP 297/26 ITEM TWY:B\n(2)THE EXACT TIME OF NEXT PERIOD WILL BE NOTIFIED BY FURTHER NOTAM)",
    "seen": "2026-12-21T12:09Z"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C3677/26",
+   "cat": "",
+   "from": "2026-12-31T05:46",
+   "to": "2027-03-15T22:00",
+   "est": false,
+   "d": "",
+   "e": "SPOT 87 CLSD DUE TO SN",
+   "full": "(C3677/26 NOTAMR C3237/26\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2612310546 C)2703152200\nE)SPOT 87 CLSD DUE TO SN)",
+   "seen": "2026-12-31T05:47Z",
+   "src": "faa"
   },
   {
    "loc": "RJEC",
