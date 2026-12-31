@@ -3,7 +3,7 @@
 종료 코드: 0 정상(새 캡처 없음 포함), 1 검수 실패(MOD에 이유 기록), 2 감시 자체 오류(로그인 풀림, 접속 실패)
 """
 import argparse, base64, ctypes, datetime as dt, getpass, json, os, re, shutil, sys, tempfile, time, traceback, urllib.error, urllib.parse, urllib.request
-import chk_check as C, chk_dash, chk_fir, chk_late, chk_map, chk_src
+import chk_backup, chk_check as C, chk_dash, chk_fir, chk_late, chk_map, chk_src
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 URL = "https://ebpwucptelaiarwudrxq.supabase.co"
@@ -242,7 +242,7 @@ def once(exe=None, wxdate=""):
     mod = Mod(); G, res = mod.groups(); what, b, rid = pick(G, res, time.time())
     if not what: mod.purge(G, res, time.time())
     streak("", "")
-    if not what: chk_late.tick(mod, LATE, site, log); chk_map.poke(mod, SEEN, (FIRT, MAPT), log); chk_dash.tick(mod, site, DASH, log); chk_src.fresh(SRCT, (FIRT, MAPT), log); chk_map.tick(mod, http, URL, DATA, MAPT, log); chk_fir.tick(mod, http, URL, DATA, FIRT, log); return 0
+    if not what: chk_late.tick(mod, LATE, site, log); mod.t = token(); chk_map.poke(mod, SEEN, (FIRT, MAPT), log); chk_dash.tick(mod, site, DASH, log); chk_src.fresh(SRCT, (FIRT, MAPT), log); chk_map.tick(mod, http, URL, DATA, MAPT, log); chk_fir.tick(mod, http, URL, DATA, FIRT, log); mod.t = token(); chk_backup.tick(mod, http, URL, log, alert); return 0
     shots = sorted(G.get(b) or [next(r for r in res if r["id"] == rid)], key=lambda s: s["created_at"])
     if what == "stuck": mod.write(b, shots, "fail", rid, msg="검수가 중간에 멈췄습니다. 캡처를 다시 올려 주세요."); log("멈춘 검수 정리", b); alert(b, "검수", "검수가 중간에 멈춤"); return 1
     if what == "old": mod.write(b, shots, "fail", msg="올린 지 24시간이 지나 검수하지 않았습니다. 필요하면 다시 올려 주세요."); log("오래된 캡처", b); return 0
