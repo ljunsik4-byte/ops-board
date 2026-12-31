@@ -476,6 +476,7 @@
 2. **바로 가기**: "로그인됨 · 클라우드 저장" 카드 바로 위에 인물 트래커 바로 가기, 이름은 영어 "People Tracker"(새 탭). 웹사이트는 같은 저장소의 /tracker/ 사본(회사망용), 회사 파일은 github.io의 같은 주소, 아티팩트는 claude.ai 링크(https://claude.ai/artifact/RKK4rTKWVbxFQxQC7MhZJ8). "새 인터뷰 알림" 링크는 사용자 요청으로 뺌(2026-12-18). 웹사이트에서 숨기거나 표시하려면 index.html의 SHOW_TRACKER를 false/true로 바꿈(현재 표시).
 
 ## 변경 기록
+- 2026-12-31: AIM 수집 때 NMS 노탐이 다음 합치기까지 몇 분 빠지던 것을 고침(사용자 요청). 수집기가 이전 `src:"faa"` 항목과 `faa_updated`를 그대로 남김. 새 AIM 결과와 번호나 내용이 같은 것, AIM이 교체·취소한 것, 기간이 끝난 것은 빼고, `faa_updated`가 없거나 6시간이 넘었으면 모두 뺌(scripts/collect_night.py의 keep_faa). 합치기는 `updated`·`last_ok` 같은 수집 정보가 바뀌면 바로 다시 함.
 - 2026-12-31: Check에 "검수 뒤에 나온 NOTAM" 추가(사용자 요청). 검수가 끝난 뒤 나온 특이 NOTAM과 공역 제한을 아직 출발 전인 편과 다시 대조해 알림. 검사 test_late·t_late.
 - 2026-12-31: 전체 검색이 Flight planning만 찾던 것을 AIP, System, 대응 절차, Do list, 자동수집 NOTAM까지 한 번에 찾아 메뉴별로 보이게 바꿈(사용자 요청, 8-1). SUP 번호는 0이나 연도 표기가 달라도 찾고 더 긴 번호는 뺌. Flight planning 메뉴와 팀 계정은 그대로. 검사 t_find.
 - 2026-12-31: 대시보드 정리(사용자 요청): 자료가 다 오기 전에는 "불러오는 중"만 표시하고 실패하면 알림(4-10), 시간을 UTC 한 형식으로 통일(4-9), 폰 메뉴를 접어 한 줄로(4-11). 검사 t_home, t_fir, t_special.

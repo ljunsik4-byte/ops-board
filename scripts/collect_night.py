@@ -101,6 +101,49 @@ def entry(x, loc):
             "e": e[:300], "full": full[:3000]}
 
 
+# 2026-12-31 사용자 요청: AIM으로 새로 받을 때 NUC가 합쳐 둔 NMS 노탐(src:"faa")이 다시 합칠 때까지 빠지지 않게 남김.
+KEEP_FAA_HOURS = 6  # NMS 반영 시각(faa_updated)이 이보다 오래됐으면 취소 여부를 알 수 없어 남기지 않음
+
+
+def base_no(no):
+    m = re.match(r"^([A-Z]*\d{4}/\d\d)", no)
+    return m.group(1) if m else no
+
+
+def same_key(e):
+    """번호가 달라도 같은 내용인지(위치·기간·E)항). notam_api/publish.py의 tkey와 같은 기준"""
+    s = re.split(r"(?:^|\s)E\)", str(e.get("full") or ""), maxsplit=1)[-1]
+    s = re.sub(r"[^A-Z0-9]", "", re.split(r"\n\s*F\)", s)[0].upper())[:2500]
+    return (e.get("loc"), e.get("from"), e.get("to"), s)
+
+
+def keep_faa(prev, aim, locs, now):
+    """이전 파일의 NMS 노탐 중 남길 것과 faa_updated. aim = 이번 결과의 AIM 노탐.
+    AIM에 같은 번호·같은 내용이 있거나, AIM이 교체·취소했거나, 기간이 끝난 것은 뺌"""
+    upd = prev.get("faa_updated")
+    try:
+        age = now - datetime.strptime(upd, "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return [], None
+    if age > timedelta(hours=KEEP_FAA_HOURS):
+        return [], None
+    have, texts = {(e["loc"], base_no(e["no"])) for e in aim}, {same_key(e) for e in aim}
+    for e in aim:
+        m = re.search(r"NOTAM[CR]\s+([A-Z]?\d{4}/\d\d)", e.get("full") or "")
+        if m and e.get("from", "") <= now.strftime("%Y-%m-%dT%H:%M"):
+            have.add((e["loc"], m.group(1)))
+    out = []
+    for e in prev.get("entries", []):
+        if e.get("src") != "faa" or e.get("loc") not in locs:
+            continue
+        est = e.get("est") or re.search(r"\bC\)\s*\d+\s*EST", str(e.get("full") or ""))
+        if e.get("to") and not est and e["to"] <= now.strftime("%Y-%m-%dT%H:%M"):
+            continue
+        if (e["loc"], base_no(e["no"])) not in have and same_key(e) not in texts:
+            out.append(e)
+    return out, upd
+
+
 def main():
     if os.environ.get("PROBE"):
         loc = os.environ["PROBE"].upper()
@@ -167,8 +210,10 @@ def main():
                 run(loc)
                 time.sleep(LOC_WAIT)
     fail = ["%s: %s" % (l, errs[l]) for l in todo if l in errs and l not in ok]
-    # 조회 실패한 공항은 이전 결과 유지
-    got += [e for e in prev.get("entries", []) if e.get("loc") in locs and e.get("loc") not in ok]
+    # 조회 실패한 공항은 이전 결과 유지(NMS 노탐은 아래에서 따로)
+    got += [e for e in prev.get("entries", []) if e.get("loc") in locs and e.get("loc") not in ok and e.get("src") != "faa"]
+    faa, faa_upd = keep_faa(prev, got, locs, now)
+    got += faa
     nowiso = now.strftime("%Y-%m-%dT%H:%M")
     # 처음 수집된 시각(seen): 이전에 있던 NOTAM은 그대로, 새로 잡힌 것만 이번 시각 → 사이트가 신규를 위로 올림
     pm = {e.get("loc", "") + "|" + e.get("no", ""): e for e in prev.get("entries", [])}
@@ -191,6 +236,8 @@ def main():
     stale = [l for l in locs if age_h(last_ok.get(l, "")) > STALE_HOURS]
     out = {"source": "국토교통부 항공정보통합관리(aim.koca.go.kr) 공개 검색", "updated": (nowiso + "Z") if ok else prev.get("updated", ""),
            "locations": locs, "ok": ok, "failed": fail, "last_ok": last_ok, "stale": stale, "entries": uniq}
+    if faa_upd:
+        out["faa_updated"] = faa_upd  # NMS 반영 시각은 이전 값 그대로. 새 AIM 자료인지는 updated·last_ok로 구분함
     partial = {l: v for l, v in PARTIAL.items() if l in ok}
     if partial:
         out["partial"] = partial
