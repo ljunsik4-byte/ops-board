@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T07:09Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T14:10Z",
+ "faa_updated": "2026-12-31T14:20Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -8838,6 +8838,19 @@
    "e": "FLW TWY CLSD: 1. TWY B4 BTN TWY B AND TWY L04. INTERSECTION CLSD BTN TWY L04 AND TWY B4. 2. TWY L04 BTN TWY P4 AND TWY B3.",
    "full": "(F5439/26 NOTAMN\nQ)ZSHA/QMXLC/IV/M/A/000/999/3109N12148E005\nA)ZSPD B)2701021800 C)2701022100\nE) FLW TWY CLSD:\n1. TWY B4 BTN TWY B AND TWY L04. INTERSECTION CLSD BTN TWY L04 AND\nTWY B4.\n2. TWY L04 BTN TWY P4 AND TWY B3.)",
    "seen": "2026-12-31T10:20Z",
+   "src": "faa"
+  },
+  {
+   "loc": "ZSPD",
+   "no": "F5440/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-31T17:30",
+   "to": "2026-12-31T22:30",
+   "est": false,
+   "d": "",
+   "e": "1.RWY16L/34R ILS U/S. 2.RWY17L/35R ILS U/S.",
+   "full": "(F5440/26 NOTAMN\nQ)ZSHA/QICAS/I/NBO/A/000/999/3109N12148E005\nA)ZSPD B)2612311730 C)2612312230\nE) 1.RWY16L/34R ILS U/S.\n2.RWY17L/35R ILS U/S.)",
+   "seen": "2026-12-31T14:14Z",
    "src": "faa"
   },
   {
