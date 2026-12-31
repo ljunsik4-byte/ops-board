@@ -33,6 +33,7 @@ P = lambda k, la, lo: {k: [((la, lo), "2026-12-24", "x")]}; nav = ({**P("RKPK", 
 class Mod:
     row = None
     def routes(self): return rmap
+    def fir_pairs(self): return {}
     def alts(self): return {}
     def settings(self): return "s", {"RJBB"}
     def get(self, q): return [{"id": "x", **{k: self.row.get(k) for k in ("src", "sig", "at", "body")}}] if self.row else []
