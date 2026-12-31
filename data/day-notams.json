@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T07:09Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T07:40Z",
+ "faa_updated": "2026-12-31T07:50Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -3108,6 +3108,19 @@
    "seen": "2026-12-31T05:47Z"
   },
   {
+   "loc": "RJCC",
+   "no": "C3681/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-31T07:46",
+   "to": "2026-12-31T08:16",
+   "est": false,
+   "d": "",
+   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL",
+   "full": "(C3681/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2612310746 C)2612310816\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL)",
+   "seen": "2026-12-31T07:50Z",
+   "src": "faa"
+  },
+  {
    "loc": "RJEC",
    "no": "0443/26",
    "cat": "활주로 등화·ALS",
@@ -5989,18 +6002,6 @@
   },
   {
    "loc": "RJTT",
-   "no": "0532/26",
-   "cat": "",
-   "from": "2026-12-31T16:00",
-   "to": "2026-12-31T21:00",
-   "est": false,
-   "d": "",
-   "e": "TWY C(BTN M2 AND C13),E9(BTN C AND E),E10(BTN C AND E),E12(BTN C AND E) CLSD DUE TO CONST",
-   "full": "(0532/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3533N13947E005\nA)RJTT B)2612311600 C)2612312100\nE)TWY C(BTN M2 AND C13),E9(BTN C AND E),E10(BTN C AND E),E12(BTN C\nAND E) CLSD DUE TO CONST)",
-   "seen": "2026-12-28T18:15Z"
-  },
-  {
-   "loc": "RJTT",
    "no": "0534/26",
    "cat": "",
    "from": "2026-12-23T13:39",
@@ -6142,30 +6143,6 @@
    "e": "TWY M1(BEHIND SPOT 23),N2(BTN N AND SPOT 935),F CLSD RMK: (1)REF AIP SUP 298/26 ITEM TWY:A,B,D (2)THE EXACT TIME OF NEXT PERIOD WILL BE NOTIFIED BY FURTHER NOTAM",
    "full": "(E7460/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3533N13947E005\nA)RJTT B)2612231500 C)2701201500\nE)TWY M1(BEHIND SPOT 23),N2(BTN N AND SPOT 935),F CLSD\nRMK: (1)REF AIP SUP 298/26 ITEM TWY:A,B,D\n(2)THE EXACT TIME OF NEXT PERIOD WILL BE NOTIFIED BY FURTHER NOTAM)",
    "seen": "2026-12-23T12:09Z"
-  },
-  {
-   "loc": "RJTT",
-   "no": "E7464/26",
-   "cat": "",
-   "from": "2026-12-31T16:00",
-   "to": "2026-12-31T21:00",
-   "est": false,
-   "d": "",
-   "e": "TWY C(BTN M2 AND C13),E9(BTN C AND E),E10(BTN C AND E),E12(BTN C AND E) CLSD DUE TO CONST",
-   "full": "(E7464/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3533N13947E005\nA)RJTT B)2612311600 C)2612312100\nE)TWY C(BTN M2 AND C13),E9(BTN C AND E),E10(BTN C AND E),E12(BTN C\nAND E) CLSD DUE TO CONST)",
-   "seen": "2026-12-28T18:15Z"
-  },
-  {
-   "loc": "RJTT",
-   "no": "E7465/26",
-   "cat": "",
-   "from": "2026-12-31T16:00",
-   "to": "2026-12-31T21:00",
-   "est": false,
-   "d": "",
-   "e": "TWY C(BTN E1 AND E8),C(INT OF E1),E1,E2,E3(BTN C AND E),E4,E5,G(BTN C AND E),H(BTN C AND E) CLSD DUE TO CONST",
-   "full": "(E7465/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3533N13947E005\nA)RJTT B)2612311600 C)2612312100\nE)TWY C(BTN E1 AND E8),C(INT OF E1),E1,E2,E3(BTN C AND E),E4,E5,G(BTN\nC AND E),H(BTN C AND E) CLSD DUE TO CONST)",
-   "seen": "2026-12-28T18:15Z"
   },
   {
    "loc": "RJTT",
