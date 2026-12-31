@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T23:31Z",
+ "faa_updated": "2026-12-31T23:40Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2982,6 +2982,19 @@
    "e": "RWY 16/34 CLSD DUE TO SN REMOVAL EXC ACFT WITH PRIOR PERMISSION",
    "full": "(L5928/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4340N14227E005\nA)RJEC B)2612312300 C)2701012315\nE)RWY 16/34 CLSD DUE TO SN REMOVAL\nEXC ACFT WITH PRIOR PERMISSION)",
    "seen": "2026-12-31T22:57Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJEC",
+   "no": "L5930/26",
+   "cat": "",
+   "from": "2026-12-31T23:30",
+   "to": "2027-01-01T07:22",
+   "est": false,
+   "d": "",
+   "e": "TWY/APN FRICTION COND AS OF 2612312322 POOR: TWY T2, T3, P1, APN NR: NIL",
+   "full": "(L5930/26 NOTAMN\nQ)RJJJ/QMAXX/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2612312330 C)2701010722\nE)TWY/APN FRICTION COND AS OF 2612312322\nPOOR: TWY T2, T3, P1, APN\nNR: NIL)",
+   "seen": "2026-12-31T23:34Z",
    "src": "faa"
   },
   {
