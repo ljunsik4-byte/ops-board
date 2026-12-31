@@ -1,4 +1,4 @@
-/* 분류 못 한 NOTAM·자료 없음(2026-12-31) 검사: 고르기, 이미 보이는 것 빼기, 등록된 번호 빼기, 확인·되돌리기·모두 확인, Check와 함께 쓰는 확인 기록, 1분 확인, 검색, 팀 계정, 휴대폰 폭. 내용은 모두 가짜.
+/* 분류 못 한 NOTAM(2026-12-31) 검사: 고르기, 이미 보이는 것 빼기, 예전 자료의 TRIGGER 안내 무시, 확인·되돌리기·모두 확인, Check와 함께 쓰는 확인 기록, 1분 확인, 검색, 팀 계정, 휴대폰 폭. 내용은 모두 가짜.
    실행: node tests/ci/t_unk.js  (SHOT=파일 을 주면 화면 저장) */
 const open=require('./live.js');const now=new Date().toISOString(),d=h=>new Date(Date.now()+h*36e5).toISOString().slice(0,16);
 const full=(no,loc,e,q)=>"("+no+" NOTAMN\nQ) RKRR/Q"+(q||"XXXX")+"/IV/NBO/A/000/999/3511N12856E005\nA) "+loc+" B) 2612200000 C) PERM\nE) "+e+")";
@@ -12,19 +12,19 @@ const seed={entries:[row(T,I,D),hit,ent("M","notam",{title:"mail",no:"A9004/26",
 (async()=>{const fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
  for(const [team,w] of [[false,1300],[false,390],[true,1300]]){const {b,p,errs}=await open({seed,team,w}),t=(team?"팀 ":"")+w+" ";
   const S=()=>p.evaluate(()=>({u:[...document.querySelectorAll('[data-region="UNK"] [data-unk]')].map(x=>x.dataset.unk).join(),n:[...document.querySelectorAll('[data-region="NODOC"] [data-unk]')].map(x=>x.dataset.unk).join(),tx:[...document.querySelectorAll('[data-region="UNK"],[data-region="NODOC"]')].map(x=>x.textContent).join(" "),open:document.querySelectorAll('[data-region="UNK"][open],[data-region="NODOC"][open]').length,acks:JSON.parse(localStorage.getItem("fake-supa-db")).entries.filter(e=>e.data.owner==="__xunk__").map(e=>e.data.key).join()}));
-  const put=(at,body)=>p.evaluate(([at,body])=>{const k="fake-supa-db",db=JSON.parse(localStorage.getItem(k)),r=db.entries.find(e=>e.id==="U");r.data.at=String(at);r.data.body=body;localStorage.setItem(k,JSON.stringify(db));return fastCheck()},[at,typeof body==="string"?body:JSON.stringify({at,items:body,docs:[]})]);
+  const put=(at,body)=>p.evaluate(([at,body])=>{const k="fake-supa-db",db=JSON.parse(localStorage.getItem(k)),r=db.entries.find(e=>e.id==="U");r.data.at=String(at);r.data.body=body;localStorage.setItem(k,JSON.stringify(db));return fastCheck()},[at,typeof body==="string"?body:JSON.stringify({at,items:body})]);
   let v=await S();
   if(team){ok(!v.u&&!v.n&&!/분류 못 한 NOTAM/.test(await p.textContent("#view")),t+"팀 계정에 보임");ok(await p.evaluate(()=>window.__writes.length===0),t+"쓰기 시도");await b.close();continue}
-  ok(v.u==="RKPK:1,FIR:1"&&v.n==="sup:RK:SUP 902/26,sup:RJ:SUP 901/26"||v.u==="RKPK:1,FIR:1"&&v.n==="sup:RJ:SUP 901/26,sup:RK:SUP 902/26",t+"고른 것이 다름 "+JSON.stringify([v.u,v.n]));
-  ok(/RKPK A9001\/26 · RKPK A9002\/26/.test(v.tx)&&/ODD <B>THING<\/B>/i.test(v.tx)&&/RJBB Q9002\/26/.test(v.tx)&&/신규/.test(v.tx)&&!v.open,t+"내용이나 처음 상태 이상");
-  ok(await p.evaluate(()=>[...document.querySelectorAll("#body details.region")].map(x=>x.dataset.region).join().endsWith("FIR,UNK,NODOC")),t+"맨 아래에 있지 않음");
-  await p.click('[data-region="UNK"]>summary');await p.click('[data-region="NODOC"]>summary');await p.waitForTimeout(50);
+  ok(v.u==="RKPK:1,FIR:1"&&!v.n&&!/자료 없음/.test(await p.textContent("#view")),t+"고른 것이 다름 "+JSON.stringify([v.u,v.n]));
+  ok(/RKPK A9001\/26 · RKPK A9002\/26/.test(v.tx)&&/ODD <B>THING<\/B>/i.test(v.tx)&&/신규/.test(v.tx)&&!v.open,t+"내용이나 처음 상태 이상");
+  ok(await p.evaluate(()=>{const u=document.querySelector('#body [data-region="UNK"]'),o=[...document.querySelectorAll("#body .rtabs,#body .region")].filter(x=>x!==u);return o.length>0&&o.every(x=>u.compareDocumentPosition(x)&4)}),t+"지역 탭 위에 있지 않음");
+  await p.click('[data-region="UNK"]>summary');await p.waitForTimeout(50);
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),t+"가로로 넘침");
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+"-"+w+".png"});
-  await p.click('[data-uack="RKPK:1"]');await p.waitForTimeout(150);v=await S();ok(v.u==="FIR:1"&&v.open===2&&v.acks==="RKPK:1",t+"확인이 안 됨 "+JSON.stringify(v));
+  await p.click('[data-uack="RKPK:1"]');await p.waitForTimeout(150);v=await S();ok(v.u==="FIR:1"&&v.open===1&&v.acks==="RKPK:1",t+"확인이 안 됨 "+JSON.stringify(v));
   await p.click("[data-uundo]");await p.waitForTimeout(150);v=await S();ok(v.u==="RKPK:1,FIR:1"&&!v.acks&&!await p.$("#unklast"),t+"되돌리기가 안 됨");
-  await p.click('[data-uackall="NODOC"]');await p.waitForTimeout(150);v=await S();ok(!v.n&&v.u==="RKPK:1,FIR:1"&&v.acks.split(",").length===2&&/2건을 확인/.test(await p.textContent("#unklast")),t+"모두 확인 이상 "+JSON.stringify(v));
-  await p.click("[data-uundo]");await p.waitForTimeout(150);v=await S();ok(v.n.split(",").length===2&&!v.acks,t+"모두 되돌리기 이상");
+  await p.click('[data-uackall="UNK"]');await p.waitForTimeout(150);v=await S();ok(!v.u&&v.acks.split(",").length===2&&/2건을 확인/.test(await p.textContent("#unklast")),t+"모두 확인 이상 "+JSON.stringify(v));
+  await p.click("[data-uundo]");await p.waitForTimeout(150);v=await S();ok(v.u==="RKPK:1,FIR:1"&&!v.acks,t+"모두 되돌리기 이상");
   /* 저장 실패: 목록에 그대로 남고 알림 */
   await p.evaluate(()=>{const f=sb.from;sb.from=n=>{const q=f.call(sb,n);q.insert=()=>Promise.resolve({error:{message:"끊김"}});return q};window.__un=()=>{sb.from=f}});await p.click('[data-uack="RKPK:1"]');await p.waitForTimeout(150);v=await S();ok(v.u==="RKPK:1,FIR:1"&&/저장하지 못했습니다: 끊김/.test(await p.textContent("#unklast")),t+"실패를 알리지 않음");await p.evaluate(()=>window.__un());
   /* Check에서 확인한 것도 빠짐, 1000줄이 넘어도 */
