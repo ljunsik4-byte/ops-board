@@ -1983,7 +1983,7 @@ function autoAll(){const m=new Map(),add=x=>{const k=x&&x.no&&x.loc+":"+x.no;if(
 /* 대시보드에 없는 수집 NOTAM을 원문 창(zoomAuto)에서 여는 모양으로 */
 function autoRaw(id){const x=autoAll().find(x=>"auto:"+x.loc+":"+x.no===id);if(!x)return null;const t=String(x.e||x.text||"").replace(/\s+/g," ").trim(),cat=isFir(x.loc)?x.text?x.cat:"":specialCat(x);
   return {id,nms:x.src==="faa",fir:!!x.text,title:autoTitle(t)||x.no,no:x.no,same:[],prev:[autoPrev(x)].filter(Boolean),apts:[x.loc],from:x.from||"",to:x.to||"",est:!!x.est,cat,d:autoSched(x),sup:supOnly(x.full),body:x.full||x.e||""}}
-function findAll(q){const T=findTerms(q),ok=h=>T.every(t=>t.hit(h)),cm=k=>(COMMENTS[k]||[]).map(c=>String(c.text||"")).join(" "),rank={on:0,perm:0,soon:1,off:2,list:3},S=[];if(!T.length)return S;
+function findAll(q){const T=findTerms(q),ok=h=>T.every(t=>t.hit(h)),cm=k=>(COMMENTS[k]||[]).map(c=>String(c.text||"")).join(" "),rank={on:0,perm:0,soon:1,off:2,"list off":3},S=[];if(!T.length)return S;
   const until=(v,none,est)=>v?"~ "+fmtD(v)+(est?" EST":""):none,ap=l=>(l||[]).map(c=>ICAO2IATA[c]?ICAO2IATA[c]+" "+c:c).join(", ");
   /* 줄 {k:누르는 곳, id, st:[색,글], t:제목, x:본문, m:작은 글씨, d:순서(큰 것 먼저)} */
   const sec=(id,name,L)=>{L.sort((a,b)=>rank[a.st[0]]-rank[b.st[0]]||String(b.d).localeCompare(String(a.d)));S.push({id,name,L})};
@@ -1996,7 +1996,7 @@ function findAll(q){const T=findTerms(q),ok=h=>T.every(t=>t.hit(h)),cm=k=>(COMME
   sec("guide","대응 절차",ent("guide",e=>({st:["perm","대응 절차"],m:[ap(e.apts)],d:""})));
   sec("todo","Do list",ent("todo",e=>({st:e.done?["off","완료"]:["on","할 일"],m:[ap(e.apts),e.due&&"마감 "+fmtD(e.due)],d:e.due})));
   const now=nowMs();sec("auto","자동수집 NOTAM",autoAll().filter(x=>{if(x._fh===undefined)x._fh=[x.loc,ICAO2IATA[x.loc]||"",aptName(x.loc),x.no,x.full||x.e,x.text||""].join(" ").replace(/\s+/g," ").toLowerCase();const c=cm("auto:"+x.loc+":"+x.no);return ok(c?x._fh+" "+c.toLowerCase():x._fh)})
-    .map(x=>({k:"nzoom",id:"auto:"+x.loc+":"+x.no,st:/^CHECKLIST\b/.test(String(x.e||"").trim())?["list","유효 목록"]/* 유효한 번호만 늘어놓은 NOTAM. SUP 번호로 찾으면 늘 걸리므로 맨 뒤 */:x.to&&!x.est&&tMs(x.to)<=now?["off","종료"]:x.from&&tMs(x.from)>now?["soon","발효 예정"]:["on","유효 중"],t:"",x:x.e||x.full,c:cm("auto:"+x.loc+":"+x.no),m:[x.no,isFir(x.loc)?x.loc+" FIR":aptLabel(x.loc),until(x.to,"PERM",x.est)],d:x.from||""})));
+    .map(x=>({k:"nzoom",id:"auto:"+x.loc+":"+x.no,st:/\/QKKKK/.test(x.full||"")||/^CHECKLIST\b/.test(String(x.e||"").trim())?["list off","유효 목록"]/* 유효한 번호만 늘어놓은 NOTAM. SUP 번호로 찾으면 늘 걸리므로 맨 뒤 */:x.to&&!x.est&&tMs(x.to)<=now?["off","종료"]:x.from&&tMs(x.from)>now?["soon","발효 예정"]:["on","유효 중"],t:"",x:String(x.e||"").length>=300&&x.full/* e는 300자에서 잘려 있음 */?x.full.replace(/^[\s\S]*?\bE\)\s*/,""):x.e||x.full,c:cm("auto:"+x.loc+":"+x.no),m:[x.no,isFir(x.loc)?x.loc+" FIR":aptLabel(x.loc),until(x.to,"PERM",x.est)],d:x.from||""})));
   S.T=T;return S}
 function renderFindBody(){const q=(state.q.find||"").trim(),box=$("#q");if(box&&document.activeElement!==box&&box.value.trim()!==q)box.value=q;
   if(FIND.q!==q){FIND.q=q;FIND.open.clear()}

@@ -26,7 +26,7 @@ const seed={entries:[e("n1","notam",{title:"예시 노탐",no:"A9001/26",body:"�
   /* 실제 AIP: 모든 SUP·AMDT를 번호로 찾으면 그 건이 나오고, 누르면 열림 */
   const lost=await p.evaluate(()=>RECORDS.filter(r=>/^(SUP|AMDT)$/.test(r.kind)&&/^[A-Z]?\d+\/\d+$/.test(r.no)).filter(r=>!findAll(r.kind+" "+r.no)[0].L.some(x=>x.id===r.id)).map(r=>r.id));ok(!lost.length,w+" 번호로 안 나오는 AIP "+lost.slice(0,5));
   const rec=await p.evaluate(()=>{const r=RECORDS.find(r=>r.kind==="SUP");return {id:r.id,q:"SUP "+r.no}});await find(rec.q);await shot("sup");await p.click('[data-aipq="'+rec.id+'"]');await wait();ok(await p.evaluate(id=>state.menu==="aip"&&!!document.getElementById("r-"+id),rec.id),w+" AIP 열기");
-  ok(await p.evaluate(()=>{const L=findAll("SUP").find(s=>s.id==="auto").L.map(x=>/^CHECKLIST\b/.test(x.x.trim())),i=L.indexOf(true);return i<0||L.slice(i).every(Boolean)}),w+" 유효 목록 NOTAM이 맨 뒤가 아님");
+  ok(await p.evaluate(()=>{const L=findAll("SUP").find(s=>s.id==="auto").L.map(x=>/^CHECKLIST\b/.test(x.x.trim())||x.st[1]==="유효 목록"),i=L.indexOf(true);return i<0||L.slice(i).every(Boolean)}),w+" 유효 목록 NOTAM이 맨 뒤가 아님");
   /* 자동수집: 공항·공역 파일의 모든 NOTAM이 자기 번호로 나오고, 원문 창이 열림 */
   const J=f=>JSON.parse(fs.readFileSync(path.join(ROOT,"data",f))).entries,A=["night-notams.json","day-notams.json","fir-notams.json"].flatMap(J),step=Math.ceil(A.length/150);
   const miss=await p.evaluate(L=>L.filter(([l,n])=>!findAll(l+" "+n).find(s=>s.id==="auto").L.some(x=>x.id==="auto:"+l+":"+n)),A.filter((_,i)=>i%step===0).map(x=>[x.loc,x.no]));ok(!miss.length,w+" 번호로 안 나오는 자동수집 "+miss.slice(0,5).join(" "));
