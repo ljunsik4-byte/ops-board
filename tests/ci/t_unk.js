@@ -17,6 +17,7 @@ const seed={entries:[row(T,I,D),hit,ent("M","notam",{title:"mail",no:"A9004/26",
   if(team){ok(!v.u&&!v.n&&!/분류 못 한 NOTAM/.test(await p.textContent("#view")),t+"팀 계정에 보임");ok(await p.evaluate(()=>window.__writes.length===0),t+"쓰기 시도");await b.close();continue}
   ok(v.u==="RKPK:1,FIR:1"&&v.n==="sup:RK:SUP 902/26,sup:RJ:SUP 901/26"||v.u==="RKPK:1,FIR:1"&&v.n==="sup:RJ:SUP 901/26,sup:RK:SUP 902/26",t+"고른 것이 다름 "+JSON.stringify([v.u,v.n]));
   ok(/RKPK A9001\/26 · RKPK A9002\/26/.test(v.tx)&&/ODD <B>THING<\/B>/i.test(v.tx)&&/RJBB Q9002\/26/.test(v.tx)&&/신규/.test(v.tx)&&!v.open,t+"내용이나 처음 상태 이상");
+  ok(await p.evaluate(()=>[...document.querySelectorAll("#body details.region")].map(x=>x.dataset.region).join().endsWith("FIR,UNK,NODOC")),t+"맨 아래에 있지 않음");
   await p.click('[data-region="UNK"]>summary');await p.click('[data-region="NODOC"]>summary');await p.waitForTimeout(50);
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),t+"가로로 넘침");
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+"-"+w+".png"});
