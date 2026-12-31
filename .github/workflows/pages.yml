@@ -45,6 +45,8 @@ jobs:
         run: node tests/ci/t_fast.js
       - name: NOTAM after check test (t_late)
         run: node tests/ci/t_late.js
+      - name: Unclassified NOTAM test (t_unk)
+        run: node tests/ci/t_unk.js
       - name: AIP SUP reference NOTAM test (t_sup)
         run: node tests/ci/t_sup.js
       - name: Route airspace NOTAM test (t_fir)
@@ -83,6 +85,7 @@ jobs:
           python3 nuc/ops_check/test_src.py
           python3 nuc/ops_check/test_dash.py
           python3 nuc/ops_check/test_late.py
+          python3 nuc/ops_check/test_unk.py
           python3 nuc/ops_check/test_backup.py
           python3 tests/ci/test_backup.py
       - name: Build site folder

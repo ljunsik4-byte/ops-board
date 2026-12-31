@@ -24,6 +24,9 @@ MOD Check 탭에 새 캡처가 올라왔는지 보고, 있으면 오래된 것�
 ## 검수 뒤에 나온 NOTAM
 `chk_late.py`는 검수가 끝나면 그때의 NOTAM(공개 자료)을 `late` 폴더에 두고, 합친 NOTAM 파일이 바뀔 때마다 새로 나온 것만 아직 출발 전인 편과 대조합니다. 편과 알림은 MOD(entries owner `__firhit__`, kind `late`)에만 저장하고 파일이나 로그에 남기지 않습니다. 모두 출발하면 폴더의 자료를 지웁니다. `late` 폴더를 지우면 다음 검수부터 다시 시작합니다. 점검은 `python test_late.py`.
 
+## 분류 못 한 NOTAM과 자료 없음
+`chk_unk.py`는 합친 공항·공역 NOTAM이 바뀔 때마다(그대로면 20분마다) 빼도 되는 내용인지 판단하지 못한 것과, 새 SUP·AMDT의 시행을 알리는 TRIGGER NOTAM을 골라 AIS Desk(entries owner `__firhit__`, kind `unk`)에 저장합니다. 기준은 LOGIC_RULES 4-12. 저장된 항로는 대조에만 쓰고 결과·파일·로그에 남기지 않습니다. `unk.seen`에 마지막으로 본 값을 둡니다. 점검은 `python test_unk.py`.
+
 ## 자료 백업
 `chk_backup.py`는 하루 한 번(04시가 지난 뒤 검수할 캡처가 없을 때) Supabase의 entries, comments, settings를 `C:\자동화\ops_backup\ais-desk_날짜.json.gz`에 저장합니다. 같은 1분 예약과 로그인을 씁니다. 최근 30개와 매달 첫 백업 12개를 남깁니다. 캡처 사진과 미니PC가 다시 만드는 자료(`__firhit__`, `__firmap__`)는 뺍니다. 3번 연속 실패하거나 자료가 절반 넘게 줄면 `alerts`로 알립니다.
 되살리기는 `restore.bat`을 실행해 백업, 항목, 방법을 고르고 `yes`를 입력합니다. 직전 자료를 `before-restore_*.json.gz`로 먼저 저장하고, 백업 뒤에 새로 생긴 것은 지우지 않습니다. 사내 자료이니 `ops_backup` 폴더를 저장소나 밖으로 올리지 않습니다. 점검은 `python test_backup.py`.
