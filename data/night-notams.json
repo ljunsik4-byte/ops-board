@@ -96,7 +96,7 @@
   "ROAH": "2026-12-31T07:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T11:14Z",
+ "faa_updated": "2026-12-31T11:24Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -2001,6 +2001,19 @@
   },
   {
    "loc": "RKTU",
+   "no": "A1933/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2026-12-31T11:14",
+   "to": "2026-12-31T14:00",
+   "est": false,
+   "d": "",
+   "e": "RWY 06R/24L CLSD DUE TO SNOW REMOVAL",
+   "full": "(A1933/26 NOTAMN\nQ)RKRR/QMRLC/IV/NBO/A/000/999/3643N12730E005\nA)RKTU B)2612311114 C)2612311400\nE)RWY 06R/24L CLSD DUE TO SNOW REMOVAL)",
+   "seen": "2026-12-31T11:17Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RKTU",
    "no": "Z0873/26",
    "cat": "",
    "from": "2026-12-23T16:00",
@@ -3538,18 +3551,6 @@
   },
   {
    "loc": "VVDN",
-   "no": "A4214/26",
-   "cat": "",
-   "from": "2026-10-31T09:11",
-   "to": "2026-12-31T16:59",
-   "est": false,
-   "d": "",
-   "e": "DOPPLER WX RADAR SYSTEM (METEOR 60DX10-S) U/S FOR REPAIR RMK: LOW-LEVEL WS ALERT SYSTEM (LLWAS) NML OPS.",
-   "full": "(A4214/26 NOTAMR A2652/26\nQ) VVHM/QFMAU/IV/BO/A/000/999/1603N10812E005\nA) VVDN B) 2610310911 C) 2612311659 EST\nE) DOPPLER WX RADAR SYSTEM (METEOR 60DX10-S) U/S FOR REPAIR\nRMK: LOW-LEVEL WS ALERT SYSTEM (LLWAS) NML OPS.)",
-   "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "VVDN",
    "no": "A4644/26",
    "cat": "",
    "from": "2026-11-27T16:34",
@@ -3607,6 +3608,19 @@
    "e": "DUE TO FIREWORK DISPLAY ACT, DO NOT USE THE FLT PROCEDURES AS FLW: - SID RWY 17L/R: CQ 1A - CIRCLING CAT A, B, C, D (SEE NOTAMS VVVV A5114/26 AND A5115/26).",
    "full": "(A5116/26 NOTAMN\nQ) VVHM/QFAXX/IV/BO/A/000/999/1603N10812E025\nA) VVDN B) 2612311700 C) 2612311710\nE) DUE TO FIREWORK DISPLAY ACT, DO NOT USE THE FLT PROCEDURES\nAS FLW:\n- SID RWY 17L/R: CQ 1A\n- CIRCLING CAT A, B, C, D\n(SEE NOTAMS VVVV A5114/26 AND A5115/26).)",
    "seen": "2026-12-30T12:07Z"
+  },
+  {
+   "loc": "VVDN",
+   "no": "A5119/26",
+   "cat": "",
+   "from": "2026-12-31T11:15",
+   "to": "2027-01-07T16:59",
+   "est": true,
+   "d": "",
+   "e": "DOPPLER WX RADAR SYSTEM (METEOR 60DX10-S) U/S FOR REPAIR RMK: LOW-LEVEL WS ALERT SYSTEM (LLWAS) NML OPS.",
+   "full": "(A5119/26 NOTAMR A4214/26\nQ) VVHM/QFMAU/IV/BO/A/000/999/1603N10812E005\nA) VVDN B) 2612311115 C) 2701071659 EST\nE) DOPPLER WX RADAR SYSTEM (METEOR 60DX10-S) U/S FOR REPAIR\nRMK: LOW-LEVEL WS ALERT SYSTEM (LLWAS) NML OPS.)",
+   "seen": "2026-12-31T11:17Z",
+   "src": "faa"
   },
   {
    "loc": "VVPB",
