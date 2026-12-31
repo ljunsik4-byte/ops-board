@@ -40,6 +40,22 @@ h3{font:700 17px/1.35 var(--sans);margin:0 0 6px}
 .libbar{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);margin:22px 0 4px;flex-wrap:wrap}
 .libbar button{background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);font:600 14px var(--sans);min-height:44px;padding:0 2px;cursor:pointer}
 .libbar button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.libbar.who{flex-wrap:nowrap}
+.whos{display:flex;gap:18px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;position:relative}
+.whos::-webkit-scrollbar{display:none}
+.whos button,#who-more{flex:none;white-space:nowrap}
+.whos button:focus-visible{outline-offset:-3px}
+#who-more{color:var(--blue);margin-left:auto}
+#who-all{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+#who-q{width:min(320px,100%);height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:16px;background:var(--panel)}
+#who-all .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#who-all .opts button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--soft);font:600 14px var(--sans);cursor:pointer}
+#who-all .opts button:hover{color:var(--ink)}
+#who-all .opts button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+#who-all .opts span{font-weight:500;color:var(--dim)}
+#who-all p{margin:8px 0 0}#who-all p:empty{display:none}
+#who-all [hidden]{display:none}
+.libtools .cnt{margin-left:auto}.cnt i{font-style:normal}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:start;padding:18px 14px 20px;border-bottom:1px solid var(--line);text-decoration:none;border-radius:10px;position:relative}
 .row:hover{background:var(--card)}
 .row::before{content:"";position:absolute;left:-2px;top:20px;bottom:20px;width:3px;border-radius:2px;background:var(--c);opacity:0}
@@ -201,6 +217,7 @@ dialog#txd::backdrop{background:rgba(0,0,0,.72)}
  #gsearch{flex:1 1 100%;order:3}#gsearch input{width:100%}
 }
 @media(max-width:600px){
+ .cnt i{display:none}.libtools{gap:8px}.libtools button{padding:0 12px}
  .row{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px 4px}.row .av{--s:56px}.row .date{display:none}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}
  .para{grid-template-columns:minmax(0,1fr)}.para .ts{text-align:left;line-height:1.2}
@@ -250,7 +267,41 @@ const pIdx=n=>D.people.findIndex(p=>p.name===n);
 const av=(p,st='')=>`<span class="av" style="--c:${col(p.name)};${st}" aria-hidden="true">${PHOTO[p.name]?`<img src="${PHOTO[p.name]}" alt="">`:esc(p.name[0])}</span>`;
 const pill=r=>`<span class="pill ${r==='적중'?'hit':r==='빗나감'?'miss':r==='진행 중'?'go':''}">${esc(r)}</span>`;
 const allIv=()=>D.people.flatMap((p,pi)=>p.interviews.map((v,ii)=>({p,v,pi,ii}))).sort((a,b)=>b.v.date.localeCompare(a.v.date));
-const filt=(cur,key)=>['All',...D.people.filter(p=>p.interviews.length).map(p=>p.name)].map(n=>`<button data-${key}="${esc(n)}" aria-pressed="${n===cur}">${esc(n==='All'?'전체':n)}</button>`).join('');
+/* ── 인물 줄 ── 첫 줄은 최근 30일에 올라온 글이 많은 TOPN명(자동), 나머지는 "더보기"에서 이름으로 찾는다. */
+const TOPN=8;
+let moreOpen=false,moreQ='';
+/* 이름 비교: 띄어쓰기를 무시하고 자모로 풀어, 한글을 입력하는 중에도(유→윤) 맞는 이름이 남게 한다 */
+const nkey=s=>String(s).toLowerCase().replace(/\s/g,'').normalize('NFKD');
+/* items: [{name,date}] → 최근 30일 건수, 전체 건수, 최신 날짜 순 */
+function rankNames(items){
+ const last=items.reduce((a,x)=>x.date>a?x.date:a,''),t=Date.parse(last),cut=isNaN(t)?'':new Date(t-30*864e5).toISOString().slice(0,10),m=new Map();
+ for(const x of items){const o=m.get(x.name)||{name:x.name,n:0,r:0,d:''};o.n++;if(x.date>=cut)o.r++;if(x.date>o.d)o.d=x.date;m.set(x.name,o)}
+ return [...m.values()].sort((a,b)=>b.r-a.r||b.n-a.n||b.d.localeCompare(a.d)||a.name.localeCompare(b.name));
+}
+function whoBar(items,cur){
+ const rk=rankNames(items),top=rk.slice(0,TOPN),sel=rk.find(o=>o.name===cur);
+ /* 더보기에서 고른 인물은 마지막 자리에 보여 줘서 지금 무엇을 보고 있는지 알 수 있게 한다 */
+ if(sel&&!top.includes(sel))top[TOPN-1]=sel;
+ const rest=rk.filter(o=>!top.includes(o)).sort((a,b)=>b.n-a.n||b.d.localeCompare(a.d)||a.name.localeCompare(b.name));
+ const chip=(n,l)=>`<button data-f="${esc(n)}" aria-pressed="${n===cur}">${esc(l)}</button>`;
+ const opt=(o,t)=>`<button data-f="${esc(o.name)}" data-k="${esc(nkey(o.name))}"${t?' data-top':''} aria-pressed="${o.name===cur}">${esc(o.name)} <span>${o.n}</span></button>`;
+ return `<div class="libbar who"><div class="whos">${chip('All','전체')}${top.map(o=>chip(o.name,o.name)).join('')}</div>${rest.length?`<button id="who-more" aria-expanded="${moreOpen}" aria-controls="who-all">${moreOpen?'접기':`더보기 ${rest.length}`}</button>`:''}</div>
+ ${rest.length?`<div id="who-all"${moreOpen?'':' hidden'}><input id="who-q" type="search" placeholder="이름으로 찾기" aria-label="인물 이름으로 찾기" autocomplete="off" value="${esc(moreQ)}"><div class="opts">${top.map(o=>opt(o,1)).join('')}${rest.map(o=>opt(o)).join('')}</div><p class="muted" role="status" id="who-none"></p></div>`:''}`;
+}
+function whoBind(pick){
+ const box=document.querySelector('.whos'),on=box.querySelector('[aria-pressed=true]');
+ if(on&&on.offsetLeft+on.offsetWidth>box.clientWidth)box.scrollLeft=on.offsetLeft-16;
+ V.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{moreOpen=false;moreQ='';pick(b.dataset.f);document.querySelector('.whos [aria-pressed=true]')?.focus({preventScroll:true})});
+ const btn=document.getElementById('who-more'),all=document.getElementById('who-all'),q=document.getElementById('who-q');if(!btn)return;
+ const opts=[...all.querySelectorAll('[data-k]')],isTop=b=>'top' in b.dataset;
+ const draw=()=>{const k=nkey(moreQ);opts.forEach(b=>b.hidden=k?!b.dataset.k.includes(k):isTop(b));document.getElementById('who-none').textContent=opts.some(b=>!b.hidden)?'':'맞는 이름이 없어요.'};
+ const show=v=>{moreOpen=v;if(!v){moreQ='';q.value=''}all.hidden=!v;btn.setAttribute('aria-expanded',v);btn.textContent=v?'접기':`더보기 ${opts.filter(b=>!isTop(b)).length}`;draw()};
+ btn.onclick=()=>show(!moreOpen);
+ q.oninput=()=>{moreQ=q.value;draw()};
+ q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&moreQ.trim())opts.find(b=>!b.hidden)?.click()};
+ all.onkeydown=e=>{if(e.key==='Escape'){show(false);btn.focus()}};
+ draw();
+}
 
 function menu(){
  const h=location.hash.slice(1)||'home';
@@ -313,16 +364,18 @@ function article(id){
 }
 function home(){
  const arts=(A?.items||[]).map(a=>({date:a.date,name:'@'+a.author,doc:'art:'+artId(a),html:artRow(a)}));
- const all=[...allIv().map(x=>({date:x.v.date,name:x.p.name,doc:'iv:'+x.v.id,html:row(x)})),...arts].sort((a,b)=>b.date.localeCompare(a.date)).filter(x=>libFilter==='All'||x.name===libFilter);
+ const every=[...allIv().map(x=>({date:x.v.date,name:x.p.name,doc:'iv:'+x.v.id,html:row(x)})),...arts].sort((a,b)=>b.date.localeCompare(a.date)),all=every.filter(x=>libFilter==='All'||x.name===libFilter);
  const un=rdOk?all.filter(x=>!RD.has(x.doc)):[],list=rdOk&&unreadOnly?un:all;
- const anames=[...new Set(arts.map(a=>a.name))];
+ /* 자료를 다시 받아 화면을 새로 그려도 이름을 입력하던 자리는 그대로 둔다 */
+ const oq=document.getElementById('who-q'),typing=oq&&document.activeElement===oq?[oq.selectionStart,oq.selectionEnd]:null;
  V.innerHTML=`<h1>Interviews</h1><p class="lead">팔로업하는 인물들의 인터뷰입니다. 제목을 누르면 요약과 전문을 함께 볼 수 있어요.</p>
- <div class="libbar">${filt(libFilter,'f')}${anames.map(n=>`<button data-f="${esc(n)}" aria-pressed="${n===libFilter}">${esc(n)}</button>`).join('')}<span class="tiny" style="margin-left:auto">최신순 · ${list.length}건</span></div>
- ${rdOk?`<div class="libtools"><button id="un-only" aria-pressed="${unreadOnly}">안 읽음만 보기 · ${un.length}</button>${un.length?'<button id="rd-all">모두 읽음으로 표시</button>':''}</div>`:rdErr?'<p class="tiny" role="alert">읽음 표시를 불러오지 못했어요. 새로고침해 주세요.</p>':''}
+ ${whoBar(every,libFilter)}
+ <div class="libtools">${rdOk?`<button id="un-only" aria-pressed="${unreadOnly}">안 읽음만 보기 · ${un.length}</button>${un.length?'<button id="rd-all">모두 읽음으로 표시</button>':''}`:rdErr?'<p class="tiny" role="alert">읽음 표시를 불러오지 못했어요. 새로고침해 주세요.</p>':''}<span class="tiny cnt"><i>최신순 · </i>${list.length}건</span></div>
  ${list.map(x=>x.html).join('')||'<p class="muted" style="margin:28px 0">안 읽은 글이 없어요.</p>'}
  <h2>업데이트 로그</h2>
  <div class="scroll"><table class="stack"><thead><tr><th>기록일</th><th>인물</th><th>인터뷰</th><th>변화</th></tr></thead><tbody>${D.log.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
- V.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{libFilter=b.dataset.f;home()});
+ whoBind(n=>{libFilter=n;home()});
+ if(typing){const q=document.getElementById('who-q');q?.focus({preventScroll:true});q?.setSelectionRange(...typing)}
  const uo=document.getElementById('un-only'),ra=document.getElementById('rd-all');
  if(uo)uo.onclick=()=>{unreadOnly=!unreadOnly;home();document.getElementById('un-only')?.focus()};
  if(ra)ra.onclick=async()=>{const docs=un.map(x=>x.doc);if(await rdSet(docs,true))toast(`${docs.length}건을 읽음으로 표시했어요.`,()=>rdSet(docs,false))};
