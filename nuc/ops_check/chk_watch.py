@@ -253,7 +253,9 @@ def once(exe=None, wxdate=""):
             ext, raw = mod.image(s["id"]); names.append("capture%d.%s" % (i, ext))
             with open(os.path.join(work, names[-1]), "wb") as f: f.write(raw)
         N, stale, at = notams(); R, F = firs(), []
-        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), R, mod.rule(), mod.comments(), mod.alts(), mod.seen(), F)
+        try: pairs = mod.fir_pairs()
+        except (OSError, ValueError) as e: pairs = None; log("경유 FIR 조회 실패", type(e).__name__)
+        r, cost = C.run(work, names, N, mod.mails(), dt.datetime.fromtimestamp(ep(shots[0]["created_at"]), dt.timezone.utc), exe, wxdate, stale, at, mod.routes(), R, mod.rule(), mod.comments(), mod.alts(), mod.seen(), F, pairs)
         stage = "저장"; mod.t = token(); mod.write(b, shots, "done", rid, r, start=start)
         log("완료", b, r["flights"], "편", round(time.time() - t0), "초", "환산 $%.2f" % cost); chk_late.start(mod, LATE, b, F, N, R, log); return 0
     except Exception as e:

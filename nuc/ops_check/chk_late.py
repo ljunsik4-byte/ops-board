@@ -70,16 +70,6 @@ def find(F, base, apt, fir):
     return a, r
 
 
-def outage(F, new, pairs, routes, nav):
-    """관제 레이더·통신·업무가 멈춘 공역을 지나는 편"""
-    L = [(d, a, r["name"], r["rt"]) for (d, a), v in (routes or {}).items() for r in v if r["rt"]]; out = []
-    for e in new:
-        w = R.atc(e); P = set(R.atc_pairs(e, L, nav, pairs)) if w else ()
-        fl = [f for f in F if "%s-%s" % (f["dep"], f["arr"]) in P and any(C.active(e, t) for t in range(int(f["t0"]), int(f["t1"] or f["t0"]) + 1, 300))]
-        if fl: out.append({"flt": [f["flt"] for f in fl], "apt": e["loc"], "no": e["no"], "text": "%s 중단 또는 장애" % "·".join(w), "raw": e["full"], "src": "자동 수집"})
-    return out
-
-
 def judge(work, F, a, r, data, exe=None, last=False):
     """새 NOTAM을 검수와 같은 방법으로 고르고 재확인까지 마침 → (알릴 것, 비용). last가 아니면 Claude가 답하지 않을 때 C.Fail(잠시 뒤 다시 함)"""
     mails, M, raws, able, cost = data["mails"], C.notam_input(F, [], data["mails"])[2], {}, set(), 0
@@ -100,7 +90,7 @@ def judge(work, F, a, r, data, exe=None, last=False):
     bad = next((x for x in why + w2 if re.match(r"항로 확인 못 함|교체공항 항로의 폐쇄 구간 확인 못 함", x)), "")
     if bad: fail(C.Fail(bad))
     had = {(x.get("apt"), x.get("no")) for x in rf + rc}
-    rf += [x for x in outage(F, r, data["pairs"], data["routes"], data["nav"]) if (x["apt"], x["no"]) not in had]
+    rf += [x for x in C.outage(F, r, data["pairs"], data["routes"], data["nav"]) if (x["apt"], x["no"]) not in had]
     rc = [x for x in rc if not re.match(r"승무원 좌표 입력|항로가 활동|CDR |항로: .*흐름 ?(?:통제|관리)", x["text"])]   # 공역 제한만. 조건부 항로는 새 표 하나만으로 판단할 수 없음
     notam += C.missed(F, a, first + notam, hide + cut, good, M)
     notam = C.drop_cat2(notam, able)[0]
