@@ -96,7 +96,7 @@
   "ROAH": "2026-12-31T07:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T12:07Z",
+ "faa_updated": "2026-12-31T12:17Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -1998,19 +1998,6 @@
    "e": "PRIMARY RADAR U/S RADAR SERVICES AVBL ON TRANSPONDER EQPT ACFT ONLY",
    "full": "(A1739/26 NOTAMN\nQ)RKRR/QCTXX/I/BO/AE/000/999/3643N12730E060\nA)RKTU B)2611301500 C)2702281459\nE)PRIMARY RADAR U/S\nRADAR SERVICES AVBL ON TRANSPONDER EQPT ACFT ONLY)",
    "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RKTU",
-   "no": "A1933/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-31T11:14",
-   "to": "2026-12-31T14:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 06R/24L CLSD DUE TO SNOW REMOVAL",
-   "full": "(A1933/26 NOTAMN\nQ)RKRR/QMRLC/IV/NBO/A/000/999/3643N12730E005\nA)RKTU B)2612311114 C)2612311400\nE)RWY 06R/24L CLSD DUE TO SNOW REMOVAL)",
-   "seen": "2026-12-31T11:17Z",
-   "src": "faa"
   },
   {
    "loc": "RKTU",
