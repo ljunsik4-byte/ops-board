@@ -18,9 +18,9 @@ const seed={entries:[{id:"f1",type:"notice",data:{owner:"__firhit__",title:"공�
  const all=async()=>(await rows()).flatMap(x=>x.r).join("\n");let v=await rows(),t=await all();
  ok(["P0001","Z0001","Z0003","A0005"].every(n=>t.includes(n)),"나와야 할 것이 빠짐: "+t);ok(!/P0002|P0003|Z0002|Z0004|Z0007|A0009/.test(t),"3일 밖·끝난 것·꺼진 노선·모르는 분류·메일 중복이 나옴: "+t);
  const kr=v.find(x=>x.g.includes("인천"));ok(kr&&kr.r.length===3&&kr.r[2].includes("CDR AAAAA-BBBBB (FL110~FL600) 사용 가능")&&kr.r[2].includes("CAN → PUS")&&kr.r[0].includes("신규")&&kr.r[0].includes("Z0001"),"신규가 먼저 "+JSON.stringify(kr));
- ok(kr&&kr.r[0].includes("매일 04:00~07:00 KST")&&kr.r[0].includes("CAN → PUS")&&!kr.r[0].includes("XIY"),"매일 시간·노선 표시 "+(kr&&kr.r[0]));ok(kr&&kr.r[1].includes("PERM"),"계속 유효한 것 "+(kr&&kr.r[1]));
+ ok(kr&&kr.r[0].includes("매일 1900~2200Z")&&kr.r[0].includes("CAN → PUS")&&!kr.r[0].includes("XIY"),"매일 시간·노선 표시 "+(kr&&kr.r[0]));ok(kr&&kr.r[1].includes("PERM"),"계속 유효한 것 "+(kr&&kr.r[1]));
  const ph=v.find(x=>x.g.includes("RPHI")||x.g.includes("마닐라"));ok(ph&&ph.r.length===1&&ph.r[0].includes("관제 장애")&&ph.r[0].includes("PUS → KIX")&&!ph.r[0].includes("XIY"),"관제 장애 "+JSON.stringify(ph));
- const jp=v.find(x=>x.g.includes("RJJJ"));ok(jp&&/\d\d\.\d\d \d\d:\d\d~/.test(jp.r[0])&&jp.r[0].includes("KIX → PUS")&&jp.r[0].includes("PUS → KIX"),"한 번짜리 시간·왕복 "+JSON.stringify(jp));ok(!await p.evaluate(()=>window.__x),"본문이 HTML로 실행됨");
+ const jp=v.find(x=>x.g.includes("RJJJ"));ok(jp&&/\d\d\.\d\d\.\d\d \d{4}~/.test(jp.r[0])&&jp.r[0].includes("KIX → PUS")&&jp.r[0].includes("PUS → KIX"),"한 번짜리 시간·왕복 "+JSON.stringify(jp));ok(!await p.evaluate(()=>window.__x),"본문이 HTML로 실행됨");
  ok(await p.evaluate(()=>!entries("notice").length&&!ENTRIES.some(e=>e.owner==="__firhit__")),"결과 행이 공지로 나옴");
  await p.click('[data-nzoom="auto:RKRR:Z0001/26"]');ok(await p.evaluate(()=>$("#zoom").textContent.includes("(Z0001/26 원문)")),"원문 창");await p.click("#zclose");
  await p.click('[data-anew="auto:RKRR:Z0001/26"]');await p.waitForTimeout(300);ok(!(await all()).includes("신규"),"신규 확인");
