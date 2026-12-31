@@ -77,6 +77,8 @@ jobs:
         run: node tests/ci/t_notam.js
       - name: New version reload test (t_ver)
         run: node tests/ci/t_ver.js
+      - name: NOTAM period check against original text (t_period)
+        run: node tests/ci/t_period.js
       - name: Auto check script test (ops_check)
         run: |
           python3 nuc/ops_check/test_watch.py

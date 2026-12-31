@@ -56,8 +56,21 @@ d = N.dual({"entries": [{"loc": "RKRR", "no": "A1"}], "locations": ["RKRR"]}, la
 ok([e["no"] for e in d["entries"]] == ["A1", "L1", "L3", "L5"] and d["locations"] == ["RKRR", "VLVT"], "VLVT 공역 NOTAM 더하기 %s" % [e["no"] for e in d["entries"]])
 def boom(k): raise OSError()
 d = N.dual({"entries": [], "locations": ["RKRR"]}, boom); ok(d["entries"] == [] and d["locations"] == ["RKRR"], "공항 자료를 못 읽으면 그대로")
-x = N.ends({"loc": "VTBB", "no": "H1/26", "to": "", "full": "(H1/26 NOTAMN\nA) VTBB B) 2612010815 C) 2612010943\nE) TEST)"})
-ok(x["to"] == "2026-12-01T09:43" and x["est"] is False, "원문 C)로 종료 시각 채우기 %s" % x)
-ok(N.ends({"to": "", "full": "A) VTBB B) 2612010815 C) 2612310943 EST\nE) X"})["est"] is True and N.ends({"to": "", "full": "B) 2612010815 C) PERM\nE) X"})["to"] == "" and N.ends({"to": "2027-01-01T00:00", "full": "C) 2612010943"})["to"] == "2027-01-01T00:00", "종료 시각 채우기 예외")
-d = N.dual({"entries": [{"loc": "VTBB", "no": "H1/26", "to": "", "full": "B) 2612010815 C) 2612010943\nE) X"}], "locations": []}, boom); ok(d["entries"][0]["to"] == "2026-12-01T09:43", "dual이 종료 시각을 채움")
+x, o = N.period({"loc": "VTBB", "no": "H1/26", "to": "", "full": "(H1/26 NOTAMN\nA) VTBB B) 2612010815 C) 2612010943\nE) TEST)", "from": "2026-12-01T08:15"})
+ok(x["to"] == "2026-12-01T09:43" and o == ["종료"], "원문 C)로 종료 시각 채우기 %s %s" % (x, o))
+x, o = N.period({"to": "2026-12-31T09:43", "est": False, "from": "2026-12-01T08:15", "full": "A) VTBB B) 2612010815 C) 2612310943 EST\nE) X"}); ok(x["est"] is True and o == ["예정"], "EST 표시 %s" % o)
+x, o = N.period({"to": "2027-01-01T00:00", "from": "2026-12-01T08:15", "full": "B) 2612010815 C) PERM\nE) X"}); ok(x["to"] == "" and o == ["종료"], "PERM인데 종료 칸이 있음 %s" % o)
+x, o = N.period({"to": "", "from": "2026-12-01T08:15", "full": "B) 2612010815 C) PERM\nE) X"}); ok(not o, "PERM 정상")
+x, o = N.period({"to": "", "from": "2026-12-01T08:15", "full": "B) 2612010815\nE) CNL NOTAM"}); ok(not o and x["to"] == "", "C) 없는 것은 그대로")
+x, o = N.period({"to": "2026-12-05T00:00", "from": "2026-12-02T08:15", "full": "B) 2612010815 C) 2612050000\nE) X"}); ok(x["from"] == "2026-12-01T08:15" and o == ["시작"], "시작 시각 %s" % o)
+e0 = {"to": "2026-12-05T00:00", "from": "2026-12-01T08:15", "est": False, "full": "B) 2612010815 C) 2612050000\nE) X"}; ok(N.period(e0) == (e0, []), "같으면 그대로")
+import tempfile
+SITE = {"updated": "2026-12-31T07:14Z", "faa_updated": "", "entries": [{"loc": "VTBB", "no": "H1/26", "from": "2026-12-01T08:15", "to": "", "full": "B) 2612010815 C) 2612010943\nE) X"}, {"loc": "RKRR", "no": "A2/26", "from": "2026-12-01T08:15", "to": "2026-12-31T09:43", "full": "B) 2612010815 C) 2612310943 EST\nE) X"}], "locations": []}
+keep = N.DIR; N.DIR = tempfile.mkdtemp(); j, _ = N.take("fir", lambda: SITE); N.DIR = keep
+ok(j["entries"][1]["to"] == "2026-12-01T09:43" and j["entries"][0]["est"] is True and N.ODD["fir"] == ["RKRR A2/26 예정", "VTBB H1/26 종료"], "take가 원문 기준으로 맞춤 %s" % N.ODD)
+mk = os.path.join(tempfile.mkdtemp(), "odd"); logs, al = [], []
+ok(N.report(mk, lambda *a: logs.append(a), lambda *a: al.append(a)) == 1 and len(al) == 1 and "VTBB H1/26" in al[0][2] and "A2/26" not in al[0][2], "기간 대조 알림 %s" % al)
+ok(N.report(mk, lambda *a: logs.append(a), lambda *a: al.append(a)) == 0 and len(al) == 1 and len(logs) == 1, "같은 내용은 다시 알리지 않음")
+N.ODD["fir"] = ["RKRR A2/26 예정"]; ok(N.report(mk, lambda *a: logs.append(a), lambda *a: al.append(a)) == 1 and len(al) == 1, "예정 표시만 다르면 알림 없이 기록")
+N.ODD.clear()
 print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))

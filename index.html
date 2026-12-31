@@ -1220,7 +1220,14 @@ function bootStart(){BOOT.out=false;BOOT.err="";clearTimeout(BOOT.t);BOOT.t=setT
 function homeWait(){if(MODE==="local"||MODE==="db")return "";const box=(t,x)=>'<div class="empty" role="status">'+t+(x||"")+'</div>';if(BOOT.out)return box("로그인하면 표시됩니다.");
   if(BOOT.err)return box("저장된 자료를 불러오지 못했습니다. "+esc(BOOT.err),'<div style="margin-top:12px"><button class="btn" type="button" id="boot-re">다시 불러오기</button></div>');
   return BOOT.db&&BOOT_F.every(f=>SITE_NTM[f]||AUTO_FAIL.has(f))?"":box("불러오는 중…")}
-async function loadAuto(f,set){try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j||!Array.isArray(j.entries))throw new Error("형식");SITE_NTM[f]=j;set(fastMix(f,j));AUTO_FAIL.delete(f)}catch(e){AUTO_FAIL.add(f)}keep(render)}
+/* 기간은 원문이 기준(2026-12-31 사용자 지적: 12/01에 끝난 VTBB H1721/26이 종료 칸이 비어 Map에 계속 나옴. EST가 빠진 것도 70건).
+   원문의 B), C) 줄을 읽을 수 있으면 수집 칸 대신 그 값을 씀. 미니PC의 chk_src.period와 같은 판단(tests/ci/t_period.js가 수집분 전체로 비교) */
+function ntmFix(x){if(!x||typeof x!=="object")return x;const t=String(x.full||"").toUpperCase(),P=m=>"20"+m[1]+"-"+m[2]+"-"+m[3]+"T"+m[4]+":"+m[5],b=/\bB\)\s*(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b/.exec(t),c=/\bC\)\s*(?:(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b(\s*EST)?|(PERM))/.exec(t);let y=x;const put=(k,v)=>{if(y===x)y=Object.assign({},x);y[k]=v};
+  if(b&&P(b)!==String(x.from||"").slice(0,16))put("from",P(b));
+  if(c){const to=c[7]?"":P(c),est=c[7]?false:!!c[6];if(to!==String(x.to||"").slice(0,16))put("to",to);if(est!==!!x.est)put("est",est)}
+  return y}
+function ntmFixAll(j){return j&&Array.isArray(j.entries)?Object.assign({},j,{entries:j.entries.map(ntmFix)}):j}
+async function loadAuto(f,set){try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=ntmFixAll(await r.json());if(!j||!Array.isArray(j.entries))throw new Error("형식");SITE_NTM[f]=j;set(fastMix(f,j));AUTO_FAIL.delete(f)}catch(e){AUTO_FAIL.add(f)}keep(render)}
 async function loadDay(){return loadAuto("day-notams.json",j=>{DAY=j;if(Array.isArray(j.locations))DAYLOC=j.locations})}
 /* 수집 대상이어야 할 공항 = Settings 모든 노선(꺼진 노선 포함)의 출발·도착 + 야간 노선 교체공항. FIR 제외 */
 function collectMiss(){if(DAYLOC===null||!NIGHT.updated)return [];const have=new Set((NIGHT.locations||[]).concat(DAYLOC)),want=new Set();/* 2026-12-21: 야간 칸 삭제, 모든 노선의 교체공항까지 */ROUTES.forEach(r=>[r.dep,r.arr].concat(altAll(r)).forEach(c=>{if(c&&!isFir(c))want.add(c)}));return [...want].filter(c=>!have.has(c)).sort()}
@@ -1260,7 +1267,7 @@ function lateHTML(){const L=lateShow(),n=lateOpen().length;if(!L.length)return "
    확인은 Check의 "판단 못 한 NOTAM"과 같은 owner "__xunk__" 줄이라 한쪽에서 확인하면 양쪽에서 안 나옴. SUP·AMDT 시행을 미리 알리는 TRIGGER NOTAM은 넣지 않음(2026-12-31 사용자 결정). 팀 계정은 확인 기록을 읽지 못하므로 보이지 않음 */
 let UNK=null,UNK_ERR=false,UNK_LAST=null;const UNK_BUSY=new Set();
 function unkTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!Array.isArray(j.items))return null;const S=(v,n)=>String(v==null?"":v).slice(0,n);
-  const f=x=>({loc:S(x.loc,8),no:S(x.no,20),from:S(x.from,20),to:S(x.to,20),est:!!x.est,seen:S(x.seen,40),e:S(x.e,2000),full:S(x.full,8000),fir:!!x.fir,key:S(x.key,80)}),ok=x=>x&&x.loc&&x.no&&x.full;
+  const f=x0=>{const x=ntmFix(x0);return {loc:S(x.loc,8),no:S(x.no,20),from:S(x.from,20),to:S(x.to,20),est:!!x.est,seen:S(x.seen,40),e:S(x.e,2000),full:S(x.full,8000),fir:!!x.fir,key:S(x.key,80)}},ok=x=>x&&x.loc&&x.no&&x.full;
   return {at:+j.at||0,items:j.items.filter(x=>ok(x)&&x.key).map(f)}}
 /* 확인 기록 전체. 한 번에 1000줄까지만 오므로 나누어 읽음 */
 async function xunkFetch(){const out=[];for(let i=0;;i+=1000){const q=await sb.from("entries").select("id,key:data->>key").eq("data->>owner","__xunk__").order("id").range(i,i+999);if(q.error)return q;out.push(...(q.data||[]));if((q.data||[]).length<1000)return {data:out,error:null}}}
@@ -2068,7 +2075,7 @@ function findTerms(q){const T=[],num=(l,n,y,strict)=>new RegExp((l||strict?"(?<!
 function findCut(text,T,n){const v=String(text||"").replace(/\s+/g," ").trim(),h=v.toLowerCase(),p=T.map(t=>t.at(h)).filter(i=>i>=0),i=p.length?p[0]:0,a=i>n*.6?Math.max(0,i-30):0;return (a?"…":"")+v.slice(a,a+n)+(v.length>a+n?"…":"")}
 /* 공역 NOTAM 파일은 커서 검색할 때만 읽음(5분 동안 다시 씀). 실패하면 1분 뒤 다시 */
 async function findFir(){if(FIND.busy||Date.now()-FIND.at<(FIND.err?6e4:3e5))return;FIND.busy=true;
-  try{const r=await fetch("data/fir-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.entries))throw 0;FIND.fir=j.entries;FIND.err=false}catch(e){FIND.err=true}
+  try{const r=await fetch("data/fir-notams.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.entries))throw 0;FIND.fir=j.entries.map(ntmFix);FIND.err=false}catch(e){FIND.err=true}
   FIND.busy=false;FIND.at=Date.now();if(state.menu==="find")keep(render)}
 /* 수집한 NOTAM 전체. 사이트 파일에 아직 없는 공역 NOTAM은 대조 결과(FIRHIT)에서 보충 */
 function autoAll(){const m=new Map(),add=x=>{const k=x&&x.no&&x.loc+":"+x.no;if(k&&!m.has(k))m.set(k,x)};(NIGHT.entries||[]).concat(DAY.entries||[],FIND.fir||[]).forEach(add);if(FIRHIT)FIRHIT.hits.forEach(add);return [...m.values()]}
@@ -2830,7 +2837,7 @@ function xRawHTML(k,x){const h=[x.apt,x.no].filter(Boolean).join(" ");
 function xNos(v){return (String(v||"").toUpperCase().match(/(?<![A-Z\d])[A-Z]?\d{3,4}\/\d{2}|SUP\s*\d+\/\d{2}/g)||[]).map(x=>x.replace(/\s+/g,""))}
 /* 결과의 NOTAM 번호로 원문을 찾아 붙임(Claude가 옮겨 적은 글이 아니라 수집 자료·메일 항목 그대로). 나중에 수집 자료에서 빠져도 남도록 결과와 함께 저장 */
 async function xAddRaw(res){const L=[].concat(res&&res.first||[],res&&res.notam||[]).filter(x=>x&&!x.raw&&!x.eid&&xNos(x.no).length);if(!L.length)return res;
-  const get=async f=>{try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});return r.ok?(await r.json()).entries||[]:[]}catch(e){return []}};
+  const get=async f=>{try{const r=await fetch("data/"+f+"?t="+Date.now(),{cache:"no-store"});return r.ok?((await r.json()).entries||[]).map(ntmFix):[]}catch(e){return []}};
   const A=(await Promise.all(["night-notams.json","day-notams.json"].map(get))).flat();
   L.forEach(x=>{const nos=xNos(x.no),ap=x.apt?toICAO(String(x.apt).toUpperCase()):"";
     const a=A.filter(e=>nos.includes(String(e.no||"").toUpperCase())&&(!ap||e.loc===ap));if(a.length){x.raw=[...new Set(a.map(e=>e.full||e.e))].join("\n\n");x.src="자동 수집";return}
