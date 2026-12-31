@@ -43,7 +43,7 @@ const CAT=[ /* [Q코드, 본문, 기대 분류("" = 표시 안 함)] */
  ok(v.KR&&v.KR.open&&v.KR.on&&v.KR.vis&&v.KR.tab==="국내","처음은 국내 탭과 국내 건수");["JP","CN","SEA","ETC"].forEach(k=>ok(v[k]&&!v[k].open&&!v[k].on&&!v[k].vis&&!/[0-9]/.test(v[k].tab),"다른 지역은 이름만 "+k));
  ok(await p.evaluate(()=>{const y=[...document.querySelectorAll("[data-rtab]")].map(x=>x.getBoundingClientRect().top);return y.length>=5&&y.every(t=>t===y[0])}),"탭이 가로 한 줄");
  ok(v.SEA.hot&&!v.KR.hot&&!v.JP.hot&&!v.CN.hot,"신규 있는 지역만 이름 색 변경");
- ok(v.KR.rows.length===1&&v.KR.rows[0].includes("18L/36R")&&v.KR.rows[0].includes("1400-2100"),"국내 내용과 D) 시간대: "+JSON.stringify(v.KR.rows));
+ ok(v.KR.rows.length===1&&v.KR.rows[0].includes("18L/36R")&&v.KR.rows[0].includes("매일 1400~2100Z"),"국내 내용과 D) 시간대: "+JSON.stringify(v.KR.rows));
  ok(v.JP.rows.length===1&&v.JP.rows[0].includes("B3520/26")&&v.JP.cnt.includes("특이 NOTAM 1건"),"같은 내용 합치기: "+JSON.stringify(v.JP));
  ok(v.CN.rows.filter(x=>x.includes("A0388")).length===2&&v.CN.cnt.includes("특이 NOTAM 2건"),"교체공항은 도착 칸마다, 건수는 한 번: "+JSON.stringify(v.CN));
  ok(!v.CN.rows.some(x=>x.includes("G0009")),"메일에 있는 번호는 메일 쪽만");ok(!v.CN.rows.some(x=>x.includes("L1000")),"꺼진 노선 공항이 나옴");

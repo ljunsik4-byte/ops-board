@@ -39,6 +39,8 @@ jobs:
         run: node tests/ci/clickall_supa.js
       - name: Special NOTAM test (t_special)
         run: node tests/ci/t_special.js
+      - name: First screen, UTC time and phone menu test (t_home)
+        run: node tests/ci/t_home.js
       - name: Early NOTAM overlay test (t_fast)
         run: node tests/ci/t_fast.js
       - name: AIP SUP reference NOTAM test (t_sup)
