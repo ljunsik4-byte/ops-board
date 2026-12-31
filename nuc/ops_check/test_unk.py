@@ -18,7 +18,7 @@ ok(U.refs(E("A1/26", "TRIGGER NOTAM - PERM AIRAC AIP AMDT NR14/2026 WEF 24 DEC 2
 ok(fir("SOMETHING NEW WI THE FIR") == "" and fir("RTE Z99 CLSD BTN DDDDD AND EEEEE", q="ARLC") == "다른 항공로" and fir("AAAAA NOT AVBL FOR FPL") == "항로 대조에서 다룸", "공역 이름 대조")
 ok(fir("DANGER AREA RK D118 ACT", q="RDCA") == "이름만 적힌 구역", "이름만 적힌 구역은 넣지 않음")
 ok(fir("TEMPO DANGER AREA ACT WI 350000N1280000E 351000N1280000E 351000N1281000E 350000N1280000E", q="WMLW") == "좌표 대조", "좌표 구역")
-U.F.gnss = lambda e: "GPS" in e["full"]; ok(fir("GPS SIGNALS UNRELIABLE") == "항로 대조에서 다룸", "gnss가 있으면 그쪽에서 다룸"); del U.F.gnss
+ok(fir("GPS SIGNALS ARE UNRELIABLE IN INCHEON FIR") == "항로 대조에서 다룸", "GPS 교란은 항로 대조에서 다룸")
 # 저장
 n = [0]
 def put(name, j):

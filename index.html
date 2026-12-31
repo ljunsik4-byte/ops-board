@@ -313,7 +313,7 @@ details.region[open]>summary .rcnt{display:none}
 .rtab:hover{background:var(--sub)}.rtab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .rtab[aria-pressed="true"]{border-bottom-color:var(--accent);background:var(--accent-soft)}
 .rtab.hasnew{color:var(--red)}
-.rsum{margin-left:auto;padding:6px 2px;font-size:13px;color:var(--muted)}.rsum[hidden]{display:none}.rsum b{font-weight:600;color:var(--fg)}.rsum b.new{color:var(--red)}
+.mmore{font-size:12px;color:var(--muted)}.rsum{margin-left:auto;padding:6px 2px;font-size:13px;color:var(--muted)}.rsum[hidden]{display:none}.rsum b{font-weight:600;color:var(--fg)}.rsum b.new{color:var(--red)}
 @media (max-width:760px){.rtab{padding:9px 10px}.rsum{margin-left:0;width:100%;border-top:1px solid var(--line-soft)}}
 .region[hidden]{display:none}
 @media (max-width:760px){.rtabs{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.rtab{padding:9px 8px}}
@@ -1274,7 +1274,7 @@ function unkLists(){if(!UNK||TEAM)return {items:[],docs:[]};const now=nowMs(),A=
   RECORDS.forEach(r=>add(r.apt,r.kind+" "+r.no));
   const nf=x=>x.no+"|"+x.full.replace(/\s+/g,"").slice(0,3000),hit=new Set(FIRHIT?FIRHIT.hits.map(nf):[]),live=x=>!(x.to&&!x.est&&tMs(x.to)<=now),mine=x=>F.has(x.loc)||!!A[x.loc],isNew=x=>!!x.seen&&Date.now()-Date.parse(x.seen)<864e5;
   const G=new Map(),D=new Map(),put=(M,k,x,o)=>{const g=M.get(k);if(g){g.L.push(x);g.isNew=g.isNew||isNew(x)}else M.set(k,Object.assign({key:k,L:[x],isNew:isNew(x)},o))};
-  UNK.items.forEach(x=>{if(XUNK.has(x.key)||!(x.fir?F.has(x.loc):A[x.loc])||!live(x)||x.from&&tMs(x.from)-now>3*864e5||mail.has(x.loc.slice(0,2)+x.no)||x.fir&&hit.has(nf(x)))return;
+  UNK.items.forEach(x=>{if(XUNK.has(x.key)||!(x.fir?mine(x):A[x.loc])||!live(x)||x.from&&tMs(x.from)-now>3*864e5||mail.has(x.loc.slice(0,2)+x.no)||hit.has(nf(x)))return;
     if(!x.fir){if(x._sp===undefined)x._sp=specialCat(x);if(x._sp)return}put(G,x.key,x,{fir:x.fir})});
   UNK.docs.forEach(x=>{if(!mine(x)||!live(x))return;const n=natOf(x.loc);x.refs.forEach(r=>{const k="sup:"+n+":"+r;if(!reg.has(n+":"+r)&&!XUNK.has(k))put(D,k,x,{ref:r,nat:n})})});
   const by=(a,b)=>b.isNew-a.isNew||a.L[0].loc.localeCompare(b.L[0].loc)||a.L[0].no.localeCompare(b.L[0].no);
@@ -1362,6 +1362,8 @@ function specialCat(x){const full=String(x.full||""),q=(/Q\)\s*[A-Z]{4}\/Q([A-Z]
   if(/\bCAT[ -]?(II|III|2|3)[ABC]?\b[^.;]{0,30}\b(DOWNGRADED|CHG|CHANGED|REDUCED)( TO)?\b/.test(t))return SPECIAL[3];
   if(ils&&!/\bHUD\b/.test(t)&&(/^I[A-Z]$/.test(sj)&&(BAD.test(t)||["AS","AU","CG","CT","LC","AH","LT","AW"].includes(cd))||["PI","PU","PM","XX","GA"].includes(sj)&&BAD.test(t)&&!/^[^.]{0,200}\b(MDA|DA|OCA|DH)\b/.test(t)||!q&&BAD.test(t)))return SPECIAL[3];
   if(["IC","IG","IL","IS","ID"].includes(sj)&&BAD.test(t))return SPECIAL[3];
+  /* 불꽃놀이·공역 차단 등 다른 종류의 NOTAM 안에 적힌 ILS·GLS 접근 불가(2026-12-31 사용자 요청, 가오슝 A4542/26 "IAP ILS RWY27 ... NOT AVBL"). 같은 문장 안에 적힌 것만 */
+  if(!trig&&!/\bHUD\b/.test(t)&&/\b(ILS|GLS|GBAS)\b(?:(?!\bTWY|\bTAXIWAY|\bCRITICAL|\bSENSITIVE)[^.;]){0,80}\b(NOT AVBL|NOT AVAILABLE|UNAVBL|UNAVAILABLE|U\/S|UNSERVICEABLE|SUSPENDED|WITHDRAWN|DO NOT USE)(?!\w)/.test(t))return SPECIAL[3];
   /* 5. 최저치 영향: 활주로 중심선등·접지구역등·활주로등·시단등·종단등 고장, 착륙·이륙 최저치 변경. HUD 전용과 PAR 전용 값은 제외 */
   if(lgtBad(t,RWL_RE)>=0||["LC","LE","LH","LL","LM","LT","LZ"].includes(sj)&&BAD.test(t)&&!/\b(TWY|SEQUENCED|SFL|FLASHING|REIL|RTIL|PAPI|STOP-?BAR|ID[ -](LGT|LIGHT)|IDENTIF\w+)\b/.test(t))return SPECIAL[4];
   if(!trig&&!/\bHUD\b/.test(t)&&!(/\bPAR\b/.test(t)&&!/\b(ILS|LOC|VOR|RNP|RNAV|NDB|CIRCLING|TKOF|TAKE-?OFF)\b/.test(t))&&(sj==="PM"||["PI","PU","PD","FA","XX",""].includes(sj)&&
@@ -1376,7 +1378,7 @@ function specialCat(x){const full=String(x.full||""),q=(/Q\)\s*[A-Z]{4}\/Q([A-Z]
 /* D) 시간대: 수집기의 d 칸은 비어 있어 원문에서 읽음. 야간만 닫는 활주로를 종일 폐쇄로 오해하지 않게 한 줄에 같이 표시 */
 function autoSched(x){return String(x.d||(/\sD\)\s*([\s\S]*?)\s*\bE\)/.exec(String(x.full||""))||[])[1]||"").replace(/\s+/g," ").trim()}
 /* 한 줄 제목: 160자까지. 긴 등화 NOTAM 뒤쪽에 CAT 등급 하향이나 최저치에 영향이 있는 등화 고장이 있으면 그 부분부터 */
-function autoTitle(t){const c=t.search(/\b(ILS [^.;]{0,25}|LIGHTING SYSTEM )?CAT[ -]?(II|III|2|3)[^.;]{0,40}\b(DOWNGRADED|CHG|CHANGED|REDUCED)\b/),i=Math.min(...[c,lgtBad(t,ALS_RE),lgtBad(t,RWL_RE)].map(v=>v<0?1e9:v));const a=i>110&&i<1e9?"… "+t.slice(i):t;return a.length>160?a.slice(0,160)+"…":a}
+function autoTitle(t){const c=t.search(/\b(ILS [^.;]{0,25}|LIGHTING SYSTEM )?CAT[ -]?(II|III|2|3)[^.;]{0,40}\b(DOWNGRADED|CHG|CHANGED|REDUCED)\b/),i=Math.min(...[c,lgtBad(t,ALS_RE),lgtBad(t,RWL_RE),t.search(/\b(IAP )?(ILS|GLS|GBAS)\b[^.;]{0,80}\b(NOT AVBL|NOT AVAILABLE|UNAVBL|U\/S|SUSPENDED|WITHDRAWN|DO NOT USE)/)].map(v=>v<0?1e9:v));const a=i>110&&i<1e9?"… "+t.slice(i):t;return a.length>160?a.slice(0,160)+"…":a}
 /* 사용 중 노선의 공항 → 표시할 칸. 교체공항은 그 공항을 교체공항으로 둔 편이 내리는 공항 칸마다 */
 function autoAirports(){const m={},rs=ROUTES.filter(r=>!r.off);rs.forEach(r=>[r.dep,r.arr].forEach(c=>{if(c)m[c]=[{box:c,via:""}]}));
   rs.forEach(r=>altLegs(r).forEach(([b,l])=>l.forEach(c=>{if(!c||!b||(m[c]&&m[c].some(x=>!x.via)))return;m[c]=m[c]||[];if(!m[c].some(x=>x.box===b))m[c].push({box:b,via:c})})));return m}
@@ -1410,7 +1412,7 @@ const REGIONS=[["KR","국내"],["JP","일본"],["CN","중화권"],["SEA","동남
 function regionOf(c){c=String(c||"");return /^RK/.test(c)?"KR":/^R[JO]/.test(c)?"JP":/^(Z[^KM]|VH|VM|RC)/.test(c)?"CN":/^(RP|V[VTDLY]|W)/.test(c)?"SEA":"ETC"}
 /* 항로에 걸리는 공역 NOTAM(2026-12-25 사용자 요청). 미니PC(nuc/ops_check/chk_fir.py)가 Settings의 저장 항로와 대조해 entries owner "__firhit__" 한 줄에 저장한 결과만 읽음.
    항로를 알 수 있는 내용이라 공개 저장소에는 두지 않는다. win = 적용 시간 [[시작, 끝]](초). 숙지는 다른 자동 NOTAM처럼 comments rec "ack:auto:<FIR>:<번호>" */
-let FIRHIT=null,FIRHIT_ERR=false;const FIR_CATS=["위험·제한구역","우회·폐쇄","관제 장애","고도 제한","부정기편 연락","조건부 항로"];
+let FIRHIT=null,FIRHIT_ERR=false;const FIR_CATS=["위험·제한구역","우회·폐쇄","관제 장애","화산재","GPS 교란","고도 제한","계획 경로 지정","부정기편 연락","조건부 항로"];
 function firTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}if(!j||!Array.isArray(j.hits))return null;const S=(v,n)=>String(v==null?"":v).slice(0,n),L=v=>(Array.isArray(v)?v:[]).map(x=>S(x,40));
   return {at:+j.at||0,src:S(j.src,40),pending:L(j.pending),unread:L(j.unread),stale:L(j.stale),nav:j.nav!==false,hits:j.hits.filter(h=>h&&h.loc&&h.no&&FIR_CATS.includes(h.cat)).map(h=>({loc:S(h.loc,8),no:S(h.no,20),cat:h.cat,text:S(h.text,300),routes:L(h.routes),win:(Array.isArray(h.win)?h.win:[]).filter(w=>Array.isArray(w)&&w[1]>w[0]).map(w=>[+w[0]*1e3,+w[1]*1e3]),from:S(h.from,20),to:S(h.to,20),est:!!h.est,seen:S(h.seen,40),full:S(h.full,8000)}))}}
 /* 적용 시간(KST, utc면 UTC. 대시보드는 UTC, Map은 KST): 매일 같은 시각이면 "매일 ○~○", 아니면 다음 두 번까지. 계속 유효하면 종료일 */
@@ -1458,7 +1460,9 @@ function mapTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)
       return {id:S(a.l,8)+":"+S(a.n,20),loc:S(a.l,8),no:S(a.n,20),stop:a.k==="stop",info:a.k==="info",men,lv,pt:S(a.pt,10),txt:S(a.txt,60),sodo:S(a.sodo,200),tag:S(a.tag,4),low:(Array.isArray(a.low)?a.low:[]).map(Number),apr:(Array.isArray(a.apr)?a.apr:[]).map(Number),exc:S(a.exc,300),near:Object.entries(a.near&&typeof a.near==="object"?a.near:{}).filter(x=>/^[A-Z]{4}$/.test(x[0])&&isFinite(x[1])).map(x=>[x[0],+x[1]]),to:S(a.to,20),est:!!a.est,hit:(Array.isArray(a.hit)?a.hit:[]).map(Number),sh,b:[b[0]-w,b[1]-w,b[2]+w,b[3]+w],win:(Array.isArray(a.win)?a.win:[]).filter(x=>Array.isArray(x)&&x[1]>x[0]).map(x=>[x[0]*1e3,x[1]*1e3])}}).filter(Boolean)}}
 async function mapLoad(){if(MODE!=="supa"||MAP.busy)return;MAP.busy=true;const seq=MAP.seq;
   try{if(!MAP.land){const r=await fetch("map/land.json");if(!r.ok)throw new Error("지도 바탕");const j=await r.json(),k=j.scale,un=l=>{const o=[];let x=0,y=0;for(let i=0;i<l.length;i+=2){x+=l[i];y+=l[i+1];o.push([mapX(x/k),mapY(y/k)])}return o};MAP.land={land:j.land.map(un),border:j.border.map(un)}}
-    const q=await sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firmap__").order("created_at");if(seq!==MAP.seq)return;if(q.error)throw q.error;MAP.d=mapTake(q.data);MAP.err=""}
+    const q=await sb.from("entries").select("id,body:data->>body").eq("data->>owner","__firmap__").order("created_at");if(seq!==MAP.seq)return;if(q.error)throw q.error;MAP.d=mapTake(q.data);MAP.err="";
+    /* 같은 내용을 합치려면 본문이 필요해 공역 파일도 함께 읽음. 못 읽으면 합치지 않음 */
+    if(MAP.d&&(!MAP.raw||MAP.raw.at!==MAP.d.at)){try{const r=await fetch("data/fir-notams.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(seq===MAP.seq&&Array.isArray(j.entries))MAP.raw={at:MAP.d.at,m:new Map(j.entries.map(e=>[e.loc+":"+e.no,e]))}}}catch(e){}}}
   catch(e){if(seq!==MAP.seq)return;MAP.err="지도 자료를 불러오지 못했습니다."}
   finally{if(seq===MAP.seq){MAP.busy=false;MAP.at=Date.now()}}
   if(state.menu==="map")keep(render)}
@@ -1478,9 +1482,24 @@ const mapLv=a=>{const [l,h]=a.lv,f=v=>"FL"+String(v).padStart(3,"0");return l<=0
 /* 2026-12-27 사용자 요청: 저장 항로에 걸리는 것, 사용 중인 노선의 출발·도착·교체공항(국내·해외)이 구역 안에 들거나 본문에 언급된 것(좌표가 없으면 목록에만), 부정기편 SODO 연락, 항로가 지나지만 고도가 안 겹치거나 무인기·낙하산 등인 것(거르지 않고 구분만 적음)을 표시. 나머지 구역은 표시하지 않음 */
 function mapHome(){const s=new Set();ROUTES.filter(r=>!r.off&&r.arr&&(!MAP.rt||MAP.rt===r.dep+"-"+r.arr||MAP.rt===r.arr+"-"+r.dep)).forEach(r=>[r.dep,r.arr].concat(altAll(r)).forEach(c=>s.add(c)));return s}
 /* 숙지한 것은 빼고, "숙지한 것 보기"에서는 숙지한 것만(켜고 끈 종류와 관계없이). Dashboard에서 눌러 온 것은 숙지했어도 보여 줌 */
-function mapAreas(){return mapAreas0().filter(a=>MAP.acked?a.ack:MAP.lay[a.c]&&(!a.ack||a.id===MAP.show&&(MAP.pick||[]).includes(a.id)))}
+function mapAreas(){return mapAreas0().filter(a=>MAP.acked?a.ack:MAP.lay[a.c]&&(!a.ack||a.ids.includes(MAP.show)&&(MAP.pick||[]).includes(a.id)))}
 function mapAreas0(){if(!MAP.d)return [];const now=Date.now(),end=now+(+MAP.t)*3600e3,R=new Set(mapRoutes().map(r=>r.i)),H=mapHome();
-  return MAP.d.areas.filter(a=>a.win.some(w=>w[1]>now&&w[0]<=end)).map(a=>{const hs=a.hit.filter(i=>R.has(i)),nr=a.near.filter(x=>H.has(x[0])&&!x[1]).map(x=>x[0]),mn=a.men.filter(c=>H.has(c)&&!nr.includes(c)),lo=a.low.filter(i=>R.has(i)),ap=a.apr.filter(i=>R.has(i)),up=a.lv[1]>=100||a.id===MAP.show&&(MAP.pick||[]).includes(a.id)/* 항로가 지나는 구역은 상한이 10,000ft(FL100) 미만이면 뺌. Dashboard에서 눌러 온 것은 보여 줌 */,c=a.sodo?"near":up&&a.stop&&hs.length?"hit":nr.length||mn.length?"near":up&&(hs.length||lo.length||ap.length)?"check":a.pt?"etc":"";return Object.assign({},a,{c,hs,nr,mn,lo,ap,ack:mapIsAck(a.id)})}).filter(a=>a.c)}
+  return mapMerge(MAP.d.areas.filter(a=>a.win.some(w=>w[1]>now&&w[0]<=end)).map(a=>{const hs=a.hit.filter(i=>R.has(i)),nr=a.near.filter(x=>H.has(x[0])&&!x[1]).map(x=>x[0]),mn=a.men.filter(c=>H.has(c)&&!nr.includes(c)),lo=a.low.filter(i=>R.has(i)),ap=a.apr.filter(i=>R.has(i)),up=a.lv[1]>=100||mapForced(a.id)/* 항로가 지나는 구역은 상한이 10,000ft(FL100) 미만이면 뺌. Dashboard에서 눌러 온 것은 보여 줌 */,only=(a.tag==="vfr"||a.tag==="mil")&&!a.sodo&&!mapForced(a.id)/* VFR·군용기에만 해당하는 구역은 뺌(2026-12-31 사용자 요청) */,
+      /* 청록: 위험·제한구역은 고도가 안 겹쳐도 표시, 무인기 등 활동 구역은 항로와 고도까지 겹칠 때만(2026-12-31 사용자 요청) */
+      c=only?"":a.sodo?"near":up&&a.stop&&hs.length?"hit":nr.length||mn.length?"near":up&&(a.stop?hs.length||lo.length||ap.length:hs.length)?"check":a.pt?"etc":"";return Object.assign({},a,{c,hs,nr,mn,lo,ap,ids:[a.id],ack:mapIsAck(a.id)})}).filter(a=>a.c))}
+/* 같은 내용은 한 줄로(2026-12-31 사용자 요청): ① 여러 쪽으로 나뉜 NOTAM(A2839/24A04~D04) ② 번호만 다르고 본문·구역·고도가 같은 것(A·C 계열, 같은 구역의 기간별 NOTAM).
+   본문은 숫자를 빼고 비교(문서 번호·날짜만 다른 것). 적용 시간·노선·공항은 합치고, 하나라도 숙지했으면 함께 숨김. 다른 번호는 줄에 "외 n건"으로 적고 원문에서 봄 */
+const mapTxt=id=>{const e=MAP.raw&&MAP.raw.m.get(id);return String(MAP.d.raw.get(id)||(e&&e.full)||"").replace(/^[\s\S]*?\bE\)/,"").replace(/\s+/g," ").trim()};
+const mapForced=id=>id===MAP.show&&!!MAP.pick&&MAP.pick.some(p=>p===id||(MAP.alias&&MAP.alias.get(id))===p);/* Dashboard에서 눌러 온 구역은 빼는 기준에 걸려도 보여 줌 */
+function mapMerge(L){const sig=a=>JSON.stringify(a.sh.map(s=>[s.k,s.buf?1:0,s.w?+s.w.toFixed(5):0,s.p.map(q=>[+q[0].toFixed(5),+q[1].toFixed(5)])])),uni=(x,y)=>[...new Set(x.concat(y))],
+    join=(a,b)=>{const W=a.win.concat(b.win).sort((p,q)=>p[0]-q[0]),win=[];W.forEach(w=>{const l=win[win.length-1];if(l&&w[0]<=l[1])l[1]=Math.max(l[1],w[1]);else win.push([w[0],w[1]])});
+      const S=new Set(a.sh.map(s=>JSON.stringify(s.p))),sh=a.sh.concat(b.sh.filter(s=>!S.has(JSON.stringify(s.p)))),P=sh.flatMap(s=>s.p),w=Math.max(0,...sh.map(s=>s.w||0)),bb=P.length?mapBounds(P):a.b,hs=uni(a.hs,b.hs);
+      return Object.assign({},a,{ids:a.ids.concat(b.ids),win,sh,b:P.length?[bb[0]-w,bb[1]-w,bb[2]+w,bb[3]+w]:a.b,hs,lo:uni(a.lo,b.lo).filter(i=>!hs.includes(i)),ap:uni(a.ap,b.ap).filter(i=>!hs.includes(i)),nr:uni(a.nr,b.nr),mn:uni(a.mn,b.mn),ack:a.ack||b.ack,to:a.to>b.to?a.to:b.to,est:a.est||b.est,exc:a.exc||b.exc,txt:a.txt||b.txt})},
+    run=(L,key)=>{const G=new Map(),out=[];L.forEach(a=>{const k=key(a);if(k==null){out.push(a);return}const g=G.get(k);if(g==null){G.set(k,out.length);out.push(a)}else out[g]=join(out[g],a)});return out};
+  L=L.slice().sort((a,b)=>a.id.localeCompare(b.id));
+  L=run(L,a=>/\/\d{2}[A-Z]\d{2}$/.test(a.no)&&!a.sodo?a.c+"|"+a.loc+"|"+a.no.replace(/[A-Z]\d{2}$/,""):null);
+  L=run(L,a=>{if(a.sodo)return null;const t=a.ids.map(mapTxt);if(t.some(x=>!x))return null;/* 본문을 못 읽은 것은 합치지 않음 */return [a.c,a.loc,a.stop,a.info,a.tag,a.pt,a.lv.join("-"),sig(a),t.map(x=>x.replace(/\d+/g,"#")).join("¶")].join("|")});
+  MAP.alias=new Map();L.forEach(a=>a.ids.forEach(i=>MAP.alias.set(i,a.id)));return L}
 function mapBounds(P){return P.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[9,9,-9,-9])}
 function mapFit(b,pad){const cv=$("#mapcv");if(!cv){MAP.v=null;return}if(!b){const P=mapDraw1().flatMap(r=>r.pts.map(p=>p.q));b=P.length?mapBounds(P):[mapX(100),mapY(0),mapX(148),mapY(46)]}
   const w=cv.clientWidth||600,h=cv.clientHeight||400;pad=pad||44;const s=Math.min((w-pad*2)/Math.max(b[2]-b[0],.004),(h-pad*2)/Math.max(b[3]-b[1],.004));MAP.v={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,s:Math.min(s,6000)}}
@@ -1513,8 +1532,8 @@ function mapHit(px,py){const cv=$("#mapcv"),V=MAP.v,x=V.x+(px-cv.clientWidth/2)/
 function mapAltTxt(a,why){const M=MAP.d.routes,g={};[...new Set(a.hs.concat(a.lo,a.ap).filter(i=>M[i].alt))].forEach(i=>{const w=why(a.hs.includes(i),a.lo.includes(i),true);(g[w]=g[w]||[]).push(mapRtName(M[i].k))});
   return Object.keys(g).sort().map(w=>'<div class="malt">'+esc(g[w].slice(0,6).join(", ")+(g[w].length>6?" 외 "+(g[w].length-6):""))+' 교체'+(w?' ('+w+')':'')+'</div>').join("")}
 function mapItem(a){const h=FIRHIT&&FIRHIT.hits.find(x=>x.loc+":"+x.no===a.id&&x.cat===FIR_CATS[0]),M=MAP.d.routes,I=a.c==="near"?[]:a.hs.concat(a.lo,a.ap)/* 공항은 그 공항 출도착편 모두에 해당하므로 노선을 적지 않음(2026-12-31 사용자 요청) */,al=I.some(i=>M[i].alt),rs=[...new Set(I.filter(i=>!M[i].alt).map(i=>M[i].k))],why=(h,l,p)=>h?"":l?"고도 안 겹침":p?"공항 30NM 안에서 지남":"",mw=why(...[a.hs,a.lo,a.ap].map(x=>x.some(i=>!M[i].alt))),tg=[I.length&&!al&&mw,{ifr:"IFR 제외",vfr:"VFR만 해당",mil:"군용기만 해당"}[a.tag],a.sh.length?"":"좌표 없음 (지도에 없음)",a.pt?a.pt+(a.sh.length>1?" 지점 "+a.sh.length+"곳":" 지점"):a.c!=="near"||a.info?"":a.sodo?"부정기편 SODO 연락":a.stop?"위험·제한구역":"활동 구역"].filter(Boolean),now=Date.now(),on=a.win.some(w=>w[0]<=now&&w[1]>now);
-  return '<div class="mapit'+((MAP.pick||[]).includes(a.id)?" sel":"")+'" data-mapid="'+esc(a.id)+'"><div><span class="pill '+({hit:"imp",near:"chk",etc:"etc"}[a.c]||"oth")+'">'+({hit:"위험·제한구역",near:"공항",etc:"기타"}[a.c]||(a.stop?"위험·제한구역":"활동 구역"))+'</span> <b>'+esc(a.no)+'</b> '+esc(a.loc)+(on?' <span class="pill on">지금 적용</span>':'')+tg.map(t=>' <span class="pill off">'+t+'</span>').join('')+'</div>'+
-    (a.sodo?'<div>'+esc(a.sodo)+'</div>':h?'<div>'+esc(h.text)+'</div>':'')+(a.nr.length||a.mn.length?'<div>'+esc(a.nr.map(c=>(ICAO2IATA[c]||c)+' 포함').concat(a.mn.map(c=>(ICAO2IATA[c]||c)+' 언급')).join(' · '))+'</div>':'')+(rs.length?'<div>'+esc(firRoutes(rs))+(al&&mw?' ('+mw+')':'')+'</div>':'')+(al?mapAltTxt(a,why):'')+(a.txt?'<div>'+esc(a.txt)+'</div>':'')+(a.c==="etc"?'<div>'+(a.pt==="화산"?"가까이 날지 말라는 안내이지만 얼마나 떨어져야 하는지는 적혀 있지 않습니다. ":a.pt==="기구"?"띄우는 곳만 적혀 있고, 바람을 따라 움직입니다. ":"")+'위치만 있어 항로에 걸리는지 확인하지 못했습니다.</div>':'')+(a.exc?'<div>예외: '+esc(a.exc)+'</div>':'')+'<div class="m">'+esc(mapLv(a))+' · '+esc(firWhen(a,now))+'</div><div class="a">'+(a.sh.length?'<button class="linkbtn" type="button" data-mapa="'+esc(a.id)+'">지도에서 보기</button>':'')+'<button class="linkbtn" type="button" data-mapraw="'+esc(a.id)+'">원문</button>'+(TEAM?"":'<button class="linkbtn" type="button" data-mapack="'+esc(a.id)+'" title="'+(a.ack?"누르면 숙지를 해제해 Map에 다시 나옵니다":"누르면 Map에서 숨깁니다. Dashboard와 Check에는 그대로 나옵니다")+'">'+(a.ack?"✓ 숙지됨 (해제)":"숙지하기")+'</button>')+'</div></div>'}
+  return '<div class="mapit'+((MAP.pick||[]).includes(a.id)?" sel":"")+'" data-mapid="'+esc(a.id)+'"><div><span class="pill '+({hit:"imp",near:"chk",etc:"etc"}[a.c]||"oth")+'">'+({hit:"위험·제한구역",near:"공항",etc:"기타"}[a.c]||(a.stop?"위험·제한구역":"활동 구역"))+'</span> <b>'+esc(a.no)+'</b>'+(a.ids.length>1?' <span class="mmore" title="내용이 같아 한 줄로 합친 NOTAM">외 '+(a.ids.length-1)+'건</span>':'')+' '+esc(a.loc)+(on?' <span class="pill on">지금 적용</span>':'')+tg.map(t=>' <span class="pill off">'+t+'</span>').join('')+'</div>'+
+    (a.sodo?'<div>'+esc(a.sodo)+'</div>':h?'<div>'+esc(h.text)+'</div>':'')+(a.nr.length||a.mn.length?'<div>'+esc(a.nr.map(c=>(ICAO2IATA[c]||c)+' 포함').concat(a.mn.map(c=>(ICAO2IATA[c]||c)+' 언급')).join(' · '))+'</div>':'')+(rs.length?'<div>'+esc(firRoutes(rs))+(al&&mw?' ('+mw+')':'')+'</div>':'')+(al?mapAltTxt(a,why):'')+(a.txt?'<div>'+esc(a.txt)+'</div>':'')+(a.c==="etc"?'<div>'+(a.pt==="화산"?"가까이 날지 말라는 안내이지만 얼마나 떨어져야 하는지는 적혀 있지 않습니다. ":a.pt==="기구"?"띄우는 곳만 적혀 있고, 바람을 따라 움직입니다. ":"")+'위치만 있어 항로에 걸리는지 확인하지 못했습니다.</div>':'')+(a.exc?'<div>예외: '+esc(a.exc)+'</div>':'')+'<div class="m">'+esc(mapLv(a))+' · '+esc(firWhen(a,now))+'</div><div class="a">'+(a.sh.length?'<button class="linkbtn" type="button" data-mapa="'+esc(a.id)+'">지도에서 보기</button>':'')+'<button class="linkbtn" type="button" data-mapraw="'+esc(a.id)+'">원문</button>'+a.ids.slice(1,9).map(i=>'<button class="linkbtn" type="button" data-mapraw="'+esc(i)+'" title="같은 내용의 다른 번호 원문">'+esc(i.split(":")[1])+'</button>').join("")+(TEAM?"":'<button class="linkbtn" type="button" data-mapack="'+esc(a.ids.find(mapIsAck)||a.id)+'" title="'+(a.ack?"누르면 숙지를 해제해 Map에 다시 나옵니다":"누르면 Map에서 숨깁니다. Dashboard와 Check에는 그대로 나옵니다")+'">'+(a.ack?"✓ 숙지됨 (해제)":"숙지하기")+'</button>')+'</div></div>'}
 function mapNote(){const D=MAP.d,t=Date.parse(D.src.replace(/Z?$/,"Z")),w=[],n=[],rs=mapRoutes(),bad=rs.filter(r=>r.pts.length<2),R=mapDraw1(),on=ROUTES.filter(r=>!r.off&&r.arr);
   if(MAP.wait)n.push("<b>방금 저장한 노선·항로를 대조하는 중입니다. 보통 1~2분 걸립니다.</b>");
   if(isNaN(t)||Date.now()-t>16*3600e3)w.push("16시간 넘게 새로 갱신되지 않았습니다.");if(!D.nav)w.push("좌표 자료가 없어 항로를 그리지 못했습니다.");else if(bad.length)w.push("그리지 못한 항로: "+[...new Set(bad.map(r=>mapRtName(r.k)+(r.alt?" 교체":"")))].slice(0,5).join(", "));
@@ -1538,7 +1557,7 @@ function renderMapBody(){const B=$("#body");if(!B)return;
   if(MODE!=="supa"){B.innerHTML='<div class="empty">로그인하면 볼 수 있습니다.</div>';return}
   if(!MAP.busy&&Date.now()-MAP.at>(MAP.d?(MAP.wait?15e3:10*60e3):60e3))mapLoad();
   if(!MAP.d){B.innerHTML='<div class="empty">'+(MAP.busy?"지도 자료를 불러오는 중…":esc(MAP.err||"지도 자료가 아직 없습니다. 미니PC가 다음에 공역 NOTAM을 확인할 때(약 20분마다) 만들어집니다."))+'</div>';return}
-  if(MAP.want){const a=MAP.d.areas.find(x=>x.id===MAP.want);MAP.want=null;MAP.rt="";MAP.acked=false;if(a&&a.sh.length){MAP.pick=[a.id];MAP.show=a.id;MAP.go=a.b;if(!a.win.some(w=>w[1]>Date.now()&&w[0]<=Date.now()+(+MAP.t)*3600e3))MAP.t="72";const L=MAP.lay;MAP.lay={hit:true,near:true,check:true,etc:true};const c=(mapAreas().find(x=>x.id===a.id)||{}).c;MAP.lay=L;if(c)L[c]=true}}
+  if(MAP.want){const a=MAP.d.areas.find(x=>x.id===MAP.want);MAP.want=null;MAP.rt="";MAP.acked=false;if(a&&a.sh.length){MAP.pick=[a.id];MAP.show=a.id;MAP.go=a.b;if(!a.win.some(w=>w[1]>Date.now()&&w[0]<=Date.now()+(+MAP.t)*3600e3))MAP.t="72";const L=MAP.lay;MAP.lay={hit:true,near:true,check:true,etc:true};const m=mapAreas().find(x=>x.ids.includes(a.id));MAP.lay=L;if(m){L[m.c]=true;MAP.pick=[m.id]}}}
   if(!$("#mapcv")){B.innerHTML='<div class="mapctl" id="mapctl"></div><div class="mapgrid"><div class="mapbox"><canvas id="mapcv" tabindex="0" role="img" aria-label="공역 NOTAM 구역과 항로 지도. 화살표 키로 이동, 더하기와 빼기 키로 확대·축소"></canvas><div class="mapzoom"><button type="button" data-mapz="in" aria-label="확대">＋</button><button type="button" data-mapz="out" aria-label="축소">－</button><button type="button" class="t" data-mapz="fit">전체</button></div></div><div class="maplist" id="maplist"></div></div><div id="mapnote"></div>';mapBind($("#mapcv"))}
   const ks=[...new Set(mapRoutes0().map(r=>r.k))].sort((a,b)=>mapRtName(a).localeCompare(mapRtName(b)));if(MAP.rt&&!ks.includes(MAP.rt))MAP.rt="";
   const A=mapAreas(),ids=new Set(A.map(a=>a.id));if(MAP.pick){MAP.pick=MAP.pick.filter(x=>ids.has(x));if(!MAP.pick.length)MAP.pick=null}
@@ -1576,12 +1595,13 @@ function mapGuide(){let no=0;const ul=helpList,tb=(h,l)=>'<div class="gt"><table
   return '<section class="guide" data-hsec="Map"'+(HELPTAB==="Map"?'':' hidden')+'><h3 class="vh">Map</h3><p class="hlead">Settings에서 사용 중인 노선의 <b>항로와 공항에 영향이 있는 공역 NOTAM</b>을 지도에 표시합니다.</p>'+
   S("표시대상",ul([
     ["항로에 걸리는 위험·제한구역","저장된 항로가 지나고 고도까지 겹치는 위험·제한·금지구역, 군 훈련 구역, 로켓·미사일 발사 구역 등. 상한 10,000ft 이상만",sw("--red","빨강")],
-    ["공항","출발·도착·교체공항이 구역 안에 있거나 본문에 적힌 것. 고도와 관계없이 모두. 그 공항의 출발·도착편 모두에 해당하므로 영향 노선은 따로 적지 않음",sw("--note-edge","노랑")],
-    ["그 밖에 항로가 지나는 구역","항로가 지나지만 빨강이 아닌 것. 고도가 안 겹치는 위험·제한구역, 무인기·기구·낙하산 같은 활동 구역. 상한 10,000ft 이상만",sw("--mother","청록")],
+    ["공항","출발·도착·교체공항이 구역 안에 있거나, 본문에 그 공항이 적힌 위험·제한구역과 활동 구역. 고도와 관계없이 모두. 그 공항의 출발·도착편 모두에 해당하므로 영향 노선은 따로 적지 않음",sw("--note-edge","노랑")],
+    ["그 밖에 항로가 지나는 구역","항로가 지나지만 빨강이 아닌 것. 고도가 안 겹치는 위험·제한구역, 고도까지 겹치는 무인기·낙하산 같은 활동 구역. 상한 10,000ft 이상만",sw("--mother","청록")],
     ["기타","위치만 있고 반경이 없는 공역 NOTAM. 낙하산이 내리는 곳, 기구(풍선)를 띄우는 곳, 화산 등. 항로에 걸린다는 뜻이 아니며, 항로와의 거리나 고도와 관계없이 모두 표시",sw("--metc","보라 점")],
     RT,
     ["처음 켜져 있는 것","빨강과 노랑. 청록과 보라 점은 지도 위 단추를 누르면 표시"],
     ["둘 이상에 해당하면","빨강, 노랑, 청록, 보라 순서로 하나만 표시"],
+    ["같은 내용","여러 쪽으로 나뉜 NOTAM, 번호만 다르고 본문·구역·고도가 같은 NOTAM은 한 줄로 합쳐 \"외 n건\"으로 표시. 다른 번호의 원문은 그 줄의 번호를 눌러 확인"],
     ["표시 기간","선택한 시간(지금, 24시간 안, 3일 안)에 유효한 NOTAM"]]))+
   S("화면 사용 방법",ul([
     ["적용 시간","지금, 24시간 안, 3일 안 중 선택. 처음에는 24시간 안"],
@@ -1600,27 +1620,30 @@ function mapGuide(){let no=0;const ul=helpList,tb=(h,l)=>'<div class="gt"><table
     ["예","긴 노선의 순항 구간에서 SFC~FL200인 구역은 안 겹치고, SFC~FL300인 구역은 겹침"]]))+
   S("청록이 되는 이유",ul([
     ["고도 안 겹침","위험·제한구역이지만 예상 고도와 겹치지 않음"],
-    ["활동 구역","무인기·기구·낙하산처럼 비행이 금지되지는 않는 구역. 고도가 겹쳐도 청록"],
-    ["공항 30NM 안에서 지남","이착륙 구간에서만 지남"],
-    ["VFR만 해당 · 군용기만 해당","NOTAM에 그렇게 적힌 구역"]]))+
+    ["활동 구역","무인기·낙하산처럼 비행이 금지되지는 않는 구역. 고도까지 겹칠 때만 청록으로 표시"],
+    ["공항 30NM 안에서 지남","위험·제한구역을 이착륙 구간에서만 지남"]]))+
   S("공항에 영향이 있는지 보는 방법",ul([
     ["포함","공항이 구역 안에 있는 것. \"PUS 포함\"으로 표시. 가까이 있기만 한 구역은 제외"],
     ["언급","본문에 공항 코드(RKPK)나 이름(GIMHAE AIRPORT)이 적힌 것. \"PUS 언급\"으로 표시. 도시나 FIR 이름만 같은 것은 제외"],
-    ["좌표가 없는 것","지도에는 그릴 수 없어 목록에만 표시"]]))+
+    ["좌표가 없는 것","지도에는 그릴 수 없어 목록에만 표시. 위험·제한구역, 활동 구역, 임시로 닫거나 따로 떼어 둔 공역만 해당"]]))+
   S("표시제외",ul([
     ["낮은 구역","항로가 지나도 상한이 10,000ft 미만인 것. Dashboard에서 \"지도\"를 눌러 온 구역은 표시"],
+    ["고도가 안 겹치는 활동 구역","항로가 지나도 예상 고도와 겹치지 않는 무인기·기구·낙하산 구역, 이착륙 구간에서만 지나는 활동 구역"],
+    ["VFR만 해당 · 군용기만 해당","NOTAM에 그렇게 적힌 구역"],
+    ["좌표 없는 안내","공항 이름만 적혀 있고 막힌 공역이 아닌 것. 흐름 관리, 비행계획서 작성 절차, AIP 개정 안내, 태평양 횡단 항로 등. 경로를 지정하는 것은 Dashboard의 \"항로 · FIR\"에서 확인"],
     ["번호만 적힌 구역","\"RK R108D ACT\"처럼 좌표가 없는 것"],
-    ["PACOTS","RJJJ의 태평양 횡단 항로 안내(EASTBOUND·WESTBOUND PACOTS)"],
+    ["PACOTS","태평양 횡단 항로 안내(EASTBOUND·WESTBOUND PACOTS, TDM TRK)"],
     ["방콕 FIR(VTBB) CDR","조건부 항로 안내. 폐쇄나 위험·제한구역이 함께 적힌 것은 표시"],
     ["장애물 · 항행시설","탑, 굴뚝, 항행시설 중단 등"],
-    ["항공로 폐쇄 · 고도 제한","좌표 없이 이름으로만 적힌 것. Dashboard의 \"항로 · FIR\"에서 확인"],
+    ["항공로 폐쇄 · 고도 제한 · 관제 장애 · GPS 교란 · 화산재","좌표 없이 이름이나 공역 전체로 적힌 것. Dashboard의 \"항로 · FIR\"에서 확인"],
     ["끈 노선","Settings에서 사용을 끈 노선에만 해당하는 것"]]))+
   S("목록에 붙는 표시",ul([
     ["위험·제한구역","항로에 걸리는 것(빨강)",P("imp","위험·제한구역")],["공항","출발·도착·교체공항에 영향이 있는 것",P("chk","공항")],
     ["지금 적용","현재 적용 중. NOTAM에 적힌 요일과 시간대까지 확인",P("on","지금 적용")],
     ["고도 안 겹침","항로가 지나지만 예상 고도와 겹치지 않음",P("off","고도 안 겹침")],
     ["공항 30NM 안에서 지남","이착륙 구간에서만 지남",P("off","공항 30NM 안에서 지남")],
-    ["IFR 제외 · VFR만 해당 · 군용기만 해당","NOTAM에 그렇게 적힌 것. IFR 제외라도 고도가 겹치면 빨강",P("off","IFR 제외")],
+    ["IFR 제외","NOTAM에 그렇게 적힌 것. IFR 제외라도 고도가 겹치면 빨강",P("off","IFR 제외")],
+    ["외 n건","내용이 같아 한 줄로 합친 NOTAM의 수"],
     ["좌표 없음 (지도에 없음)","목록에서만 볼 수 있는 것",P("off","좌표 없음 (지도에 없음)")],
     ["예외","\"EXC …\"로 적힌 예외 조건. 원문 그대로 표시"]]))+
   (TEAM?'':S("숙지하기",ul([
@@ -1999,7 +2022,7 @@ function renderHome(){const wait=homeWait();if(wait){$("#body").innerHTML=wait;r
   const tab=regs.some(x=>x[0]===HOMETAB)?HOMETAB:(regs[0]||[])[0];
   const aptSec=hq.length?regs.map(([id,name,gs,unit])=>sec(id,name,gs,unit,gs.map(ag).join(""))).join(""):!regs.length?"":
     '<div class="rtabs" role="group" aria-label="지역">'+regs.map(([id,name,gs])=>{const n=cnt(gs).nn;return '<button type="button" class="rtab'+(n?" hasnew":"")+'" data-rtab="'+id+'" aria-pressed="'+(id===tab)+'"'+(n?' title="새로 수집된 NOTAM '+n+'건"':'')+'>'+name+'</button>'}).join("")+
-    regs.map(([id,,gs,unit])=>{const c=cnt(gs);return '<span class="rsum" data-rsum="'+id+'"'+(id===tab?"":" hidden")+'>'+[unit+' '+gs.length+'곳',c.sp?'<b>특이 NOTAM '+c.sp+'건</b>':'',c.ot?'그 외 '+c.ot+'건':'',c.nn?'<b class="new">신규 '+c.nn+'</b>':''].filter(Boolean).join(" · ")+'</span>'}).join("")+'</div>'+
+    /* 탭 오른쪽의 "공항 n곳 · 특이 NOTAM n건 · 그 외 n건"은 2026-12-31 사용자 요청으로 삭제. 신규가 있는 지역은 이름 색으로만 알림 */'</div>'+
     regs.map(([id,,gs])=>'<div class="region" data-region="'+id+'"'+(id===tab?"":" hidden")+'><div class="watch">'+gs.map(ag).join("")+'</div></div>').join("");
   const watch=(BOOT.old?'<p class="nnote"><b style="color:var(--warn)">'+esc(BOOT.old)+'</b></p>':"")+nightNote()+unkHTML(hq)+aptSec+
     sec("FIR","항로 · FIR",W.firs,"공역",(hq.length?"":firNote())+W.firs.map(g=>grp(esc(g.label),"",noGo(g)?'':'data-goapt="'+esc(g.code)+'" style="color:var(--accent)"',g.items,g.code)).join(""),"공역 NOTAM");
@@ -2573,7 +2596,7 @@ const SP_GUIDE=(()=>{const T=(t,h,l,n)=>'<details data-spg style="margin-top:10p
       ["공항 폐쇄·운영시간","공항 폐쇄, 운영시간 변경, 커퓨","유도로·주기장처럼 공항 일부만 닫는 것"],
       ["활주로 폐쇄","활주로 전체 폐쇄, 한쪽 방향만 사용 불가, 이륙이나 착륙만 사용 불가","A321보다 큰 기종(코드 D 이상)만 막는 제한, 유도로 폐쇄, 활주로 마찰·주의 안내, SNOWTAM"],
       ["활주로 거리 단축","시단 이설, 공시거리(TORA·TODA·ASDA·LDA) 변경, 활주로 길이 축소","LDA가 접근절차 이름으로만 쓰인 것"],
-      ["정밀접근","ILS·GLS와 그 구성품(LOC·GP·DME) 사용 불가나 시험 중, ILS 접근절차 중단, CAT 등급 하향, 진입등(PALS·SALS·ALSF·MALSR 등) 고장(일부 고장 포함)","연쇄섬광등만 고장, 예비 전원 운용, PAR만 해당, HUD 특별 CAT, VOR·RNP 같은 비정밀 접근절차의 중단"],
+      ["정밀접근","ILS·GLS와 그 구성품(LOC·GP·DME) 사용 불가나 시험 중, ILS 접근절차 중단(불꽃놀이·공역 차단 같은 다른 종류의 NOTAM 안에 적힌 것 포함), CAT 등급 하향, 진입등(PALS·SALS·ALSF·MALSR 등) 고장(일부 고장 포함)","연쇄섬광등만 고장, 예비 전원 운용, PAR만 해당, HUD 특별 CAT, VOR·RNP 같은 비정밀 접근절차의 중단"],
       ["최저치 영향","활주로 중심선등·접지구역등·활주로등·시단등·종단등 고장(일부 고장 포함), 착륙 최저치(MDA·DA·OCA)와 이륙 기상 최저치 변경","PAPI, 시단 식별등, 정지선등, 유도로등, 표지판, RVR 관측장비 고장, HUD나 PAR에만 쓰는 최저치"],
       ["소방·급유","소방등급이 7보다 낮아질 때(A321 기준은 7), 제트 연료 급유 불가. 하향되는데 등급 숫자를 읽을 수 없는 것도 포함","7 이상으로 유지되는 등급 변경, AVGAS만 급유 불가"],
       ["SUP·AMDT 원문 확인","내용 없이 AIP SUP·AMDT 번호만 적힌 것(맨 아래 \"SUP 원문 확인\" 참고)","시행만 알리는 TRIGGER NOTAM"]],[
@@ -2586,14 +2609,18 @@ const SP_GUIDE=(()=>{const T=(t,h,l,n)=>'<details data-spg style="margin-top:10p
       ["위험·제한구역","좌표로 적힌 위험·제한·금지구역, 관제 허가가 나지 않는 구역, 로켓·미사일 발사 구역 가운데 저장된 항로가 지나고 고도도 겹치는 것","항로가 지나지 않거나 고도가 안 겹치는 것, 상한이 6,000ft 미만인 것, 출발·도착공항 30NM 안에서만 지나는 것, 군용기나 VFR만 해당하는 것"],
       ["우회·폐쇄","저장된 항로의 지점이나 항공로 구간을 쓸 수 없거나, 다른 항로로 계획하라는 것","이름은 같지만 구간이나 방향이 다른 것, 다른 공항으로 가는 편에만 해당하는 것"],
       ["관제 장애","관제 레이더나 통신이 끊기거나, 관제 업무가 중단되거나, 공역 전체를 닫는 것. Settings에서 그 공역을 경유 FIR로 지나는 노선에 모두 표시하고, 한 곳의 레이더만 고장이면 그 범위를 지나는 노선만 표시. 예: 2023년 1월 1일 마닐라 관제센터 정전으로 레이더와 통신이 끊겨 한국발 4편이 회항","레이더 한 곳의 정비, 대신 쓸 주파수가 적힌 것, 데이터링크(CPDLC)만 중단된 것"],
+      ["화산재","화산재 구름·이동·낙하나 실제 분화를 알리는 것. 그 공역을 경유 FIR로 지나는 노선에 모두 표시","경보 단계만 알리고 화산재 내용이 없는 것(위치는 Map의 \"기타\"에서 확인)"],
+      ["GPS 교란","GPS(GNSS) 신호가 불안정하거나 교란된다는 것. 그 공역을 경유 FIR로 지나는 노선에 모두 표시","공항 접근용 RAIM 예측, GPS 장비 조건만 적은 것"],
       ["고도 제한","저장된 항로에서 쓸 수 없는 고도나 쓸 수 있는 고도를 정한 것","다른 구간의 고도 제한, 고도 제한이 없는 흐름 관리"],
+      ["계획 경로 지정","저장된 항로가 지나는 지점이나 도착공항을 조건으로, 비행계획서에 적을 경로를 정해 준 것","저장된 항로가 그 지점을 지나지 않는 것, AIP 개정·SUP 내용을 옮겨 적은 것, 경로를 정하지 않는 작성 요령"],
       ["부정기편 연락","공군에 사전 연락하라는 RKRR NOTAM. GMP·ICN 부정기편(FRY) 해당","연락하라는 내용이 없는 것"],
       ["조건부 항로(CDR)","국내 NOTAM 표의 구간이 저장된 항로에 있는 노선만, 사용 가능한 시간과 고도","항공로 이름만 적는 일본·태국 형식"]],[
       "<b>대상 항로</b> : 사용 중인 노선의 목적공항 항로 모두(갈 때, 올 때). 저장된 항로가 없는 구간은 대조 불가",
       "<b>고도</b> : 공항에서의 거리로 어림한 값(계획 고도 아님). 방법은 Map 탭의 \"고도가 겹치는지 보는 방법\" 참고",
       "<b>표시 기간</b> : 현재 적용 중이거나 3일 이내 적용되는 NOTAM. 편별 출발 시각은 보지 않음",
-      "<b>분류 방법</b> : 좌표로 적힌 구역과 관제 장애는 정해진 규칙으로, 지점·항공로 이름으로 적힌 것은 AI가 원문을 읽고 구분. 구분하지 못한 번호는 칸 위에 \"아직 확인하지 못한 NOTAM\"으로 표시",
-      "<b>공통 제외</b> : 흐름 관리(출발 간격, 출발 허가 시간 등), 항행시설(VOR·DME 등) 중단, 보고 지점 변경, 비행계획서 작성 절차, 무인기·낙하산·기구(구역은 Map에서 확인)"])}})();
+      "<b>분류 방법</b> : 좌표로 적힌 구역과 관제 장애·화산재·GPS 교란은 정해진 규칙으로, 지점·항공로 이름으로 적힌 것은 AI가 원문을 읽고 구분. 구분하지 못한 번호는 칸 위에 \"아직 확인하지 못한 NOTAM\"으로 표시",
+      "<b>라오스 공역</b> : 비엔티안(VLVT)은 공항과 공역의 코드가 같아 공항 NOTAM과 함께 수집되며, 그 가운데 공역에 관한 것을 대조",
+      "<b>공통 제외</b> : 흐름 관리(출발 간격, 출발 허가 시간 등), 항행시설(VOR·DME 등) 중단, 보고 지점 변경, 경로를 지정하지 않는 비행계획서 작성 절차, 무인기·낙하산·기구(구역은 Map에서 확인)"])}})();
 function renderHelp(){
   /* 2026-12-27 사용자 요청: 화면별로 무엇이 어떤 기준으로 나오는지. 기준을 바꾸면 LOGIC_RULES.md와 함께 고침. 공개 파일이라 회사 항로·양식·직원 정보는 적지 않음 */
   if($("#body .help"))return;/* 내용이 바뀌지 않으므로 다시 그리지 않음(펼친 항목 유지) */
@@ -2609,7 +2636,7 @@ function renderHelp(){
         ["교체공항","노선의 교체공항에 해당하는 정보",P("perm","교체공항")],["신규","처음 수집된 지 24시간 이내인 자동수집 NOTAM",P("late","신규")],["표시 기간","현재 유효하거나 3일 이내 시작하는 NOTAM"],["시간","모두 UTC. 예: 27.01.28 2359Z. \"매일 1400~2000Z\"는 기간 안에서 매일 그 시간에만 적용"]])],
       ["지역",I([["구분","국내, 일본, 중화권, 동남아, 기타, 노선 외 공항. 선택한 지역의 공항만 표시"],["빨간색 지역","신규 자동수집 NOTAM이 있는 지역. \"신규\" 표시를 모두 누르거나 24시간이 지나면 원래 색으로 변경",'<b style="color:var(--red)">일본</b> ']])],
       ["특이 NOTAM: 공항",I([["대상","사용 중인 노선의 출발·도착·교체공항 NOTAM"],["분류","공항 폐쇄·운영시간, 활주로 폐쇄, 활주로 거리 단축, 정밀접근, 최저치 영향, 소방·급유, SUP·AMDT 원문 확인"],["제외","유도로, PAPI, 장애물, 조류, 주기장"]])+SP_GUIDE.apt],
-      ["특이 NOTAM: 공역",I([["대상","저장된 항로에 걸리는 공역 NOTAM. \"항로 · FIR\" 칸에 표시"],ST_RT,["대조 범위","목적공항 항로(갈 때, 올 때). 교체공항 항로는 이 칸이 아니라 Map과 Check에서 대조"],["분류","위험·제한구역, 우회·폐쇄, 관제 장애, 고도 제한, 부정기편 연락, 조건부 항로(CDR)"],["제외","흐름 관리(출발 간격, 출발 허가 시간 등), 항행시설(VOR·DME 등) 중단, 무인기·낙하산·기구"]])+SP_GUIDE.fir],
+      ["특이 NOTAM: 공역",I([["대상","저장된 항로에 걸리는 공역 NOTAM. \"항로 · FIR\" 칸에 표시"],ST_RT,["대조 범위","목적공항 항로(갈 때, 올 때). 교체공항 항로는 이 칸이 아니라 Map과 Check에서 대조"],["분류","위험·제한구역, 우회·폐쇄, 관제 장애, 화산재, GPS 교란, 고도 제한, 계획 경로 지정, 부정기편 연락, 조건부 항로(CDR)"],["제외","흐름 관리(출발 간격, 출발 허가 시간 등), 항행시설(VOR·DME 등) 중단, 무인기·낙하산·기구"]])+SP_GUIDE.fir],
       ["분류 못 한 NOTAM",I([["표시대상","사용 중인 노선의 공항과 경유 FIR NOTAM 중 어느 분류에도 넣지 못한 것. 처음 나온 내용만 표시"],["표시제외","특이 NOTAM으로 이미 표시된 것, 메일로 등록한 것, 유도로·장애물·조류·무인기처럼 제외하기로 한 내용, 좌표 없이 이름만 적힌 구역의 활성(예: DANGER AREA RK D118 ACT), 출발·도착 절차(SID·STAR) 중단"],["확인","누르면 번호가 바뀌어도 같은 내용은 다시 나오지 않음. Check의 \"판단 못 한 NOTAM\"에서도 제외. 내용이나 숫자가 바뀌면 다시 표시"],["되돌리기","확인한 뒤 10분 동안 표시"]])],
       ["자료 없음",I([["표시대상","NOTAM(TRIGGER)이 새로 시행된다고 알린 AIP SUP·AMDT 중 AIS Desk에 등록되지 않은 번호. 나라별로 비교"],["할 일","AIP에서 그 번호의 원문을 찾아 필요한 내용을 등록. 등록하면 자동으로 제외"],["확인","등록할 필요가 없는 번호는 누르면 다시 나오지 않음"],["한계","NOTAM으로 알리지 않은 변경은 찾지 못함"]])],
       ["숙지하기",I([["누르면","Dashboard에서 제외"],["다시 표시","NOTAM 번호가 바뀌어 새로 나온 경우"]])],

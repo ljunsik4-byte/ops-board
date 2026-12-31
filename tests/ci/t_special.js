@@ -27,7 +27,9 @@ const CAT=[ /* [Q코드, 본문, 기대 분류("" = 표시 안 함)] */
  ["PICH","ILS LOC RWY 27 OCA(H) CHANGED TO 460FT","최저치 영향"],["PIAU","VOR RWY 36 NOT AVBL",""],
  ["FALC","AD CLSD DUE TO SN","공항 폐쇄·운영시간"],["FAAH","AP HR OF OPS CHANGED TO: 2200-1900.","공항 폐쇄·운영시간"],["XXXX","NIGHT CURFEW 1400-2100 DLY","공항 폐쇄·운영시간"],["FAHX","BIRD CONCENTRATION DRG 2100-1100",""],
  ["FFCG","AD CAT FOR FIRE FIGHTING AND RESCUE SERVICES DOWNGRADED FM 9 TO 7",""],["FFCG","AD CAT FOR FIRE FIGHTING AND RESCUE SERVICES DOWNGRADED FM 9 TO 6","소방·급유"],["FFCH","RFFS CHANGED TO: AD CAT FOR FIRE FIGHTING: CAT 9 RESCUE EQPT: FOUR (4) FIRE TRUCKS",""],["FFCG","RFF CAT REDUCED TO CAT 5","소방·급유"],
- ["FUAU","JET A-1 FUEL NOT AVBL","소방·급유"],["FUAU","AVGAS NOT AVBL",""],["OBCE","CRANES ERECTED DUE TO WIP",""]];
+ ["FUAU","JET A-1 FUEL NOT AVBL","소방·급유"],["FUAU","AVGAS NOT AVBL",""],["OBCE","CRANES ERECTED DUE TO WIP",""],
+ /* 다른 종류 NOTAM 안에 적힌 ILS 접근 불가(2026-12-31, 가오슝 A4542/26) */
+ ["WZLW","FIREWORKS WILL TAKE PLACE: 1.DOCUMENT NR: 1155031966 3.AIRSPACE BLOCKED. 4.IAP ILS RWY27, RNP RWY27, RNP RWY09 AND NDB RWY09 NOT AVBL. 5.COOR TEL: 0912","정밀접근"],["WZLW","FIREWORKS WILL TAKE PLACE: 3.AIRSPACE BLOCKED. 4.IAP RNP RWY09 AND NDB RWY09 NOT AVBL.",""],["WULW","UNMANNED ACFT WILL BE RELEASED NEAR ILS RWY 27 FINAL. TWY A NOT AVBL",""],["MXLC","TWY A CLSD. ILS CRITICAL AREA NOT AVBL FOR HOLDING",""]];
 (async()=>{const {b,p,errs}=await open({seed});await p.waitForTimeout(1500);const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
  const got=await p.evaluate(l=>l.map(x=>specialCat(x)),CAT.map(([q,e],i)=>N("RKPK","A"+(1000+i)+"/26",q,e)));
  CAT.forEach((c,i)=>ok(got[i]===c[2],"분류: "+c[1].slice(0,60)+" → "+(got[i]||"없음")+" (정답 "+(c[2]||"없음")+")"));
@@ -38,16 +40,16 @@ const CAT=[ /* [Q코드, 본문, 기대 분류("" = 표시 안 함)] */
  /* 비상공항(2026-12-30 사용자 결정): 노선에 있고 NOTAM이 수집돼도 대시보드(노선 공항·노선 외 공항), 수집 확인, Map 대상에 나오지 않음 */
  ok(await p.evaluate(x=>{const keep=ROUTES,N0=NIGHT,h0=$("#view").textContent;ROUTES=ROUTES.map(r=>r.name==="PUS/KIX"?normRoute(Object.assign({},r,{emgs:["ROAH"],emgsIn:["ZSPD"]})):r);NIGHT=Object.assign({},NIGHT,{entries:NIGHT.entries.concat(x)});renderHome();
   const t=$("#view").textContent,r=ROUTES.find(r=>r.name==="PUS/KIX"),out=r.emgs[0]==="ROAH"&&r.emgsIn[0]==="ZSPD"&&t===h0&&!t.includes("ZZEMG")&&!autoItems().some(i=>["ROAH","ZSPD"].includes(i.e.apts[0]))&&!collectMiss().some(c=>["ROAH","ZSPD"].includes(c))&&!mapHome().has("ROAH")&&!mapHome().has("ZSPD");ROUTES=keep;NIGHT=N0;renderHome();return out},[N("ROAH","Z0001/26","FALC","AD CLSD ZZEMG"),N("ZSPD","Z0002/26","MRLC","RWY 16/34 CLSD ZZEMG")]),"비상공항이 대시보드·Map에 섞임");
- const view=()=>p.evaluate(()=>Object.fromEntries([...document.querySelectorAll(".region")].map(d=>{const t=document.querySelector('[data-rtab="'+d.dataset.region+'"]');return [d.dataset.region,{open:d.tagName==="DETAILS"?d.open:!d.hidden&&d.offsetHeight>0,on:!!t&&t.getAttribute("aria-pressed")==="true",hot:!!t&&getComputedStyle(t).color===getComputedStyle(Object.assign(document.body.appendChild(document.createElement("i")),{style:"color:var(--red)"})).color,tab:t?t.textContent:"",vis:!!t&&!document.querySelector('[data-rsum="'+d.dataset.region+'"]').hidden,cnt:(t?document.querySelector('[data-rsum="'+d.dataset.region+'"]'):d.querySelector(".rcnt")).textContent,rows:[...d.querySelectorAll(".witem")].filter(x=>x.querySelector("[data-nzoom]")).map(x=>x.textContent)}]})));
+ const view=()=>p.evaluate(()=>Object.fromEntries([...document.querySelectorAll(".region")].map(d=>{const t=document.querySelector('[data-rtab="'+d.dataset.region+'"]');return [d.dataset.region,{open:d.tagName==="DETAILS"?d.open:!d.hidden&&d.offsetHeight>0,on:!!t&&t.getAttribute("aria-pressed")==="true",hot:!!t&&getComputedStyle(t).color===getComputedStyle(Object.assign(document.body.appendChild(document.createElement("i")),{style:"color:var(--red)"})).color,tab:t?t.textContent:"",vis:!!t&&t.getAttribute("aria-pressed")==="true",tip:t?t.title:"",cnt:t?"":d.querySelector(".rcnt").textContent,rows:[...d.querySelectorAll(".witem")].filter(x=>x.querySelector("[data-nzoom]")).map(x=>x.textContent)}]})));
  let v=await view();
- ok(v.KR&&v.KR.open&&v.KR.on&&v.KR.vis&&v.KR.tab==="국내","처음은 국내 탭과 국내 건수");["JP","CN","SEA","ETC"].forEach(k=>ok(v[k]&&!v[k].open&&!v[k].on&&!v[k].vis&&!/[0-9]/.test(v[k].tab),"다른 지역은 이름만 "+k));
+ ok(v.KR&&v.KR.open&&v.KR.on&&v.KR.vis&&v.KR.tab==="국내","처음은 국내 탭");ok(await p.evaluate(()=>!document.querySelector("[data-rsum]")&&!/공항 \d+곳|그 외 \d+건|특이 NOTAM \d+건/.test(document.querySelector(".rtabs").textContent)),"탭 오른쪽 건수 글자는 삭제(2026-12-31 사용자 요청)");["JP","CN","SEA","ETC"].forEach(k=>ok(v[k]&&!v[k].open&&!v[k].on&&!v[k].vis&&!/[0-9]/.test(v[k].tab),"다른 지역은 이름만 "+k));
  ok(await p.evaluate(()=>{const y=[...document.querySelectorAll("[data-rtab]")].map(x=>x.getBoundingClientRect().top);return y.length>=5&&y.every(t=>t===y[0])}),"탭이 가로 한 줄");
  ok(v.SEA.hot&&!v.KR.hot&&!v.JP.hot&&!v.CN.hot,"신규 있는 지역만 이름 색 변경");
  ok(v.KR.rows.length===1&&v.KR.rows[0].includes("18L/36R")&&v.KR.rows[0].includes("매일 1400~2100Z"),"국내 내용과 D) 시간대: "+JSON.stringify(v.KR.rows));
- ok(v.JP.rows.length===1&&v.JP.rows[0].includes("B3520/26")&&v.JP.cnt.includes("특이 NOTAM 1건"),"같은 내용 합치기: "+JSON.stringify(v.JP));
- ok(v.CN.rows.filter(x=>x.includes("A0388")).length===2&&v.CN.cnt.includes("특이 NOTAM 2건"),"교체공항은 도착 칸마다, 건수는 한 번: "+JSON.stringify(v.CN));
+ ok(v.JP.rows.length===1&&v.JP.rows[0].includes("B3520/26"),"같은 내용 합치기: "+JSON.stringify(v.JP));
+ ok(v.CN.rows.filter(x=>x.includes("A0388")).length===2,"교체공항은 도착 칸마다, 건수는 한 번: "+JSON.stringify(v.CN));
  ok(!v.CN.rows.some(x=>x.includes("G0009")),"메일에 있는 번호는 메일 쪽만");ok(!v.CN.rows.some(x=>x.includes("L1000")),"꺼진 노선 공항이 나옴");
- ok(v.SEA.rows.length===1&&v.SEA.cnt.includes("신규 1"),"기간 밖 제외와 신규: "+JSON.stringify(v.SEA));ok(v.ETC.rows.length===1,"기타(괌)");
+ ok(v.SEA.rows.length===1&&v.SEA.tip.includes("NOTAM 1건"),"기간 밖 제외와 신규: "+JSON.stringify(v.SEA));ok(v.ETC.rows.length===1,"기타(괌)");
  /* 펼치면 내용이 보이고, 다시 그려도 펼친 상태 유지 */
  await p.click('[data-rtab="SEA"]');await p.waitForTimeout(80);await p.evaluate(()=>keep(render));v=await view();ok(v.SEA.open&&v.SEA.on&&v.SEA.vis&&!v.KR.open&&!v.KR.vis,"고른 탭 유지, 한 지역만 보임");
  ok(!(await p.$('.region[data-region="ETC"] [data-goapt]')),"특이 NOTAM만 있는 공항은 이름을 눌러 옮겨 가지 않음");

@@ -44,7 +44,7 @@ def fir(e, rt):
     """공역 NOTAM을 빼도 되는 이유. 모르겠으면 빈칸. rt는 저장된 항로를 모두 이은 것"""
     f = e.get("full") or ""; b = A.text(f); s, _ = qcode(f)
     if not b: return ""
-    if F.is_sodo(e) or F.atc(e) or any(getattr(F, n)(e) for n in ("gnss", "ash") if hasattr(F, n)): return "항로 대조에서 다룸"
+    if F.is_sodo(e) or F.atc(e) or F.gnss(e) or F.ash(e): return "항로 대조에서 다룸"
     if C.known("*", e["loc"], f): return "이미 아는 것"
     if s == "KK" or re.match(r"CHECKLIST|CNL", b): return "목록·취소"
     if s in ("OL", "OB") or re.match(r"\s*OBST", b): return "장애물"
@@ -63,7 +63,7 @@ def fir(e, rt):
 def build(J, rmap, now):
     """J = {"night","day","fir": 자료} → 저장할 내용. 끝난 것은 뺌(시작 전인 것은 화면이 고름)"""
     rt = " ".join(r["rt"] for L in rmap.values() for r in L if r["rt"]); items, docs, had = [], [], set()
-    for name in SETS:
+    for name in ("fir", "night", "day"):  # 공항 수집분에서 공역 자료로 옮긴 것(chk_src.dual)은 공역으로 봄
         for e in J[name]["entries"]:
             f, k = e.get("full") or "", (e["loc"], e["no"]); t = C.ts(e.get("to"))
             if not f or k in had or t and t <= now and not e.get("est"): continue
@@ -93,7 +93,7 @@ def tick(mod, site, mark, log, now=None):
         J = {}
         for k in SETS:                    # 합친 파일이 없거나 오래됐으면 사이트 파일
             J[k] = N.local(k, now) or site(k)
-        rmap = mod.routes()               # 여러 공역에 걸린 것은 공역마다 남겨 두고(사용 중인 공역이 어느 것이든 나오게) 화면이 key로 묶음
+        J["fir"] = N.dual(J["fir"], J.get); rmap = mod.routes()               # 여러 공역에 걸린 것은 공역마다 남겨 두고(사용 중인 공역이 어느 것이든 나오게) 화면이 key로 묶음
         if not rmap:                      # 항로 없이는 공역을 가릴 수 없음
             if not st.get("noroute"): log("분류 못 한 NOTAM 고르지 않음(저장된 항로 없음)")
             save(t=t, ran=now, noroute=1, fail=0); return 0

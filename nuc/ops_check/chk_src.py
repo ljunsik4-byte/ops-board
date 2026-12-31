@@ -1,6 +1,6 @@
 """NOTAM 자료 고르기. NUC의 수집기(자동화 담당, notam_api)가 NMS와 AIM을 합쳐 약 3분마다 저장하는 파일이 있으면 그것을, 없거나 오래됐으면 배포된 사이트 파일을 씀.
 사이트에는 30분에 한 번만 올라가므로, 이 파일을 읽어야 NMS에서 새로 확인된 NOTAM이 Map·항로 대조·Check에 몇 분 안에 들어감(2026-12-30 사용자 요청). 읽기만 하고 고치지 않음"""
-import datetime as dt, hashlib, json, os, time
+import datetime as dt, hashlib, json, os, re, time
 
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "notam_api", "merged")
 MAX_AGE = 30 * 60    # 합친 시각이 이보다 오래되면 수집이 멈춘 것으로 보고 쓰지 않음
@@ -36,6 +36,25 @@ def take(name, fetch, now=None):
         return mine, None
     old = lambda k: (mine.get(k) or "") < (site.get(k) or "")
     return (site if not mine or old("updated") or old("faa_updated") else mine), site
+
+
+DUAL = ("VLVT",)     # 공항과 공역의 코드가 같아 공역 NOTAM이 공항 수집(night·day)에만 들어오는 곳(비엔티안). 2026-12-31 사용자 요청으로 항로 대조와 Map에도 씀
+
+
+def dual(j, get):
+    """공항 수집에 들어온 DUAL 공역의 NOTAM 가운데 공역에 관한 것(Q줄의 범위에 E나 W가 있는 것, 범위가 없으면 공항 시설이 아닌 것)을 공역 자료에 더함.
+    get(이름)은 night·day 자료를 줌. 못 읽은 쪽은 건너뜀. 수집기와 파일은 건드리지 않음"""
+    have, add, got = {(e.get("loc"), e.get("no")) for e in j["entries"]}, [], False
+    for k in ("night", "day"):
+        try: E = get(k)["entries"]
+        except Exception: continue
+        got = True
+        for e in E:
+            if e.get("loc") not in DUAL or (e["loc"], e.get("no")) in have or not e.get("full"): continue
+            m = re.search(r"Q\)\s*\w{4}\s*/\s*Q(\w{2})\w{2}\s*/([^/\n]*)/([^/\n]*)/([^/\n]*)/", str(e["full"]).upper()); scope = m[4].strip() if m else ""
+            if ("E" in scope or "W" in scope) if scope else not (m and m[1][0] in "MLFIPO"): have.add((e["loc"], e["no"])); add.append(e)
+    locs = list(j.get("locations") or [])
+    return dict(j, entries=j["entries"] + add, locations=locs + [c for c in DUAL if got and c not in locs])
 
 
 def sig(j):
