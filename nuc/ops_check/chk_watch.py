@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 URL = "https://ebpwucptelaiarwudrxq.supabase.co"
 KEY = "sb_publishable_iM0kXLcS0y3kAMePSdWmVA_CWL2YqOQ"  # 사이트에 공개된 값(비밀 아님)
 DATA = "https://ljunsik4-byte.github.io/ops-board/data/"
-SESSION, LOCK, STATE, LOGS, ALERTS, FIRT, MAPT, SEEN, SRCT, DASH, LATE, UNKT = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts", "fir.time", "map.time", "map.seen", "src.seen", "dash.seen", "late", "unk.seen"))
+SESSION, LOCK, STATE, LOGS, ALERTS, FIRT, MAPT, SEEN, SRCT, DASH, LATE, UNKT, ODDT = (os.path.join(HERE, x) for x in ("session.bin", "watch.lock", "state.json", "logs", "alerts", "fir.time", "map.time", "map.seen", "src.seen", "dash.seen", "late", "unk.seen", "odd.seen"))
 KST = dt.timezone(dt.timedelta(hours=9))
 SETTLE = 60          # 마지막 사진이 올라온 뒤 기다리는 초(여러 장 올리는 중에 시작하지 않게)
 STUCK = 15 * 60      # "검수 중"이 이보다 오래되면 중간에 멈춘 것으로 봄

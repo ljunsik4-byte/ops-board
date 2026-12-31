@@ -29,8 +29,8 @@ def one(j):
 def take(name, fetch, now=None):
     """(쓸 자료, 사이트 파일). fetch()는 사이트 파일을 받아 옴. NUC 파일이 사이트보다 AIM이나 NMS 시각이 이르면 사이트 것을 씀. 사이트를 못 읽어도 NUC 파일이 있으면 계속함"""
     mine = local(name, now)
-    if mine and name == "fir": mine = one(mine)
-    try: site = fetch(); site = one(site) if name == "fir" else site
+    if mine: mine = tidy(name, one(mine) if name == "fir" else mine)
+    try: site = fetch(); site = tidy(name, one(site) if name == "fir" else site)
     except (OSError, ValueError):
         if not mine: raise
         return mine, None
@@ -41,17 +41,48 @@ def take(name, fetch, now=None):
 DUAL = ("VLVT",)     # 공항과 공역의 코드가 같아 공역 NOTAM이 공항 수집(night·day)에만 들어오는 곳(비엔티안). 2026-12-31 사용자 요청으로 항로 대조와 Map에도 씀
 
 
-def ends(e):
-    """종료 시각 칸이 비었는데 원문 C)에 날짜가 적혀 있으면 그 날짜를 씀(2026-12-31 사용자 지적: VTBB H1721/26이 12/01에 끝났는데 Map에 계속 나옴. NMS 자료에 종료 시각이 빠져 있었음)"""
-    if e.get("to") or not e.get("full"): return e
-    m = re.search(r"\bC\)\s*(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b(\s*EST)?", str(e["full"]).upper())
-    return dict(e, to="20%s-%s-%sT%s:%s" % m.groups()[:5], est=bool(m[6])) if m else e
+ODD = {}             # 자료 이름 → 기간 칸이 원문과 달랐던 NOTAM("VTBB H1721/26 종료"). report가 기록
+
+
+def period(e):
+    """(원문 기준으로 고친 항목, 달랐던 점). 화면과 검수에 쓰는 시작·종료 시각은 원문의 B), C) 줄이 기준(2026-12-31 사용자 지적: 12/01에 끝난 VTBB H1721/26이 종료 칸이 비어 Map에 계속 나옴).
+    원문에서 읽을 수 있을 때만 고침: B) 10자리, C) 10자리(+EST) 또는 PERM. 읽지 못하면 수집 칸 그대로"""
+    t = str(e.get("full") or "").upper(); P = lambda g: "20%s-%s-%sT%s:%s" % g; new, odd = {}, []
+    b = re.search(r"\bB\)\s*(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b", t); c = re.search(r"\bC\)\s*(?:(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b(\s*EST)?|(PERM))", t)
+    if b and P(b.groups()) != str(e.get("from") or "")[:16]: new["from"] = P(b.groups()); odd.append("시작")
+    if c:
+        to, est = ("", False) if c[7] else (P(c.groups()[:5]), bool(c[6]))
+        if to != str(e.get("to") or "")[:16]: new["to"] = to; odd.append("종료")
+        if est != bool(e.get("est")): new["est"] = est; odd.append("예정")
+    return (dict(e, **new) if new else e), odd
+
+
+def tidy(name, j):
+    """자료의 모든 항목을 원문 기준 기간으로 맞추고, 달랐던 것을 ODD에 적음"""
+    out, odd = [], []
+    for e in j["entries"]:
+        x, o = period(e); out.append(x)
+        if o: odd.append("%s %s %s" % (e.get("loc"), e.get("no"), "·".join(o)))
+    ODD[name] = sorted(odd); return dict(j, entries=out)
+
+
+def report(mark, log, alert=None):
+    """기간 칸이 원문과 다른 NOTAM이 달라졌을 때만 기록. 시작·종료가 다른 것은 알림도 남김(예정 표시만 다른 것은 건수만 기록)"""
+    L = sorted({x for v in ODD.values() for x in v}); hard = [x for x in L if "시작" in x or "종료" in x]; s = "\n".join(L)
+    try:
+        with open(mark, encoding="utf-8") as f: old = f.read()
+    except OSError: old = None
+    if old == s: return 0
+    with open(mark, "w", encoding="utf-8") as f: f.write(s)
+    oldhard = {x for x in (old or "").split("\n") if "시작" in x or "종료" in x}
+    log("기간이 원문과 다른 NOTAM", len(L), "건(원문 기준으로 처리)", *(["시작·종료:"] + hard[:8] if hard else []))
+    if alert and set(hard) - oldhard: alert("", "기간 대조", "수집 자료의 기간이 원문과 다름: " + ", ".join(sorted(set(hard) - oldhard)[:6]))
+    return 1
 
 
 def dual(j, get):
     """공항 수집에 들어온 DUAL 공역의 NOTAM 가운데 공역에 관한 것(Q줄의 범위에 E나 W가 있는 것, 범위가 없으면 공항 시설이 아닌 것)을 공역 자료에 더함.
     get(이름)은 night·day 자료를 줌. 못 읽은 쪽은 건너뜀. 수집기와 파일은 건드리지 않음"""
-    j = dict(j, entries=[ends(e) for e in j["entries"]])
     have, add, got = {(e.get("loc"), e.get("no")) for e in j["entries"]}, [], False
     for k in ("night", "day"):
         try: E = get(k)["entries"]
