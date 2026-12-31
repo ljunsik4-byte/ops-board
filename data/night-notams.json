@@ -96,7 +96,7 @@
   "ROAH": "2026-12-30T20:07Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T00:20Z",
+ "faa_updated": "2026-12-31T00:30Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -2476,6 +2476,19 @@
    "e": "ILS CAT I RWY 21, GP 331.7MHZ PART U/S.",
    "full": "(B6854/26 NOTAMN\nQ) RPHI/QIGAS/I /NBO/A /000/999/0934N12346E005\nA) RPSP B) 2612301237 C) 2701071040\nE) ILS CAT I RWY 21, GP 331.7MHZ PART U/S.)",
    "seen": ""
+  },
+  {
+   "loc": "RPSP",
+   "no": "B6861/26",
+   "cat": "정밀접근 불가",
+   "from": "2026-12-31T00:27",
+   "to": "2027-01-07T10:40",
+   "est": false,
+   "d": "",
+   "e": "IAP ILS OR LOC RWY 21 SUSPENDED DUE ILS CAT I RWY 21, GP 331.7MHZ PART U/S. REF AIP RPSP AD CHART 2-27.",
+   "full": "(B6861/26 NOTAMN\nQ) RPHI/QPIAU/I /NBO/A /000/999/0934N12346E005\nA) RPSP B) 2612310027 C) 2701071040\nE) IAP ILS OR LOC RWY 21 SUSPENDED DUE ILS CAT I RWY 21, GP 331.7MHZ\nPART U/S.\nREF AIP RPSP AD CHART 2-27.)",
+   "seen": "2026-12-31T00:27Z",
+   "src": "faa"
   },
   {
    "loc": "RPVM",
