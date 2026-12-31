@@ -63,7 +63,7 @@
   "ZYSH": "2026-12-31T07:14Z"
  },
  "stale": [],
- "faa_updated": "2026-12-31T16:27Z",
+ "faa_updated": "2026-12-31T16:37Z",
  "entries": [
   {
    "loc": "KZAK",
@@ -15476,18 +15476,6 @@
    "e": "UAS ACT AT WBR519.",
    "full": "(D1470/26 NOTAMN\nQ) WBFC/QWULW/IV/BO /W /000/400/0647N11443E060\nA) WBFC B) 2611180001 C) 2702162359\nD)0001-2359\nE)UAS ACT AT WBR519.\nF) SFC                             G) 40000FT AMSL)",
    "seen": ""
-  },
-  {
-   "loc": "WBFC",
-   "no": "D1519/26",
-   "cat": "",
-   "from": "2026-12-31T15:00",
-   "to": "2026-12-31T16:30",
-   "est": false,
-   "d": "",
-   "e": "FIREWORKS DISPLAY WILL TAKE PLACE AT COORD: 013343N 1102052E (KUCHING WATERFRONT, KUCHING SARWAK).",
-   "full": "(D1519/26 NOTAMN\nQ) WBFC/QWDLW/  /M  /W /000/005/0133N11020E005\nA) WBFC B) 2612311500 C) 2612311630\nE)FIREWORKS DISPLAY WILL TAKE PLACE AT COORD:\n013343N 1102052E\n(KUCHING WATERFRONT, KUCHING SARWAK).\nF) SFC                             G) FL005)",
-   "seen": "2026-12-28T18:21Z"
   },
   {
    "loc": "WBFC",
