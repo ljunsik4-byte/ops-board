@@ -1,6 +1,6 @@
-"""대시보드의 "분류 못 한 NOTAM"과 "자료 없음"에 쓸 자료(2026-12-31 사용자 요청).
+"""대시보드의 "분류 못 한 NOTAM"에 쓸 자료(2026-12-31 사용자 요청).
 - items: 공항·공역 NOTAM 가운데 빼도 되는 내용인지 정해진 규칙으로 판단하지 못한 것. 특이 NOTAM(index.html specialCat)과 항로에 걸린 것, 메일로 받은 것, 이미 확인한 것은 화면이 뺌
-- docs: 새 AIP SUP·AMDT의 시행을 알리는 TRIGGER NOTAM과 그 번호. AIS Desk에 등록된 번호인지는 화면이 비교함
+- 새 AIP SUP·AMDT의 시행을 미리 알리는 TRIGGER NOTAM은 넣지 않음(사용자 결정 2026-12-31). 폐쇄 등이 적힌 것은 화면의 특이 NOTAM이 따로 봄
 결과는 Supabase entries owner "__firhit__", kind "unk" 한 줄. 내용은 공개된 NOTAM뿐이고, 저장된 항로는 대조에만 쓰고 결과·파일·로그에 남기지 않음"""
 import hashlib, json, os, re, time
 import chk_area as A, chk_check as C, chk_fir as F, chk_sort as K, chk_src as N
@@ -23,9 +23,7 @@ def qcode(full):
     m = re.search(r"Q\)\s*\w{4}\s*/\s*Q(\w{2})(\w{2})", full); return (m[1], m[2]) if m else ("--", "--")
 
 
-def refs(full):
-    """TRIGGER NOTAM이 알리는 SUP·AMDT 번호. 아니면 []"""
-    b = C.body(full); return C.sup_refs(b[:400]) if TRIG.search(b[:60]) else []
+def trig(b): return bool(TRIG.search(b[:60]))
 
 
 def airport(e):
@@ -34,8 +32,7 @@ def airport(e):
     if not b: return ""                   # 본문을 읽지 못하면 그대로 보여 줌
     if C.light_only(f): return "무관한 등화"
     if C.par_only(f): return "PAR"
-    if refs(f): return "TRIGGER"          # docs에서 따로 봄
-    if C.trigger_info(f): return "TRIGGER"
+    if trig(b): return "TRIGGER"
     if C.known("*", e["loc"], f): return "이미 아는 것"
     k = C.kind_of(f); return "종류:" + k if k else K.why(f, b)
 
@@ -50,7 +47,7 @@ def fir(e, rt):
     if s in ("OL", "OB") or re.match(r"\s*OBST", b): return "장애물"
     if C.on_route(rt, f): return "항로 대조에서 다룸"
     if s[0] == "N" and re.search(r"U/S|LIMITED|UNUSABLE|NOT AVBL|WITHDRAWN|MAINT", b): return "항행시설"
-    if refs(f) or C.trigger_info(f): return "TRIGGER"
+    if trig(C.body(f)): return "TRIGGER"
     k, lv = A.kind(f), A.levels(f)
     if k and A.COORD.search(b):           # 좌표로 적힌 구역: 모양을 읽었으면 항로와 대조했고, 못 읽은 높은 구역은 "구역 모양을 읽지 못함"으로 이미 알림
         return "낮은 구역" if lv[1] < 60 else "좌표 대조" if A.shapes(f) else "모양 못 읽음" if k == "stop" and lv[1] >= 240 else "활동" if k == "check" else ""
@@ -62,17 +59,16 @@ def fir(e, rt):
 
 def build(J, rmap, now):
     """J = {"night","day","fir": 자료} → 저장할 내용. 끝난 것은 뺌(시작 전인 것은 화면이 고름)"""
-    rt = " ".join(r["rt"] for L in rmap.values() for r in L if r["rt"]); items, docs, had = [], [], set()
+    rt = " ".join(r["rt"] for L in rmap.values() for r in L if r["rt"]); items, had = [], set()
     for name in ("fir", "night", "day"):  # 공항 수집분에서 공역 자료로 옮긴 것(chk_src.dual)은 공역으로 봄
         for e in J[name]["entries"]:
             f, k = e.get("full") or "", (e["loc"], e["no"]); t = C.ts(e.get("to"))
             if not f or k in had or t and t <= now and not e.get("est"): continue
-            had.add(k); r = refs(f); why = "" if r else fir(e, rt) if name == "fir" else airport(e)
-            if why: continue
+            had.add(k)
+            if fir(e, rt) if name == "fir" else airport(e): continue
             x = {"loc": e["loc"], "no": e["no"], "from": e.get("from") or "", "to": e.get("to") or "", "est": bool(e.get("est")), "seen": e.get("seen") or "", "e": e.get("e") or "", "full": f[:6000]}
-            if r: docs.append(dict(x, refs=r))
-            else: items.append(dict(x, fir=name == "fir", key=K.key("FIR" if name == "fir" else e["loc"], C.body(f) or f)))
-    o = lambda x: (x["loc"], x["no"]); return {"items": sorted(items, key=o), "docs": sorted(docs, key=o)}
+            items.append(dict(x, fir=name == "fir", key=K.key("FIR" if name == "fir" else e["loc"], C.body(f) or f)))
+    return {"items": sorted(items, key=lambda x: (x["loc"], x["no"]))}
 
 
 def tick(mod, site, mark, log, now=None):
@@ -100,8 +96,8 @@ def tick(mod, site, mark, log, now=None):
         out = build(J, rmap, now); sig = hashlib.sha256((VER + json.dumps(out, ensure_ascii=False, sort_keys=True)).encode()).hexdigest()[:16]
         if sig == st.get("sig") and not st.get("fail") and now - st.get("at", 0) < AGAIN: save(t=t, ran=now, noroute=0); return 0
         rows = mod.get({"select": "id,kind:data->>kind", "data->>owner": "eq.__firhit__", "order": "created_at"}); rid = next((r["id"] for r in rows if r.get("kind") == "unk"), None)
-        mod.save_row(rid, {"owner": "__firhit__", "kind": "unk", "title": "분류 못 한 NOTAM과 SUP·AMDT 안내", "img": "-", "at": str(int(now)), "body": json.dumps(dict(out, at=int(now)), ensure_ascii=False, separators=(",", ":"))})
-        if sig != st.get("sig"): log("분류 못 한 NOTAM", len(out["items"]), "건, SUP·AMDT 안내", len(out["docs"]), "건")
+        mod.save_row(rid, {"owner": "__firhit__", "kind": "unk", "title": "분류 못 한 NOTAM", "img": "-", "at": str(int(now)), "body": json.dumps(dict(out, at=int(now)), ensure_ascii=False, separators=(",", ":"))})
+        if sig != st.get("sig"): log("분류 못 한 NOTAM", len(out["items"]), "건")
         save(t=t, ran=now, sig=sig, at=now, fail=0, noroute=0); return 1
     except Exception as e:
         if not st.get("fail"): log("분류 못 한 NOTAM 저장 실패", type(e).__name__, getattr(e, "code", "") or "")

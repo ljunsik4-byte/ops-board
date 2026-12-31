@@ -13,7 +13,7 @@ ok(air("STRANGE NEW THING HAS HAPPENED") == "" and air("SOMETHING ODD", q="FAXX"
 ok(air("TWY A CLSD") == "유도로·주기장" and air("CRANE ERECTED 500M FM ARP") == "장애물·크레인", "아는 내용을 남김")
 ok(air("DUE TO FIREWORK DISPLAY ACT, DO NOT USE THE FLT PROCEDURES AS FLW: SID RWY 17L") == "종류:절차", "불꽃놀이 때문에 못 쓰는 절차가 불꽃놀이로 빠짐")
 ok(U.airport({"loc": "RKPK", "no": "A1/26", "full": "본문 표시 없는 글"}) == "", "본문을 못 읽은 것을 뺌")
-ok(U.refs(E("A1/26", "TRIGGER NOTAM - PERM AIRAC AIP AMDT NR14/2026 WEF 24 DEC 2026 UPDATES")["full"]) == ["AMDT 14/26"] and U.refs(E("A1/26", "REF AIP SUP 06/24 CRANE")["full"]) == [], "TRIGGER 번호")
+ok(all(g("TRIGGER NOTAM - " + t) == "TRIGGER" for g in (air, fir) for t in ("PERM AIRAC AIP AMDT NR14/2026 WEF 24 DEC 2026 UPDATES OF LDA", "AIRAC AIP SUP 69/26 WEF 24 DEC 2026", "AIRAC AMDT")), "TRIGGER NOTAM은 넣지 않음")
 # 공역
 ok(fir("SOMETHING NEW WI THE FIR") == "" and fir("RTE Z99 CLSD BTN DDDDD AND EEEEE", q="ARLC") == "다른 항공로" and fir("AAAAA NOT AVBL FOR FPL") == "항로 대조에서 다룸", "공역 이름 대조")
 ok(fir("DANGER AREA RK D118 ACT", q="RDCA") == "이름만 적힌 구역", "이름만 적힌 구역은 넣지 않음")
@@ -36,7 +36,7 @@ class Mod:
 m = Mod(); go = lambda t=now: U.tick(m, site, mk, lambda *a: logs.append(" ".join(map(str, a))), t); body = lambda: json.loads(m.rows[2]["data"]["body"])
 F = "2026-12-30T12:58Z"
 put("night", J("2026-12-30T12:07Z", F, E("A1/26", "ODD ONE"), E("A2/26", "TWY A CLSD"), E("A3/26", "ENDED THING", to="2026-12-29T00:00"), E("A4/26", "TRIGGER NOTAM - AIRAC AIP SUP 069/26 WEF 24 DEC 2026"))); put("day", J("2026-12-30T12:09Z", F, E("B1/26", "ODD ONE", loc="RJBB"))); put("fir", J("2026-12-30T12:09Z", F, E("Z1/26", "ODD AIRSPACE", loc="RKRR"), E("Z1/26", "ODD AIRSPACE", loc="RJJJ")))
-ok(go() == 1 and [(x["loc"], x["no"], x["fir"]) for x in body()["items"]] == [("RJBB", "B1/26", False), ("RJJJ", "Z1/26", True), ("RKPK", "A1/26", False), ("RKRR", "Z1/26", True)] and body()["items"][1]["key"] == body()["items"][3]["key"] and [(x["no"], x["refs"]) for x in body()["docs"]] == [("A4/26", ["SUP 69/26"])] and not reads and m.rows[2]["data"]["kind"] == "unk" and m.rows[2]["data"]["at"] == str(int(now)), "고른 것이 다름 %s" % logs)
+ok(go() == 1 and [(x["loc"], x["no"], x["fir"]) for x in body()["items"]] == [("RJBB", "B1/26", False), ("RJJJ", "Z1/26", True), ("RKPK", "A1/26", False), ("RKRR", "Z1/26", True)] and body()["items"][1]["key"] == body()["items"][3]["key"] and not reads and m.rows[2]["data"]["kind"] == "unk" and m.rows[2]["data"]["at"] == str(int(now)), "고른 것이 다름 %s" % logs)
 ok(all("AAAAA" not in x for x in (json.dumps(m.rows[2]), open(mk).read(), " ".join(logs))), "저장 항로가 결과·파일·기록에 남음")
 k1 = body()["items"][2]["key"]; ok(go(now + 60) == 0 and len(m.rows) == 3, "그대로인데 다시 저장")
 put("night", J("2026-12-30T12:07Z", F, E("A9/26", "ODD  ONE"))); ok(go(now + 120) == 1 and next(x for x in body()["items"] if x["loc"] == "RKPK")["key"] == k1, "번호만 바뀌면 key가 같아야 함")
