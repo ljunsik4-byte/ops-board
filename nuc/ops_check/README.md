@@ -21,6 +21,10 @@ MOD Check 탭에 새 캡처가 올라왔는지 보고, 있으면 오래된 것�
 ## 대시보드에 먼저 보일 공항 NOTAM
 `chk_dash.py`는 합친 공항 자료와 배포된 사이트 파일을 비교해, 다른 것만 MOD(entries owner `__firhit__`, kind `ntm`)에 저장합니다. 대시보드가 사이트 파일 위에 덧붙입니다. `dash.seen`에 마지막으로 본 값을 둡니다. 점검은 `python test_dash.py`.
 
+## 자료 백업
+`chk_backup.py`는 하루 한 번(04시가 지난 뒤 검수할 캡처가 없을 때) Supabase의 entries, comments, settings를 `C:\자동화\ops_backup\ais-desk_날짜.json.gz`에 저장합니다. 같은 1분 예약과 로그인을 씁니다. 최근 30개와 매달 첫 백업 12개를 남깁니다. 캡처 사진과 미니PC가 다시 만드는 자료(`__firhit__`, `__firmap__`)는 뺍니다. 3번 연속 실패하거나 자료가 절반 넘게 줄면 `alerts`로 알립니다.
+되살리기는 `restore.bat`을 실행해 백업, 항목, 방법을 고르고 `yes`를 입력합니다. 직전 자료를 `before-restore_*.json.gz`로 먼저 저장하고, 백업 뒤에 새로 생긴 것은 지우지 않습니다. 사내 자료이니 `ops_backup` 폴더를 저장소나 밖으로 올리지 않습니다. 점검은 `python test_backup.py`.
+
 ## 항로 지점 좌표
 좌표로 적힌 공역 NOTAM을 항로와 대조할 때 `chk_area.py`가 이 폴더의 아래 파일을 읽습니다. 파일은 미니PC에만 두고 저장소에 올리지 않습니다. 파일이 없으면 이 대조만 빠집니다.
 
