@@ -1237,11 +1237,24 @@ let FAST_BUSY=false;
 async function fastCheck(){if(MODE!=="supa"||FAST_BUSY||document.visibilityState!=="visible")return;FAST_BUSY=true;const who=sbUser&&sbUser.id;
   try{const q=await sb.from("entries").select("id,kind:data->>kind,at:data->>at").eq("data->>owner","__firhit__").order("created_at");if(q.error)return;let ch=false;
     const get=async r=>{const x=await sb.from("entries").select("id,body:data->>body").eq("id",r.id);return x.error||MODE!=="supa"||(sbUser&&sbUser.id)!==who?null:x.data};
-    const n=(q.data||[]).find(r=>r.kind==="ntm"),h=(q.data||[]).find(r=>!r.kind);
+    const n=(q.data||[]).find(r=>r.kind==="ntm"),l=(q.data||[]).find(r=>r.kind==="late"),h=(q.data||[]).find(r=>!r.kind);
     if(n&&+n.at!==(FAST?FAST.at:0)){const d=await get(n),v=d&&fastTake(d);if(v){FAST=v;ch=true;const a=SITE_NTM["night-notams.json"],b=SITE_NTM["day-notams.json"];if(a)NIGHT=fastMix("night-notams.json",a);if(b)DAY=fastMix("day-notams.json",b)}}
     if(h&&+h.at&&FIRHIT&&+h.at!==FIRHIT.at){const d=await get(h),v=d&&firTake(d);if(v){FIRHIT=v;ch=true}}
+    if(l?+l.at!==XLATE_AT:XLATEN.length){const d=l?await get(l):[];if(d){XLATEN=lateTake(d);XLATE_AT=l?+l.at||0:0;if(state.menu==="check")keep(render);else renderSide()}}
     if(ch&&state.menu==="home")keep(render)}catch(e){}finally{FAST_BUSY=false}}
 setInterval(fastCheck,60e3);
+/* 검수 뒤에 나온 NOTAM(2026-12-31 사용자 요청). 미니PC(nuc/ops_check/chk_late.py)가 새 NOTAM을 아직 출발 전인 편과 다시 대조해 저장한 것(owner "__firhit__", kind "late").
+   Check 탭의 검수 결과 바로 위에만 보이고, 확인은 판단 못 한 NOTAM과 같은 방법(owner "__xunk__", key가 "late:"로 시작)으로 저장함. 출발하고 12시간이 지나면 안 보임 */
+let XLATEN=[],XLATE_AT=0;
+function lateTake(rows){let j=null;try{j=JSON.parse((rows&&rows[0]&&rows[0].body)||"null")}catch(e){}const S=(v,n)=>String(v==null?"":v).slice(0,n);
+  return (j&&Array.isArray(j.items)?j.items:[]).filter(x=>x&&x.key&&x.text&&Array.isArray(x.flt)).slice(0,100).map(x=>{const t=x.t0&&typeof x.t0==="object"?x.t0:{};
+    return {k:["first","notam","check"].includes(x.k)?x.k:"notam",key:S(x.key,80),fl:x.flt.map(f=>({f:S(f,12),t:(+t[f]||0)*1e3})),rt:S(x.rt,80),apt:S(x.apt,8),no:S(x.no,40),text:S(x.text,2000),raw:S(x.raw,6000),src:S(x.src,40),found:(+x.found||0)*1e3}})}
+const lateShow=()=>XLATEN.filter(x=>x.fl.some(f=>f.t+12*36e5>Date.now())),lateOpen=()=>lateShow().filter(x=>!XUNK.has(x.key)&&x.fl.some(f=>f.t>Date.now()));
+function lateHTML(){const L=lateShow(),n=lateOpen().length;if(!L.length)return "";const now=Date.now(),off=x=>XUNK.has(x.key)||!x.fl.some(f=>f.t>now);
+  return '<div class="ckcard" id="xlate"><header><h3'+(n?' class="red"':'')+'>검수 뒤에 나온 NOTAM</h3><span class="hint">'+(n?n+"건 · 아직 출발 전인 편에 걸립니다.":"새로 볼 것이 없습니다.")+'</span></header>'+
+    L.slice().sort((a,b)=>off(a)-off(b)||b.found-a.found).map(x=>{const d=XUNK.has(x.key),fl=x.fl.map(f=>f.f+"편"+(f.t>now?"":"(출발함)")).join(" · ");
+      return '<div class="ckrow ckit'+(off(x)?" done":"")+'" data-xlate="'+esc(x.key)+'"><div><div class="who">'+xTag(x.k)+'<span>'+esc([fl,x.fl.length===1?x.rt:"",x.apt,x.no,x.found?kstT(x.found)+" 발견":""].filter(Boolean).join(" · "))+'</span></div><div>'+xBold(x.text)+'</div>'+xRawHTML("notam",x)+'</div>'+
+        (TEAM?"":'<button class="btn ghost" type="button" data-xunk="'+esc(x.key)+'" data-xno="'+esc(x.apt+" "+x.no)+'" aria-pressed="'+d+'">'+(d?"✓ 확인함":"확인")+'</button>')+'</div>'}).join("")+'</div>'}
 /* 특이 NOTAM 분류(2026-12-25 사용자 결정). 해당 없으면 "". 수집기의 cat과 별개로 여기서 Q코드와 E) 본문으로 판단. 기준은 LOGIC_RULES "특이 NOTAM" */
 const SPECIAL=["공항 폐쇄·운영시간","활주로 폐쇄","활주로 거리 단축","정밀접근","최저치 영향","소방·급유","SUP 원문 확인","AMDT 원문 확인"];
 /* AIP SUP·AMDT 번호만 적히고 내용이 없는 NOTAM(2026-12-29 사용자 요청, 예: "REF AIP SUP 68/26 … CONT UNTIL 2359 ON 14 JAN 2027").
@@ -1833,7 +1846,7 @@ function renderSide(){$("#side").classList.toggle("open",NAVOPEN);
   $("#side").innerHTML='<div class="logo"><i>AD</i>AIS Desk</div>'+
     (TEAM?"":'<label class="gsearch" for="gq">'+ic("search")+'<input id="gq" type="search" placeholder="전체 검색" autocomplete="off" value="'+esc(state.menu==="find"?state.q.find||"":state.gq||"")+'"><kbd>/</kbd></label>')+'<button type="button" id="navbtn" aria-expanded="'+NAVOPEN+'" aria-controls="side"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>'+
     nav("home","Dashboard")+
-    '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check"):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+(TEAM?"":nav("snow","SNOWTAM"))+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?nav("snow","SNOWTAM"):nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
+    '<div class="grp">Work</div>'+(TEAM?"":nav("todo","Do list",c.todos,c.late>0))+(MODE==="supa"?nav("check","Check",TEAM?0:lateOpen().length,true):"")+(TEAM?"":nav("plan","Flight planning",c.notamOn))+(TEAM?"":nav("snow","SNOWTAM"))+(MODE==="supa"?nav("map","Map"):"")+nav("aip","AIP",Object.keys(CYCLES).length)+(TEAM?nav("snow","SNOWTAM"):nav("sys","System",entries("sys").length)+nav("irreg","Abnormal",0,false))+
     '<div class="grp">Others</div>'+nav("settings","Settings")+nav("help","도움말")+
     '<div class="side-foot">'+(SHOW_TRACKER&&!TEAM?'<a class="nav" href="tracker/" target="_blank" rel="noopener" title="People Tracker" style="background:var(--panel);box-shadow:var(--shadow),0 0 0 1px var(--line);color:var(--fg)">'+ic("memo")+'<span>People Tracker</span><span class="cnt">↗</span></a>':'')+'<div class="tipcard"><b>'+(MODE==="supa"?'<span class="dot on"></span>로그인됨 · '+(TEAM?"팀 공용 계정":"클라우드 저장"):MODE==="db"?'<span class="dot on"></span>공유 저장소 연결됨':MODE==="local"?'<span class="dot on"></span>이 PC 브라우저에 저장':'<span class="dot"></span>연결 중')+'</b>'+
     (TEAM?'보기와 Check 검수, SNOWTAM 풀이만 됩니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">새로 불러오기</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button>':MODE==="supa"?esc((sbUser&&sbUser.email)||"")+'<br>본인 계정으로만 읽고 쓸 수 있습니다. <button class="linkbtn" id="syncnow" type="button" style="padding:0">지금 동기화</button> · <button class="linkbtn" id="logout" type="button" style="padding:0">로그아웃</button><br><button class="linkbtn" id="logoutall" type="button" style="padding:0" title="다른 기기(회사 PC 등)의 로그인도 모두 끊습니다">모든 기기에서 로그아웃</button>':MODE==="db"?"등록한 내용은 이 링크를 여는 모든 사람에게 보입니다.":MODE==="local"?"등록한 내용은 이 PC, 이 브라우저에서만 보입니다.":"저장소를 확인하고 있습니다.")+'</div></div>';
@@ -2570,7 +2583,8 @@ function renderHelp(){
       ["교체공항 항로",I([["대상","도착공항에서 교체공항까지 저장된 항로. 도착 뒤 2시간 안에 지나갈 수 없는 구역이나 폐쇄된 구간이 있을 때 표시"],["제외","고도 제한, 흐름 통제, 무인기·낙하산"]])],
       ["조건부 항로(CDR)",I([["대상","저장된 항로에 CDR 구간이 있고, 통과 예상 시각이 사용 가능 시간 밖이거나 고도가 맞지 않는 편"],["제외","사용할 수 있는 편"]])],
       ["판단 못 한 NOTAM",I([["대상","편 시간에 걸리지만 알릴 것인지 판단하지 못한 NOTAM. 원문 그대로 표시"],["확인을 누르면","내용이 같은 한 번호가 바뀌어도 다시 표시하지 않음"]])],
-      ["NOTAM 자료",I([["기준 시점","검수를 시작할 때의 NMS·AIM 자료. 이미 끝난 검수는 새 NOTAM과 다시 대조하지 않음"],["확인 방법","결과 아래 \"자료\"에 NOTAM 기준 시각 표시"]])],
+      ["검수 뒤에 나온 NOTAM",I([["대상","검수가 끝난 뒤 새로 나온 NOTAM 가운데 아직 출발 전인 편에 걸리는 특이 NOTAM(폐쇄, 접근시설, 최저치에 영향이 있는 등화, 출발·도착 절차, 운영시간, 최저치)과 공역 제한(위험구역, 폐쇄, 고도 제한, 관제 장애). Check의 검수 결과 바로 위에 표시하고 왼쪽 메뉴에 건수 표시"],["제외","번호만 바뀐 같은 내용, 메일 정리에 이미 있는 번호, 흐름 통제, 조건부 항로, 대체 좌표가 있는 항행시설 중단. 기상 예보가 나빠진 것은 다시 보지 않음"],["걸리는 시간","NMS에 올라온 뒤 보통 5~10분. 원문, 기상, 비행계획과 다시 대조한 뒤 표시"],["사라지는 때","NOTAM이 취소되거나, 그 편을 다시 검수하거나, 출발하고 12시간이 지난 때"]])],
+      ["NOTAM 자료",I([["기준 시점","검수를 시작할 때의 NMS·AIM 자료. 그 뒤에 나온 것은 \"검수 뒤에 나온 NOTAM\"에서 따로 대조"],["확인 방법","결과 아래 \"자료\"에 NOTAM 기준 시각 표시"]])],
       ["기준 숫자",I([["보는 곳","Check의 \"검수 기준\"에서 시정, 운고, 바람, EXTRA, 커퓨 시간 확인·수정"]])],
       ["캡처 보관",I([["사진","올린 지 3일 뒤 자동 삭제"],["검수 결과","삭제하지 않음"]])]])+
     mapGuide()+
@@ -2788,7 +2802,7 @@ function xUnkHTML(r){if(!r.unk||!r.unk.length)return "";const n=r.unk.filter(x=>
 async function xunkAck(L,on){let er=null;
   if(on)er=(await sb.from("entries").insert(L.map(x=>({type:"notice",data:{owner:"__xunk__",title:"판단 못 한 NOTAM 확인",img:"-",no:x.no,key:x.key}})))).error;
   else for(const x of L)for(const id of XUNK.get(x.key)||[]){er=(await sb.from("entries").delete().eq("id",id).eq("data->>owner","__xunk__")).error;if(er)break}
-  XCHK_SIG="";XCHK_MSG=er?"확인 표시를 저장하지 못했습니다: "+er.message:"";await xchkLoad()}
+  XCHK_SIG="";XCHK_MSG=er?"확인 표시를 저장하지 못했습니다: "+er.message:"";await xchkLoad();renderSide()}
 function xResHTML(g){const r=g.r,n=g.shots.length||r.shots;
   const head='<div class="bar" style="align-items:baseline"><h2 style="margin-right:0">'+(XSEL?"선택한 결과":"최신 결과")+'</h2><span class="hint">'+esc(kstT(g.at))+' 올림'+(n?" · 사진 "+n+"장":"")+(r.n?" · "+r.n+"편":"")+(r.doneAt?" · "+esc(kstT(r.doneAt).slice(6))+(r.state==="done"?" 완료":" 실패"):"")+'</span>'+(XSEL?'<button class="linkbtn" type="button" data-xsel="">최신 결과로</button>':'')+'</div>';
   const list=r.state==="fail"?'<div class="ckcard"><header><h3 class="red">검수하지 못했습니다</h3></header><p class="ckp">'+esc(r.msg||"이유가 기록되지 않았습니다.")+'</p></div>':xFlights(r);
@@ -2810,7 +2824,7 @@ function renderCheckBody(){const b=$("#body");if(!b)return;
     (late?'<p class="ckp red" id="xauto-late" role="alert">10분 넘게 검수가 시작되지 않았습니다. 미니PC가 켜져 있고 Windows에 로그온되어 있는지 확인해 주세요. '+(TEAM?"담당자에게 알려 주세요.":'급하면 채팅에서 "크로스체크"라고 요청해 주세요.')+'</p>':'')+
     (XCHK_BUSY||XCHK_MSG?'<p class="ckp '+(!XCHK_BUSY&&/실패|못했습니다/.test(XCHK_MSG)?"red":"hint")+'" id="xchk-msg" role="status">'+esc(XCHK_BUSY?"올리는 중… "+XCHK_MSG:XCHK_MSG)+'</p>':'')+
     (wait.length?wait.map(g=>'<div class="ckrow" data-xgrp="'+esc(g.id)+'">'+st(g)+'<b>'+esc(kstT(g.at))+' 올림'+(g.shots.length?" · 사진 "+g.shots.length+"장":"")+'</b>'+(g.r&&g.r.startAt?'<span class="hint">'+esc(kstT(g.r.startAt).slice(6))+'에 시작</span>':'')+xShots(g)+'</div>').join(""):'<p class="ckp hint">기다리는 캡처가 없습니다.</p>')+'</div>';
-  B.innerHTML=(cur?xResHTML(cur):'')+
+  B.innerHTML=lateHTML()+(cur?xResHTML(cur):'')+
     (fin.length?'<h2>지난 검수</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>올린 시각</th><th>확인한 편</th><th>주의 · 기상</th><th>NOTAM · 확인</th><th>상태</th><th></th></tr></thead><tbody>'+
       fin.map(g=>{const r=g.r,ok=r.state==="done";return '<tr><td class="nw">'+esc(kstT(g.at))+'</td><td>'+(ok&&r.n?r.n+"편":"-")+'</td><td>'+(ok?(r.wx.length+r.first.length?'<span class="pill imp">'+(r.wx.length+r.first.length)+'건</span>':"없음"):"-")+'</td><td>'+(ok?(r.notam.length+r.check.filter(x=>!xOld(x)).length)+"건":"-")+'</td><td>'+(ok?'<span class="pill on">완료</span>':'<span class="pill imp">실패</span>')+'</td><td>'+(g===cur?'<span class="hint">보는 중</span>':'<button class="linkbtn" type="button" data-xsel="'+esc(g.id)+'">보기</button>')+'</td></tr>'}).join("")+'</tbody></table></div>':'')}
 /* 확인 표시: 다른 기기에서 바뀐 값을 덮지 않게 최신 행을 읽어 그 표시만 바꿈 */
@@ -3368,7 +3382,7 @@ async function supaCommentDel(id){const {error}=await sb.from("comments").delete
 async function supaLogout(scope){let err=null;try{const r=await sb.auth.signOut({scope:scope||"local"});err=r&&r.error}catch(e){err=e}
   ["irr-draft","snow-last"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});state.snowText=null;IRR.f=null;IRT=null;IRT_SIG="";IRR_KINDS={};
   BOOT.db=false;BOOT.err=BOOT.old="";FPL=null;FIRHIT=null;FAST=null;mapClear();RS=ST0();stDraw();
-  ENTRIES=[];COMMENTS={};XCHK=[];XRES=[];XCHK_SIG="";XCHK_MSG="";XSEL="";XCHK_SEQ++;XRULE=null;XR_D=null;XR_BASE=XR_MSG="";XR_OPEN=false;xrDraw();Object.keys(XCHK_IMG).forEach(k=>delete XCHK_IMG[k]);ROUTES=DEFAULT_ROUTES;MODE="wait";TEAM=false;canWrite=true;const z=$("#zoom");if(z)z.remove();render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
+  ENTRIES=[];COMMENTS={};XLATEN=[];XLATE_AT=0;XCHK=[];XRES=[];XCHK_SIG="";XCHK_MSG="";XSEL="";XCHK_SEQ++;XRULE=null;XR_D=null;XR_BASE=XR_MSG="";XR_OPEN=false;xrDraw();Object.keys(XCHK_IMG).forEach(k=>delete XCHK_IMG[k]);ROUTES=DEFAULT_ROUTES;MODE="wait";TEAM=false;canWrite=true;const z=$("#zoom");if(z)z.remove();render();loginScreen(err&&scope==="global"?"모든 기기 로그아웃에 실패했습니다: "+(err.message||err)+" (이 기기는 로그아웃됨)":scope==="global"?"모든 기기에서 로그아웃했습니다. 다른 기기는 늦어도 1시간 안에 끊깁니다.":"로그아웃했습니다.")}
 
 async function connect(){return connectSupa();
   try{user=await claude.use("user")}catch(e){user=null}
