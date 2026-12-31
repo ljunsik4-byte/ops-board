@@ -38,6 +38,7 @@ ok(go(now + 60) == 1 and body()["sets"] == {"night": None, "day": None}, "합친
 class M2(Mod):
     rows = [{"id": "ntm", "data": {"kind": "ntm", "body": "{}"}}]
     def routes(self): return {("RKPK", "RJBB"): [{"name": "J01", "rt": "AAAAA", "note": ""}]}
+    def fir_pairs(self): return {}
     def save_row(self, i, d): self.got = (i, d)
 F.A.load = lambda: None; z = M2(); F.tick(z, lambda *a: J("2026-12-30T07:13Z", "", E("Z1/26")), "", "", T + "/f", lambda *a: logs.append(a), now); ok(z.got[0] is None and z.got[1]["at"] == str(int(now)) and "kind" not in z.got[1], "항로 대조 행이 섞임")
 print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))

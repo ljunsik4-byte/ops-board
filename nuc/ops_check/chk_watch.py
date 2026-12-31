@@ -145,6 +145,14 @@ class Mod:
         r = (http("GET", URL + "/rest/v1/settings?select=routes,updated_at", token=self.t) or [{}])[0]
         return str(r.get("updated_at") or ""), {str(c) for x in r.get("routes") or [] for c in [x.get("dep"), x.get("arr"), *(x.get("altns") or []), *(x.get("altnsIn") or [])] if c}
 
+    def fir_pairs(self):
+        """Settings 노선의 경유 FIR → {FIR: {"출발-도착"}} (갈 때와 올 때 모두)"""
+        out = {}
+        for x in (http("GET", URL + "/rest/v1/settings?select=routes", token=self.t) or [{}])[0].get("routes") or []:
+            d, a = str(x.get("dep") or ""), str(x.get("arr") or "")
+            for f in (["RKRR", *(x.get("firs") or [])] if d and a and not x.get("off") else []): out.setdefault(str(f).upper().strip(), set()).update(("%s-%s" % (d, a), "%s-%s" % (a, d)))
+        return out
+
     def routes(self):
         """Settings의 노선별 기본 항로 → {(출발, 도착): [{name, rt, note}]}. 회사 자료라 로그나 파일에 남기지 않음"""
         out = {}

@@ -37,6 +37,7 @@ ok([[dt.datetime.fromtimestamp(x, dt.timezone.utc).strftime("%d%H%M") for x in v
 class Mod:
     row, n, fail = None, 0, False
     def routes(self): return rmap
+    def fir_pairs(self): return {}
     def get(self, q): return [{"id": "x", "body": self.row["body"]}] if self.row else []
     def save_row(self, i, d):
         if self.fail: raise RuntimeError("x")
@@ -46,4 +47,11 @@ def later(k): os.utime(st, (now + k, now + k))
 ok(go(now) == 1 and m.row["owner"] == "__firhit__" and m.row["img"] == "-", "저장 안 됨 %s" % logs); later(0); ok(go(now + 60) == 0 and go(now + 1300) == 0 and m.n == 1, "바뀐 것이 없는데 다시 저장")
 J["updated"] = "u2"; later(0); k = len(asked); ok(go(now + 1300) == 1 and m.n == 2 and len(asked) == k, "새 수집인데 저장 안 함 또는 다시 물음"); m.fail = True; J["updated"] = "u3"; later(0); ok(go(now + 1300) == 0 and "실패" in logs[-1], "실패가 밖으로 나감")
 ok(not any(x in " ".join(logs) for x in ("AAAAA", "Y901")), "로그에 항로가 남음")
+# 관제 장애(2026-12-31): 2023-01-01 마닐라 관제센터 정전을 본뜬 것과, 실제 수집분에서 나온 빼야 할 문구
+g = lambda q, x, r="999": F.atc({"full": "(A1/26 NOTAMN\nQ)RPHI/Q%s/IV/NBO/E/000/999/1430N12100E%s\nA)RPHI B)1 C)2\nE)%s\nF)SFC G)UNL)" % (q, r, x)})
+for q, x, want in (("CEAS", "MANILA ACC RADAR U/S DUE TO POWER FAILURE", "관제 레이더"), ("CAAS", "ALL MANILA CONTROL VHF FREQ U/S", "관제 통신"), ("XXXX", "MANILA ACC RADIO FREQUENCIES AND RADARS UNSERVICEABLE", "관제 레이더"), ("SCAU", "MANILA ACC SERVICE NOT AVBL DUE TO TECHNICAL PROBLEM", "관제 업무"), ("AFLC", "MANILA FIR CLSD DUE TO ATC SYSTEM FAILURE", "공역 전체"), ("XXXX", "DUE TO LOSS OF RADAR AT ATMC, NO TRAFFIC ACCEPTED", "관제 레이더"), ("PFCA", "DUE TO FAILURE OF AIR TRAFFIC MANAGEMENT SYSTEM ALL DEP SUSPENDED", "관제 업무"), ("SCXX", "ATS CONTINGENCY PLAN ACTIVATED", "관제 업무"), ("CEAS", "ATMC RADAR U/S DUE TO MAINT", "관제 레이더")): ok(want in g(q, x), "관제 장애를 놓침 %s %s" % (x, g(q, x)))
+for q, x in (("CEAS", "ELUANBI RSR U/S DUE TO MAINT."), ("CSLT", "MSSR DENPASAR 200NM RADIUS CENTRED ON 084502.0S1151020.0E LIMITED CAPABILITY DUE TO SINGLE OPR"), ("CDXX", "CPDLC SER WI DOMESTIC DATA LINK AIRSPACE NOT PROVIDED DUE TO MAINT"), ("CAAS", "NEW CHITOSE INFO(DAIGO A/G 135.65MHZ) U/S DUE TO MAINT"), ("CEXX", "ALL ACFT ADZ CTC BANGKOK ACC PRI FREQ 126.500MHZ AND SRY FREQ 122.000MHZ DUE TO RADIO FREQ INTERFERENCE"), ("NTAS", "VORTAC SOT U/S. REQUEST RADAR VECTOR. RADAR U/S"), ("ARLT", "ATS RTE W18 TEMPORARILY SUSPENDED."), ("RPCA", "EXC INFO/SURVEILLANCE RECONNAISSANCE ACFT(TKOF AND LDG NOT AVBL)"), ("PFCA", "FLOW CTL BY ATC FL390 NOT AVBL"), ("CEAK", "MANILA ACC RADAR U/S RESUMED NORMAL OPS"), ("CAAS", "MANILA ACC FREQ 119.3MHZ U/S, USE 125.7MHZ"), ("SPLT", "APP FREQ 122.4MHZ COVERAGE LTD TO 30NM")): ok(not g(q, x), "관제 장애가 아님 %s %s" % (x, g(q, x)))
+FP = {"RJJJ": {"RKPK-RJBB", "RJBB-RKPK", "RKPK-RJOO"}}; X = [N("C1/26", "CEAS", "FUKUOKA ACC RADAR U/S DUE TO POWER FAILURE"), N("C2/26", "CSAS", "MSSR SITE 100NM RADIUS CENTRED ON 3500N13500E U/S"), N("C3/26", "CSAS", "MSSR SITE 100NM RADIUS CENTRED ON 4500N14500E U/S"), dict(N("C4/26", "CEAS", "OTHER ACC RADAR U/S"), loc="WAAF"), N("C5/26", "CEAS", "FUKUOKA ACC RADAR U/S", f="2027-01-10T00:00")]
+k = len(asked); H = {h["no"]: h for h in F.build(rmap, dict(J, entries=X), {}, now, nav, fir=FP)["hits"]}
+ok({n: h["routes"] for n, h in H.items()} == {"C1/26": ["RJBB-RKPK", "RKPK-RJBB", "RKPK-RJOO"], "C2/26": ["RJBB-RKPK", "RKPK-RJBB", "RKPK-RJOO"], "C3/26": ["RKPK-RJOO"]} and H["C1/26"]["cat"] == "관제 장애" and "관제 레이더" in H["C1/26"]["text"] and len(asked) == k, "관제 장애 구간 %s" % {n: h["routes"] for n, h in H.items()})
 print("실패", len(bad)); [print(" -", x) for x in bad]; sys.exit(bool(bad))
