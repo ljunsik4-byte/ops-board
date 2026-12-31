@@ -41,9 +41,17 @@ def take(name, fetch, now=None):
 DUAL = ("VLVT",)     # 공항과 공역의 코드가 같아 공역 NOTAM이 공항 수집(night·day)에만 들어오는 곳(비엔티안). 2026-12-31 사용자 요청으로 항로 대조와 Map에도 씀
 
 
+def ends(e):
+    """종료 시각 칸이 비었는데 원문 C)에 날짜가 적혀 있으면 그 날짜를 씀(2026-12-31 사용자 지적: VTBB H1721/26이 12/01에 끝났는데 Map에 계속 나옴. NMS 자료에 종료 시각이 빠져 있었음)"""
+    if e.get("to") or not e.get("full"): return e
+    m = re.search(r"\bC\)\s*(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b(\s*EST)?", str(e["full"]).upper())
+    return dict(e, to="20%s-%s-%sT%s:%s" % m.groups()[:5], est=bool(m[6])) if m else e
+
+
 def dual(j, get):
     """공항 수집에 들어온 DUAL 공역의 NOTAM 가운데 공역에 관한 것(Q줄의 범위에 E나 W가 있는 것, 범위가 없으면 공항 시설이 아닌 것)을 공역 자료에 더함.
     get(이름)은 night·day 자료를 줌. 못 읽은 쪽은 건너뜀. 수집기와 파일은 건드리지 않음"""
+    j = dict(j, entries=[ends(e) for e in j["entries"]])
     have, add, got = {(e.get("loc"), e.get("no")) for e in j["entries"]}, [], False
     for k in ("night", "day"):
         try: E = get(k)["entries"]
