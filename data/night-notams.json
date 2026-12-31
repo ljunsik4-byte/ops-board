@@ -96,6 +96,7 @@
   "ROAH": "2026-12-31T20:07Z"
  },
  "stale": [],
+ "faa_updated": "2026-12-31T20:13Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -3075,7 +3076,7 @@
    "d": "",
    "e": "TXL T BTN TWY V AND TWY U CLSD DUE TO WIP",
    "full": "(C7624/26 NOTAMN\nQ) VTBB/QMXLC/IV/BO/A/000/999/1355N10036E005\nA) VTBD B) 2701010200 C) 2701011000\nE) TXL T BTN TWY V AND TWY U CLSD DUE TO WIP)",
-   "seen": "2026-12-31T20:07Z"
+   "seen": "2026-12-31T09:24Z"
   },
   {
    "loc": "VTBD",
@@ -4577,6 +4578,5 @@
    "full": "(G5837/26 NOTAMR G3008/26\nQ)ZGZU/QPIAU/I/NBO/A/000/999/2238N11349E005\nA)ZGSZ B)2612300243 C)2703161559\nE) DUE TO OBST,FLW PROCEDURES U/S:\nZGSZ-5L-13:IAC RNP ILS/DME W RWY34R(AR).\n)",
    "seen": "2026-12-30T07:07Z"
   }
- ],
- "faa_updated": "2026-12-31T20:01Z"
+ ]
 }
