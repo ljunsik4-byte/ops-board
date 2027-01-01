@@ -90,6 +90,11 @@ def clean(full):
     return "\n".join(l for l in lines if l)
 
 
+def is_est(full):
+    """예정 종료(EST)인지. AIM의 종료 시각 칸에는 EST가 없어 원문 C)항에서 읽음(2027-01-01)"""
+    return bool(re.search(r"(?:^|\s)C\)\s*\d+\s*EST", re.split(r"(?:^|\s)E\)", str(full or ""), maxsplit=1)[0]))
+
+
 def entry(x, loc):
     full = clean(x.get("FULL_TEXT"))
     # 2026-12-21: 전체 NOTAM 저장. cat은 특이 4종 분류(해당 없으면 "")
@@ -97,7 +102,7 @@ def entry(x, loc):
     no = str(x.get("NOTAM_NO") or "").strip()
     e = re.sub(r"\s+", " ", str(x.get("ECODE") or full.split("E)", 1)[-1])).strip()
     return {"loc": loc, "no": no, "cat": cat, "from": ts(x.get("EFFECTIVESTART")), "to": ts(x.get("EFFECTIVEEND")),
-            "est": "EST" in str(x.get("EFFECTIVEEND") or ""), "d": str(x.get("DCODE") or "").strip()[:200],
+            "est": is_est(full) or "EST" in str(x.get("EFFECTIVEEND") or ""), "d": str(x.get("DCODE") or "").strip()[:200],
             "e": e[:300], "full": full[:3000]}
 
 
@@ -136,7 +141,7 @@ def keep_faa(prev, aim, locs, now):
     for e in prev.get("entries", []):
         if e.get("src") != "faa" or e.get("loc") not in locs:
             continue
-        est = e.get("est") or re.search(r"\bC\)\s*\d+\s*EST", str(e.get("full") or ""))
+        est = e.get("est") or is_est(e.get("full"))
         if e.get("to") and not est and e["to"] <= now.strftime("%Y-%m-%dT%H:%M"):
             continue
         if (e["loc"], base_no(e["no"])) not in have and same_key(e) not in texts:
