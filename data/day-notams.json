@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T02:12Z",
+ "faa_updated": "2027-01-01T02:22Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2743,19 +2743,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0001/27",
-   "cat": "",
-   "from": "2027-01-01T02:00",
-   "to": "2027-01-20T03:00",
-   "est": false,
-   "d": "",
-   "e": "TWY M3 THRU M8 CLSD DUE TO SN REMOVAL",
-   "full": "(C0001/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010200 C)2701200300\nE)TWY M3 THRU M8 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T01:51Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0002/27",
    "cat": "",
    "from": "2027-01-01T02:12",
@@ -2765,6 +2752,45 @@
    "e": "TWY E6,E8 CLSD DUE TO SN",
    "full": "(C0002/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010212 C)2701012200\nE)TWY E6,E8 CLSD DUE TO SN)",
    "seen": "2027-01-01T02:12Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0003/27",
+   "cat": "",
+   "from": "2027-01-01T02:14",
+   "to": "2027-01-01T03:00",
+   "est": false,
+   "d": "",
+   "e": "TWY M3 THRU M8 CLSD DUE TO SN REMOVAL",
+   "full": "(C0003/27 NOTAMR C0001/27\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010214 C)2701010300\nE)TWY M3 THRU M8 CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T02:15Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0004/27",
+   "cat": "",
+   "from": "2027-01-01T02:14",
+   "to": "2027-01-01T03:00",
+   "est": false,
+   "d": "",
+   "e": "TWY L1 THRU L7 CLSD DUE TO SN REMOVAL",
+   "full": "(C0004/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010214 C)2701010300\nE)TWY L1 THRU L7 CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T02:15Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0005/27",
+   "cat": "",
+   "from": "2027-01-01T02:15",
+   "to": "2027-01-01T03:00",
+   "est": false,
+   "d": "",
+   "e": "TWY E9 CLSD DUE TO SN REMOVAL",
+   "full": "(C0005/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010215 C)2701010300\nE)TWY E9 CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T02:15Z",
    "src": "faa"
   },
   {
