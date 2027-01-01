@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T07:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T15:52Z",
+ "faa_updated": "2027-01-01T16:02Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -3980,6 +3980,19 @@
    "e": "GAOYAO VOR/DME 'GYA' 116.5MHZ/CH112X U/S DUE TO MAINT.",
    "full": "(G5839/26 NOTAMN\nQ)ZGZU/QNMAS/IV/BO/AE/000/999/2304N11229E025\nA)ZGGG B)2701040100 C)2701040900\nE) GAOYAO VOR/DME 'GYA' 116.5MHZ/CH112X U/S DUE TO MAINT.\n)",
    "seen": "2027-01-01T01:01Z"
+  },
+  {
+   "loc": "ZGGG",
+   "no": "G5846/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-04T16:00",
+   "to": "2027-01-04T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY01R/19L CLSD DUE TO MAINT.",
+   "full": "(G5846/26 NOTAMN\nQ)ZGZU/QMRLC/IV/NBO/A/000/999/2324N11319E005\nA)ZGGG B)2701041600 C)2701042130\nE) RWY01R/19L CLSD DUE TO MAINT.)",
+   "seen": "2027-01-01T16:02Z",
+   "src": "faa"
   },
   {
    "loc": "ZGSZ",
