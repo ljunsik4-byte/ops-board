@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T16:32Z",
+ "faa_updated": "2027-01-01T17:02Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -5861,6 +5861,19 @@
   },
   {
    "loc": "RJTT",
+   "no": "E7504/26",
+   "cat": "",
+   "from": "2027-01-04T17:00",
+   "to": "2027-01-04T19:30",
+   "est": false,
+   "d": "",
+   "e": "TWY E(BTN G AND M2),E8(BTN C AND SPOT 67),H(BTN C AND SPOT 69) CLSD DUE TO CONST",
+   "full": "(E7504/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3533N13947E005\nA)RJTT B)2701041700 C)2701041930\nE)TWY E(BTN G AND M2),E8(BTN C AND SPOT 67),H(BTN C AND SPOT 69) CLSD\nDUE TO CONST)",
+   "seen": "2027-01-01T17:02Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJTT",
    "no": "E7505/26",
    "cat": "",
    "from": "2027-01-04T15:00",
@@ -8452,6 +8465,45 @@
    "e": "TWY J7 CLSD BTN TWY J3 AND TWY F DUE TO MAINT.",
    "full": "(L2074/26 NOTAMN\nQ)ZLHW/QMXLC/IV/M/A/000/999/3427N10845E005\nA)ZLXY B)2701011700 C)2701032200\nD)1700-2200 DLY\nE) TWY J7 CLSD BTN TWY J3 AND TWY F DUE TO MAINT.\n)",
    "seen": "2026-12-29T20:09Z"
+  },
+  {
+   "loc": "ZLXY",
+   "no": "L2075/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-04T17:00",
+   "to": "2027-01-06T22:00",
+   "est": false,
+   "d": "",
+   "e": "RWY06L/24R CLSD DUE TO MAINT.",
+   "full": "(L2075/26 NOTAMN\nQ)ZLHW/QMRLC/IV/NBO/A/000/999/3427N10845E005\nA)ZLXY B)2701041700 C)2701062200\nD)1700-2200 DLY\nE) RWY06L/24R CLSD DUE TO MAINT.)",
+   "seen": "2027-01-01T17:02Z",
+   "src": "faa"
+  },
+  {
+   "loc": "ZLXY",
+   "no": "L2076/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-04T17:00",
+   "to": "2027-01-06T22:00",
+   "est": false,
+   "d": "",
+   "e": "RWY06R/24L CLSD DUE TO MAINT.",
+   "full": "(L2076/26 NOTAMN\nQ)ZLHW/QMRLC/IV/NBO/A/000/999/3427N10845E005\nA)ZLXY B)2701041700 C)2701062200\nD)1700-2200 DLY\nE) RWY06R/24L CLSD DUE TO MAINT.)",
+   "seen": "2027-01-01T17:02Z",
+   "src": "faa"
+  },
+  {
+   "loc": "ZLXY",
+   "no": "L2077/26",
+   "cat": "",
+   "from": "2027-01-04T17:00",
+   "to": "2027-01-06T22:00",
+   "est": false,
+   "d": "",
+   "e": "FLW TWY CLSD DUE TO MAINT: 1. TWY N1-N13. 2. TWY N. 3. TWY M1-M7. 4. TWY M9-M14. 5. TWY M. 6. TWY D4. 7. TWY D5. 8. TWY D13. 9. TWY D1 SOUTH OF TWY D. 10. TWY D6-D10 SOUTH OF TWY D. 11. TWY D14 SOUTH OF TWY D. 12. TWY E SOUTH OF TWY D. 13. TWY F SOUTH OF TWY D. 14. TWY G SOUTH OF TWY D. 15. TWY H SO",
+   "full": "(L2077/26 NOTAMN\nQ)ZLHW/QMXLC/IV/M/A/000/999/3427N10845E005\nA)ZLXY B)2701041700 C)2701062200\nD)1700-2200 DLY\nE) FLW TWY CLSD DUE TO MAINT:\n1. TWY N1-N13.\n2. TWY N.\n3. TWY M1-M7.\n4. TWY M9-M14.\n5. TWY M.\n6. TWY D4.\n7. TWY D5.\n8. TWY D13.\n9. TWY D1 SOUTH OF TWY D.\n10. TWY D6-D10 SOUTH OF TWY D.\n11. TWY D14 SOUTH OF TWY D.\n12. TWY E SOUTH OF TWY D.\n13. TWY F SOUTH OF TWY D.\n14. TWY G SOUTH OF TWY D.\n15. TWY H SOUTH OF TWY D.)",
+   "seen": "2027-01-01T17:02Z",
+   "src": "faa"
   },
   {
    "loc": "ZLXY",
