@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T11:45Z",
+ "faa_updated": "2027-01-01T11:55Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2833,19 +2833,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0013/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T10:31",
-   "to": "2027-01-01T12:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL",
-   "full": "(C0013/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011031 C)2701011200\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T10:32Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0014/27",
    "cat": "정밀접근 불가",
    "from": "2027-01-01T14:05",
@@ -2894,6 +2881,19 @@
    "e": "ILS-GP,IM FOR RWY 19R U/S DUE TO SN REMOVAL EXC ACFT WITH PRIOR NOTICE AT LEAST 75MIN BFR RMK: CTC NEW CHITOSE AIRPORT OFFICE FOR FURTHER INFO TEL: 0123-46-3621",
    "full": "(C0017/27 NOTAMN\nQ)RJJJ/QICAS/I/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011405 C)2701012100\nE)ILS-GP,IM FOR RWY 19R U/S DUE TO SN REMOVAL\nEXC ACFT WITH PRIOR NOTICE AT LEAST 75MIN BFR\nRMK: CTC NEW CHITOSE AIRPORT OFFICE FOR FURTHER INFO\nTEL: 0123-46-3621)",
    "seen": "2027-01-01T11:22Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0018/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-01T11:50",
+   "to": "2027-01-01T13:00",
+   "est": false,
+   "d": "",
+   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL",
+   "full": "(C0018/27 NOTAMR C0013/27\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011150 C)2701011300\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T11:52Z",
    "src": "faa"
   },
   {
