@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T23:15Z",
+ "faa_updated": "2027-01-01T23:26Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2593,18 +2593,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "0023/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T23:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(0023/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012330\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T12:22Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "0024/27",
    "cat": "",
    "from": "2027-01-01T16:30",
@@ -2809,18 +2797,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0019/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T23:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0019/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012330\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T12:22Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0020/27",
    "cat": "",
    "from": "2027-01-01T16:30",
@@ -2914,6 +2890,19 @@
    "e": "TWY A1,A3,A5 THRU A9S,A11 CLSD DUE TO SN",
    "full": "(C0040/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701012252 C)2701022200\nE)TWY A1,A3,A5 THRU A9S,A11 CLSD DUE TO SN)",
    "seen": "2027-01-01T22:55Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0041/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-01T23:22",
+   "to": "2027-01-02T01:00",
+   "est": false,
+   "d": "",
+   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
+   "full": "(C0041/27 NOTAMR C0019/27\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701012322 C)2701020100\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
+   "seen": "2027-01-01T23:26Z",
    "src": "faa"
   },
   {
@@ -5174,6 +5163,19 @@
    "e": "TWY/APN FRICTION COND AS OF 2701012225 POOR: TWY T0 THRU T5,P1 THRU P4,APN NR: N-TWY,N-APN",
    "full": "(L0037/27 NOTAMN\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701012241 C)2701020625\nE)TWY/APN FRICTION COND AS OF 2701012225\nPOOR: TWY T0 THRU T5,P1 THRU P4,APN\nNR: N-TWY,N-APN)",
    "seen": "2027-01-01T22:42Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJSA",
+   "no": "L0043/27",
+   "cat": "",
+   "from": "2027-01-01T23:16",
+   "to": "2027-01-02T00:05",
+   "est": false,
+   "d": "",
+   "e": "MOV AREA(RWY 06/24,ALL TWY AND ALL APN) CLSD DUE TO SN REMOVAL EXC ACFT WITH PRIOR PERMISSION",
+   "full": "(L0043/27 NOTAMN\nQ)RJJJ/QMALC/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2701012316 C)2701020005\nE)MOV AREA(RWY 06/24,ALL TWY AND ALL APN) CLSD DUE TO SN REMOVAL\nEXC ACFT WITH PRIOR PERMISSION)",
+   "seen": "2027-01-01T23:19Z",
    "src": "faa"
   },
   {
