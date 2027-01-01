@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T02:55Z",
+ "faa_updated": "2027-01-01T03:05Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2756,45 +2756,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0003/27",
-   "cat": "",
-   "from": "2027-01-01T02:14",
-   "to": "2027-01-01T03:00",
-   "est": false,
-   "d": "",
-   "e": "TWY M3 THRU M8 CLSD DUE TO SN REMOVAL",
-   "full": "(C0003/27 NOTAMR C0001/27\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010214 C)2701010300\nE)TWY M3 THRU M8 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T02:15Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0004/27",
-   "cat": "",
-   "from": "2027-01-01T02:14",
-   "to": "2027-01-01T03:00",
-   "est": false,
-   "d": "",
-   "e": "TWY L1 THRU L7 CLSD DUE TO SN REMOVAL",
-   "full": "(C0004/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010214 C)2701010300\nE)TWY L1 THRU L7 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T02:15Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0005/27",
-   "cat": "",
-   "from": "2027-01-01T02:15",
-   "to": "2027-01-01T03:00",
-   "est": false,
-   "d": "",
-   "e": "TWY E9 CLSD DUE TO SN REMOVAL",
-   "full": "(C0005/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010215 C)2701010300\nE)TWY E9 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T02:15Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0006/27",
    "cat": "",
    "from": "2027-01-01T03:00",
@@ -2804,6 +2765,19 @@
    "e": "TWY E9,L1 THRU L7,M3 THRU M8 CLSD DUE TO SN REMOVAL",
    "full": "(C0006/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010300 C)2701010400\nE)TWY E9,L1 THRU L7,M3 THRU M8 CLSD DUE TO SN REMOVAL)",
    "seen": "2027-01-01T02:55Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0007/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-01T03:03",
+   "to": "2027-01-01T03:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 01L/19R CLSD DUE TO SN REMOVAL AVBL TAX BTN TWY A2 AND B2,BTN A12 AND B12",
+   "full": "(C0007/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701010303 C)2701010330\nE)RWY 01L/19R CLSD DUE TO SN REMOVAL\nAVBL TAX BTN TWY A2 AND B2,BTN A12 AND B12)",
+   "seen": "2027-01-01T03:05Z",
    "src": "faa"
   },
   {
