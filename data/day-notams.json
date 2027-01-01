@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T23:35Z",
+ "faa_updated": "2027-01-01T23:45Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2820,6 +2820,19 @@
    "e": "TWY B2,B4,B10,B12 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
    "full": "(C0042/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701012334 C)2701020100\nE)TWY B2,B4,B10,B12 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
    "seen": "2027-01-01T23:35Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0043/27",
+   "cat": "",
+   "from": "2027-01-01T23:36",
+   "to": "2027-01-02T22:00",
+   "est": false,
+   "d": "",
+   "e": "TWY B3,B5,B7,B9,B9S,B10S,B11 CLSD DUE TO SN",
+   "full": "(C0043/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701012336 C)2701022200\nE)TWY B3,B5,B7,B9,B9S,B10S,B11 CLSD DUE TO SN)",
+   "seen": "2027-01-01T23:39Z",
    "src": "faa"
   },
   {
