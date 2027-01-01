@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T15:12Z",
+ "faa_updated": "2027-01-01T15:22Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -5848,18 +5848,6 @@
   },
   {
    "loc": "RJTT",
-   "no": "0633/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T15:30",
-   "to": "2027-01-29T21:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 16L/34R CLSD DUE TO MAINT RMK: SEE AIP RJTT AD2.23",
-   "full": "(0633/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3533N13947E005\nA)RJTT B)2701011530 C)2701292130\nD)01 05 07-08 12 14-15 19 21-22 26 28-29 1530/2130\nE)RWY 16L/34R CLSD DUE TO MAINT\nRMK: SEE AIP RJTT AD2.23)",
-   "seen": "2026-12-29T16:02Z"
-  },
-  {
-   "loc": "RJTT",
    "no": "0634/26",
    "cat": "활주로 폐쇄·제한",
    "from": "2027-01-02T14:30",
@@ -6094,6 +6082,19 @@
    "e": "TWY B9 THRU B11,T9,T11,A16,L16,Q CLSD DUE TO MAINT",
    "full": "(E7530/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/3533N13947E005\nA)RJTT B)2701031430 C)2701112100\nD)03-04 11 1430/2100\nE)TWY B9 THRU B11,T9,T11,A16,L16,Q CLSD DUE TO MAINT)",
    "seen": "2026-12-31T14:30Z"
+  },
+  {
+   "loc": "RJTT",
+   "no": "J0004/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-01T16:00",
+   "to": "2027-01-01T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 16L/34R CLSD DUE TO CONST RMK: SEE AIP RJTT AD2.23",
+   "full": "(J0004/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3533N13947E005\nA)RJTT B)2701011600 C)2701012130\nE)RWY 16L/34R CLSD DUE TO CONST\nRMK: SEE AIP RJTT AD2.23)",
+   "seen": "2027-01-01T15:19Z",
+   "src": "faa"
   },
   {
    "loc": "RJTT",
@@ -6717,18 +6718,6 @@
    "d": "",
    "e": "RWY 04/22 CLSD DUE TO MAINT RMK: 1.AVBL CROSS RWY 04/22 VIA TWY OTHER THAN CLSD TWY 2.SEE AIP RJTT AD2.23",
    "full": "(J2694/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3533N13947E005\nA)RJTT B)2701011430 C)2701312100\nD)01 03-05 07-08 10-12 14-15 17-19 21-22 24-26\n28-29 31 1430/2100\nE)RWY 04/22 CLSD DUE TO MAINT\nRMK: 1.AVBL CROSS RWY 04/22 VIA TWY OTHER THAN CLSD TWY\n2.SEE AIP RJTT AD2.23)",
-   "seen": "2026-12-29T16:02Z"
-  },
-  {
-   "loc": "RJTT",
-   "no": "J2695/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T15:30",
-   "to": "2027-01-29T21:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 16L/34R CLSD DUE TO MAINT RMK: SEE AIP RJTT AD2.23",
-   "full": "(J2695/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3533N13947E005\nA)RJTT B)2701011530 C)2701292130\nD)01 05 07-08 12 14-15 19 21-22 26 28-29 1530/2130\nE)RWY 16L/34R CLSD DUE TO MAINT\nRMK: SEE AIP RJTT AD2.23)",
    "seen": "2026-12-29T16:02Z"
   },
   {

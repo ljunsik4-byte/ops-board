@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T07:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T15:12Z",
+ "faa_updated": "2027-01-01T15:22Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -3271,6 +3271,19 @@
    "e": "REF AIP SUP 25/26 WEF 09 APR 2026 ADJUSTMENT OF THE EFFECTIVE PERIOD: CONT UNTIL TO 1659 ON 15 JAN 2027.",
    "full": "(A5033/26 NOTAMR A3280/26\nQ) VVHM/QOBXX/IV/BO/A/000/999/1049N10640E005\nA) VVTS B) 2612190216 C) 2701151659\nE) REF AIP SUP 25/26 WEF 09 APR 2026\nADJUSTMENT OF THE EFFECTIVE PERIOD: CONT UNTIL TO 1659\nON 15 JAN 2027.)",
    "seen": "2026-12-21T12:07Z"
+  },
+  {
+   "loc": "WADD",
+   "no": "A0007/27",
+   "cat": "",
+   "from": "2027-01-01T18:00",
+   "to": "2027-01-01T23:00",
+   "est": false,
+   "d": "",
+   "e": "TWY N7 CLSD DUE TO WIP",
+   "full": "(A0007/27 NOTAMN\nQ) WAAF/QMXLC/IV/BO /A /000/999/0845S11510E005\nA) WADD B) 2701011800 C) 2701012300\nE) TWY N7 CLSD DUE TO WIP)",
+   "seen": "2027-01-01T15:22Z",
+   "src": "faa"
   },
   {
    "loc": "WADD",
