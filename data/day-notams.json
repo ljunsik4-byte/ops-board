@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T14:25Z",
+ "faa_updated": "2027-01-01T14:35Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2980,6 +2980,32 @@
   },
   {
    "loc": "RJCC",
+   "no": "C0031/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-01T14:27",
+   "to": "2027-01-01T16:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 01L/19R CLSD DUE TO SN REMOVAL AVBL TAX BTN TWY A2 AND B2,BTN A12 AND B12",
+   "full": "(C0031/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011427 C)2701011630\nE)RWY 01L/19R CLSD DUE TO SN REMOVAL\nAVBL TAX BTN TWY A2 AND B2,BTN A12 AND B12)",
+   "seen": "2027-01-01T14:29Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0032/27",
+   "cat": "",
+   "from": "2027-01-01T14:28",
+   "to": "2027-01-01T16:30",
+   "est": false,
+   "d": "",
+   "e": "TWY A4,A7,B4,B7 CLSD DUE TO SN",
+   "full": "(C0032/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011428 C)2701011630\nE)TWY A4,A7,B4,B7 CLSD DUE TO SN)",
+   "seen": "2027-01-01T14:29Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
    "no": "C3108/26",
    "cat": "",
    "from": "2026-11-26T22:00",
@@ -5272,18 +5298,6 @@
    "e": "UNMANNED ACFT: AREA: RADIUS 6KM CENTER 342035N1340234E (TAKAMATSU-SHI IN KAGAWA) WT: 7.0KG RMK: THIS NOTAM WILL BE INCORPORATED IN SUP",
    "full": "(K3044/26 NOTAMN\nQ)RJJJ/QWULW/IV/BO/AW/000/037/3421N13403E004\nA)RJOT B)2612180453 C)2702171459\nE)UNMANNED ACFT:\nAREA: RADIUS 6KM CENTER 342035N1340234E\n(TAKAMATSU-SHI IN KAGAWA)\nWT: 7.0KG\nRMK: THIS NOTAM WILL BE INCORPORATED IN SUP\nF)SFC G)3610FT AMSL)",
    "seen": "2026-12-21T12:09Z"
-  },
-  {
-   "loc": "RJSA",
-   "no": "0007/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T06:46",
-   "to": "2027-01-01T14:28",
-   "est": false,
-   "d": "",
-   "e": "SNOWTAM 01010628 06 5/5/5 100/100/100 03/03/03 DRY SNOW/DRY SNOW/DRY SNOW",
-   "full": "(0007/27 NOTAMR 0004/27\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2701010646 C)2701011428\nE)SNOWTAM\n01010628 06 5/5/5 100/100/100 03/03/03 DRY SNOW/DRY SNOW/DRY SNOW)",
-   "seen": "2027-01-01T07:09Z"
   },
   {
    "loc": "RJSA",
