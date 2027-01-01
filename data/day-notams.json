@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T17:02Z",
+ "faa_updated": "2027-01-01T17:19Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -5304,19 +5304,6 @@
    "e": "STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE",
    "full": "(0740/26 NOTAMR 0612/26\nQ)RJJJ/QLRAS/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2612280417 C)2703280400EST\nE)STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE)",
    "seen": ""
-  },
-  {
-   "loc": "RJSA",
-   "no": "L0028/27",
-   "cat": "",
-   "from": "2027-01-01T09:45",
-   "to": "2027-01-01T17:16",
-   "est": false,
-   "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2701010916 POOR: TWY T0 THRU T5,P1 THRU P4,APN NR: N-TWY,N-APN",
-   "full": "(L0028/27 NOTAMR L0022/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701010945 C)2701011716\nE)TWY/APN FRICTION COND AS OF 2701010916\nPOOR: TWY T0 THRU T5,P1 THRU P4,APN\nNR: N-TWY,N-APN)",
-   "seen": "2027-01-01T09:45Z",
-   "src": "faa"
   },
   {
    "loc": "RJSA",
