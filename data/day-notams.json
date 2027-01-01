@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T22:36Z",
+ "faa_updated": "2027-01-01T22:45Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -5135,6 +5135,19 @@
    "e": "ILS CAT-3 FOR RWY 24 DOWNGRADED TO CAT-2 DUE TO SN",
    "full": "(L0036/27 NOTAMN\nQ)RJJJ/QIUCG/I/NBO/A/000/999/4044N14041E005\nA)RJSA B)2701012230 C)2701021500\nE)ILS CAT-3 FOR RWY 24 DOWNGRADED TO CAT-2 DUE TO SN)",
    "seen": "2027-01-01T22:22Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJSA",
+   "no": "L0037/27",
+   "cat": "",
+   "from": "2027-01-01T22:41",
+   "to": "2027-01-02T06:25",
+   "est": false,
+   "d": "",
+   "e": "TWY/APN FRICTION COND AS OF 2701012225 POOR: TWY T0 THRU T5,P1 THRU P4,APN NR: N-TWY,N-APN",
+   "full": "(L0037/27 NOTAMN\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701012241 C)2701020625\nE)TWY/APN FRICTION COND AS OF 2701012225\nPOOR: TWY T0 THRU T5,P1 THRU P4,APN\nNR: N-TWY,N-APN)",
+   "seen": "2027-01-01T22:42Z",
    "src": "faa"
   },
   {
