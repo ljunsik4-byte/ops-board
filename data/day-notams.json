@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T22:15Z",
+ "faa_updated": "2027-01-01T22:25Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -5123,6 +5123,19 @@
    "e": "STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE",
    "full": "(0740/26 NOTAMR 0612/26\nQ)RJJJ/QLRAS/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2612280417 C)2703280400EST\nE)STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE)",
    "seen": ""
+  },
+  {
+   "loc": "RJSA",
+   "no": "L0036/27",
+   "cat": "정밀접근 불가",
+   "from": "2027-01-01T22:30",
+   "to": "2027-01-02T15:00",
+   "est": false,
+   "d": "",
+   "e": "ILS CAT-3 FOR RWY 24 DOWNGRADED TO CAT-2 DUE TO SN",
+   "full": "(L0036/27 NOTAMN\nQ)RJJJ/QIUCG/I/NBO/A/000/999/4044N14041E005\nA)RJSA B)2701012230 C)2701021500\nE)ILS CAT-3 FOR RWY 24 DOWNGRADED TO CAT-2 DUE TO SN)",
+   "seen": "2027-01-01T22:22Z",
+   "src": "faa"
   },
   {
    "loc": "RJSA",
