@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T04:15Z",
+ "faa_updated": "2027-01-01T04:29Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2752,6 +2752,19 @@
    "e": "TWY E6,E8 CLSD DUE TO SN",
    "full": "(C0002/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010212 C)2701012200\nE)TWY E6,E8 CLSD DUE TO SN)",
    "seen": "2027-01-01T02:12Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0010/27",
+   "cat": "",
+   "from": "2027-01-01T04:27",
+   "to": "2027-01-01T22:00",
+   "est": false,
+   "d": "",
+   "e": "TWY A1 CLSD DUE TO SN",
+   "full": "(C0010/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010427 C)2701012200\nE)TWY A1 CLSD DUE TO SN)",
+   "seen": "2027-01-01T04:29Z",
    "src": "faa"
   },
   {
