@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T03:45Z",
+ "faa_updated": "2027-01-01T03:55Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2765,6 +2765,19 @@
    "e": "TWY E9,L1 THRU L7,M3 THRU M8 CLSD DUE TO SN REMOVAL",
    "full": "(C0006/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010300 C)2701010400\nE)TWY E9,L1 THRU L7,M3 THRU M8 CLSD DUE TO SN REMOVAL)",
    "seen": "2027-01-01T02:55Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0009/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-01T03:46",
+   "to": "2027-01-01T04:10",
+   "est": false,
+   "d": "",
+   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL",
+   "full": "(C0009/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701010346 C)2701010410\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T03:49Z",
    "src": "faa"
   },
   {
