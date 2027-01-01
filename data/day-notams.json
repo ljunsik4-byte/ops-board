@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T16:12Z",
+ "faa_updated": "2027-01-01T16:22Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2997,19 +2997,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0035/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 50,51,52,53,54,55,56,57,59,60,61,62,63,64,65,66,67,68,69,70,71 CLSD DUE TO SN REMOVAL",
-   "full": "(C0035/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 50,51,52,53,54,55,56,57,59,60,61,62,63,64,65,66,67,68,69,70,71\nCLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T14:55Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0036/27",
    "cat": "",
    "from": "2027-01-01T16:30",
@@ -3019,6 +3006,32 @@
    "e": "SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL",
    "full": "(C0036/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701020200\nE)SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL)",
    "seen": "2027-01-01T14:59Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0038/27",
+   "cat": "",
+   "from": "2027-01-01T16:30",
+   "to": "2027-01-01T22:00",
+   "est": false,
+   "d": "",
+   "e": "SPOT 50,51,52,53,54,55,56,57,59,60,61,62 CLSD DUE TO SN REMOVAL",
+   "full": "(C0038/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 50,51,52,53,54,55,56,57,59,60,61,62 CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T16:22Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0039/27",
+   "cat": "",
+   "from": "2027-01-01T16:30",
+   "to": "2027-01-01T22:00",
+   "est": false,
+   "d": "",
+   "e": "SPOT 63,64,65,66,67,68,69,70 CLSD DUE TO SN REMOVAL",
+   "full": "(C0039/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 63,64,65,66,67,68,69,70 CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T16:22Z",
    "src": "faa"
   },
   {
