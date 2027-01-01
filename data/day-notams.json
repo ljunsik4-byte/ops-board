@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T04:05Z",
+ "faa_updated": "2027-01-01T04:15Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2756,19 +2756,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0009/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T03:46",
-   "to": "2027-01-01T04:10",
-   "est": false,
-   "d": "",
-   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL",
-   "full": "(C0009/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701010346 C)2701010410\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T03:49Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
    "no": "C3108/26",
    "cat": "",
    "from": "2026-11-26T22:00",
@@ -5079,6 +5066,19 @@
    "e": "TWY/APN FRICTION COND AS OF 2701010300 POOR: TWY T0,P3,P4 NR: N-APN,N-TWY",
    "full": "(L0012/27 NOTAMN\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701010330 C)2701011100\nE)TWY/APN FRICTION COND AS OF 2701010300\nPOOR: TWY T0,P3,P4\nNR: N-APN,N-TWY)",
    "seen": "2027-01-01T03:32Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJSA",
+   "no": "L0013/27",
+   "cat": "",
+   "from": "2027-01-01T04:06",
+   "to": "2027-01-01T04:45",
+   "est": false,
+   "d": "",
+   "e": "MOV AREA(RWY 06/24,ALL TWY AND ALL APN) CLSD DUE TO SN REMOVAL EXC ACFT WITH PRIOR PERMISSION",
+   "full": "(L0013/27 NOTAMN\nQ)RJJJ/QMALC/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2701010406 C)2701010445\nE)MOV AREA(RWY 06/24,ALL TWY AND ALL APN) CLSD DUE TO SN REMOVAL\nEXC ACFT WITH PRIOR PERMISSION)",
+   "seen": "2027-01-01T04:09Z",
    "src": "faa"
   },
   {
