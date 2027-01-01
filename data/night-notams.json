@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T20:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T21:55Z",
+ "faa_updated": "2027-01-01T22:06Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -4289,18 +4289,6 @@
    "e": "RWY15/33 CLSD DUE TO MAINT,AVBL FOR CROSSING.",
    "full": "(G5749/26 NOTAMN\nQ)ZGZU/QMRLC/IV/NBO/A/000/999/2238N11349E005\nA)ZGSZ B)2612291800 C)2701022200\nD)1800-2200 ON DEC 29 31 AND JAN 02\nE) RWY15/33 CLSD DUE TO MAINT,AVBL FOR CROSSING.\n)",
    "seen": "2026-12-26T20:07Z"
-  },
-  {
-   "loc": "ZGSZ",
-   "no": "G5751/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2026-12-30T18:00",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "RWY16R/34L CLSD DUE TO MAINT.",
-   "full": "(G5751/26 NOTAMN\nQ)ZGZU/QMRLC/IV/NBO/A/000/999/2238N11349E005\nA)ZGSZ B)2612301800 C)2701012200\nD)1800-2200 ON DEC 30 AND JAN 01\nE) RWY16R/34L CLSD DUE TO MAINT.\n)",
-   "seen": "2026-12-27T20:07Z"
   },
   {
    "loc": "ZGSZ",

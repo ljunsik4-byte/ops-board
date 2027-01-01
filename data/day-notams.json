@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T21:55Z",
+ "faa_updated": "2027-01-01T22:06Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2593,18 +2593,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "0012/27",
-   "cat": "",
-   "from": "2027-01-01T04:27",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A1 CLSD DUE TO SN",
-   "full": "(0012/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010427 C)2701012200\nE)TWY A1 CLSD DUE TO SN)",
-   "seen": "2027-01-01T04:29Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "0023/27",
    "cat": "활주로 폐쇄·제한",
    "from": "2027-01-01T16:30",
@@ -2638,54 +2626,6 @@
    "e": "TWY B3,B5,B9 THRU B11 CLSD DUE TO SN",
    "full": "(0025/27 NOTAMR 3970/26\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011234 C)2701012330\nE)TWY B3,B5,B9 THRU B11 CLSD DUE TO SN)",
    "seen": "2027-01-01T12:35Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0026/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 01L/19R CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(0026/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)RWY 01L/19R CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T12:42Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0027/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A2,A4,A7,A12 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(0027/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)TWY A2,A4,A7,A12 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T12:49Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0029/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY D1 THRU D12,F,H1,H2,H3,H4,J1,Q1,Q2 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(0029/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)TWY D1 THRU D12,F,H1,H2,H3,H4,J1,Q1,Q2 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T13:09Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0030/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY E4,J2 THRU J6,K1 THRU K6,L1 THRU L7,T1,T2 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(0030/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)TWY E4,J2 THRU J6,K1 THRU K6,L1 THRU L7,T1,T2 CLSD DUE TO SN\nREMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T13:32Z"
   },
   {
    "loc": "RJCC",
@@ -2725,42 +2665,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "0034/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT M CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(0034/27 NOTAMN\nQ)RJJJ/QMNLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT M CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T13:55Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0035/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T14:11",
-   "to": "2027-01-01T22:05",
-   "est": false,
-   "d": "",
-   "e": "SNOWTAM 01011123 01L 3/3/1 75/50/75 NR/NR/NR COMPACTED SNOW/COMPACTED SNOW/ICE 01011405 01R 6/6/6 25/25/25 NR/NR/NR ICE/ICE/ICE",
-   "full": "(0035/27 NOTAMR 0021/27\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011411 C)2701012205\nE)SNOWTAM\n01011123 01L 3/3/1 75/50/75 NR/NR/NR COMPACTED SNOW/COMPACTED\nSNOW/ICE\n01011405 01R 6/6/6 25/25/25 NR/NR/NR ICE/ICE/ICE)",
-   "seen": "2027-01-01T20:09Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0038/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 80,81,83,84,85,86,90,91 CLSD DUE TO SN REMOVAL",
-   "full": "(0038/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 80,81,83,84,85,86,90,91 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T14:52Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "0039/27",
    "cat": "",
    "from": "2027-01-01T16:30",
@@ -2782,30 +2686,6 @@
    "e": "SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL",
    "full": "(0041/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701020200\nE)SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL)",
    "seen": "2027-01-01T14:59Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0043/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 50,51,52,53,54,55,56,57,59,60,61,62 CLSD DUE TO SN REMOVAL",
-   "full": "(0043/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 50,51,52,53,54,55,56,57,59,60,61,62 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T16:22Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0044/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 63,64,65,66,67,68,69,70 CLSD DUE TO SN REMOVAL",
-   "full": "(0044/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 63,64,65,66,67,68,69,70 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T16:22Z"
   },
   {
    "loc": "RJCC",
@@ -2929,42 +2809,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "3967/26",
-   "cat": "",
-   "from": "2026-12-31T22:06",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A3,A5,A6,A8 THRU A9S,A11 CLSD DUE TO SN",
-   "full": "(3967/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312206 C)2701012200\nE)TWY A3,A5,A6,A8 THRU A9S,A11 CLSD DUE TO SN)",
-   "seen": "2026-12-31T22:07Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "3968/26",
-   "cat": "",
-   "from": "2026-12-31T22:07",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A10 CLSD DUE TO SN",
-   "full": "(3968/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312207 C)2701012200\nE)TWY A10 CLSD DUE TO SN)",
-   "seen": "2026-12-31T22:07Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0010/27",
-   "cat": "",
-   "from": "2027-01-01T04:27",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A1 CLSD DUE TO SN",
-   "full": "(C0010/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010427 C)2701012200\nE)TWY A1 CLSD DUE TO SN)",
-   "seen": "2027-01-01T04:29Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0019/27",
    "cat": "활주로 폐쇄·제한",
    "from": "2027-01-01T16:30",
@@ -2998,54 +2842,6 @@
    "e": "TWY B3,B5,B9 THRU B11 CLSD DUE TO SN",
    "full": "(C0021/27 NOTAMR C3707/26\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011234 C)2701012330\nE)TWY B3,B5,B9 THRU B11 CLSD DUE TO SN)",
    "seen": "2027-01-01T12:35Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0022/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 01L/19R CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0022/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)RWY 01L/19R CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T12:42Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0023/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A2,A4,A7,A12 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0023/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)TWY A2,A4,A7,A12 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T12:49Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0025/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY D1 THRU D12,F,H1,H2,H3,H4,J1,Q1,Q2 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0025/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)TWY D1 THRU D12,F,H1,H2,H3,H4,J1,Q1,Q2 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T13:09Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0026/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY E4,J2 THRU J6,K1 THRU K6,L1 THRU L7,T1,T2 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0026/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)TWY E4,J2 THRU J6,K1 THRU K6,L1 THRU L7,T1,T2 CLSD DUE TO SN\nREMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T13:32Z"
   },
   {
    "loc": "RJCC",
@@ -3085,30 +2881,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0030/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT M CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0030/27 NOTAMN\nQ)RJJJ/QMNLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT M CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T13:55Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0033/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 80,81,83,84,85,86,90,91 CLSD DUE TO SN REMOVAL",
-   "full": "(C0033/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 80,81,83,84,85,86,90,91 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T14:52Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0034/27",
    "cat": "",
    "from": "2027-01-01T16:30",
@@ -3130,30 +2902,6 @@
    "e": "SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL",
    "full": "(C0036/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701020200\nE)SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL)",
    "seen": "2027-01-01T14:59Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0038/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 50,51,52,53,54,55,56,57,59,60,61,62 CLSD DUE TO SN REMOVAL",
-   "full": "(C0038/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 50,51,52,53,54,55,56,57,59,60,61,62 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T16:22Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0039/27",
-   "cat": "",
-   "from": "2027-01-01T16:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 63,64,65,66,67,68,69,70 CLSD DUE TO SN REMOVAL",
-   "full": "(C0039/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)SPOT 63,64,65,66,67,68,69,70 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T16:22Z"
   },
   {
    "loc": "RJCC",
@@ -3274,30 +3022,6 @@
    "e": "SPOT 87 CLSD DUE TO SN",
    "full": "(C3677/26 NOTAMR C3237/26\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2612310546 C)2703152200\nE)SPOT 87 CLSD DUE TO SN)",
    "seen": "2026-12-31T05:47Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C3704/26",
-   "cat": "",
-   "from": "2026-12-31T22:06",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A3,A5,A6,A8 THRU A9S,A11 CLSD DUE TO SN",
-   "full": "(C3704/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312206 C)2701012200\nE)TWY A3,A5,A6,A8 THRU A9S,A11 CLSD DUE TO SN)",
-   "seen": "2026-12-31T22:07Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C3705/26",
-   "cat": "",
-   "from": "2026-12-31T22:07",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY A10 CLSD DUE TO SN",
-   "full": "(C3705/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312207 C)2701012200\nE)TWY A10 CLSD DUE TO SN)",
-   "seen": "2026-12-31T22:07Z"
   },
   {
    "loc": "RJEC",
@@ -7967,6 +7691,19 @@
    "e": "SURVEY ON TWY S DRG INTERMITTENT TIME BTN FLIGHTS RMK: THE WORKING AREA WILL BE STOPPED WHEN THERE ARE VIP FLT OPS OR IN HAZARDOUS WX CONDITIONS OR LIMITED VISIBILITY.",
    "full": "(A5092/26 NOTAMN\nQ) VVHN/QMXXX/IV/BO/A/000/999/2113N10548E005\nA) VVNB B) 2612291800 C) 2701022300\nD) DAILY 1800-2300\nE) SURVEY ON TWY S DRG INTERMITTENT TIME BTN FLIGHTS\nRMK: THE WORKING AREA WILL BE STOPPED WHEN THERE ARE VIP FLT\nOPS OR IN HAZARDOUS WX CONDITIONS OR LIMITED VISIBILITY.)",
    "seen": ""
+  },
+  {
+   "loc": "VVNB",
+   "no": "J0002/27",
+   "cat": "",
+   "from": "2027-01-03T17:44",
+   "to": "2027-01-03T17:49",
+   "est": false,
+   "d": "",
+   "e": "GPS RAIM PREDICTION FOR: TSO-146A FDE 01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH 2701031744/2701031749.",
+   "full": "(J0002/27 NOTAMN\nQ) VVHN/QGAAU/I/NBO/A/000/999/2113N10548E025\nA) VVNB B) 2701031744 C) 2701031749\nE) GPS RAIM PREDICTION FOR:\nTSO-146A FDE\n01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH\n2701031744/2701031749.)",
+   "seen": "2027-01-01T22:06Z",
+   "src": "faa"
   },
   {
    "loc": "VVNB",
