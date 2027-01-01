@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T10:45Z",
+ "faa_updated": "2027-01-01T10:55Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -7982,6 +7982,19 @@
    "e": "RWY04/22 CLSD DUE TO MAINT.",
    "full": "(G0008/27 NOTAMN\nQ)ZHWH/QMRLC/IV/NBO/A/000/999/3047N11412E005\nA)ZHHH B)2701021700 C)2701042230\nD)1700-2230 DLY\nE) RWY04/22 CLSD DUE TO MAINT.)",
    "seen": "2027-01-01T10:45Z",
+   "src": "faa"
+  },
+  {
+   "loc": "ZHHH",
+   "no": "G0009/27",
+   "cat": "",
+   "from": "2027-01-02T17:00",
+   "to": "2027-01-04T22:30",
+   "est": false,
+   "d": "",
+   "e": "FLW TWY CLSD DUE TO MAINT: 1. TWY B. 2. TWY C NORTH OF TWY C12. 3. TWY C13 BTN TWY B AND TWY C. 4. TWY B1,B4,B5,B8-B10,B12,C1-C11,C14.",
+   "full": "(G0009/27 NOTAMN\nQ)ZHWH/QMXLC/IV/M/A/000/999/3047N11412E005\nA)ZHHH B)2701021700 C)2701042230\nD)1700-2230 DLY\nE) FLW TWY CLSD DUE TO MAINT:\n1. TWY B.\n2. TWY C NORTH OF TWY C12.\n3. TWY C13 BTN TWY B AND TWY C.\n4. TWY B1,B4,B5,B8-B10,B12,C1-C11,C14.)",
+   "seen": "2027-01-01T10:55Z",
    "src": "faa"
   },
   {
