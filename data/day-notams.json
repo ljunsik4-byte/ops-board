@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T03:25Z",
+ "faa_updated": "2027-01-01T03:35Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2769,32 +2769,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "C0007/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T03:03",
-   "to": "2027-01-01T03:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 01L/19R CLSD DUE TO SN REMOVAL AVBL TAX BTN TWY A2 AND B2,BTN A12 AND B12",
-   "full": "(C0007/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701010303 C)2701010330\nE)RWY 01L/19R CLSD DUE TO SN REMOVAL\nAVBL TAX BTN TWY A2 AND B2,BTN A12 AND B12)",
-   "seen": "2027-01-01T03:05Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0008/27",
-   "cat": "",
-   "from": "2027-01-01T03:19",
-   "to": "2027-01-01T03:30",
-   "est": false,
-   "d": "",
-   "e": "TWY A1,A4,A7,B4,B7 CLSD DUE TO SN REMOVAL",
-   "full": "(C0008/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010319 C)2701010330\nE)TWY A1,A4,A7,B4,B7 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T03:22Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
    "no": "C3108/26",
    "cat": "",
    "from": "2026-11-26T22:00",
@@ -5093,6 +5067,19 @@
    "e": "STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE",
    "full": "(0740/26 NOTAMR 0612/26\nQ)RJJJ/QLRAS/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2612280417 C)2703280400EST\nE)STOP-BAR-LGT FOR T0 U/S DUE TO TROUBLE)",
    "seen": ""
+  },
+  {
+   "loc": "RJSA",
+   "no": "L0012/27",
+   "cat": "",
+   "from": "2027-01-01T03:30",
+   "to": "2027-01-01T11:00",
+   "est": false,
+   "d": "",
+   "e": "TWY/APN FRICTION COND AS OF 2701010300 POOR: TWY T0,P3,P4 NR: N-APN,N-TWY",
+   "full": "(L0012/27 NOTAMN\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701010330 C)2701011100\nE)TWY/APN FRICTION COND AS OF 2701010300\nPOOR: TWY T0,P3,P4\nNR: N-APN,N-TWY)",
+   "seen": "2027-01-01T03:32Z",
+   "src": "faa"
   },
   {
    "loc": "RJSA",
