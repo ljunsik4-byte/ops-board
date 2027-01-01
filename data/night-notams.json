@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T07:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T13:55Z",
+ "faa_updated": "2027-01-01T14:06Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -1688,6 +1688,19 @@
   },
   {
    "loc": "RKTU",
+   "no": "A1929/26",
+   "cat": "",
+   "from": "2027-01-04T14:00",
+   "to": "2027-01-04T17:00",
+   "est": false,
+   "d": "",
+   "e": "TAR U/S DUE TO MAINT",
+   "full": "(A1929/26 NOTAMN\nQ)RKRR/QCTAS/I/BO/AE/000/999/3643N12730E060\nA)RKTU B)2701041400 C)2701041700\nE)TAR U/S DUE TO MAINT)",
+   "seen": "2027-01-01T14:02Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RKTU",
    "no": "Z0873/26",
    "cat": "",
    "from": "2026-12-23T16:00",
@@ -2081,6 +2094,19 @@
    "e": "RWY 18L/36R CLSD DUE TO MAINT AVBL CROSS RWY18L/36R VIA OTHER THAN CLSD TWY EXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR",
    "full": "(H4834/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/2612N12738E005\nA)ROAH B)2701011400 C)2701112130\nD)01 11 1400/2130\nE)RWY 18L/36R CLSD DUE TO MAINT\nAVBL CROSS RWY18L/36R VIA OTHER THAN CLSD TWY\nEXC ACFT WITH PRIOR PERMISSION AT LEAST 1HR BFR)",
    "seen": "2026-12-29T15:58Z"
+  },
+  {
+   "loc": "ROAH",
+   "no": "H4835/26",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-04T14:00",
+   "to": "2027-01-29T21:30",
+   "est": false,
+   "d": "",
+   "e": "RWY 18L/36R CLSD DUE TO MAINT AVBL CROSS RWY18L/36R VIA OTHER THAN CLSD TWY",
+   "full": "(H4835/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/2612N12738E005\nA)ROAH B)2701041400 C)2701292130\nD)04-08 12-15 18-22 25-29 1400/2130\nE)RWY 18L/36R CLSD DUE TO MAINT\nAVBL CROSS RWY18L/36R VIA OTHER THAN CLSD TWY)",
+   "seen": "2027-01-01T14:02Z",
+   "src": "faa"
   },
   {
    "loc": "ROAH",
