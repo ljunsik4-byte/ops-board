@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T08:39Z",
+ "faa_updated": "2027-01-01T08:59Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -3118,19 +3118,6 @@
    "e": "TWY/APN FRICTION COND AS OF 2701010626 POOR: TWY T5, P4 NR: NIL",
    "full": "(L0021/27 NOTAMR L0018/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701010634 C)2701011426\nE)TWY/APN FRICTION COND AS OF 2701010626\nPOOR: TWY T5, P4\nNR: NIL)",
    "seen": "2027-01-01T06:35Z"
-  },
-  {
-   "loc": "RJEC",
-   "no": "L0025/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T08:20",
-   "to": "2027-01-01T08:59",
-   "est": false,
-   "d": "",
-   "e": "RWY 16/34 CLSD DUE TO SN REMOVAL EXC ACFT WITH PRIOR PERMISSION",
-   "full": "(L0025/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4340N14227E005\nA)RJEC B)2701010820 C)2701010859\nE)RWY 16/34 CLSD DUE TO SN REMOVAL\nEXC ACFT WITH PRIOR PERMISSION)",
-   "seen": "2027-01-01T08:22Z",
-   "src": "faa"
   },
   {
    "loc": "RJEC",
