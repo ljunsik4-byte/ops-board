@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T22:45Z",
+ "faa_updated": "2027-01-01T22:55Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2902,6 +2902,19 @@
    "e": "SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL",
    "full": "(C0036/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701020200\nE)SPOT 44,45,47,48,49 CLSD DUE TO SN REMOVAL)",
    "seen": "2027-01-01T14:59Z"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0040/27",
+   "cat": "",
+   "from": "2027-01-01T22:52",
+   "to": "2027-01-02T22:00",
+   "est": false,
+   "d": "",
+   "e": "TWY A1,A3,A5 THRU A9S,A11 CLSD DUE TO SN",
+   "full": "(C0040/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701012252 C)2701022200\nE)TWY A1,A3,A5 THRU A9S,A11 CLSD DUE TO SN)",
+   "seen": "2027-01-01T22:55Z",
+   "src": "faa"
   },
   {
    "loc": "RJCC",
