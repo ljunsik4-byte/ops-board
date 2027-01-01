@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T14:06Z",
+ "faa_updated": "2027-01-01T14:15Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -8431,6 +8431,19 @@
    "e": "PARKING STAND NR.321, 322, 323, 324, 322L/R, 323L/R, 324L/R CLSD DUE TO WIP.",
    "full": "(M3923/26 NOTAMR M3633/26\nQ)ZSHA/QMPLC/IV/BO/A/000/999/3651N11713E005\nA)ZSJN B)2612251229 C)2703171559\nE) PARKING STAND NR.321, 322, 323, 324, 322L/R, 323L/R, 324L/R\nCLSD DUE TO WIP.\n)",
    "seen": "2026-12-25T15:15Z"
+  },
+  {
+   "loc": "ZSPD",
+   "no": "F0002/27",
+   "cat": "정밀접근 불가",
+   "from": "2027-01-01T17:30",
+   "to": "2027-01-01T22:30",
+   "est": false,
+   "d": "",
+   "e": "1.RWY16L/34R ILS U/S. 2.RWY17L/35R ILS U/S.",
+   "full": "(F0002/27 NOTAMN\nQ)ZSHA/QICAS/I/NBO/A/000/999/3109N12148E005\nA)ZSPD B)2701011730 C)2701012230\nE) 1.RWY16L/34R ILS U/S.\n2.RWY17L/35R ILS U/S.)",
+   "seen": "2027-01-01T14:09Z",
+   "src": "faa"
   },
   {
    "loc": "ZSPD",
