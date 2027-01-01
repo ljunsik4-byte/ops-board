@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T09:09Z",
+ "faa_updated": "2027-01-01T09:19Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -3037,18 +3037,6 @@
   },
   {
    "loc": "RJEC",
-   "no": "0015/27",
-   "cat": "",
-   "from": "2027-01-01T06:34",
-   "to": "2027-01-01T14:26",
-   "est": false,
-   "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2701010626 POOR: TWY T5, P4 NR: NIL",
-   "full": "(0015/27 NOTAMR 0012/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701010634 C)2701011426\nE)TWY/APN FRICTION COND AS OF 2701010626\nPOOR: TWY T5, P4\nNR: NIL)",
-   "seen": "2027-01-01T06:35Z"
-  },
-  {
-   "loc": "RJEC",
    "no": "0443/26",
    "cat": "활주로 등화·ALS",
    "from": "2026-10-26T15:00",
@@ -3109,15 +3097,16 @@
   },
   {
    "loc": "RJEC",
-   "no": "L0021/27",
+   "no": "L0027/27",
    "cat": "",
-   "from": "2027-01-01T06:34",
-   "to": "2027-01-01T14:26",
+   "from": "2027-01-01T09:09",
+   "to": "2027-01-01T17:04",
    "est": false,
    "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2701010626 POOR: TWY T5, P4 NR: NIL",
-   "full": "(L0021/27 NOTAMR L0018/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701010634 C)2701011426\nE)TWY/APN FRICTION COND AS OF 2701010626\nPOOR: TWY T5, P4\nNR: NIL)",
-   "seen": "2027-01-01T06:35Z"
+   "e": "TWY/APN FRICTION COND AS OF 2701010904 POOR: TWY P1, P5, A1 NR: NIL",
+   "full": "(L0027/27 NOTAMR L0021/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701010909 C)2701011704\nE)TWY/APN FRICTION COND AS OF 2701010904\nPOOR: TWY P1, P5, A1\nNR: NIL)",
+   "seen": "2027-01-01T09:12Z",
+   "src": "faa"
   },
   {
    "loc": "RJEC",
