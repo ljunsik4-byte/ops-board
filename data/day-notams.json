@@ -117,7 +117,7 @@
   "PGUA": "2026-12-31T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T04:59Z",
+ "faa_updated": "2027-01-01T05:09Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2782,6 +2782,19 @@
   },
   {
    "loc": "RJCC",
+   "no": "C0012/27",
+   "cat": "",
+   "from": "2027-01-01T05:05",
+   "to": "2027-01-01T08:00",
+   "est": false,
+   "d": "",
+   "e": "SPOT 44,45,46,47 CLSD DUE TO SN REMOVAL",
+   "full": "(C0012/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701010505 C)2701010800\nE)SPOT 44,45,46,47 CLSD DUE TO SN REMOVAL)",
+   "seen": "2027-01-01T05:05Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
    "no": "C3108/26",
    "cat": "",
    "from": "2026-11-26T22:00",
@@ -5083,15 +5096,15 @@
   },
   {
    "loc": "RJSA",
-   "no": "L0012/27",
+   "no": "L0017/27",
    "cat": "",
-   "from": "2027-01-01T03:30",
-   "to": "2027-01-01T11:00",
+   "from": "2027-01-01T05:07",
+   "to": "2027-01-01T12:38",
    "est": false,
    "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2701010300 POOR: TWY T0,P3,P4 NR: N-APN,N-TWY",
-   "full": "(L0012/27 NOTAMN\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701010330 C)2701011100\nE)TWY/APN FRICTION COND AS OF 2701010300\nPOOR: TWY T0,P3,P4\nNR: N-APN,N-TWY)",
-   "seen": "2027-01-01T03:32Z",
+   "e": "TWY/APN FRICTION COND AS OF 2701010438 POOR: TWY T2 THRU T4,APN NR: N-APN,N-TWY",
+   "full": "(L0017/27 NOTAMR L0012/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701010507 C)2701011238\nE)TWY/APN FRICTION COND AS OF 2701010438\nPOOR: TWY T2 THRU T4,APN\nNR: N-APN,N-TWY)",
+   "seen": "2027-01-01T05:09Z",
    "src": "faa"
   },
   {
