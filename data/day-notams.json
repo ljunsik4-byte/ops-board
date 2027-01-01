@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T14:15Z",
+ "faa_updated": "2027-01-01T14:25Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -3157,18 +3157,6 @@
    "e": "TWY T2,T3 CLSD DUE TO SN EXC ACFT WITH PRIOR PERMISSION",
    "full": "(0005/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701010102 C)2701011500\nE)TWY T2,T3 CLSD DUE TO SN\nEXC ACFT WITH PRIOR PERMISSION )",
    "seen": "2027-01-01T01:04Z"
-  },
-  {
-   "loc": "RJEC",
-   "no": "0014/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T06:33",
-   "to": "2027-01-01T14:20",
-   "est": false,
-   "d": "",
-   "e": "SNOWTAM 01010620 16 5/5/5 100/100/100 03/03/03 WET SNOW/WET SNOW/WET SNOW",
-   "full": "(0014/27 NOTAMR 0011/27\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4340N14227E005\nA)RJEC B)2701010633 C)2701011420\nE)SNOWTAM\n01010620 16 5/5/5 100/100/100 03/03/03 WET SNOW/WET SNOW/WET SNOW)",
-   "seen": "2027-01-01T07:09Z"
   },
   {
    "loc": "RJEC",
