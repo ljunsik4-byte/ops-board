@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T12:25Z",
+ "faa_updated": "2027-01-01T12:35Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2785,18 +2785,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "3970/26",
-   "cat": "",
-   "from": "2026-12-31T23:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY B3,B5,B9 THRU B11 CLSD DUE TO SN",
-   "full": "(3970/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312330 C)2701012200\nE)TWY B3,B5,B9 THRU B11 CLSD DUE TO SN)",
-   "seen": "2026-12-31T22:44Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "C0002/27",
    "cat": "",
    "from": "2027-01-01T02:12",
@@ -2895,6 +2883,32 @@
    "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
    "full": "(C0019/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012330\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
    "seen": "2027-01-01T12:22Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0020/27",
+   "cat": "",
+   "from": "2027-01-01T16:30",
+   "to": "2027-01-01T23:30",
+   "est": false,
+   "d": "",
+   "e": "TWY B2,B4,B7,B12 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
+   "full": "(C0020/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012330\nE)TWY B2,B4,B7,B12 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
+   "seen": "2027-01-01T12:32Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0021/27",
+   "cat": "",
+   "from": "2027-01-01T12:34",
+   "to": "2027-01-01T23:30",
+   "est": false,
+   "d": "",
+   "e": "TWY B3,B5,B9 THRU B11 CLSD DUE TO SN",
+   "full": "(C0021/27 NOTAMR C3707/26\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011234 C)2701012330\nE)TWY B3,B5,B9 THRU B11 CLSD DUE TO SN)",
+   "seen": "2027-01-01T12:35Z",
    "src": "faa"
   },
   {
@@ -3040,18 +3054,6 @@
    "e": "TWY A10 CLSD DUE TO SN",
    "full": "(C3705/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312207 C)2701012200\nE)TWY A10 CLSD DUE TO SN)",
    "seen": "2026-12-31T22:07Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C3707/26",
-   "cat": "",
-   "from": "2026-12-31T23:30",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY B3,B5,B9 THRU B11 CLSD DUE TO SN",
-   "full": "(C3707/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312330 C)2701012200\nE)TWY B3,B5,B9 THRU B11 CLSD DUE TO SN)",
-   "seen": "2026-12-31T22:44Z"
   },
   {
    "loc": "RJEC",
