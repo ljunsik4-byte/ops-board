@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T07:59Z",
+ "faa_updated": "2027-01-01T08:09Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2653,30 +2653,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "0013/27",
-   "cat": "",
-   "from": "2027-01-01T05:00",
-   "to": "2027-01-01T08:00",
-   "est": false,
-   "d": "",
-   "e": "TWY M3(BTN E3 AND E4) CLSD DUE TO SN REMOVAL",
-   "full": "(0013/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010500 C)2701010800\nE)TWY M3(BTN E3 AND E4) CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T04:59Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "0014/27",
-   "cat": "",
-   "from": "2027-01-01T05:05",
-   "to": "2027-01-01T08:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 44,45,46,47 CLSD DUE TO SN REMOVAL",
-   "full": "(0014/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701010505 C)2701010800\nE)SPOT 44,45,46,47 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T05:05Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "3277/26",
    "cat": "",
    "from": "2026-11-26T22:00",
@@ -2854,30 +2830,6 @@
    "e": "TWY A1 CLSD DUE TO SN",
    "full": "(C0010/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010427 C)2701012200\nE)TWY A1 CLSD DUE TO SN)",
    "seen": "2027-01-01T04:29Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0011/27",
-   "cat": "",
-   "from": "2027-01-01T05:00",
-   "to": "2027-01-01T08:00",
-   "est": false,
-   "d": "",
-   "e": "TWY M3(BTN E3 AND E4) CLSD DUE TO SN REMOVAL",
-   "full": "(C0011/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010500 C)2701010800\nE)TWY M3(BTN E3 AND E4) CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T04:59Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0012/27",
-   "cat": "",
-   "from": "2027-01-01T05:05",
-   "to": "2027-01-01T08:00",
-   "est": false,
-   "d": "",
-   "e": "SPOT 44,45,46,47 CLSD DUE TO SN REMOVAL",
-   "full": "(C0012/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4247N14142E005\nA)RJCC B)2701010505 C)2701010800\nE)SPOT 44,45,46,47 CLSD DUE TO SN REMOVAL)",
-   "seen": "2027-01-01T05:05Z"
   },
   {
    "loc": "RJCC",
