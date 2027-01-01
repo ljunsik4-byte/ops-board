@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-01T13:35Z",
+ "faa_updated": "2027-01-01T13:45Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2617,18 +2617,6 @@
   },
   {
    "loc": "RJCC",
-   "no": "0002/27",
-   "cat": "",
-   "from": "2027-01-01T02:12",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY E6,E8 CLSD DUE TO SN",
-   "full": "(0002/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010212 C)2701012200\nE)TWY E6,E8 CLSD DUE TO SN)",
-   "seen": "2027-01-01T02:12Z"
-  },
-  {
-   "loc": "RJCC",
    "no": "0012/27",
    "cat": "",
    "from": "2027-01-01T04:27",
@@ -2782,18 +2770,6 @@
    "e": "TWY A10 CLSD DUE TO SN",
    "full": "(3968/26 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2612312207 C)2701012200\nE)TWY A10 CLSD DUE TO SN)",
    "seen": "2026-12-31T22:07Z"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0002/27",
-   "cat": "",
-   "from": "2027-01-01T02:12",
-   "to": "2027-01-01T22:00",
-   "est": false,
-   "d": "",
-   "e": "TWY E6,E8 CLSD DUE TO SN",
-   "full": "(C0002/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701010212 C)2701012200\nE)TWY E6,E8 CLSD DUE TO SN)",
-   "seen": "2027-01-01T02:12Z"
   },
   {
    "loc": "RJCC",
@@ -2961,6 +2937,32 @@
    "e": "TWY E4,J2 THRU J6,K1 THRU K6,L1 THRU L7,T1,T2 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
    "full": "(C0026/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701012200\nE)TWY E4,J2 THRU J6,K1 THRU K6,L1 THRU L7,T1,T2 CLSD DUE TO SN\nREMOVAL\nEXC EMERG ACFT)",
    "seen": "2027-01-01T13:32Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0027/27",
+   "cat": "",
+   "from": "2027-01-01T16:30",
+   "to": "2027-01-02T02:00",
+   "est": false,
+   "d": "",
+   "e": "TWY E9,M3 THRU M8 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
+   "full": "(C0027/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011630 C)2701020200\nE)TWY E9,M3 THRU M8 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
+   "seen": "2027-01-01T13:45Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJCC",
+   "no": "C0028/27",
+   "cat": "",
+   "from": "2027-01-01T13:43",
+   "to": "2027-01-02T02:00",
+   "est": false,
+   "d": "",
+   "e": "TWY E6,E8 CLSD DUE TO SN",
+   "full": "(C0028/27 NOTAMR C0002/27\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701011343 C)2701020200\nE)TWY E6,E8 CLSD DUE TO SN)",
+   "seen": "2027-01-01T13:45Z",
    "src": "faa"
   },
   {
