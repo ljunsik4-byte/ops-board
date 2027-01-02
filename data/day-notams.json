@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T04:42Z",
+ "faa_updated": "2027-01-02T04:52Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2922,15 +2922,15 @@
   },
   {
    "loc": "RJEC",
-   "no": "L0041/27",
+   "no": "L0055/27",
    "cat": "",
-   "from": "2027-01-01T23:14",
-   "to": "2027-01-02T06:56",
+   "from": "2027-01-02T04:51",
+   "to": "2027-01-02T12:44",
    "est": false,
    "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2701012256 POOR: TWY T2, P4, APN NR: NIL",
-   "full": "(L0041/27 NOTAMN\nQ)RJJJ/QMAXX/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701012314 C)2701020656\nE)TWY/APN FRICTION COND AS OF 2701012256\nPOOR: TWY T2, P4, APN\nNR: NIL)",
-   "seen": "2027-01-01T23:15Z",
+   "e": "TWY/APN FRICTION COND AS OF 2701020444 POOR: TWY T1 THRU T5, P1 THRU P5, A1, A2, APN NR: NIL",
+   "full": "(L0055/27 NOTAMR L0041/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701020451 C)2701021244\nE)TWY/APN FRICTION COND AS OF 2701020444\nPOOR: TWY T1 THRU T5, P1 THRU P5, A1, A2, APN\nNR: NIL)",
+   "seen": "2027-01-02T04:52Z",
    "src": "faa"
   },
   {
