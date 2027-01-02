@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T05:42Z",
+ "faa_updated": "2027-01-02T05:52Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2944,6 +2944,45 @@
    "e": "RWY 16/34 CLSD DUE TO SN REMOVAL EXC ACFT WITH PRIOR PERMISSION",
    "full": "(L0057/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4340N14227E005\nA)RJEC B)2701020540 C)2701020619\nE)RWY 16/34 CLSD DUE TO SN REMOVAL\nEXC ACFT WITH PRIOR PERMISSION)",
    "seen": "2027-01-02T05:42Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJEC",
+   "no": "L0059/27",
+   "cat": "",
+   "from": "2027-01-02T05:44",
+   "to": "2027-01-02T15:00",
+   "est": false,
+   "d": "",
+   "e": "SPOT 11,SPOT 12 CLSD DUE TO SN",
+   "full": "(L0059/27 NOTAMN\nQ)RJJJ/QMPLC/IV/NBO/A/000/999/4340N14227E005\nA)RJEC B)2701020544 C)2701021500\nE)SPOT 11,SPOT 12 CLSD DUE TO SN)",
+   "seen": "2027-01-02T05:46Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJEC",
+   "no": "L0060/27",
+   "cat": "",
+   "from": "2027-01-02T05:45",
+   "to": "2027-01-02T15:00",
+   "est": false,
+   "d": "",
+   "e": "SPOT 5 CLSD DUE TO SN",
+   "full": "(L0060/27 NOTAMN\nQ)RJJJ/QMPLC/IV/BO/A/000/999/4340N14227E005\nA)RJEC B)2701020545 C)2701021500\nE)SPOT 5 CLSD DUE TO SN)",
+   "seen": "2027-01-02T05:46Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJEC",
+   "no": "L0061/27",
+   "cat": "",
+   "from": "2027-01-02T05:45",
+   "to": "2027-01-02T15:00",
+   "est": false,
+   "d": "",
+   "e": "TWY T2,T3 CLSD DUE TO SN",
+   "full": "(L0061/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701020545 C)2701021500\nE)TWY T2,T3 CLSD DUE TO SN)",
+   "seen": "2027-01-02T05:46Z",
    "src": "faa"
   },
   {

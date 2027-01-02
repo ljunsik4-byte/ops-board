@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T20:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T05:42Z",
+ "faa_updated": "2027-01-02T05:52Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -2811,6 +2811,19 @@
    "e": "AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV",
    "full": "(H0007/27 NOTAMN\nQ) VTBB/QFALT/IV/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2701030920 C) 2701030950\nE) AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV)",
    "seen": "2027-01-02T05:42Z",
+   "src": "faa"
+  },
+  {
+   "loc": "VTBD",
+   "no": "H0008/27",
+   "cat": "",
+   "from": "2027-01-03T11:45",
+   "to": "2027-01-03T12:15",
+   "est": false,
+   "d": "",
+   "e": "AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV",
+   "full": "(H0008/27 NOTAMN\nQ) VTBB/QFALT/IV/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2701031145 C) 2701031215\nE) AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV)",
+   "seen": "2027-01-02T05:49Z",
    "src": "faa"
   },
   {
