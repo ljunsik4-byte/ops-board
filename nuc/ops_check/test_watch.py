@@ -128,6 +128,12 @@ def tcl(ft): x = TF("RJFF", "6+"); x["fcsts"][0] = CL(x["fcsts"][0], ft); return
 for ft, low, fine in ((400, 1, ""), (500, 0, ""), (700, 0, ""), (900, 0, ""), (1000, 0, "낮")):
     for w, tf, mt in (("예보", ALL[:2] + [tcl(ft)], MA), ("관측", ALL, MA[:2] + [CL(MA[2], ft)])):
         a, b, m, g = wxt([1500], tf, mt); ok(len(a) == low and not b and g[("0", "RJFF")] == fine, "운고 기준 이상: %s %dft %s %s" % (w, ft, a, g))
+# 바람·돌풍만 강하면 기상에는 그대로 알리고 NOTAM은 생략. 시정·운고·현천이 함께 나쁘면 생략하지 않음(사용자 요청 2027-01-02)
+WD = {"wspd": 28, "wgst": 40}
+for name, ch, fine in (("돌풍", {}, "낮"), ("바람", {"wgst": None}, "낮"), ("돌풍과 시정", {"visib": 1.5}, ""), ("돌풍과 운고 900ft", {"clouds": [{"cover": "BKN", "base": 900}]}, ""), ("돌풍과 뇌우", {"wxString": "TSRA"}, ""), ("돌풍과 눈", {"wxString": "-SN"}, "")):
+    x = TF("RJFF", "6+"); x["fcsts"][0].update(dict(WD, **ch)); y = TF("RJFF", "6+"); y["fcsts"].append(dict({"fcstChange": "TEMPO", "timeFrom": day(6).timestamp(), "timeTo": day(9).timestamp(), "visib": "6+", "clouds": []}, **dict(WD, **ch)))
+    for w, tf, mt in (("예보", ALL[:2] + [x], MA), ("TEMPO", ALL[:2] + [y], MA), ("관측", ALL, MA[:2] + [dict(MA[2], **dict(WD, **ch))])):
+        a, b, m, g = wxt([1500], tf, mt); ok(len(a) == 1 and re.search("돌풍|바람", a[0]["text"]) and g[("0", "RJFF")] == fine, "강풍 판단 이상: %s %s %s %s" % (w, name, a, g))
 C.use(C.chk_rule.read('{"num": {"CEIL_FT": 1500}}')); a, b, m, g = wxt([1500], ALL[:2] + [tcl(1200)], MA); ok(len(a) == 1 and g[("0", "RJFF")] == "", "알림 기준이 더 높을 때 좋음으로 봄"); C.use(C.chk_rule.default())
 ok([C.high_minima("E)MDA %dFT" % x) for x in (700, 1000)] == [False, True], "바뀐 최저치 기준 이상")
 for w, t in ((False, "RNAV (GPS) RWY 7, AMDT 1... LNAV MDA 580/HAT 366 ALL CATS, VIS ALL CATS 1. TOWER/ANTENNA 329 MSL 1800FT LEFT OF RWY CENTERLINE"), (True, "LNAV MDA 580/HAT 366 ALL CATS, VIS ALL CATS 2 1/2."), (True, "CIRCLING VIS CAT C 1 1/2, CAT D 3."), (False, "CIRCLING VIS CAT C 1 1/2, CAT D 1 3/4."),
@@ -140,7 +146,7 @@ OLD = precheck.load(C.__file__); OLD.high_minima = lambda s: "CLSD" in s
 n, d, r = precheck.check(AA, OLD); ok(n["무관한 등화라 뺌"] == 1 and n["누락 점검: 폐쇄"] == 1 and [x[1:4] for x in d] == [("이제 안 걸림", "AAAA", "A3/26")], "사전 점검 이상 %s %s" % (n, d))
 OLD.trigger_info = C.trigger_info; keep = C.trigger_info; C.trigger_info = lambda f: "TRIGGER" in f; ok([x[2] for x in precheck.check(AA)[2]] == ["A2/26"], "잘못 뺀 것을 사전 점검이 못 잡음"); C.trigger_info = keep
 # 출발공항: 시정 800m 이하와 뇌우·CB·눈·어는 비만 알림. 알리지 않아도 목적공항 기준으로 나쁘면 NOTAM은 생략하지 않음
-for name, ch, low, fine in (("시정 800m", {"visib": 0.5}, 1, ""), ("시정 900m", {"visib": 0.56}, 0, ""), ("시정 3200m", {"visib": 2}, 0, ""), ("운고 300ft", {"clouds": [{"cover": "OVC", "base": 300}]}, 0, ""), ("돌풍", {"wspd": 30, "wgst": 45}, 0, ""), ("뇌우", {"wxString": "TSRA"}, 1, ""), ("적란운", {"clouds": [{"cover": "FEW", "base": 3000, "type": "CB"}]}, 1, ""), ("눈", {"wxString": "-SN"}, 1, ""), ("어는 비", {"wxString": "FZRA"}, 1, ""), ("맑음", {}, 0, "낮")):
+for name, ch, low, fine in (("시정 800m", {"visib": 0.5}, 1, ""), ("시정 900m", {"visib": 0.56}, 0, ""), ("시정 3200m", {"visib": 2}, 0, ""), ("운고 300ft", {"clouds": [{"cover": "OVC", "base": 300}]}, 0, ""), ("돌풍", {"wspd": 30, "wgst": 45}, 0, "낮"), ("돌풍과 시정 3200m", {"wspd": 30, "wgst": 45, "visib": 2}, 0, ""), ("뇌우", {"wxString": "TSRA"}, 1, ""), ("적란운", {"clouds": [{"cover": "FEW", "base": 3000, "type": "CB"}]}, 1, ""), ("눈", {"wxString": "-SN"}, 1, ""), ("어는 비", {"wxString": "FZRA"}, 1, ""), ("맑음", {}, 0, "낮")):
     x = TF("RKSI", "6+"); x["fcsts"][0].update(ch)
     for w, tf, mt in (("예보", [x] + ALL[1:], MA), ("관측", ALL, [dict(MA[0], **ch)] + MA[1:])):
         a, b, m, g = wxt([1500], tf, mt); ok([y["rt"] for y in a] == ["출발공항 RKSI"] * low and not b and g[("0", "RKSI")] == fine, "출발공항 기준 이상: %s %s %s %s %s" % (w, name, a, b, g))
