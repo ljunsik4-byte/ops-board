@@ -117,7 +117,7 @@
   "PGUA": "2027-01-02T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T14:12Z",
+ "faa_updated": "2027-01-02T14:22Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -3004,18 +3004,6 @@
    "e": "TWY T2,T3 CLSD DUE TO SN",
    "full": "(0029/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4340N14227E005\nA)RJEC B)2701020545 C)2701021500\nE)TWY T2,T3 CLSD DUE TO SN)",
    "seen": "2027-01-02T05:46Z"
-  },
-  {
-   "loc": "RJEC",
-   "no": "0031/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-02T06:27",
-   "to": "2027-01-02T14:13",
-   "est": false,
-   "d": "",
-   "e": "SNOWTAM 01020613 16 5/5/5 100/100/100 03/03/03 DRY SNOW/DRY SNOW/DRY SNOW",
-   "full": "(0031/27 NOTAMR 0024/27\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4340N14227E005\nA)RJEC B)2701020627 C)2701021413\nE)SNOWTAM\n01020613 16 5/5/5 100/100/100 03/03/03 DRY SNOW/DRY SNOW/DRY SNOW)",
-   "seen": "2027-01-02T07:09Z"
   },
   {
    "loc": "RJEC",
@@ -8539,6 +8527,19 @@
    "e": "PARKING STAND NR.321, 322, 323, 324, 322L/R, 323L/R, 324L/R CLSD DUE TO WIP.",
    "full": "(M3923/26 NOTAMR M3633/26\nQ)ZSHA/QMPLC/IV/BO/A/000/999/3651N11713E005\nA)ZSJN B)2612251229 C)2703171559\nE) PARKING STAND NR.321, 322, 323, 324, 322L/R, 323L/R, 324L/R\nCLSD DUE TO WIP.\n)",
    "seen": "2026-12-25T15:15Z"
+  },
+  {
+   "loc": "ZSPD",
+   "no": "F0004/27",
+   "cat": "정밀접근 불가",
+   "from": "2027-01-02T17:30",
+   "to": "2027-01-02T22:30",
+   "est": false,
+   "d": "",
+   "e": "1.RWY16R/34L ILS U/S. 2.RWY17R/35L ILS U/S.",
+   "full": "(F0004/27 NOTAMN\nQ)ZSHA/QICAS/I/NBO/A/000/999/3109N12148E005\nA)ZSPD B)2701021730 C)2701022230\nE) 1.RWY16R/34L ILS U/S.\n2.RWY17R/35L ILS U/S.)",
+   "seen": "2027-01-02T14:16Z",
+   "src": "faa"
   },
   {
    "loc": "ZSPD",
