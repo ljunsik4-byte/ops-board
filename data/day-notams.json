@@ -117,7 +117,7 @@
   "PGUA": "2027-01-02T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T13:36Z",
+ "faa_updated": "2027-01-02T13:46Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -5104,18 +5104,6 @@
    "e": "ILS CAT-3 FOR RWY 24 DOWNGRADED TO CAT-2 DUE TO SN",
    "full": "(0011/27 NOTAMN\nQ)RJJJ/QIUCG/I/NBO/A/000/999/4044N14041E005\nA)RJSA B)2701012230 C)2701021500\nE)ILS CAT-3 FOR RWY 24 DOWNGRADED TO CAT-2 DUE TO SN)",
    "seen": "2027-01-01T22:22Z"
-  },
-  {
-   "loc": "RJSA",
-   "no": "0020/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-02T06:00",
-   "to": "2027-01-02T13:41",
-   "est": false,
-   "d": "",
-   "e": "SNOWTAM 01020541 06 3/3/5 100/100/100 04/04/03 DRY SNOW/DRY SNOW/DRY SNOW",
-   "full": "(0020/27 NOTAMR 0018/27\nQ)RJJJ/QMRXX/IV/NBO/A/000/999/4044N14041E005\nA)RJSA B)2701020600 C)2701021341\nE)SNOWTAM\n01020541 06 3/3/5 100/100/100 04/04/03 DRY SNOW/DRY SNOW/DRY SNOW)",
-   "seen": "2027-01-02T07:09Z"
   },
   {
    "loc": "RJSA",
