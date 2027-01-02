@@ -117,7 +117,7 @@
   "PGUA": "2027-01-01T20:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T00:52Z",
+ "faa_updated": "2027-01-02T01:02Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -2748,32 +2748,6 @@
    "e": "TWY A1,A3,A5 THRU A9S,A11 CLSD DUE TO SN",
    "full": "(C0040/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701012252 C)2701022200\nE)TWY A1,A3,A5 THRU A9S,A11 CLSD DUE TO SN)",
    "seen": "2027-01-01T22:55Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0041/27",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-01T23:22",
-   "to": "2027-01-02T01:00",
-   "est": false,
-   "d": "",
-   "e": "RWY 01R/19L CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0041/27 NOTAMR C0019/27\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4247N14142E005\nA)RJCC B)2701012322 C)2701020100\nE)RWY 01R/19L CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T23:26Z",
-   "src": "faa"
-  },
-  {
-   "loc": "RJCC",
-   "no": "C0042/27",
-   "cat": "",
-   "from": "2027-01-01T23:34",
-   "to": "2027-01-02T01:00",
-   "est": false,
-   "d": "",
-   "e": "TWY B2,B4,B10,B12 CLSD DUE TO SN REMOVAL EXC EMERG ACFT",
-   "full": "(C0042/27 NOTAMN\nQ)RJJJ/QMXLC/IV/M/A/000/999/4247N14142E005\nA)RJCC B)2701012334 C)2701020100\nE)TWY B2,B4,B10,B12 CLSD DUE TO SN REMOVAL\nEXC EMERG ACFT)",
-   "seen": "2027-01-01T23:35Z",
    "src": "faa"
   },
   {
