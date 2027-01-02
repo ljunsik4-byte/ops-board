@@ -117,7 +117,7 @@
   "PGUA": "2027-01-02T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T08:02Z",
+ "faa_updated": "2027-01-02T08:12Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -7883,6 +7883,19 @@
    "e": "GPS RAIM PREDICTION FOR: TSO-146A FDE 01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH 2701021748/2701021753.",
    "full": "(J1450/26 NOTAMN\nQ) VVHN/QGAAU/I/NBO/A/000/999/2113N10548E025\nA) VVNB B) 2701021748 C) 2701021753\nE) GPS RAIM PREDICTION FOR:\nTSO-146A FDE\n01 GPS RAIM OUTAGES PREDICTED FOR RNP APCH\n2701021748/2701021753.)",
    "seen": "2026-12-31T22:07Z"
+  },
+  {
+   "loc": "WAAA",
+   "no": "A0011/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-02T13:00",
+   "to": "2027-01-02T22:00",
+   "est": false,
+   "d": "",
+   "e": "RWY 03/21 CLSD DUE TO WIP",
+   "full": "(A0011/27 NOTAMN\nQ) WAAF/QMRLC/IV/NBO/A /000/999/0504S11933E005\nA) WAAA B) 2701021300 C) 2701022200\nE) RWY 03/21 CLSD DUE TO WIP)",
+   "seen": "2027-01-02T08:12Z",
+   "src": "faa"
   },
   {
    "loc": "WAAA",
