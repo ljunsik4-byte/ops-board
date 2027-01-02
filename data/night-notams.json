@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T20:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T01:02Z",
+ "faa_updated": "2027-01-02T01:12Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -2818,6 +2818,19 @@
    "e": "RWY 03L/21R CLSD DUE TO WIP",
    "full": "(C7581/26 NOTAMN\nQ) VTBB/QMRLC/IV/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2701011600 C) 2701072200\nD) 01 04 07 1600-2200\nE) RWY 03L/21R CLSD DUE TO WIP)",
    "seen": "2026-12-29T20:07Z"
+  },
+  {
+   "loc": "VTBD",
+   "no": "H0005/27",
+   "cat": "",
+   "from": "2027-01-02T11:25",
+   "to": "2027-01-02T11:55",
+   "est": false,
+   "d": "",
+   "e": "AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV",
+   "full": "(H0005/27 NOTAMN\nQ) VTBB/QFALT/IV/NBO/A/000/999/1355N10036E005\nA) VTBD B) 2701021125 C) 2701021155\nE) AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV)",
+   "seen": "2027-01-02T01:06Z",
+   "src": "faa"
   },
   {
    "loc": "VTBD",
