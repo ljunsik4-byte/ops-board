@@ -440,15 +440,15 @@ def vis_m(v):
     return 9999 if "+" in str(v) else round(float(v) * MI / 100) * 100
 
 
-def faults(g, ceil=None, dep=False):
+def faults(g, ceil=None, dep=False, wind=True):
     """특이기상 목록. 값이 없으면 판단하지 않음. 운고는 ceil(없으면 알림 기준 CEIL_FT) 미만
-    dep(출발공항 알림)이면 시정 VIS_DEP 이하와 뇌우·CB·눈·어는 비만 보고 운고·바람은 보지 않음"""
+    dep(출발공항 알림)이면 시정 VIS_DEP 이하와 뇌우·CB·눈·어는 비만 보고 운고·바람은 보지 않음. wind=False면 바람·돌풍을 뺌(NOTAM 생략 판단용)"""
     out, v = [], vis_m(g.get("visib"))
     if v is not None and v <= (VIS_DEP if dep else VIS_M): out.append("시정 %dm" % v)
     cl = [c.get("base") for c in g.get("clouds") or [] if c.get("cover") in ("BKN", "OVC", "OVX", "VV") and c.get("base") is not None]
     if g.get("vertVis") is not None: cl.append(g["vertVis"])
     if not dep and cl and min(cl) < (CEIL_FT if ceil is None else ceil): out.append("운고 %dft" % min(cl))
-    if dep: pass
+    if dep or not wind: pass
     elif (g.get("wgst") or 0) >= GUST_KT: out.append("돌풍 %dkt" % g["wgst"])
     elif (g.get("wspd") or 0) >= WIND_KT: out.append("바람 %dkt" % g["wspd"])
     w = g.get("wxString") or ""
@@ -527,11 +527,13 @@ def weather(F, date, raws=None, able=None):
         obs, hit = "최근 관측 %s %s" % (z(ep(ms[-1]["obsTime"])), ", ".join(w)) if w else "", {}
         for b, e, f in L:
             if a in tafs and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) < b: late.setdefault(a, set()).add(f["flt"])
-            got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in (taf_faults(tafs[a], b + (3600 - DEP_BEFORE if dep and ms else 0), e, dep=dep) if a in tafs else [])]
-            # 좋음: 예보가 시간대를 덮고 특이기상이 없으며, 운고는 알림 기준보다 높은 CEIL_OK 이상이고(출발공항도 알림을 줄인 기준이 아니라 목적공항과 같은 기준으로 봄), 관측도 있고 나빠지는 중이 아님. 한 공항을 두 역할로 쓰면 둘 다 좋아야 함
+            bad_ = taf_faults(tafs[a], b + (3600 - DEP_BEFORE if dep and ms else 0), e, dep=dep) if a in tafs else []
+            got = ["%s~%s %s%s" % (z(s), z(t), tag + " " if tag else "", ", ".join(q)) for s, t, tag, q in bad_]
+            # 좋음: 예보가 시간대를 덮고 특이기상이 없으며, 운고는 알림 기준보다 높은 CEIL_OK 이상이고(출발공항도 알림을 줄인 기준이 아니라 목적공항과 같은 기준으로 봄), 관측도 있고 나빠지는 중이 아님. 한 공항을 두 역할로 쓰면 둘 다 좋아야 함.
+            # 바람·돌풍은 등화·최저치·접근시설과 무관해 보지 않음(사용자 요청 2027-01-02). 기상 알림에는 그대로 나옴
             v = [x for x in (vis_m(m.get("visib")) for m in ms) if x is not None]; k = (f["flt"], a)
             cat[k] = cat.get(k, True) and a in tafs and bool(ms) and vis_m(ms[-1].get("visib")) is not None and not cat2_poor(ms[-1]) and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e and not taf_faults(tafs[a], b, e, test=cat2_poor)
-            fine = a in tafs and not got and not obs and ms and not taf_faults(tafs[a], b, e, max(CEIL_OK, CEIL_FT)) and not faults(ms[-1], max(CEIL_OK, CEIL_FT)) and vis_m(ms[-1].get("visib")) is not None and v[-1] > VIS_DROP and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e
+            fine = a in tafs and not [x for q in [w] + [q for *_, q in bad_] for x in q if not x.startswith(("바람 ", "돌풍 "))] and ms and not taf_faults(tafs[a], b, e, test=lambda g: faults(g, max(CEIL_OK, CEIL_FT), wind=False)) and not faults(ms[-1], max(CEIL_OK, CEIL_FT), wind=False) and vis_m(ms[-1].get("visib")) is not None and v[-1] > VIS_DROP and tafs[a]["fcsts"][0].get("visib") is not None and max(ep(x["timeTo"]) for x in tafs[a]["fcsts"]) >= e
             dark = any(night(ms[-1].get("lat"), ms[-1].get("lon"), t) for t in (b, (b + e) / 2, e)) if fine else True
             good[k] = "" if not fine or good.get(k) == "" else "밤" if dark or good.get(k) == "밤" else "낮"
             if got or obs: hit[f["flt"]] = (f, got)
