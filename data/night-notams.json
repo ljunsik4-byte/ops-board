@@ -96,7 +96,7 @@
   "ROAH": "2027-01-02T07:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T08:52Z",
+ "faa_updated": "2027-01-02T09:02Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -1661,6 +1661,19 @@
    "e": "TAR U/S DUE TO MAINT",
    "full": "(A1929/26 NOTAMN\nQ)RKRR/QCTAS/I/BO/AE/000/999/3643N12730E060\nA)RKTU B)2701041400 C)2701041700\nE)TAR U/S DUE TO MAINT)",
    "seen": "2027-01-01T14:02Z"
+  },
+  {
+   "loc": "RKTU",
+   "no": "A1931/26",
+   "cat": "정밀접근 불가",
+   "from": "2027-01-05T09:00",
+   "to": "2027-01-05T12:00",
+   "est": false,
+   "d": "",
+   "e": "ILS RWY 06R/24L U/S DUE TO MAINT",
+   "full": "(A1931/26 NOTAMN\nQ)RKRR/QICAS/I/NBO/A/000/999/3643N12730E005\nA)RKTU B)2701050900 C)2701051200\nE)ILS RWY 06R/24L U/S DUE TO MAINT)",
+   "seen": "2027-01-02T09:02Z",
+   "src": "faa"
   },
   {
    "loc": "RKTU",
