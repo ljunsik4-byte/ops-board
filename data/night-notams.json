@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T20:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T01:22Z",
+ "faa_updated": "2027-01-02T01:32Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -1028,18 +1028,6 @@
   },
   {
    "loc": "RJBB",
-   "no": "3610/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-02T14:00",
-   "to": "2027-01-31T23:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 06L/24R CLSD DUE TO CONST",
-   "full": "(3610/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2701021400 C)2701312330\nD)02-04 07 09-11 14 16-18 20-21 23-25 28 30-31\n1400/2330\nE)RWY 06L/24R CLSD DUE TO CONST)",
-   "seen": "2026-12-30T18:14Z"
-  },
-  {
-   "loc": "RJBB",
    "no": "3611/26",
    "cat": "",
    "from": "2027-01-02T14:00",
@@ -1313,18 +1301,6 @@
    "e": "OBST LGT U/S TYPE: CHIMNEY PSN: 343251.8N1352556.8E ELEV: 325FT AMSL (SAKAI-SHI IN OSAKA)",
    "full": "(B3471/26 NOTAMR B2543/26\nQ)RJJJ/QOLAS/IV/M/AE/000/004/3433N13526E005\nA)RJBB B)2612170143 C)2703150000\nE)OBST LGT U/S\nTYPE: CHIMNEY\nPSN: 343251.8N1352556.8E ELEV: 325FT AMSL\n(SAKAI-SHI IN OSAKA))",
    "seen": "2026-12-21T12:07Z"
-  },
-  {
-   "loc": "RJBB",
-   "no": "B3623/26",
-   "cat": "활주로 폐쇄·제한",
-   "from": "2027-01-02T14:00",
-   "to": "2027-01-31T23:30",
-   "est": false,
-   "d": "",
-   "e": "RWY 06L/24R CLSD DUE TO CONST",
-   "full": "(B3623/26 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/3426N13514E005\nA)RJBB B)2701021400 C)2701312330\nD)02-04 07 09-11 14 16-18 20-21 23-25 28 30-31\n1400/2330\nE)RWY 06L/24R CLSD DUE TO CONST)",
-   "seen": "2026-12-30T18:14Z"
   },
   {
    "loc": "RJBB",
