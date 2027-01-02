@@ -96,7 +96,7 @@
   "ROAH": "2027-01-01T20:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T02:25Z",
+ "faa_updated": "2027-01-02T02:35Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -256,6 +256,19 @@
    "e": "GSN NAV NDB U/S",
    "full": "(A0450/26 NOTAMN\nQ) PGZU/QNBAS////000/999/1507N14543E005\nA) PGSN\nB) 2612302347\nC) 2712312359\nE) GSN NAV NDB U/S\n)",
    "seen": "2026-12-30T23:50Z"
+  },
+  {
+   "loc": "PGUM",
+   "no": "A0002/27",
+   "cat": "",
+   "from": "2027-01-02T02:27",
+   "to": "2027-03-31T07:00",
+   "est": false,
+   "d": "",
+   "e": "RUNWAY 24 WIND SOCK IS UNSERVICABLE LIGHT OUT OF SERVICE",
+   "full": "(A0002/27 NOTAMN\nQ) PGZU/QFWAS/V/M/A/000/999/1329N14447E005\nA) PGUM\nB) 2701020227\nC) 2703310700\nE) RUNWAY 24 WIND SOCK IS UNSERVICABLE LIGHT OUT OF SERVICE)",
+   "seen": "2027-01-02T02:32Z",
+   "src": "faa"
   },
   {
    "loc": "PGUM",
