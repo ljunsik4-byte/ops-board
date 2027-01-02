@@ -96,7 +96,7 @@
   "ROAH": "2027-01-02T07:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T12:32Z",
+ "faa_updated": "2027-01-02T12:42Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -3034,6 +3034,19 @@
    "e": "ACFT STAND NR 525 CLSD DUE TO WIP",
    "full": "(C7597/26 NOTAMR C7142/26\nQ) VTBB/QMPLC/IV/BO/A/000/999/1341N10045E005\nA) VTBS B) 2612300205 C) 2701311659\nE) ACFT STAND NR 525 CLSD DUE TO WIP)",
    "seen": "2026-12-30T07:07Z"
+  },
+  {
+   "loc": "VTBS",
+   "no": "H0017/27",
+   "cat": "",
+   "from": "2027-01-02T16:40",
+   "to": "2027-01-02T17:10",
+   "est": false,
+   "d": "",
+   "e": "AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV",
+   "full": "(H0017/27 NOTAMN\nQ) VTBB/QFALT/IV/NBO/A/000/999/1341N10045E005\nA) VTBS B) 2701021640 C) 2701021710\nE) AD DEP/ARR ACFT WILL BE DLA DUE TO VIP MOV)",
+   "seen": "2027-01-02T12:39Z",
+   "src": "faa"
   },
   {
    "loc": "VTBU",

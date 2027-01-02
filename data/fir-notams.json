@@ -63,7 +63,7 @@
   "ZYSH": "2027-01-02T07:14Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T12:32Z",
+ "faa_updated": "2027-01-02T12:42Z",
  "entries": [
   {
    "loc": "KZAK",
@@ -6877,15 +6877,16 @@
   },
   {
    "loc": "RJJJ",
-   "no": "V3878/26",
+   "no": "V0005/27",
    "cat": "",
-   "from": "2026-10-08T12:43",
-   "to": "2027-01-06T15:00",
+   "from": "2027-01-02T12:37",
+   "to": "2027-02-27T15:00",
    "est": false,
    "d": "",
    "e": "OBST LGT U/S TYPE: CHIMNEY PSN: 352909.8N1400209.3E ELEV: 507FT AMSL (ICHIHARA-SHI IN CHIBA)",
-   "full": "(V3878/26 NOTAMN\nQ)RJJJ/QOLAS/IV/M/E/000/006/3529N14002E005\nA)RJJJ B)2610081243 C)2701061500\nE)OBST LGT U/S\nTYPE: CHIMNEY\nPSN: 352909.8N1400209.3E ELEV: 507FT AMSL\n(ICHIHARA-SHI IN CHIBA))",
-   "seen": ""
+   "full": "(V0005/27 NOTAMR V3878/26\nQ)RJJJ/QOLAS/IV/M/E/000/006/3529N14002E005\nA)RJJJ B)2701021237 C)2702271500\nE)OBST LGT U/S\nTYPE: CHIMNEY\nPSN: 352909.8N1400209.3E ELEV: 507FT AMSL\n(ICHIHARA-SHI IN CHIBA)",
+   "seen": "2027-01-02T12:39Z",
+   "src": "faa"
   },
   {
    "loc": "RJJJ",
