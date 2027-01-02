@@ -117,7 +117,7 @@
   "PGUA": "2027-01-02T07:09Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T09:12Z",
+ "faa_updated": "2027-01-02T09:22Z",
  "entries": [
   {
    "loc": "RCKH",
@@ -3049,6 +3049,19 @@
   },
   {
    "loc": "RJEC",
+   "no": "L0069/27",
+   "cat": "활주로 폐쇄·제한",
+   "from": "2027-01-02T09:30",
+   "to": "2027-01-02T10:10",
+   "est": false,
+   "d": "",
+   "e": "RWY 16/34 CLSD DUE TO SN REMOVAL EXC ACFT WITH PRIOR PERMISSION",
+   "full": "(L0069/27 NOTAMN\nQ)RJJJ/QMRLC/IV/NBO/A/000/999/4340N14227E005\nA)RJEC B)2701020930 C)2701021010\nE)RWY 16/34 CLSD DUE TO SN REMOVAL\nEXC ACFT WITH PRIOR PERMISSION)",
+   "seen": "2027-01-02T09:16Z",
+   "src": "faa"
+  },
+  {
+   "loc": "RJEC",
    "no": "L4560/26",
    "cat": "활주로 등화·ALS",
    "from": "2026-10-26T15:00",
@@ -5137,18 +5150,6 @@
   },
   {
    "loc": "RJSA",
-   "no": "0021/27",
-   "cat": "",
-   "from": "2027-01-02T06:01",
-   "to": "2027-01-02T13:41",
-   "est": false,
-   "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2701020541 POOR: TWY T0 THRU T5,P1 THRU P4,APN NR: NIL",
-   "full": "(0021/27 NOTAMR 0019/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701020601 C)2701021341\nE)TWY/APN FRICTION COND AS OF 2701020541\nPOOR: TWY T0 THRU T5,P1 THRU P4,APN\nNR: NIL)",
-   "seen": "2027-01-02T06:02Z"
-  },
-  {
-   "loc": "RJSA",
    "no": "0626/26",
    "cat": "",
    "from": "2026-10-29T06:15",
@@ -5209,15 +5210,16 @@
   },
   {
    "loc": "RJSA",
-   "no": "L0062/27",
+   "no": "L0068/27",
    "cat": "",
-   "from": "2027-01-02T06:01",
-   "to": "2027-01-02T13:41",
+   "from": "2027-01-02T09:14",
+   "to": "2027-01-02T16:39",
    "est": false,
    "d": "",
-   "e": "TWY/APN FRICTION COND AS OF 2701020541 POOR: TWY T0 THRU T5,P1 THRU P4,APN NR: NIL",
-   "full": "(L0062/27 NOTAMR L0052/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701020601 C)2701021341\nE)TWY/APN FRICTION COND AS OF 2701020541\nPOOR: TWY T0 THRU T5,P1 THRU P4,APN\nNR: NIL)",
-   "seen": "2027-01-02T06:02Z"
+   "e": "TWY/APN FRICTION COND AS OF 2701020839 POOR: TWY T1 THRU T5,P1 THRU P4,APN NR: N-TWY,N-APN",
+   "full": "(L0068/27 NOTAMR L0062/27\nQ)RJJJ/QMAXX/IV/M/A/000/999/4044N14041E005\nA)RJSA B)2701020914 C)2701021639\nE)TWY/APN FRICTION COND AS OF 2701020839\nPOOR: TWY T1 THRU T5,P1 THRU P4,APN\nNR: N-TWY,N-APN)",
+   "seen": "2027-01-02T09:16Z",
+   "src": "faa"
   },
   {
    "loc": "RJSA",

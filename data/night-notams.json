@@ -96,7 +96,7 @@
   "ROAH": "2027-01-02T07:07Z"
  },
  "stale": [],
- "faa_updated": "2027-01-02T09:12Z",
+ "faa_updated": "2027-01-02T09:22Z",
  "entries": [
   {
    "loc": "PGSN",
@@ -353,6 +353,19 @@
    "e": "TAXIWAY D SOUTH DIRECTIONAL SIGN ON TAXIWAY GOLF SOUTH NOT LGTD",
    "full": "(A1638/26 NOTAMR A0708/26\nQ) PGZU/QMXXX///A/000/999/1329N14447E005\nA) PGUM\nB) 2612301020\nC) 2712310700\nE) TAXIWAY D SOUTH DIRECTIONAL SIGN ON TAXIWAY GOLF SOUTH NOT LGTD\n)",
    "seen": "2026-12-30T12:07Z"
+  },
+  {
+   "loc": "RCTP",
+   "no": "A0004/27",
+   "cat": "",
+   "from": "2027-01-02T17:00",
+   "to": "2027-01-02T22:20",
+   "est": false,
+   "d": "",
+   "e": "INT OF TWY S AND TWY Q2/S4 CLSD DUE TO WIP.",
+   "full": "(A0004/27 NOTAMN\nQ) RCAA/QMXLC/IV/BO/A/000/999/2505N12114E005\nA) RCTP\nB) 2701021700 C) 2701022220\nE) INT OF TWY S AND TWY Q2/S4 CLSD DUE TO WIP.)",
+   "seen": "2027-01-02T09:19Z",
+   "src": "faa"
   },
   {
    "loc": "RCTP",
